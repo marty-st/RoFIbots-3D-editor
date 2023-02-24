@@ -1,0 +1,9 @@
+/build
+/dist
+/out
+/temp
+.idea
+.vscode
+.vs
+*.user
+CMakeSettings.json

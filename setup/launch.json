@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "no args",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/dist",
+            "visualizerFile": "${workspaceFolder}/setup/glm.natvis"
+        },
+        {
+            "name": "help",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [ "--help" ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/dist",
+            "visualizerFile": "${workspaceFolder}/setup/glm.natvis"
+        }
+    ]
+}
