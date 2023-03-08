@@ -15,8 +15,9 @@ namespace studio {
 
 struct Simulator : public osi::Simulator
 {
-    unsigned int VBO, VAO;
-    unsigned int shaderProgram = glCreateProgram();
+    unsigned int VBO, VAO, EBO;
+    //unsigned int shaderProgram = glCreateProgram(); // IS THIS BETTER THAN ˇ˘ ??
+    Shader myShader = create_shader_program(); // SHOULD Simulator have a Shader-class attribute?
 
     Simulator();
 

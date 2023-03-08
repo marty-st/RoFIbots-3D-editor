@@ -9,7 +9,8 @@
 #include <glad/glad.h>
 #include <iostream>
 
-bool create_shader_program(unsigned int &shaderProgram);
-bool create_buffer(unsigned int &VAO, unsigned int &VBO);
+Shader create_shader_program();
+bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO);
+void gfx_draw(Shader myShader, unsigned int &VAO);
 
 #endif
