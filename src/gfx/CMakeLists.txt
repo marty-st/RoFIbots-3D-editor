@@ -2,6 +2,7 @@ set(THIS_TARGET_NAME gfx)
 
 add_library(${THIS_TARGET_NAME}
     #./include/gfx/file.hpp
+    ./include/gfx/shader.h
 
     ./include/gfx/temp_file.hpp
     ./src/temp_file.cpp
