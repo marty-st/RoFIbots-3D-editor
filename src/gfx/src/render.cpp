@@ -1,7 +1,7 @@
 #include <studio/simulator.hpp>
 #include <osi/opengl.hpp>
 #include <osi/gui.hpp>
-#include <gfx/temp_file.hpp>
+#include <gfx/render.hpp>
 #include <gfx/shader.h>
 #include <glad/glad.h>
 #include <iostream>
@@ -10,9 +10,6 @@ Shader create_shader_program()
 {
     Shader myShader("../../../data/shaders/basicshader.vert", 
                     "../../../data/shaders/basicshader.frag");
-
-    //shaderProgram = myShader.ID;
-
     return myShader;
 }
 
@@ -23,11 +20,11 @@ bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
     /** VERTEX INPUT **/
 
     //TRIANGLE
-    // float vertices[] = {
-    //     -0.5f, -0.5f, 0.0f, // left  
-    //      0.5f, -0.5f, 0.0f, // right 
-    //      0.0f,  0.5f, 0.0f  // top   
-    // }; 
+    float vertices_triangle[] = {
+        -0.5f, -0.5f, 0.0f, // left  
+         0.5f, -0.5f, 0.0f, // right 
+         0.0f,  0.5f, 0.0f  // top   
+    }; 
 
     //RECTANGLE
     float vertices[] = {
@@ -62,19 +59,19 @@ bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
     // You can unbind the VAO afterwards so other VAO calls won't accidentally modify this VAO, but this rarely happens. Modifying other
     // VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
     glBindVertexArray(0); // IS THIS REQUIRED?
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 
     return true;
 }
 
 void gfx_draw(Shader myShader, unsigned int &VAO)
 {
-    //glUseProgram(shaderProgram);
-    // glBindVertexArray(VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
-    // glDrawArrays(GL_TRIANGLES, 0, 3);
-    // glBindVertexArray(0); // no need to unbind it every time 
+    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
     myShader.use();
     glBindVertexArray(VAO);
+    //glDrawArrays(GL_TRIANGLES, 0, 3);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-    glBindVertexArray(0);
+    //glBindVertexArray(0);
 }
