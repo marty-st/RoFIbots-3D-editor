@@ -1,11 +1,9 @@
-#ifndef SHADER
-#define SHADER
+#ifndef SHADER_INCLUDED
+#define SHADER_INCLUDED
 
-#include <string>
-#include <fstream>
-#include <sstream>
-#include <iostream>
 #include <glad/glad.h>
+#include <string>
+#include <iostream>
 
 class Shader
 {

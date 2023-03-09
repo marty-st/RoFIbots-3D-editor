@@ -1,5 +1,12 @@
 #include <gfx/shader.h>
 
+#include <glad/glad.h>
+#include <string>
+#include <fstream>
+#include <sstream>
+#include <iostream>
+
+
 //constructor
 Shader::Shader(const char* vertexPath, const char* fragmentPath)
 {
@@ -34,11 +41,8 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath)
     const char* vShaderCode = vertexCode.c_str();
     const char* fShaderCode = fragmentCode.c_str();
 
-
     // 2. compile shaders
     unsigned int vertex, fragment;
-    int success;
-    char infoLog[512];
 
     // vertex Shader
     vertex = glCreateShader(GL_VERTEX_SHADER);

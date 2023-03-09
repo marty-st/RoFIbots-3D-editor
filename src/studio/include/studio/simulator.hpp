@@ -6,9 +6,10 @@
 
 #include <osi/opengl.hpp>
 #include <osi/gui.hpp>
-#include <gfx/render.hpp>
-#include <gfx/shader.h>
+
 #include <glad/glad.h>
+#include <gfx/shader.h>
+#include <gfx/render.hpp>
 #include <iostream>
 
 namespace studio {

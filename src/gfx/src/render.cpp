@@ -1,9 +1,10 @@
 #include <studio/simulator.hpp>
 #include <osi/opengl.hpp>
 #include <osi/gui.hpp>
-#include <gfx/render.hpp>
-#include <gfx/shader.h>
+
 #include <glad/glad.h>
+#include <gfx/render.hpp> // Order important for compile
+#include <gfx/shader.h>
 #include <iostream>
 
 Shader create_shader_program()
@@ -20,7 +21,7 @@ bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
     /** VERTEX INPUT **/
 
     //TRIANGLE
-    float vertices_triangle[] = {
+    float vertices_traingle[] = {
         -0.5f, -0.5f, 0.0f, // left  
          0.5f, -0.5f, 0.0f, // right 
          0.0f,  0.5f, 0.0f  // top   

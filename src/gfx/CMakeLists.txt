@@ -3,10 +3,10 @@ set(THIS_TARGET_NAME gfx)
 add_library(${THIS_TARGET_NAME}
     #./include/gfx/file.hpp
     ./include/gfx/shader.h
+    ./src/shader.cpp
 
     ./include/gfx/render.hpp
     ./src/render.cpp
-    ./src/shader.cpp
 
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp
