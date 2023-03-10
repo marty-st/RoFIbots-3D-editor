@@ -61,7 +61,7 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath)
     ID = glCreateProgram();
     glAttachShader(ID, vertex);
     glAttachShader(ID, fragment);
-    glBindFragDataLocation(ID, 3, "FragColor"); //DOESN'T WORK
+    glBindFragDataLocation(ID, 3, "FragColor"); // NOT NECESSARY ?
     glLinkProgram(ID);
     // print linking errors if any
     checkCompileErrors(ID, "SHADER PROGRAM");

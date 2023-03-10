@@ -32,7 +32,6 @@ void Simulator::update()
 void Simulator::present()
 {
     // Present the state to the user (i.e., render objects)
-
     // For now, we just clear screen buffers and show some gui widget.
     
     ImGui::Begin("ImGui dialog");
