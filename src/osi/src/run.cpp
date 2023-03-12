@@ -97,6 +97,8 @@ static void start(Config const& cfg)
     SDL_GL_SetSwapInterval(cfg.v_sync ? 1 : 0);
 
     // TODO: Load window icon from 'cfg.data_root_dir / cfg.font_relative_path', if '!cfg.font_relative_path.empty()'.
+    // SDL_SetWindowGrab(window_ptr, SDL_TRUE); // CUSTOM
+
     
     ImGui::CreateContext();
     ImGui::StyleColorsDark();

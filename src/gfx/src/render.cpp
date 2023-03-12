@@ -2,7 +2,6 @@
 #include <osi/opengl.hpp>
 #include <osi/gui.hpp>
 
-#include <glad/glad.h>
 #include <gfx/render.hpp> // Order important for compile
 #include <gfx/shader.h>
 #include <iostream>
@@ -10,11 +9,12 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-
+//#include <SDL2/sdl.h>
+#include <SDL2/SDL.h>
 
 Shader create_shader_program()
 {
-    Shader myShader("./data/shaders/basicshader.vert", 
+    Shader myShader("./data/shaders/basicshader.vert",
                     "./data/shaders/basicshader.frag");
     return myShader;
 }
@@ -25,14 +25,14 @@ bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
     // ------------------------------------------------------------------
     /** VERTEX INPUT **/
 
-    //TRIANGLE
+    // TRIANGLE
     float vertices_traingle[] = {
-        -0.5f, -0.5f, 0.0f, // left  
-         0.5f, -0.5f, 0.0f, // right 
-         0.0f,  0.5f, 0.0f  // top   
-    }; 
+        -0.5f, -0.5f, 0.0f, // left
+         0.5f, -0.5f, 0.0f, // right
+         0.0f,  0.5f, 0.0f  // top
+    };
 
-    //RECTANGLE
+    // RECTANGLE
     float vertices[] = {
     0.5f, 0.5f, 0.0f, // top right
     0.5f, -0.5f, 0.0f, // bottom right
@@ -44,23 +44,44 @@ bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
     1, 2, 3 // second triangle
     };
 
-    unsigned int vertices_cube[] = {
-    -1.0f,1.0f,0.0f,
-    -1.0f,-1.0f,0.0f,
-    1.0f,1.0f,0.0f,
-    1.0f,-1.0f,0.0f,
-    -1.0f,1.0f,-1.0f,
-    -1.0f,-1.0f,-1.0f,
-    1.0f,1.0f,-1.0f,
-    1.0f,-1.0f,-1.0f
+    // CUBE
+    float vertices_cube[] =
+    {
+        // positions      // texture coords
+
+        //front
+        0.2f, 0.2f, 0.0f,   // top right
+        0.2f, -0.2f, 0.0f,   // bottom right
+        -0.2f, -0.2f, 0.0f,  // bottom left
+        -0.2f, 0.2f, 0.0f,  // top left
+
+        //back
+        0.2f, 0.2f, -0.4f,   // top right
+        0.2f, -0.2f, -0.4f,  // bottom right
+        -0.2f, -0.2f, -0.4f,  // bottom left
+        -0.2f, 0.2f, -0.4f  // top left
     };
-    unsigned int indices_cube[] = {
-        0, 2, 3, 0, 3, 1,
-        2, 6, 7, 2, 7, 3,
-        6, 4, 5, 6, 5, 7,
-        4, 0, 1, 4, 1, 5,
-        0, 4, 6, 0, 6, 2,
-        1, 5, 7, 1, 7, 3,
+
+    unsigned int indices_cube[] =
+    {
+       // front
+       0, 1, 3,
+       1, 2, 3,
+       // back
+       4, 5, 7,
+       5, 6, 7,
+       // right
+       0, 1, 4,
+       1, 4, 5,
+       // left
+       2, 3, 7,
+       2, 6, 7,
+       // top
+       0, 3, 4,
+       3, 4, 7,
+       // bottom
+       1, 2, 5,
+       2, 5, 6
     };
 
     /* Order of upcoming buffer creation and binding is important. */
@@ -80,7 +101,7 @@ bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
     glEnableVertexAttribArray(0);
 
     // note that this is allowed, the call to glVertexAttribPointer registered VBO as the vertex attribute's bound vertex buffer object so afterwards we can safely unbind
-    glBindBuffer(GL_ARRAY_BUFFER, 0); 
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     // You can unbind the VAO afterwards so other VAO calls won't accidentally modify this VAO, but this rarely happens. Modifying other
     // VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
@@ -90,32 +111,8 @@ bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
     return true;
 }
 
-void gfx_draw(Shader &myShader, unsigned int &VAO)
+void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
-    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-
-
-    glm::mat4 transform = glm::mat4(1.0f);
-    transform = glm::rotate(transform, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
-    transform = glm::scale(transform, glm::vec3(0.5, 0.5, 0.5));
-
-    // unsigned int transformLoc = glGetUniformLocation(myShader.ID, "transform");
-    // glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(transform));
-
-    glm::mat4 model = glm::mat4(1.0f);
-    model = glm::rotate(model, glm::radians(-55.0f),
-    glm::vec3(1.0f, 0.0f, 0.0f));
-
-    model = transform * model;
-
-    glm::mat4 view = glm::mat4(1.0f);
-// note that we’re translating the scene in the reverse direction
-    view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
-
-    glm::mat4 projection;
-    projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
-
     int modelLoc = glGetUniformLocation(myShader.ID, "model");
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 
@@ -124,8 +121,123 @@ void gfx_draw(Shader &myShader, unsigned int &VAO)
 
     int projectionLoc = glGetUniformLocation(myShader.ID, "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+}
+
+// GLOBAL VARIABLES
+glm::vec3 cameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
+glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
+glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+
+float pitch;
+float yaw = -90.0f;
+float prev_mouse_x = 512;
+float prev_mouse_y = 384;
+
+void process_input()
+{
+    const Uint8* keyboard;
+    SDL_PumpEvents();
+    keyboard = SDL_GetKeyboardState(NULL);
+
+    const float cameraSpeed = 0.05f; // adjust accordingly
+    if (keyboard[SDL_SCANCODE_W])
+        cameraPos += cameraSpeed * cameraFront;
+    if (keyboard[SDL_SCANCODE_S])
+        cameraPos -= cameraSpeed * cameraFront;
+    if (keyboard[SDL_SCANCODE_A])
+        cameraPos -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
+    if (keyboard[SDL_SCANCODE_D])
+        cameraPos += glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
+    if (keyboard[SDL_SCANCODE_R])
+        cameraPos += cameraSpeed * cameraUp;
+    if (keyboard[SDL_SCANCODE_F])
+        cameraPos -= cameraSpeed * cameraUp;
+}
+
+void process_mouse()
+{
+    //SDL_SetWindowGrab(window, SDL_TRUE); -- in run.cpp
+    SDL_PumpEvents();
+    SDL_Event event;
+    SDL_PollEvent(&event);
+
+    // if (event.button.type == SDL_MOUSEBUTTONDOWN)
+    //     SDL_SetRelativeMouseMode(SDL_TRUE);
+
+    
+    float curr_mouse_x = static_cast<float>(event.motion.x);
+    float curr_mouse_y = static_cast<float>(event.motion.y);
+
+    float xoffset = curr_mouse_x - prev_mouse_x;
+    float yoffset = prev_mouse_y - curr_mouse_y;
+
+    prev_mouse_x = curr_mouse_x;
+    prev_mouse_y = curr_mouse_y;
+
+    const float sensitivity = 0.001f;
+    xoffset *= sensitivity;
+    yoffset *= sensitivity;
+
+    yaw += xoffset;
+    pitch += yoffset;
+
+    if(pitch > 89.0f)
+    {
+        pitch = 89.0f;
+    }
+    if(pitch < -89.0f)
+    {
+        pitch = -89.0f;
+    }
+
+    glm::vec3 front;
+    front.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+    front.y = sin(glm::radians(pitch));
+    front.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+    cameraFront = glm::normalize(front);
+}
+
+void gfx_draw(Shader &myShader, unsigned int &VAO)
+{
+    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
     myShader.use();
+
+    // glm::mat4 transform = glm::mat4(1.0f);
+    // transform = glm::rotate(transform, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
+    // transform = glm::scale(transform, glm::vec3(0.5, 0.5, 0.5));
+
+    // unsigned int transformLoc = glGetUniformLocation(myShader.ID, "transform");
+    // glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(transform));
+
+    glm::mat4 model = glm::mat4(1.0f);
+    model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+    //model = glm::rotate(model, ((float)SDL_GetTicks() / 1000) * glm::radians(50.0f), glm::vec3(0.5f, 1.0f, 0.0f));
+
+    // //     glm::mat4 view = glm::mat4(1.0f);
+    // // note that we’re translating the scene in the reverse direction
+    // //     view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+
+    glm::mat4 view;
+    // view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f),
+    //                    glm::vec3(0.0f, 0.0f, 0.0f),
+    //                    glm::vec3(0.0f, 1.0f, 0.0f));
+
+    process_input();
+    process_mouse();
+
+    view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
+
+    glm::mat4 projection;
+    projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
+
+    send_matrices_to_shader(myShader, model, view, projection);
+
+    glEnable(GL_DEPTH_TEST);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
     glBindVertexArray(VAO);
     //glDrawArrays(GL_TRIANGLES, 0, 3);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
