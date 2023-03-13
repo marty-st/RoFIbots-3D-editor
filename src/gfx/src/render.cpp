@@ -130,8 +130,8 @@ glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
 
 float pitch;
 float yaw = -90.0f;
-float prev_mouse_x = 512;
-float prev_mouse_y = 384;
+int prev_mouse_x;
+int prev_mouse_y;
 
 void process_input()
 {
@@ -156,25 +156,30 @@ void process_input()
 
 void process_mouse()
 {
-    //SDL_SetWindowGrab(window, SDL_TRUE); -- in run.cpp
+    //SDL_SetWindowGrab(window, SDL_TRUE); -- currently possible in run.cpp
     SDL_PumpEvents();
     SDL_Event event;
     SDL_PollEvent(&event);
 
-    // if (event.button.type == SDL_MOUSEBUTTONDOWN)
-    //     SDL_SetRelativeMouseMode(SDL_TRUE);
+    int curr_mouse_x;
+    int curr_mouse_y;
 
-    
-    float curr_mouse_x = static_cast<float>(event.motion.x);
-    float curr_mouse_y = static_cast<float>(event.motion.y);
+    unsigned int mouse = SDL_GetMouseState(&curr_mouse_x, &curr_mouse_y);
 
-    float xoffset = curr_mouse_x - prev_mouse_x;
-    float yoffset = prev_mouse_y - curr_mouse_y;
+    if (!(mouse & SDL_BUTTON_LMASK))
+    {
+        prev_mouse_x = curr_mouse_x;
+        prev_mouse_y = curr_mouse_y;
+        return;
+    }
+
+    float xoffset = static_cast<float>(curr_mouse_x - prev_mouse_x);
+    float yoffset = static_cast<float>(prev_mouse_y - curr_mouse_y);
 
     prev_mouse_x = curr_mouse_x;
     prev_mouse_y = curr_mouse_y;
 
-    const float sensitivity = 0.001f;
+    const float sensitivity = 0.1f;
     xoffset *= sensitivity;
     yoffset *= sensitivity;
 
