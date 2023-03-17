@@ -6,12 +6,13 @@
 class VBO
 {
     unsigned int ID;
-public:
-    VBO(float* vertices, unsigned int size);
 
+    public:
+    VBO();
     void Bind();
     void Unbind();
     void Delete();
+    void SendData(float* vertices, unsigned int size);
 };
 
 

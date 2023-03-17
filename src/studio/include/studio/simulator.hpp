@@ -8,6 +8,9 @@
 #include <osi/gui.hpp>
 
 #include <glad/glad.h>
+#include <gfx/vao.hpp>
+#include <gfx/vbo.hpp>
+#include <gfx/ebo.hpp>
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>
@@ -23,8 +26,13 @@ struct Simulator : public osi::Simulator
     void present() override;
 
     private:
-    unsigned int VBO, VAO, EBO; //predelat na vlastni tridy + procedural gen
+    //unsigned int VBO, VAO, EBO; //predelat na vlastni tridy + procedural gen
     
+    VAO myVAO;
+    VBO myVBO;
+    EBO myEBO;
+
+
     Shader myShader;
 };
 

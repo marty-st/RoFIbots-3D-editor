@@ -7,9 +7,9 @@
 
 class Shader
 {
-    public: //private
+     //private
     unsigned int ID;
-
+public:
     //constructor
     Shader(const char* vertexPath, const char* fragmentPath); //std filenamepath
 
@@ -20,6 +20,8 @@ class Shader
     void setBool(const std::string &name, bool value) const;
     void setInt(const std::string &name, int value) const;
     void setFloat(const std::string &name, float value) const;
+
+    unsigned int getID() {return ID;}
 
     ~Shader();
 

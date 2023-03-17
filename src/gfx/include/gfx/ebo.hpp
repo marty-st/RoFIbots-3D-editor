@@ -6,12 +6,13 @@
 class EBO
 {
     unsigned int ID;
-public:
-    EBO(float* indices, unsigned int size);
 
+public:
+    EBO();
     void Bind();
     void Unbind();
     void Delete();
+    void SendData(unsigned int* indices, unsigned int size);
 };
 
 

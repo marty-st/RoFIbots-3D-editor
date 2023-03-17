@@ -1,10 +1,8 @@
 #include <gfx/vbo.hpp>
 
-VBO::VBO(float* vertices, unsigned int size)
+VBO::VBO()
 {
     glGenBuffers(1, &ID);
-    glBindBuffer(GL_ARRAY_BUFFER, ID);
-    glBufferData(GL_ARRAY_BUFFER, size, vertices, GL_STATIC_DRAW);
 }
 
 void VBO::Bind()
@@ -20,4 +18,10 @@ void VBO::Unbind()
 void VBO::Delete()
 {
     glDeleteBuffers(1, &ID);
+}
+
+void VBO::SendData(float* vertices, unsigned int size)
+{
+    glBindBuffer(GL_ARRAY_BUFFER, ID);
+    glBufferData(GL_ARRAY_BUFFER, size, vertices, GL_STATIC_DRAW);
 }

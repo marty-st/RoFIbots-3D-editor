@@ -2,6 +2,9 @@
 #include <osi/opengl.hpp>
 #include <osi/gui.hpp>
 
+#include <gfx/vao.hpp>
+#include <gfx/vbo.hpp>
+#include <gfx/ebo.hpp>
 #include <gfx/render.hpp> // Order important for compile
 #include <gfx/shader.hpp>
 #include <iostream>
@@ -17,6 +20,77 @@ Shader create_shader_program()
     Shader myShader("./data/shaders/basicshader.vert",
                     "./data/shaders/basicshader.frag");
     return myShader;
+}
+
+void get_vertices(float*& vertices, unsigned int &size)
+{
+    // TRIANGLE
+    float traingle[] = {
+        -0.5f, -0.5f, 0.0f, // left
+         0.5f, -0.5f, 0.0f, // right
+         0.0f,  0.5f, 0.0f  // top
+    };
+
+    // RECTANGLE
+    float rectangle[] = {
+    0.5f, 0.5f, 0.0f, // top right
+    0.5f, -0.5f, 0.0f, // bottom right
+    -0.5f, -0.5f, 0.0f, // bottom left
+    -0.5f, 0.5f, 0.0f // top left
+    };
+    
+
+    // CUBE
+    float cube[] =
+    {
+        // positions      // texture coords
+
+        //front
+        0.2f, 0.2f, 0.0f,   // top right
+        0.2f, -0.2f, 0.0f,   // bottom right
+        -0.2f, -0.2f, 0.0f,  // bottom left
+        -0.2f, 0.2f, 0.0f,  // top left
+
+        //back
+        0.2f, 0.2f, -0.4f,   // top right
+        0.2f, -0.2f, -0.4f,  // bottom right
+        -0.2f, -0.2f, -0.4f,  // bottom left
+        -0.2f, 0.2f, -0.4f  // top left
+    };
+    vertices = cube;
+    size = sizeof(vertices);
+}
+
+void get_indices(unsigned int*& indices, unsigned int &size)
+{
+    unsigned int triangle[] = { // note that we start from 0!
+    0, 1, 3, // first triangle
+    1, 2, 3 // second triangle
+    };
+
+    unsigned int cube[] =
+    {
+       // front
+       0, 1, 3,
+       1, 2, 3,
+       // back
+       4, 5, 7,
+       5, 6, 7,
+       // right
+       0, 1, 4,
+       1, 4, 5,
+       // left
+       2, 3, 7,
+       2, 6, 7,
+       // top
+       0, 3, 4,
+       3, 4, 7,
+       // bottom
+       1, 2, 5,
+       2, 5, 6
+    };
+    indices = cube;
+    size = sizeof(indices);
 }
 
 bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
@@ -113,13 +187,13 @@ bool create_buffer(unsigned int &VAO, unsigned int &VBO, unsigned int &EBO)
 
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
-    int modelLoc = glGetUniformLocation(myShader.ID, "model");
+    int modelLoc = glGetUniformLocation(myShader.getID(), "model");
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 
-    int viewLoc = glGetUniformLocation(myShader.ID, "view");
+    int viewLoc = glGetUniformLocation(myShader.getID(), "view");
     glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
 
-    int projectionLoc = glGetUniformLocation(myShader.ID, "projection");
+    int projectionLoc = glGetUniformLocation(myShader.getID(), "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 }
 
@@ -202,7 +276,7 @@ void process_mouse()
     cameraFront = glm::normalize(front);
 }
 
-void gfx_draw(Shader &myShader, unsigned int &VAO)
+void gfx_draw(Shader &myShader, VAO &myVAO)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -245,7 +319,7 @@ void gfx_draw(Shader &myShader, unsigned int &VAO)
     int fill_mode = keyboard[SDL_SCANCODE_X] ? GL_FILL : GL_LINE;
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
     
-    glBindVertexArray(VAO);
+    myVAO.Bind();
     //glDrawArrays(GL_TRIANGLES, 0, 3);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
     //glBindVertexArray(0);

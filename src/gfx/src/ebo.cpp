@@ -1,10 +1,8 @@
 #include <gfx/ebo.hpp>
 
-EBO::EBO(float* indices, unsigned int size)
+EBO::EBO()
 {
     glGenBuffers(1, &ID);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ID);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, indices, GL_STATIC_DRAW);
 }
 
 void EBO::Bind()
@@ -20,4 +18,10 @@ void EBO::Unbind()
 void EBO::Delete()
 {
     glDeleteBuffers(1, &ID);
+}
+
+void EBO::SendData(unsigned int* indices, unsigned int size)
+{
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ID);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, indices, GL_STATIC_DRAW);
 }

@@ -7,15 +7,14 @@
 class VAO
 {
     unsigned int ID;
+
 public:
     VAO();
-
     void Bind();
     void Unbind();
     void Delete();
 
-    void LinkVBO(VBO vbo); // , unsigned int layout
+    void LinkVBO(VBO &vbo); // , unsigned int layout
 };
-
 
 #endif

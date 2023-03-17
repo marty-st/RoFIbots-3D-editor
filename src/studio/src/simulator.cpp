@@ -9,23 +9,69 @@
 
 namespace studio {
 
+float vertices_cube[] =
+    {
+        // positions
+        //front
+        0.2f, 0.2f, 0.0f,   // top right
+        0.2f, -0.2f, 0.0f,   // bottom right
+        -0.2f, -0.2f, 0.0f,  // bottom left
+        -0.2f, 0.2f, 0.0f,  // top left
+        //back
+        0.2f, 0.2f, -0.4f,   // top right
+        0.2f, -0.2f, -0.4f,  // bottom right
+        -0.2f, -0.2f, -0.4f,  // bottom left
+        -0.2f, 0.2f, -0.4f  // top left
+    };
+
+    unsigned int indices_cube[] =
+    {
+       // front
+       0, 1, 3, 1, 2, 3,
+       // back
+       4, 5, 7, 5, 6, 7,
+       // right
+       0, 1, 4, 1, 4, 5,
+       // left
+       2, 3, 7, 2, 6, 7,
+       // top
+       0, 3, 4, 3, 4, 7,
+       // bottom
+       1, 2, 5, 2, 5, 6
+    };
+
 Simulator::Simulator()
     : osi::Simulator()
-    , VBO{0}
-    , VAO{0}
-    , EBO{0}
+    , myVAO{VAO{}}
+    , myVBO{VBO{}}
+    , myEBO{EBO{}}
     , myShader{create_shader_program()}
 {
-    //create_shader_program(shaderProgram); //bool
-    create_buffer(VAO, VBO, EBO); //bool
+    // unsigned int v_size;
+    // unsigned int i_size;
+    // float* vertices;
+    // unsigned int* indices;
+    // get_vertices(vertices, v_size);
+    // get_indices(indices, i_size);
+    
+    //myVAO.Bind();
+    // myVBO = VBO{vertices_cube, sizeof(vertices_cube)};
+    // myEBO = EBO{indices_cube, sizeof(indices_cube)};
+    myVBO.SendData(vertices_cube, sizeof(vertices_cube));
+    myEBO.SendData(indices_cube, sizeof(indices_cube));
+    myVAO.LinkVBO(myVBO);
+    myVAO.Unbind(); // CUBE WOULD NOT SPAWN WITHOUT THIS WHYYY
+    myVBO.Unbind();
+    myEBO.Unbind();
+    
+    //create_buffer(myVAO, myVBO, myEBO); //bool
 }
 
 Simulator::~Simulator()
 {
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteBuffers(1, &EBO);
-    //glDeleteProgram(shaderProgram);
+    myVAO.Delete();
+    myVBO.Delete();
+    myEBO.Delete();
 }
   
 void Simulator::update()
@@ -42,7 +88,7 @@ void Simulator::present()
 	    ImGui::Text("Hello, world!");
 	ImGui::End();
 
-    gfx_draw(myShader, VAO);
+    gfx_draw(myShader, myVAO);
 }
 
 }
