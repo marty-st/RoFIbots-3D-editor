@@ -1,4 +1,4 @@
-#include <gfx/shader.h>
+#include <gfx/shader.hpp>
 
 #include <glad/glad.h>
 #include <string>

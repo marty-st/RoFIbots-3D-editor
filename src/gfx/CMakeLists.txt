@@ -2,11 +2,20 @@ set(THIS_TARGET_NAME gfx)
 
 add_library(${THIS_TARGET_NAME}
     #./include/gfx/file.hpp
-    ./include/gfx/shader.h
+    ./include/gfx/shader.hpp
     ./src/shader.cpp
 
     ./include/gfx/render.hpp
     ./src/render.cpp
+
+    ./include/gfx/vao.hpp
+    ./src/vao.cpp
+
+    ./include/gfx/vbo.hpp
+    ./src/vbo.cpp
+
+    ./include/gfx/ebo.hpp
+    ./src/ebo.cpp
 
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp

@@ -3,7 +3,7 @@
 #include <osi/gui.hpp>
 
 #include <glad/glad.h>
-#include <gfx/shader.h>
+#include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>
 
@@ -11,6 +11,10 @@ namespace studio {
 
 Simulator::Simulator()
     : osi::Simulator()
+    , VBO{0}
+    , VAO{0}
+    , EBO{0}
+    , myShader{create_shader_program()}
 {
     //create_shader_program(shaderProgram); //bool
     create_buffer(VAO, VBO, EBO); //bool

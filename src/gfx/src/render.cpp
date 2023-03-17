@@ -3,7 +3,7 @@
 #include <osi/gui.hpp>
 
 #include <gfx/render.hpp> // Order important for compile
-#include <gfx/shader.h>
+#include <gfx/shader.hpp>
 #include <iostream>
 
 #include <glm/glm.hpp>
@@ -132,10 +132,10 @@ float pitch;
 float yaw = -90.0f;
 int prev_mouse_x;
 int prev_mouse_y;
+const Uint8* keyboard;
 
 void process_input()
 {
-    const Uint8* keyboard;
     SDL_PumpEvents();
     keyboard = SDL_GetKeyboardState(NULL);
 
@@ -241,8 +241,10 @@ void gfx_draw(Shader &myShader, unsigned int &VAO)
 
     glEnable(GL_DEPTH_TEST);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
+    int fill_mode = keyboard[SDL_SCANCODE_X] ? GL_FILL : GL_LINE;
+    glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
+    
     glBindVertexArray(VAO);
     //glDrawArrays(GL_TRIANGLES, 0, 3);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);

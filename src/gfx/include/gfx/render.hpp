@@ -6,7 +6,7 @@
 #include <osi/gui.hpp>
 
 #include <glad/glad.h>
-#include <gfx/shader.h>
+#include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>
 

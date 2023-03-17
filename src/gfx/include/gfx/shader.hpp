@@ -7,11 +7,11 @@
 
 class Shader
 {
-    public:
+    public: //private
     unsigned int ID;
 
     //constructor
-    Shader(const char* vertexPath, const char* fragmentPath);
+    Shader(const char* vertexPath, const char* fragmentPath); //std filenamepath
 
     //shader activation
     void use();
