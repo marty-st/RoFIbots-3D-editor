@@ -17,6 +17,9 @@ add_library(${THIS_TARGET_NAME}
     ./include/gfx/ebo.hpp
     ./src/ebo.cpp
 
+    ./include/gfx/camera.hpp
+    ./src/camera.cpp
+
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp
     )

@@ -47,24 +47,12 @@ Simulator::Simulator()
     , myEBO{EBO{}}
     , myShader{create_shader_program()}
 {
-    // unsigned int v_size;
-    // unsigned int i_size;
-    // float* vertices;
-    // unsigned int* indices;
     // get_vertices(vertices, v_size);
     // get_indices(indices, i_size);
     
-    //myVAO.Bind();
-    // myVBO = VBO{vertices_cube, sizeof(vertices_cube)};
-    // myEBO = EBO{indices_cube, sizeof(indices_cube)};
     myVBO.SendData(vertices_cube, sizeof(vertices_cube));
     myEBO.SendData(indices_cube, sizeof(indices_cube));
-    myVAO.LinkVBO(myVBO);
-    myVAO.Unbind(); // CUBE WOULD NOT SPAWN WITHOUT THIS WHYYY
-    myVBO.Unbind();
-    myEBO.Unbind();
-    
-    //create_buffer(myVAO, myVBO, myEBO); //bool
+    create_buffer(myVAO, myVBO, myEBO); //bool
 }
 
 Simulator::~Simulator()
@@ -77,6 +65,8 @@ Simulator::~Simulator()
 void Simulator::update()
 {
     // Update the state (i.e., transform objects, create/destroy objects, ... )
+    process_input();
+    process_mouse();
 }
 
 void Simulator::present()
@@ -88,7 +78,64 @@ void Simulator::present()
 	    ImGui::Text("Hello, world!");
 	ImGui::End();
 
-    gfx_draw(myShader, myVAO);
+    gfx_draw(myShader, myVAO, camera);
+}
+
+void Simulator::process_input()
+{
+    SDL_PumpEvents();
+    keyboard = SDL_GetKeyboardState(NULL);
+
+    const float cameraSpeed = 0.05f; // adjust accordingly
+    if (keyboard[SDL_SCANCODE_W])
+        camera.forward();
+    if (keyboard[SDL_SCANCODE_S])
+        camera.backward();
+    if (keyboard[SDL_SCANCODE_A])
+        camera.left();
+    if (keyboard[SDL_SCANCODE_D])
+        camera.right();
+    if (keyboard[SDL_SCANCODE_R])
+        camera.up();
+    if (keyboard[SDL_SCANCODE_F])
+        camera.down();
+
+    int fill_mode = keyboard[SDL_SCANCODE_X] ? GL_FILL : GL_LINE;
+    glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
+}
+
+void Simulator::process_mouse()
+{
+    //SDL_SetWindowGrab(window, SDL_TRUE); -- currently possible in run.cpp
+    SDL_PumpEvents();
+    SDL_Event event;
+    SDL_PollEvent(&event);
+
+    int curr_mouse_x;
+    int curr_mouse_y;
+
+    unsigned int mouse = SDL_GetMouseState(&curr_mouse_x, &curr_mouse_y);
+
+    if (!(mouse & SDL_BUTTON_LMASK))
+    {
+        prev_mouse_x = curr_mouse_x;
+        prev_mouse_y = curr_mouse_y;
+        return;
+    }
+
+    float xoffset = static_cast<float>(curr_mouse_x - prev_mouse_x);
+    float yoffset = static_cast<float>(prev_mouse_y - curr_mouse_y);
+
+    prev_mouse_x = curr_mouse_x;
+    prev_mouse_y = curr_mouse_y;
+
+    const float sensitivity = 0.1f;
+    xoffset *= sensitivity;
+    yoffset *= sensitivity;
+
+    camera.setYaw(xoffset);
+    camera.setPitch(yoffset);
+    camera.setFrontVec();
 }
 
 }
