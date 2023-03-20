@@ -1,5 +1,5 @@
-#ifndef UTILS_ASSUMPTIONS_HPP_INCLUDED
-#   define UTILS_ASSUMPTIONS_HPP_INCLUDED
+#ifndef UTILS_MATH_HPP_INCLUDED
+#   define UTILS_MATH_HPP_INCLUDED
 
 #   include <glm/glm.hpp>
 #   include <glm/gtc/matrix_access.hpp>

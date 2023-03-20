@@ -43,7 +43,7 @@ float vertices_cube[] =
 Simulator::Simulator()
     : osi::Simulator()
     , myVAO{VAO{}}
-    , myVBO{VBO{}}
+    , myVBO{VBO{}}  // camera frame, object frame, camera, object
     , myEBO{EBO{}}
     , myShader{create_shader_program()}
 {
@@ -91,18 +91,19 @@ void Simulator::present()
 
 void Simulator::process_input()
 {
-    if (! window().has_keyboard_focus())
+    if (!window().has_keyboard_focus())
         return;
 
     camera.setSpeed(timer().dt());
 
+    // Issues not occuring anymore
     if (keyboard().down().contains("W"))
         camera.forward();
     if (keyboard().down().contains("S"))
         camera.backward();
-    if (keyboard().down().contains("A") && !keyboard().just_released().contains("A"))
+    if (keyboard().down().contains("A"))
         camera.left();
-    if (keyboard().down().contains("D") && !keyboard().just_released().contains("D"))
+    if (keyboard().down().contains("D"))
         camera.right();
     if (keyboard().down().contains("R"))
         camera.up();
@@ -121,7 +122,7 @@ void Simulator::process_mouse()
     float xoffset = 0;
     float yoffset = 0;
 
-    if (true /*mouse().down().contains("SDL_BUTTON_LMASK")*/
+    if (mouse().down().contains("MouseLeft")
         && window().is_mouse_in_window())
     {
         glm::i32vec2 offset = mouse().pos_delta();

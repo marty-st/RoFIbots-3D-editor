@@ -1,6 +1,7 @@
 #include <studio/simulator.hpp>
 #include <osi/opengl.hpp>
 #include <osi/gui.hpp>
+#include <utils/assumptions.hpp>
 
 #include <gfx/vao.hpp>
 #include <gfx/vbo.hpp>
@@ -153,7 +154,9 @@ void gfx_draw(Shader &myShader, VAO &VAO, Camera camera)
 
     glEnable(GL_DEPTH_TEST);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    
+
+    ASSUMPTION(glGetError() == GL_NO_ERROR); // !!!!!!!!!!!!!!!!!!!!!!!
+
     VAO.Bind();
     //glDrawArrays(GL_TRIANGLES, 0, 3);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
