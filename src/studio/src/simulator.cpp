@@ -47,12 +47,14 @@ Simulator::Simulator()
     , myEBO{EBO{}}
     , myShader{create_shader_program()}
 {
-    // get_vertices(vertices, v_size);
-    // get_indices(indices, i_size);
+    // get_vertices(vertices, v_size); TO DO
+    // get_indices(indices, i_size); TO DO
     
     myVBO.SendData(vertices_cube, sizeof(vertices_cube));
     myEBO.SendData(indices_cube, sizeof(indices_cube));
     create_buffer(myVAO, myVBO, myEBO); //bool
+
+    camera.setWindowSize(window().size());    
 }
 
 Simulator::~Simulator()
@@ -67,6 +69,7 @@ void Simulator::update()
     // Update the state (i.e., transform objects, create/destroy objects, ... )
     process_input();
     process_mouse();
+    
 }
 
 void Simulator::present()
@@ -78,61 +81,60 @@ void Simulator::present()
 	    ImGui::Text("Hello, world!");
 	ImGui::End();
 
+    if (window().is_resized())
+    {
+        camera.setWindowSize(window().size());
+    }
+    
     gfx_draw(myShader, myVAO, camera);
 }
 
 void Simulator::process_input()
 {
-    SDL_PumpEvents();
-    keyboard = SDL_GetKeyboardState(NULL);
+    if (! window().has_keyboard_focus())
+        return;
 
-    const float cameraSpeed = 0.05f; // adjust accordingly
-    if (keyboard[SDL_SCANCODE_W])
+    camera.setSpeed(timer().dt());
+
+    if (keyboard().down().contains("W"))
         camera.forward();
-    if (keyboard[SDL_SCANCODE_S])
+    if (keyboard().down().contains("S"))
         camera.backward();
-    if (keyboard[SDL_SCANCODE_A])
+    if (keyboard().down().contains("A") && !keyboard().just_released().contains("A"))
         camera.left();
-    if (keyboard[SDL_SCANCODE_D])
+    if (keyboard().down().contains("D") && !keyboard().just_released().contains("D"))
         camera.right();
-    if (keyboard[SDL_SCANCODE_R])
+    if (keyboard().down().contains("R"))
         camera.up();
-    if (keyboard[SDL_SCANCODE_F])
+    if (keyboard().down().contains("F"))
         camera.down();
 
-    int fill_mode = keyboard[SDL_SCANCODE_X] ? GL_FILL : GL_LINE;
+    int fill_mode = keyboard().down().contains("X") ? GL_FILL : GL_LINE; // TO DO change
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
 }
 
 void Simulator::process_mouse()
 {
-    //SDL_SetWindowGrab(window, SDL_TRUE); -- currently possible in run.cpp
-    SDL_PumpEvents();
-    SDL_Event event;
-    SDL_PollEvent(&event);
-
-    int curr_mouse_x;
-    int curr_mouse_y;
-
-    unsigned int mouse = SDL_GetMouseState(&curr_mouse_x, &curr_mouse_y);
-
-    if (!(mouse & SDL_BUTTON_LMASK))
-    {
-        prev_mouse_x = curr_mouse_x;
-        prev_mouse_y = curr_mouse_y;
+    if (window().is_minimized())
         return;
+
+    float xoffset = 0;
+    float yoffset = 0;
+
+    if (true /*mouse().down().contains("SDL_BUTTON_LMASK")*/
+        && window().is_mouse_in_window())
+    {
+        glm::i32vec2 offset = mouse().pos_delta();
+        xoffset = static_cast<float>(offset.x);
+        yoffset = static_cast<float>(-offset.y);
+
+        camera.setSens(window().pixel_size_in_meters().x,  // if window.is_resized()? Něco na ten způsob
+                       window().pixel_size_in_meters().y);
+        xoffset *= camera.getSens().x;
+        yoffset *= camera.getSens().y;
     }
 
-    float xoffset = static_cast<float>(curr_mouse_x - prev_mouse_x);
-    float yoffset = static_cast<float>(prev_mouse_y - curr_mouse_y);
-
-    prev_mouse_x = curr_mouse_x;
-    prev_mouse_y = curr_mouse_y;
-
-    const float sensitivity = 0.1f;
-    xoffset *= sensitivity;
-    yoffset *= sensitivity;
-
+    // Zabalit do camera.turn(xoffset, yoffset) ?
     camera.setYaw(xoffset);
     camera.setPitch(yoffset);
     camera.setFrontVec();

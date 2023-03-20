@@ -58,3 +58,38 @@ void Camera::setFrontVec()
 
 // void Camera::setPosVec()
 // void Camera::setUpVec()
+
+void Camera::setSpeed(float dt)
+{
+    speed = speed_multiplier * dt;
+}
+void Camera::setSpeedMultiplier(float multiplier)
+{
+    speed_multiplier = multiplier;
+}
+
+glm::vec2 Camera::getSens()
+{
+    return sens;
+}
+
+void Camera::setSens(float x_size, float y_size)
+{
+    sens.x = sens_multiplier * x_size;
+    sens.y = sens_multiplier * y_size;
+}
+
+void Camera::setSensMultiplier(float multiplier)
+{
+    sens_multiplier = multiplier;
+}
+
+glm::vec2 Camera::getWindowSize()
+{
+    return window_size;
+}
+
+void Camera::setWindowSize(glm::u32vec2 size)
+{
+    window_size = size;
+}

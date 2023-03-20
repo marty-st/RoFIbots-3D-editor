@@ -7,7 +7,7 @@ class VBO
 {
     unsigned int ID;
 
-    public:
+public:
     VBO();
     void Bind();
     void Unbind();

@@ -1,7 +1,7 @@
 #ifndef CAMERA_INCLUDED
 #define CAMERA_INCLUDED
 
-#include<glad/glad.h>
+#include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -12,10 +12,16 @@ class Camera
     glm::vec3 frontVec = glm::vec3(0.0f, 0.0f, -1.0f);
     glm::vec3 upVec = glm::vec3(0.0f, 1.0f, 0.0f);
 
-    const float speed = 0.05f; //TO DO: change
+    float speed_multiplier = 2.5f;
+    float speed = 0; //TO DO: change
+
+    glm::vec2 sens;
+    float sens_multiplier = 400.0f;
 
     float pitch = 0.0f;
     float yaw = -90.0f;
+
+    glm::u32vec2 window_size = glm::u32vec2{0, 0};
 
     public:
     void forward();
@@ -34,8 +40,18 @@ class Camera
     glm::vec3 getPosVec();
     glm::vec3 getUpVec();
     void setFrontVec();
-    //void setPosVec();
-    //void setUpVec();
+    //void setPosVec(); TO DO
+    //void setUpVec(); TO DO
+
+    void setSpeed(float dt);
+    void setSpeedMultiplier(float multiplier);
+
+    glm::vec2 getSens();
+    void setSens(float x_size, float y_size);
+    void setSensMultiplier(float multiplier);
+
+    glm::vec2 getWindowSize();
+    void setWindowSize(glm::u32vec2 size);
 };
 
 #endif

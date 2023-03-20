@@ -143,7 +143,11 @@ void gfx_draw(Shader &myShader, VAO &VAO, Camera camera)
     view = glm::lookAt(camera.getPosVec(), camera.getPosVec() + camera.getFrontVec(), camera.getUpVec());
 
     glm::mat4 projection;
-    projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
+    //projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
+    projection = glm::perspective(glm::radians(45.0f), 
+                                  camera.getWindowSize().x / camera.getWindowSize().y, 
+                                  0.1f, 
+                                  100.0f);
 
     send_matrices_to_shader(myShader, model, view, projection);
 

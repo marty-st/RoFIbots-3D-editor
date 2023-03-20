@@ -29,8 +29,6 @@ struct Simulator : public osi::Simulator
     void process_input();
     void process_mouse();
 
-
-
     private:
     //unsigned int VBO, VAO, EBO; //predelat na vlastni tridy + procedural gen
     
@@ -39,11 +37,6 @@ struct Simulator : public osi::Simulator
     EBO myEBO;
 
     Camera camera;
-    int prev_mouse_x;
-    int prev_mouse_y;
-    const uint8_t* keyboard;
-
-
     Shader myShader;
 };
 
