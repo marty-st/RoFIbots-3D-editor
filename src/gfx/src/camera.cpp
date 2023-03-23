@@ -2,27 +2,27 @@
 
 void Camera::forward()
 {
-    posVec += speed * frontVec;
+    posVec += step * frontVec;
 }
 void Camera::backward()
 {
-    posVec -= speed * frontVec;
+    posVec -= step * frontVec;
 }
 void Camera::left()
 {
-    posVec -= glm::normalize(glm::cross(frontVec, upVec)) * speed;
+    posVec -= glm::normalize(glm::cross(frontVec, upVec)) * step;
 }
 void Camera::right()
 {
-    posVec += glm::normalize(glm::cross(frontVec, upVec)) * speed;
+    posVec += glm::normalize(glm::cross(frontVec, upVec)) * step;
 }
 void Camera::up()
 {
-    posVec += speed * upVec;
+    posVec += step * upVec;
 }
 void Camera::down()
 {
-    posVec -= speed * upVec;
+    posVec -= step * upVec;
 }
 
 float Camera::getPitch() { return pitch; }
@@ -59,13 +59,20 @@ void Camera::setFrontVec()
 // void Camera::setPosVec()
 // void Camera::setUpVec()
 
+void Camera::turn(float xoffset, float yoffset)
+{
+    setYaw(xoffset);
+    setPitch(yoffset);
+    setFrontVec();
+}
+
 void Camera::setSpeed(float dt)
 {
-    speed = speed_multiplier * dt;
+    step = speed * dt;
 }
 void Camera::setSpeedMultiplier(float multiplier)
 {
-    speed_multiplier = multiplier;
+    speed = multiplier;
 }
 
 glm::vec2 Camera::getSens()

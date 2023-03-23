@@ -12,8 +12,8 @@ class Camera
     glm::vec3 frontVec = glm::vec3(0.0f, 0.0f, -1.0f);
     glm::vec3 upVec = glm::vec3(0.0f, 1.0f, 0.0f);
 
-    float speed_multiplier = 2.5f;
-    float speed = 0; //TO DO: change
+    float speed = 2.5f;
+    float step = 0;
 
     glm::vec2 sens;
     float sens_multiplier = 400.0f;
@@ -42,6 +42,8 @@ class Camera
     void setFrontVec();
     //void setPosVec(); TO DO
     //void setUpVec(); TO DO
+
+    void turn(float xoffset, float yoffset);
 
     void setSpeed(float dt);
     void setSpeedMultiplier(float multiplier);

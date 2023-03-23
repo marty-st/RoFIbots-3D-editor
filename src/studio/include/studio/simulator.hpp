@@ -29,9 +29,7 @@ struct Simulator : public osi::Simulator
     void process_input();
     void process_mouse();
 
-    private:
-    //unsigned int VBO, VAO, EBO; //predelat na vlastni tridy + procedural gen
-    
+    private:    
     VAO myVAO;
     VBO myVBO;
     EBO myEBO;

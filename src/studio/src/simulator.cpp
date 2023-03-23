@@ -49,16 +49,26 @@ Simulator::Simulator()
 {
     // get_vertices(vertices, v_size); TO DO
     // get_indices(indices, i_size); TO DO
-    
+
+    // TO DO: Following paragraph has to happen elsewhere
+    // eg. create_buffer(myVAO, myVBO, myEBO); //bool
+    myVAO.Bind();
+    myVBO.Bind();
+    myEBO.Bind();
     myVBO.SendData(vertices_cube, sizeof(vertices_cube));
     myEBO.SendData(indices_cube, sizeof(indices_cube));
-    create_buffer(myVAO, myVBO, myEBO); //bool
+    myVAO.LinkVBO(myVBO);
+    // Either unbind all three or none, otherwise no cube
+    myVAO.Unbind();
+    myVBO.Unbind();
+    myEBO.Unbind();
 
     camera.setWindowSize(window().size());    
 }
 
 Simulator::~Simulator()
 {
+    // TO DO: in one function
     myVAO.Delete();
     myVBO.Delete();
     myEBO.Delete();
@@ -68,8 +78,7 @@ void Simulator::update()
 {
     // Update the state (i.e., transform objects, create/destroy objects, ... )
     process_input();
-    process_mouse();
-    
+    process_mouse(); 
 }
 
 void Simulator::present()
@@ -110,7 +119,7 @@ void Simulator::process_input()
     if (keyboard().down().contains("F"))
         camera.down();
 
-    int fill_mode = keyboard().down().contains("X") ? GL_FILL : GL_LINE; // TO DO change
+    int fill_mode = keyboard().down().contains("X") ? GL_FILL : GL_LINE; // TO DO: change
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
 }
 
@@ -129,16 +138,13 @@ void Simulator::process_mouse()
         xoffset = static_cast<float>(offset.x);
         yoffset = static_cast<float>(-offset.y);
 
-        camera.setSens(window().pixel_size_in_meters().x,  // if window.is_resized()? Něco na ten způsob
+        camera.setSens(window().pixel_size_in_meters().x,  // TO DO: if window.is_resized()?
                        window().pixel_size_in_meters().y);
         xoffset *= camera.getSens().x;
         yoffset *= camera.getSens().y;
     }
 
-    // Zabalit do camera.turn(xoffset, yoffset) ?
-    camera.setYaw(xoffset);
-    camera.setPitch(yoffset);
-    camera.setFrontVec();
+    camera.turn(xoffset, yoffset);
 }
 
 }

@@ -98,8 +98,8 @@ bool create_buffer(VAO &VAO, VBO &VBO, EBO &EBO)
 {
     VAO.LinkVBO(VBO);
     VAO.Unbind(); // CUBE WOULD NOT SPAWN WITHOUT THIS WHYYY
-    //VBO.Unbind();
-    //EBO.Unbind();
+    VBO.Unbind();
+    EBO.Unbind();
     return true;
 }
 
@@ -153,12 +153,14 @@ void gfx_draw(Shader &myShader, VAO &VAO, Camera camera)
     send_matrices_to_shader(myShader, model, view, projection);
 
     glEnable(GL_DEPTH_TEST);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR); // !!!!!!!!!!!!!!!!!!!!!!!
 
     VAO.Bind();
     //glDrawArrays(GL_TRIANGLES, 0, 3);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     //glBindVertexArray(0);
 }

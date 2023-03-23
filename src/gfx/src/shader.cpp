@@ -8,7 +8,7 @@
 
 
 //constructor
-Shader::Shader(const char* vertexPath, const char* fragmentPath)
+Shader::Shader(std::filesystem::path vertexPath, std::filesystem::path fragmentPath)
 {
     // 1. retrieve the vertex/fragment source code from filePath
     std::string vertexCode;

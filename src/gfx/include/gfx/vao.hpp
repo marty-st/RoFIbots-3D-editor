@@ -3,6 +3,7 @@
 
 #include <glad/glad.h>
 #include <gfx/vbo.hpp>
+#include <utils/assumptions.hpp>
 
 class VAO
 {

@@ -4,14 +4,19 @@
 #include <glad/glad.h>
 #include <string>
 #include <iostream>
+#include <filesystem>
 
 class Shader
 {
-     //private
+    //private
     unsigned int ID;
+    // utility function for checking shader compilation/linking errors.
+    // ------------------------------------------------------------------------
+    void checkCompileErrors(unsigned int shader, std::string type);
+
 public:
     //constructor
-    Shader(const char* vertexPath, const char* fragmentPath); //std filenamepath
+    Shader(std::filesystem::path vertexPath, std::filesystem::path fragmentPath);
 
     //shader activation
     void use();
@@ -24,11 +29,6 @@ public:
     unsigned int getID() {return ID;}
 
     ~Shader();
-
-    private:
-    // utility function for checking shader compilation/linking errors.
-    // ------------------------------------------------------------------------
-    void checkCompileErrors(unsigned int shader, std::string type);
 };
 
 

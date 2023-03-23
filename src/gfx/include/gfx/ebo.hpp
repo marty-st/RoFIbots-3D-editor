@@ -2,6 +2,7 @@
 #define EBO_INCLUDED
 
 #include <glad/glad.h>
+#include <utils/assumptions.hpp>
 
 class EBO
 {

@@ -2,7 +2,7 @@ class Frame
 {
 public:    
     vec3 get_pos();    
-    quat get_rot()l;    
+    quat get_rot();    
     vec3 get_axis_x();    
     vec3 get_axis_y();    
     vec3 get_axis_z();    
@@ -14,6 +14,9 @@ public:   
     void move(vec3 dpos) { pos += dpos; invalidate_wolrd_matrices(); }    
     void set_rot(quat rot_) { rot = rot_; }    
     void rotate(quat rot_) { rot *= rot_; }    
+   
+   
+   
     mat4& get_world_matrix() 
     {        
         if (to_world == nullptr)            
@@ -26,7 +29,7 @@ public:   
         delete to_world;        
         to_world = nullptr;     
            
-        // rekurzivne pro kazdeho potiomka totez.        
+        // rekurzivne pro kazdeho potomka totez.        
         for (Frame* chuild : children)            
             child->invalidate_wolrd_matrices();    
     }    

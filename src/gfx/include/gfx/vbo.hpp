@@ -2,6 +2,7 @@
 #define VBO_INCLUDED
 
 #include <glad/glad.h>
+#include <utils/assumptions.hpp>
 
 class VBO
 {
