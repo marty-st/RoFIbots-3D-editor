@@ -94,10 +94,10 @@ void get_indices(unsigned int*& indices, unsigned int &size)
     size = sizeof(indices);
 }
 
-bool create_buffer(VAO &VAO, VBO &VBO, EBO &EBO)
+bool create_buffer(VAO &VAO, VBO &VBO, EBO &EBO) // UNUSED
 {
     VAO.LinkVBO(VBO);
-    VAO.Unbind(); // CUBE WOULD NOT SPAWN WITHOUT THIS WHYYY
+    VAO.Unbind();
     VBO.Unbind();
     EBO.Unbind();
     return true;
@@ -145,7 +145,7 @@ void gfx_draw(Shader &myShader, VAO &VAO, Camera camera)
 
     glm::mat4 projection;
     //projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
-    projection = glm::perspective(glm::radians(45.0f), 
+    projection = glm::perspective(glm::radians(camera.getFOV()), 
                                   camera.getWindowSize().x / camera.getWindowSize().y, 
                                   0.1f, 
                                   100.0f);

@@ -6,25 +6,29 @@
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>
+#include <vector>
 
 namespace studio {
 
-float vertices_cube[] =
+// OBJECT
+glm::vec3 obj_position = { 2.0f, -1.0f, 0.0f };
+// rotation ?
+std::vector<float> obj_vertices =
     {
         // positions
         //front
-        0.2f, 0.2f, 0.0f,   // top right
-        0.2f, -0.2f, 0.0f,   // bottom right
-        -0.2f, -0.2f, 0.0f,  // bottom left
-        -0.2f, 0.2f, 0.0f,  // top left
+        0.2f, 0.2f, 0.2f,   // top right
+        0.2f, -0.2f, 0.2f,   // bottom right
+        -0.2f, -0.2f, 0.2f,  // bottom left
+        -0.2f, 0.2f, 0.2f,  // top left
         //back
-        0.2f, 0.2f, -0.4f,   // top right
-        0.2f, -0.2f, -0.4f,  // bottom right
-        -0.2f, -0.2f, -0.4f,  // bottom left
-        -0.2f, 0.2f, -0.4f  // top left
+        0.2f, 0.2f, -0.2f,   // top right
+        0.2f, -0.2f, -0.2f,  // bottom right
+        -0.2f, -0.2f, -0.2f,  // bottom left
+        -0.2f, 0.2f, -0.2f  // top left
     };
 
-    unsigned int indices_cube[] =
+std::vector<unsigned int> obj_indices =
     {
        // front
        0, 1, 3, 1, 2, 3,
@@ -40,12 +44,19 @@ float vertices_cube[] =
        1, 2, 5, 2, 5, 6
     };
 
+// CAMERA
+glm::vec3 cam_position = { 0.0f, 0.0f, 3.0f };
+glm::vec3 cam_direction = { 0.0f, 1.0f, 0.0f }; // currently useless
+float FOV = 60.0f;
+// camera type < fps / orbit >
+
+
 Simulator::Simulator()
     : osi::Simulator()
-    , myVAO{VAO{}}
-    , myVBO{VBO{}}  // camera frame, object frame, camera, object
-    , myEBO{EBO{}}
+    // camera frame, object frame, camera, object
     , myShader{create_shader_program()}
+    , camera{cam_position, cam_direction, FOV}
+    , object{obj_position, obj_vertices, obj_indices}
 {
     // get_vertices(vertices, v_size); TO DO
     // get_indices(indices, i_size); TO DO
@@ -55,15 +66,15 @@ Simulator::Simulator()
     myVAO.Bind();
     myVBO.Bind();
     myEBO.Bind();
-    myVBO.SendData(vertices_cube, sizeof(vertices_cube));
-    myEBO.SendData(indices_cube, sizeof(indices_cube));
+    myVBO.SendData(object.getVertices());
+    myEBO.SendData(object.getIndices());
     myVAO.LinkVBO(myVBO);
     // Either unbind all three or none, otherwise no cube
     myVAO.Unbind();
     myVBO.Unbind();
     myEBO.Unbind();
 
-    camera.setWindowSize(window().size());    
+    camera.setWindowSize(window().size()); 
 }
 
 Simulator::~Simulator()

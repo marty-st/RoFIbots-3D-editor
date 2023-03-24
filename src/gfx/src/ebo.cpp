@@ -1,4 +1,5 @@
 #include <gfx/ebo.hpp>
+#include <vector>
 
 EBO::EBO()
 {
@@ -24,10 +25,8 @@ void EBO::Delete()
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void EBO::SendData(unsigned int* indices, unsigned int size)
+void EBO::SendData(std::vector<unsigned int> &indices)
 {
-    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ID);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, indices, GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices.front(), GL_STATIC_DRAW);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }

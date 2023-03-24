@@ -11,7 +11,7 @@ public:   
     mat4 get_to_matrix();    
     mat4 get_world_matrix();    
     void set_pos(vec3 pos_) { pos = pos_; }    
-    void move(vec3 dpos) { pos += dpos; invalidate_wolrd_matrices(); }    
+    void move(vec3 dpos) { pos += dpos; invalidate_world_matrices(); }    
     void set_rot(quat rot_) { rot = rot_; }    
     void rotate(quat rot_) { rot *= rot_; }    
    
@@ -30,7 +30,7 @@ public:   
         to_world = nullptr;     
            
         // rekurzivne pro kazdeho potomka totez.        
-        for (Frame* chuild : children)            
+        for (Frame* child : children)            
             child->invalidate_wolrd_matrices();    
     }    
     

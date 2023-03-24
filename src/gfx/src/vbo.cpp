@@ -1,4 +1,5 @@
 #include <gfx/vbo.hpp>
+#include <vector>
 
 VBO::VBO()
 {
@@ -24,10 +25,8 @@ void VBO::Delete()
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void VBO::SendData(float* vertices, unsigned int size)
+void VBO::SendData(std::vector<float> &vertices)
 {
-    //glBindBuffer(GL_ARRAY_BUFFER, ID);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-    glBufferData(GL_ARRAY_BUFFER, size, vertices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), &vertices.front(), GL_STATIC_DRAW);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }

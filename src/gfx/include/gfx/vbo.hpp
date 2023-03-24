@@ -3,6 +3,7 @@
 
 #include <glad/glad.h>
 #include <utils/assumptions.hpp>
+#include <vector>
 
 class VBO
 {
@@ -13,7 +14,7 @@ public:
     void Bind();
     void Unbind();
     void Delete();
-    void SendData(float* vertices, unsigned int size);
+    void SendData(std::vector<float> &vertices);
 };
 
 

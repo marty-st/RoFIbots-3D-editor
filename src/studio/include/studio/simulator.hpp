@@ -13,6 +13,7 @@
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
 #include <gfx/camera.hpp>
+#include <gfx/object.hpp>
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>
@@ -35,6 +36,7 @@ struct Simulator : public osi::Simulator
     EBO myEBO;
 
     Camera camera;
+    Object object;
     Shader myShader;
 };
 

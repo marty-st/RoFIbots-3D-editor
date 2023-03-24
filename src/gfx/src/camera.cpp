@@ -1,5 +1,8 @@
 #include <gfx/camera.hpp>
 
+Camera::Camera(glm::vec3 pos, glm::vec3 direction, float fov) : 
+posVec{pos}, frontVec{direction}, FOV{fov} {}
+
 void Camera::forward()
 {
     posVec += step * frontVec;
@@ -24,6 +27,9 @@ void Camera::down()
 {
     posVec -= step * upVec;
 }
+
+float Camera::getFOV() { return FOV; }
+void Camera::setFOV(float fov) { FOV = fov <= 120? fov : 120; }
 
 float Camera::getPitch() { return pitch; }
 float Camera::getYaw() { return yaw; }

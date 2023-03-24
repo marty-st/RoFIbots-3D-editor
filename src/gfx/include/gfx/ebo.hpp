@@ -3,6 +3,7 @@
 
 #include <glad/glad.h>
 #include <utils/assumptions.hpp>
+#include <vector>
 
 class EBO
 {
@@ -13,7 +14,7 @@ public:
     void Bind();
     void Unbind();
     void Delete();
-    void SendData(unsigned int* indices, unsigned int size);
+    void SendData(std::vector<unsigned int> &indices); //TO DO: remove size
 };
 
 

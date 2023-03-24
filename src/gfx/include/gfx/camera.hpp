@@ -12,6 +12,8 @@ class Camera
     glm::vec3 frontVec = glm::vec3(0.0f, 0.0f, -1.0f);
     glm::vec3 upVec = glm::vec3(0.0f, 1.0f, 0.0f);
 
+    float FOV = 45.0f;
+
     float speed = 2.5f;
     float step = 0;
 
@@ -24,12 +26,17 @@ class Camera
     glm::u32vec2 window_size = glm::u32vec2{0, 0};
 
     public:
+    Camera(glm::vec3 pos, glm::vec3 direction, float fov);
+
     void forward();
     void backward();
     void left();
     void right();
     void up();
     void down();
+
+    float getFOV();
+    void setFOV(float fov);
 
     float getPitch();
     float getYaw();

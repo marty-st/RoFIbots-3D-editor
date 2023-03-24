@@ -20,6 +20,9 @@ add_library(${THIS_TARGET_NAME}
     ./include/gfx/camera.hpp
     ./src/camera.cpp
 
+    ./include/gfx/object.hpp
+    ./src/object.cpp
+
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp
     )
