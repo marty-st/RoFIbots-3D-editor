@@ -15,10 +15,6 @@ class Object
     std::vector<float> vertices;
     std::vector<unsigned int> indices;
 
-    // VAO VAO;
-    // VBO VBO;
-    // EBO EBO;
-
 public:
     Object(glm::vec3 position, std::vector<float> &_vertices, std::vector<unsigned int> &_indices);
 

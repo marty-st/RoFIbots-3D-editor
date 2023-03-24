@@ -11,8 +11,8 @@
 namespace studio {
 
 // OBJECT
-glm::vec3 obj_position = { 2.0f, -1.0f, 0.0f };
-// rotation ?
+glm::vec3 obj_position = { 1.0f, -1.0f, 0.0f };
+// rotation ? TO DO
 std::vector<float> obj_vertices =
     {
         // positions
@@ -58,9 +58,6 @@ Simulator::Simulator()
     , camera{cam_position, cam_direction, FOV}
     , object{obj_position, obj_vertices, obj_indices}
 {
-    // get_vertices(vertices, v_size); TO DO
-    // get_indices(indices, i_size); TO DO
-
     // TO DO: Following paragraph has to happen elsewhere
     // eg. create_buffer(myVAO, myVBO, myEBO); //bool
     myVAO.Bind();
@@ -106,7 +103,7 @@ void Simulator::present()
         camera.setWindowSize(window().size());
     }
     
-    gfx_draw(myShader, myVAO, camera);
+    gfx_draw(myShader, myVAO, camera, object);
 }
 
 void Simulator::process_input()
