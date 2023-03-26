@@ -36,7 +36,7 @@ struct Simulator : public osi::Simulator
     EBO myEBO;
 
     Camera camera;
-    Object object;
+    Object object; // TO DO: vector of objects
     Shader myShader;
 };
 

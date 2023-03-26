@@ -58,19 +58,6 @@ Simulator::Simulator()
     , camera{cam_position, cam_direction, FOV}
     , object{obj_position, obj_vertices, obj_indices}
 {
-    // TO DO: Following paragraph has to happen elsewhere
-    // eg. create_buffer(myVAO, myVBO, myEBO); //bool
-    myVAO.Bind();
-    myVBO.Bind();
-    myEBO.Bind();
-    myVBO.SendData(object.getVertices());
-    myEBO.SendData(object.getIndices());
-    myVAO.LinkVBO(myVBO);
-    // Either unbind all three or none, otherwise no cube
-    myVAO.Unbind();
-    myVBO.Unbind();
-    myEBO.Unbind();
-
     camera.setWindowSize(window().size()); 
 }
 
@@ -85,6 +72,7 @@ Simulator::~Simulator()
 void Simulator::update()
 {
     // Update the state (i.e., transform objects, create/destroy objects, ... )
+    
     process_input();
     process_mouse(); 
 }
@@ -103,7 +91,7 @@ void Simulator::present()
         camera.setWindowSize(window().size());
     }
     
-    gfx_draw(myShader, myVAO, camera, object);
+    gfx_draw(myShader, camera, object);
 }
 
 void Simulator::process_input()
@@ -111,7 +99,7 @@ void Simulator::process_input()
     if (!window().has_keyboard_focus())
         return;
 
-    camera.setSpeed(timer().dt());
+    camera.setStep(timer().dt());
 
     // Issues not occuring anymore
     if (keyboard().down().contains("W"))

@@ -52,8 +52,8 @@ class Camera
 
     void turn(float xoffset, float yoffset);
 
-    void setSpeed(float dt);
-    void setSpeedMultiplier(float multiplier);
+    void setStep(float dt);
+    void setSpeed(float multiplier);
 
     glm::vec2 getSens();
     void setSens(float x_size, float y_size);

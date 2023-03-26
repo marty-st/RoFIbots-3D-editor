@@ -11,6 +11,7 @@
 #include <gfx/render.hpp> // Order important for compile
 #include <gfx/shader.hpp>
 #include <iostream>
+#include <vector>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -25,15 +26,6 @@ Shader create_shader_program()
     return myShader;
 }
 
-bool create_buffer(VAO &VAO, VBO &VBO, EBO &EBO) // UNUSED
-{
-    VAO.LinkVBO(VBO);
-    VAO.Unbind();
-    VBO.Unbind();
-    EBO.Unbind();
-    return true;
-}
-
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
     int modelLoc = glGetUniformLocation(myShader.getID(), "model");
@@ -46,7 +38,7 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 }
 
-void gfx_draw(Shader &myShader, VAO &VAO, Camera camera, Object object)
+void gfx_draw(Shader &myShader, Camera camera, Object object)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -90,7 +82,7 @@ void gfx_draw(Shader &myShader, VAO &VAO, Camera camera, Object object)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR); // !!!!!!!!!!!!!!!!!!!!!!!
 
-    VAO.Bind();
+    object.getVAO().Bind();
     //glDrawArrays(GL_TRIANGLES, 0, 3);
     glDrawElements(GL_TRIANGLES, 
                    static_cast<GLsizei>(object.getIndices().size()), 

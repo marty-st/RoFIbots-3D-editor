@@ -9,9 +9,9 @@
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>
+#include <vector>
 
 Shader create_shader_program();
-bool create_buffer(VAO &VAO, VBO &VBO, EBO &EBO);
-void gfx_draw(Shader &myShader, VAO &VAO, Camera camera, Object object);
+void gfx_draw(Shader &myShader, Camera camera, Object object);
 
 #endif

@@ -15,6 +15,12 @@ class Object
     std::vector<float> vertices;
     std::vector<unsigned int> indices;
 
+    VAO _VAO;
+    VBO _VBO;
+    EBO _EBO;
+
+    bool buffer_object();
+
 public:
     Object(glm::vec3 position, std::vector<float> &_vertices, std::vector<unsigned int> &_indices);
 
@@ -26,6 +32,8 @@ public:
 
     std::vector<unsigned int>& getIndices();
     void setIndices(std::vector<unsigned int> &indices);
+
+    VAO& getVAO();
 };
 
 #endif

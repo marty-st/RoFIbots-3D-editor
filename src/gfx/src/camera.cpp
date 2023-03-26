@@ -29,7 +29,7 @@ void Camera::down()
 }
 
 float Camera::getFOV() { return FOV; }
-void Camera::setFOV(float fov) { FOV = fov <= 120? fov : 120; }
+void Camera::setFOV(float fov) { FOV = fov <= 120 ? fov : 120; }
 
 float Camera::getPitch() { return pitch; }
 float Camera::getYaw() { return yaw; }
@@ -72,11 +72,11 @@ void Camera::turn(float xoffset, float yoffset)
     setFrontVec();
 }
 
-void Camera::setSpeed(float dt)
+void Camera::setStep(float dt)
 {
     step = speed * dt;
 }
-void Camera::setSpeedMultiplier(float multiplier)
+void Camera::setSpeed(float multiplier)
 {
     speed = multiplier;
 }
