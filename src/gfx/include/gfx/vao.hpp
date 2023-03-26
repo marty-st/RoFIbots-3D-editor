@@ -11,6 +11,7 @@ class VAO
 
 public:
     VAO();
+    ~VAO();
     void Bind();
     void Unbind();
     void Delete();

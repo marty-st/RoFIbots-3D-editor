@@ -1,4 +1,5 @@
 #include <gfx/shader.hpp>
+#include <utils/assumptions.hpp>
 
 #include <glad/glad.h>
 #include <string>
@@ -8,8 +9,11 @@
 
 
 //constructor
-Shader::Shader(std::filesystem::path vertexPath, std::filesystem::path fragmentPath)
+Shader::Shader(std::filesystem::path const& vertexPath, std::filesystem::path const& fragmentPath)
 {
+    ASSUMPTION(std::filesystem::is_regular_file(vertexPath));
+    ASSUMPTION(std::filesystem::is_regular_file(fragmentPath));
+
     // 1. retrieve the vertex/fragment source code from filePath
     std::string vertexCode;
     std::string fragmentCode;
@@ -46,75 +50,107 @@ Shader::Shader(std::filesystem::path vertexPath, std::filesystem::path fragmentP
 
     // vertex Shader
     vertex = glCreateShader(GL_VERTEX_SHADER);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+    ASSUMPTION(vertex != 0);
     glShaderSource(vertex, 1, &vShaderCode, NULL);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glCompileShader(vertex);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     // print compile errors if any
     checkCompileErrors(vertex, "VERTEX");
 
     // fragment Shader
     fragment = glCreateShader(GL_FRAGMENT_SHADER);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+    ASSUMPTION(fragment != 0);
     glShaderSource(fragment, 1, &fShaderCode, NULL);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glCompileShader(fragment);     
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     checkCompileErrors(fragment, "FRAGMENT");
 
     // shader Program
     ID = glCreateProgram();
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+    ASSUMPTION(ID != 0);
     glAttachShader(ID, vertex);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glAttachShader(ID, fragment);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glBindFragDataLocation(ID, 3, "FragColor"); // NOT NECESSARY ?
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glLinkProgram(ID);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     // print linking errors if any
-    checkCompileErrors(ID, "SHADER PROGRAM");
+    checkCompileErrors(ID, "PROGRAM");
 
     // delete shaders; they’re linked into our program and no longer necessary
     glDeleteShader(vertex);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glDeleteShader(fragment);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
 void Shader::use()
 {
+    ASSUMPTION(ID != 0);
     glUseProgram(ID);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
 void Shader::setBool(const std::string &name, bool value) const
 {
+    ASSUMPTION(ID != 0);
     glUniform1i(glGetUniformLocation(ID, name.c_str()), (int)value);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 void Shader::setInt(const std::string &name, int value) const
 {
+    ASSUMPTION(ID != 0);
     glUniform1i(glGetUniformLocation(ID, name.c_str()), value);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 void Shader::setFloat(const std::string &name, float value) const
 {
+    ASSUMPTION(ID != 0);
     glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
 Shader::~Shader()
 {
-    glDeleteProgram(ID);
+    if (ID != 0)
+    {
+        glDeleteProgram(ID);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
+    }
 }
 
 // utility function for checking shader compilation/linking errors.
 // ------------------------------------------------------------------------
-void Shader::checkCompileErrors(unsigned int shader, std::string type)
+void Shader::checkCompileErrors(unsigned int shader, std::string const& type)
 {
     int success;
     char infoLog[1024];
     if (type != "PROGRAM")
     {
         glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
         if (!success)
         {
             glGetShaderInfoLog(shader, 1024, NULL, infoLog);
+            ASSUMPTION(glGetError() == GL_NO_ERROR);
             std::cout << "ERROR::SHADER_COMPILATION_ERROR of type: " << type << "\n" << infoLog << "\n -- --------------------------------------------------- -- " << std::endl;
         }
     }
     else
     {
         glGetProgramiv(shader, GL_LINK_STATUS, &success);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
         if (!success)
         {
             glGetProgramInfoLog(shader, 1024, NULL, infoLog);
+            ASSUMPTION(glGetError() == GL_NO_ERROR);
             std::cout << "ERROR::PROGRAM_LINKING_ERROR of type: " << type << "\n" << infoLog << "\n -- --------------------------------------------------- -- " << std::endl;
         }
     }

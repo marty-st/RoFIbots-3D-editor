@@ -16,24 +16,17 @@
 //#include <SDL2/sdl.h>
 #include <SDL2/SDL.h>
 
-Shader create_shader_program()
-{
-    Shader myShader("./data/shaders/basicshader.vert",
-                    "./data/shaders/basicshader.frag");
-    return myShader;
-}
-
-void get_vertices(float*& vertices, unsigned int &size)
+void get_vertices(float const*& vertices, unsigned int &size)
 {
     // TRIANGLE
-    float traingle[] = {
+    static const float traingle[] = {
         -0.5f, -0.5f, 0.0f, // left
          0.5f, -0.5f, 0.0f, // right
          0.0f,  0.5f, 0.0f  // top
     };
 
     // RECTANGLE
-    float rectangle[] = {
+    static const float rectangle[] = {
     0.5f, 0.5f, 0.0f, // top right
     0.5f, -0.5f, 0.0f, // bottom right
     -0.5f, -0.5f, 0.0f, // bottom left
@@ -42,7 +35,7 @@ void get_vertices(float*& vertices, unsigned int &size)
     
 
     // CUBE
-    float cube[] =
+    static const float cube[] =
     {
         // positions      // texture coords
 
@@ -62,14 +55,14 @@ void get_vertices(float*& vertices, unsigned int &size)
     size = sizeof(vertices);
 }
 
-void get_indices(unsigned int*& indices, unsigned int &size)
+void get_indices(unsigned int const*& indices, unsigned int &size)
 {
-    unsigned int triangle[] = { // note that we start from 0!
+    static const unsigned int triangle[] = { // note that we start from 0!
     0, 1, 3, // first triangle
     1, 2, 3 // second triangle
     };
 
-    unsigned int cube[] =
+    static const unsigned int cube[] =
     {
        // front
        0, 1, 3,
@@ -94,31 +87,29 @@ void get_indices(unsigned int*& indices, unsigned int &size)
     size = sizeof(indices);
 }
 
-bool create_buffer(VAO &VAO, VBO &VBO, EBO &EBO) // UNUSED
-{
-    VAO.LinkVBO(VBO);
-    VAO.Unbind();
-    VBO.Unbind();
-    EBO.Unbind();
-    return true;
-}
-
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
     int modelLoc = glGetUniformLocation(myShader.getID(), "model");
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     int viewLoc = glGetUniformLocation(myShader.getID(), "view");
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     int projectionLoc = glGetUniformLocation(myShader.getID(), "projection");
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
 void gfx_draw(Shader &myShader, VAO &VAO, Camera camera)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     myShader.use();
 

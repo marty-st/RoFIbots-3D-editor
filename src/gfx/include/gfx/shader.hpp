@@ -12,11 +12,11 @@ class Shader
     unsigned int ID;
     // utility function for checking shader compilation/linking errors.
     // ------------------------------------------------------------------------
-    void checkCompileErrors(unsigned int shader, std::string type);
+    void checkCompileErrors(unsigned int shader, std::string const& type);
 
 public:
     //constructor
-    Shader(std::filesystem::path vertexPath, std::filesystem::path fragmentPath);
+    Shader(std::filesystem::path const& vertexPath, std::filesystem::path const& fragmentPath);
 
     //shader activation
     void use();
@@ -26,7 +26,7 @@ public:
     void setInt(const std::string &name, int value) const;
     void setFloat(const std::string &name, float value) const;
 
-    unsigned int getID() {return ID;}
+    unsigned int getID() {return ID;} // Why do we need to expose ID???
 
     ~Shader();
 };

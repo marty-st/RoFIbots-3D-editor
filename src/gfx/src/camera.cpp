@@ -1,6 +1,6 @@
 #include <gfx/camera.hpp>
 
-Camera::Camera(glm::vec3 pos, glm::vec3 direction, float fov) : 
+Camera::Camera(glm::vec3 const& pos, glm::vec3 const& direction, float fov) : 
 posVec{pos}, frontVec{direction}, FOV{fov} {}
 
 void Camera::forward()
