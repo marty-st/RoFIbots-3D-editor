@@ -13,7 +13,7 @@
             explicit assumption_failure(std::string const& msg) : std::logic_error(msg) {}
         };
 #       define ASSUMPTION(C) do { if (!(C)) { LOG(LSL_ERROR,"Assumption failure.");\
-                                              [](){ throw assumption_failure(FAIL_MSG("Assumption failure.")); }; }\
+                                              [](){ throw assumption_failure(FAIL_MSG("Assumption failure.")); }(); }\
                                 } while (false)
 #   else
 #       define ASSUMPTION(C)
