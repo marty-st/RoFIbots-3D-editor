@@ -11,11 +11,12 @@ class VAO
 
 public:
     VAO();
+    ~VAO();
     void Bind();
     void Unbind();
     void Delete();
 
-    void LinkVBO(VBO &vbo); // , unsigned int layout
+    void LinkVBO(); // , unsigned int layout
 };
 
 #endif

@@ -11,7 +11,7 @@
 #include <iostream>
 #include <vector>
 
-Shader create_shader_program();
-void gfx_draw(Shader &myShader, Camera camera, Object object);
+void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection);
+void gfx_draw(Shader &myShader, Camera &camera, Object &object);
 
 #endif

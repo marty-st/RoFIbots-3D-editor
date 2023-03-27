@@ -1,6 +1,7 @@
 #include <studio/simulator.hpp>
 #include <osi/opengl.hpp>
 #include <osi/gui.hpp>
+#include <utils/assumptions.hpp>
 
 #include <glad/glad.h>
 #include <gfx/shader.hpp>
@@ -54,20 +55,54 @@ float FOV = 60.0f;
 Simulator::Simulator()
     : osi::Simulator()
     // camera frame, object frame, camera, object
-    , myShader{create_shader_program()}
-    , camera{cam_position, cam_direction, FOV}
-    , object{obj_position, obj_vertices, obj_indices}
+    , myShader{"./data/shaders/basicshader.vert",
+               "./data/shaders/basicshader.frag"}
+    , camera{{0.0f, 0.0f, 3.0f}, {0.0f, 1.0f, 0.0f}, 60.0f}
+    , object{{ 0.0f, 0.0f, 0.0f }, 
+             {
+              0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
+              0, 0, 0,   -0.2f,     2, 0,    0.2f,    2, 0,
+              0, 0, 0,   -0.2f,     0, 3,    0.2f,    0, 3,
+             },
+             {
+              0, 1, 2,
+              3, 4, 5,
+              6, 7, 8
+             }
+    // , object{{ 1.0f, -1.0f, 0.0f }, 
+    //          {
+    //             // positions
+    //             //front
+    //             0.2f, 0.2f, 0.2f,   // top right
+    //             0.2f, -0.2f, 0.2f,   // bottom right
+    //             -0.2f, -0.2f, 0.2f,  // bottom left
+    //             -0.2f, 0.2f, 0.2f,  // top left
+    //             //back
+    //             0.2f, 0.2f, -0.2f,   // top right
+    //             0.2f, -0.2f, -0.2f,  // bottom right
+    //             -0.2f, -0.2f, -0.2f,  // bottom left
+    //             -0.2f, 0.2f, -0.2f  // top left
+    //         }, 
+    //         {
+    //             // front
+    //             0, 1, 3, 1, 2, 3,
+    //             // back
+    //             4, 5, 7, 5, 6, 7,
+    //             // right
+    //             0, 1, 4, 1, 4, 5,
+    //             // left
+    //             2, 3, 7, 2, 6, 7,
+    //             // top
+    //             0, 3, 4, 3, 4, 7,
+    //             // bottom
+    //             1, 2, 5, 2, 5, 6
+    //         }
+            }
 {
     camera.setWindowSize(window().size()); 
 }
 
-Simulator::~Simulator()
-{
-    // TO DO: in one function
-    myVAO.Delete();
-    myVBO.Delete();
-    myEBO.Delete();
-}
+Simulator::~Simulator() {}
   
 void Simulator::update()
 {
@@ -117,6 +152,7 @@ void Simulator::process_input()
 
     int fill_mode = keyboard().down().contains("X") ? GL_FILL : GL_LINE; // TO DO: change
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
 void Simulator::process_mouse()

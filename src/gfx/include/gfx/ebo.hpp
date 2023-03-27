@@ -11,10 +11,11 @@ class EBO
 
 public:
     EBO();
+    ~EBO();
     void Bind();
     void Unbind();
     void Delete();
-    void SendData(std::vector<unsigned int> &indices); //TO DO: remove size
+    void SendData(std::vector<unsigned int> const &indices);
 };
 
 

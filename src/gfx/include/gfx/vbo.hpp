@@ -11,10 +11,11 @@ class VBO
 
 public:
     VBO();
+    ~VBO();
     void Bind();
     void Unbind();
     void Delete();
-    void SendData(std::vector<float> &vertices);
+    void SendData(std::vector<float> const &vertices);
 };
 
 

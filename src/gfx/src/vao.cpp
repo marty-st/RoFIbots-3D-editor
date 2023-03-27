@@ -4,10 +4,17 @@ VAO::VAO()
 {
     glGenVertexArrays(1, &ID);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
+    ASSUMPTION(ID != 0);
 }
 
-void VAO::LinkVBO(VBO &vbo) // , unsigned int layout
+VAO::~VAO()
 {
+    Delete();
+}
+
+void VAO::LinkVBO() // , unsigned int layout
+{
+    ASSUMPTION(ID != 0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     glEnableVertexAttribArray(0); // layout instead of 0s at the start
@@ -16,6 +23,7 @@ void VAO::LinkVBO(VBO &vbo) // , unsigned int layout
 
 void VAO::Bind()
 {
+    ASSUMPTION(ID != 0);
     glBindVertexArray(ID);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
@@ -28,6 +36,10 @@ void VAO::Unbind()
 
 void VAO::Delete()
 {
-    glDeleteVertexArrays(1, &ID);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
+    if (ID != 0)
+    {
+        glDeleteVertexArrays(1, &ID);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
+        ID = 0;
+    }
 }

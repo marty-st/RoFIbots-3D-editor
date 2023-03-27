@@ -26,7 +26,7 @@ class Camera
     glm::u32vec2 window_size = glm::u32vec2{0, 0};
 
     public:
-    Camera(glm::vec3 pos, glm::vec3 direction, float fov);
+    Camera(glm::vec3 const &pos, glm::vec3 const &direction, float fov);
 
     void forward();
     void backward();

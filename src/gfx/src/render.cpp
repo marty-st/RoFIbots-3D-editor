@@ -19,29 +19,29 @@
 //#include <SDL2/sdl.h>
 #include <SDL2/SDL.h>
 
-Shader create_shader_program()
-{
-    Shader myShader("./data/shaders/basicshader.vert",
-                    "./data/shaders/basicshader.frag");
-    return myShader;
-}
-
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
     int modelLoc = glGetUniformLocation(myShader.getID(), "model");
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     int viewLoc = glGetUniformLocation(myShader.getID(), "view");
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     int projectionLoc = glGetUniformLocation(myShader.getID(), "projection");
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void gfx_draw(Shader &myShader, Camera camera, Object object)
+void gfx_draw(Shader &myShader, Camera &camera, Object &object)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     myShader.use();
 
@@ -52,7 +52,7 @@ void gfx_draw(Shader &myShader, Camera camera, Object object)
     // glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(transform));
 
     glm::mat4 model = glm::mat4(1.0f);
-    model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+    //model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
     model = glm::translate(model, object.getPosition());
     //model = glm::rotate(model, ((float)SDL_GetTicks() / 1000) * glm::radians(50.0f), glm::vec3(0.5f, 1.0f, 0.0f));
 
