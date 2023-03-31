@@ -14,6 +14,9 @@
 #include <gfx/ebo.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/object.hpp>
+#include <gfx/frame.hpp>
+#include <gfx/cam_control.hpp>
+#include <gfx/obj_control.hpp>
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>
@@ -31,12 +34,15 @@ struct Simulator : public osi::Simulator
     void process_mouse();
 
     private:    
-    VAO myVAO;
-    VBO myVBO;
-    EBO myEBO;
-
     Camera camera;
     Object object; // TO DO: vector of objects
+
+    Frame cam_frame;
+    Frame obj_frame;
+
+    CameraController cam_control;
+    ObjectController obj_control;
+
     Shader myShader;
 };
 

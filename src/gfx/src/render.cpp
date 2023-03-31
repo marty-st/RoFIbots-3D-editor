@@ -8,6 +8,7 @@
 #include <gfx/ebo.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/object.hpp>
+#include <gfx/frame.hpp>
 #include <gfx/render.hpp> // Order important for compile
 #include <gfx/shader.hpp>
 #include <iostream>
@@ -37,7 +38,10 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void gfx_draw(Shader &myShader, Camera &camera, Object &object)
+void gfx_draw(Shader &myShader, 
+              Camera &camera, Object &object, 
+              Frame &cam_frame, Frame &obj_frame, 
+              CameraController &cam_control, ObjectController &obj_control)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -53,7 +57,8 @@ void gfx_draw(Shader &myShader, Camera &camera, Object &object)
 
     glm::mat4 model = glm::mat4(1.0f);
     //model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-    model = glm::translate(model, object.getPosition());
+    model *= obj_frame.getRotationMat();
+    model = glm::translate(model, obj_frame.getPosition());
     //model = glm::rotate(model, ((float)SDL_GetTicks() / 1000) * glm::radians(50.0f), glm::vec3(0.5f, 1.0f, 0.0f));
 
     // //     glm::mat4 view = glm::mat4(1.0f);
@@ -65,7 +70,7 @@ void gfx_draw(Shader &myShader, Camera &camera, Object &object)
     //                    glm::vec3(0.0f, 0.0f, 0.0f),
     //                    glm::vec3(0.0f, 1.0f, 0.0f));
 
-    view = glm::lookAt(camera.getPosVec(), camera.getPosVec() + camera.getFrontVec(), camera.getUpVec());
+    view = glm::lookAt(cam_frame.getPosition(), cam_frame.getPosition() + cam_control.getFrontVec(), cam_control.getUpVec());
 
     glm::mat4 projection;
     //projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
@@ -89,5 +94,5 @@ void gfx_draw(Shader &myShader, Camera &camera, Object &object)
                    GL_UNSIGNED_INT, 
                    0);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
-    //glBindVertexArray(0);
+    //object.getVAO().Unbind();
 }

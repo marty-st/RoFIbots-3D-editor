@@ -12,8 +12,8 @@
 namespace studio {
 
 // OBJECT
-glm::vec3 obj_position = { 1.0f, -1.0f, 0.0f };
-// rotation ? TO DO
+glm::vec3 obj_position = { 1.0f, -1.0f, 0.0f }; // frame
+// rotation ? TO DO // frame
 std::vector<float> obj_vertices =
     {
         // positions
@@ -57,9 +57,8 @@ Simulator::Simulator()
     // camera frame, object frame, camera, object
     , myShader{"./data/shaders/basicshader.vert",
                "./data/shaders/basicshader.frag"}
-    , camera{{0.0f, 0.0f, 3.0f}, {0.0f, 1.0f, 0.0f}, 60.0f}
-    , object{{ 0.0f, 0.0f, 0.0f }, 
-             {
+    , camera{60.0f}
+    , object{{
               0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
               0, 0, 0,   -0.2f,     2, 0,    0.2f,    2, 0,
               0, 0, 0,   -0.2f,     0, 3,    0.2f,    0, 3,
@@ -69,6 +68,12 @@ Simulator::Simulator()
               3, 4, 5,
               6, 7, 8
              }
+            }
+    , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, 90.0f, 0.0f}}
+    , obj_frame{{ 0.0f, 0.0f, 0.0f }, { -50.0f, 0.0f, 0.0f }}
+    //, cam_control{cam_frame}
+    , obj_control{obj_frame}
+    , cam_control{cam_frame}
     // , object{{ 1.0f, -1.0f, 0.0f }, 
     //          {
     //             // positions
@@ -96,8 +101,7 @@ Simulator::Simulator()
     //             0, 3, 4, 3, 4, 7,
     //             // bottom
     //             1, 2, 5, 2, 5, 6
-    //         }
-            }
+    //         }}
 {
     camera.setWindowSize(window().size()); 
 }
@@ -126,7 +130,7 @@ void Simulator::present()
         camera.setWindowSize(window().size());
     }
     
-    gfx_draw(myShader, camera, object);
+    gfx_draw(myShader, camera, object, cam_frame, obj_frame, cam_control, obj_control);
 }
 
 void Simulator::process_input()
@@ -134,21 +138,16 @@ void Simulator::process_input()
     if (!window().has_keyboard_focus())
         return;
 
-    camera.setStep(timer().dt());
-
-    // Issues not occuring anymore
-    if (keyboard().down().contains("W"))
-        camera.forward();
-    if (keyboard().down().contains("S"))
-        camera.backward();
-    if (keyboard().down().contains("A"))
-        camera.left();
-    if (keyboard().down().contains("D"))
-        camera.right();
-    if (keyboard().down().contains("R"))
-        camera.up();
-    if (keyboard().down().contains("F"))
-        camera.down();
+    if (keyboard().down().contains("O"))
+    {
+        obj_control.setStep(timer().dt());
+        obj_control.move(keyboard().down());
+    }
+    else
+    {
+        cam_control.setStep(timer().dt());
+        cam_control.move(keyboard().down());
+    }
 
     int fill_mode = keyboard().down().contains("X") ? GL_FILL : GL_LINE; // TO DO: change
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
@@ -170,13 +169,13 @@ void Simulator::process_mouse()
         xoffset = static_cast<float>(offset.x);
         yoffset = static_cast<float>(-offset.y);
 
-        camera.setSens(window().pixel_size_in_meters().x,  // TO DO: if window.is_resized()?
+        cam_control.setSens(window().pixel_size_in_meters().x,  // TO DO: if window.is_resized()?
                        window().pixel_size_in_meters().y);
-        xoffset *= camera.getSens().x;
-        yoffset *= camera.getSens().y;
+        xoffset *= cam_control.getSens().x;
+        yoffset *= cam_control.getSens().y;
     }
 
-    camera.turn(xoffset, yoffset);
+    cam_control.turn(xoffset, yoffset);
 }
 
 }
