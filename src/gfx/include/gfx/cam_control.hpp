@@ -10,8 +10,9 @@
 
 class CameraController : public Controller
 {
+    // TO DO: change to use quaternion
     float pitch = 0.0f;
-    float yaw = -90.0f;
+    float yaw = -90.0f; 
 
     glm::vec2 sens;
     float sens_multiplier = 400.0f;

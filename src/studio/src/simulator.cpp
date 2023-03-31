@@ -10,10 +10,6 @@
 #include <vector>
 
 namespace studio {
-
-// OBJECT
-glm::vec3 obj_position = { 1.0f, -1.0f, 0.0f }; // frame
-// rotation ? TO DO // frame
 std::vector<float> obj_vertices =
     {
         // positions
@@ -45,13 +41,6 @@ std::vector<unsigned int> obj_indices =
        1, 2, 5, 2, 5, 6
     };
 
-// CAMERA
-glm::vec3 cam_position = { 0.0f, 0.0f, 3.0f };
-glm::vec3 cam_direction = { 0.0f, 1.0f, 0.0f }; // currently useless
-float FOV = 60.0f;
-// camera type < fps / orbit >
-
-
 Simulator::Simulator()
     : osi::Simulator()
     // camera frame, object frame, camera, object
@@ -69,11 +58,10 @@ Simulator::Simulator()
               6, 7, 8
              }
             }
-    , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, 90.0f, 0.0f}}
+    , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, -90.0f, 0.0f}} // Setting rotation currently does nothing
     , obj_frame{{ 0.0f, 0.0f, 0.0f }, { -50.0f, 0.0f, 0.0f }}
-    //, cam_control{cam_frame}
-    , obj_control{obj_frame}
     , cam_control{cam_frame}
+    , obj_control{obj_frame}
     // , object{{ 1.0f, -1.0f, 0.0f }, 
     //          {
     //             // positions
@@ -177,5 +165,4 @@ void Simulator::process_mouse()
 
     cam_control.turn(xoffset, yoffset);
 }
-
 }

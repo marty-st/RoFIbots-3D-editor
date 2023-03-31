@@ -17,7 +17,6 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-//#include <SDL2/sdl.h>
 #include <SDL2/SDL.h>
 
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
@@ -49,31 +48,30 @@ void gfx_draw(Shader &myShader,
 
     myShader.use();
 
+    /* -------------------- Transformation examples --------------------*/
     // glm::mat4 transform = glm::mat4(1.0f);
     // transform = glm::rotate(transform, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
     // transform = glm::scale(transform, glm::vec3(0.5, 0.5, 0.5));
-    // unsigned int transformLoc = glGetUniformLocation(myShader.ID, "transform");
-    // glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(transform));
-
-    glm::mat4 model = glm::mat4(1.0f);
-    //model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-    model *= obj_frame.getRotationMat();
-    model = glm::translate(model, obj_frame.getPosition());
-    //model = glm::rotate(model, ((float)SDL_GetTicks() / 1000) * glm::radians(50.0f), glm::vec3(0.5f, 1.0f, 0.0f));
-
-    // //     glm::mat4 view = glm::mat4(1.0f);
-    // // note that we’re translating the scene in the reverse direction
-    // //     view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
-
-    glm::mat4 view;
+    // model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+    //
+    // glm::mat4 view = glm::mat4(1.0f);
+    // note that we’re translating the scene in the reverse direction
+    // view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+    //
     // view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f),
     //                    glm::vec3(0.0f, 0.0f, 0.0f),
     //                    glm::vec3(0.0f, 1.0f, 0.0f));
+    /* ---------------------------------------------------------------- */
 
+    glm::mat4 model = glm::mat4(1.0f);
+    model *= obj_frame.getRotationMat(); // QUESTION: Is this correct?
+    model = glm::translate(model, obj_frame.getPosition());
+
+    
+    glm::mat4 view;
     view = glm::lookAt(cam_frame.getPosition(), cam_frame.getPosition() + cam_control.getFrontVec(), cam_control.getUpVec());
 
     glm::mat4 projection;
-    //projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
     projection = glm::perspective(glm::radians(camera.getFOV()), 
                                   camera.getWindowSize().x / camera.getWindowSize().y, 
                                   0.1f, 
@@ -85,7 +83,7 @@ void gfx_draw(Shader &myShader,
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    ASSUMPTION(glGetError() == GL_NO_ERROR); // !!!!!!!!!!!!!!!!!!!!!!!
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     object.getVAO().Bind();
     //glDrawArrays(GL_TRIANGLES, 0, 3);

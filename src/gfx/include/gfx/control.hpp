@@ -22,7 +22,11 @@ protected:
     Frame &bound_frame;
 
 public:
-    Controller(Frame &frame) : bound_frame{frame} {}
+    Controller(Frame &frame) 
+    : bound_frame{frame} {}
+    //   frontVec{glm::normalize(glm::vec3(frame.getRotation().x, 
+    //                                     frame.getRotation().y, 
+    //                                     frame.getRotation().z))} {}
 
     glm::vec3 getFrontVec() { return frontVec; }
     glm::vec3 getUpVec() { return upVec; }
