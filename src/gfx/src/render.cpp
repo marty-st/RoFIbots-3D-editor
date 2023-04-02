@@ -64,7 +64,7 @@ void gfx_draw(Shader &myShader,
     /* ---------------------------------------------------------------- */
 
     glm::mat4 model = glm::mat4(1.0f);
-    model *= obj_frame.getRotationMat(); // QUESTION: Is this correct?
+    model = obj_frame.getRotationMat() * model;
     model = glm::translate(model, obj_frame.getPosition());
 
     

@@ -21,8 +21,6 @@ class ObjectController : public Controller
 public:
     using Controller::Controller;
     void setFrontVec() override;
-
-    //void rotate() TO DO
 };
 
 

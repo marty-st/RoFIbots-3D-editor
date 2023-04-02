@@ -24,9 +24,6 @@ protected:
 public:
     Controller(Frame &frame) 
     : bound_frame{frame} {}
-    //   frontVec{glm::normalize(glm::vec3(frame.getRotation().x, 
-    //                                     frame.getRotation().y, 
-    //                                     frame.getRotation().z))} {}
 
     glm::vec3 getFrontVec() { return frontVec; }
     glm::vec3 getUpVec() { return upVec; }
@@ -45,6 +42,8 @@ public:
     void right();
     void up();
     void down();
+
+    void rotate(glm::vec3 rotational_difference);
 };
 
 #endif

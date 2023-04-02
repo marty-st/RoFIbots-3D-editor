@@ -58,8 +58,8 @@ Simulator::Simulator()
               6, 7, 8
              }
             }
-    , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, -90.0f, 0.0f}} // Setting rotation currently does nothing
-    , obj_frame{{ 0.0f, 0.0f, 0.0f }, { -50.0f, 0.0f, 0.0f }}
+    , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
+    , obj_frame{{ 0.0f, 0.0f, 0.0f }, { 90.0f, 0.0f, 0.0f }}
     , cam_control{cam_frame}
     , obj_control{obj_frame}
     // , object{{ 1.0f, -1.0f, 0.0f }, 
@@ -102,6 +102,7 @@ void Simulator::update()
     
     process_input();
     process_mouse(); 
+    //obj_control.rotate(glm::vec3(1.0f, 0.0f, 0.0f)); // Rotation around x-axis demo
 }
 
 void Simulator::present()

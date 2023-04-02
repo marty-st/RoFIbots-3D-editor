@@ -49,3 +49,8 @@ void Controller::down()
 {
     bound_frame.setPositionVec(bound_frame.getPosition() - step * upVec);
 }
+
+void Controller::rotate(glm::vec3 rotational_difference)
+{
+    bound_frame.setrotationQuat(rotational_difference);
+}
