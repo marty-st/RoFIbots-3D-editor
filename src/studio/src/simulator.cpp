@@ -44,7 +44,7 @@ std::vector<unsigned int> obj_indices =
 Simulator::Simulator()
     : osi::Simulator()
     // camera frame, object frame, camera, object
-    , myShader{"./data/shaders/basicshader.vert",
+    , myShader{"./data/shaders/lightshader.vert",
                "./data/shaders/lightshader.frag"}
     , camera{60.0f}
     , object{{

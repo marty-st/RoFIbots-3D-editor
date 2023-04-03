@@ -77,7 +77,7 @@ Shader::Shader(std::filesystem::path const& vertexPath, std::filesystem::path co
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     glAttachShader(ID, fragment);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
-    glBindFragDataLocation(ID, 3, "FragColor"); // NOT NECESSARY ?
+    // glBindFragDataLocation(ID, 3, "FragColor"); // NOT NECESSARY ? EDIT: DO NOT ENABLE!
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     glLinkProgram(ID);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
@@ -116,7 +116,7 @@ void Shader::setFloat(const std::string &name, float value) const
     glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
-void Shader::setVec3(const std::string &name, glm::vec3 value) const
+void Shader::setVec3(const std::string &name, const glm::vec3 &value) const
 {
     ASSUMPTION(ID != 0);
     glUniform3fv(glGetUniformLocation(ID, name.c_str()), 1, &value[0]);
