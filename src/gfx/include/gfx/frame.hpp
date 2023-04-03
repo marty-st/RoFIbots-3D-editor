@@ -23,10 +23,13 @@ public:
     
     glm::vec3 getPosition() { return positionVec; }
     glm::quat getRotation() { return rotationQuat; }
+    //get modelMatrix()
+    //get inverse ( view) matice
     glm::mat4 getRotationMat() { return glm::toMat4(rotationQuat); }
 
     void setPositionVec(glm::vec3 new_position) { positionVec = new_position; }
     void setrotationQuat(glm::vec3 new_rotation) { rotationQuat *= glm::tquat(glm::radians(new_rotation)); }
+    // rozdělit na set a rotate + translate
 };
 
 #endif

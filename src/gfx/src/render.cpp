@@ -46,7 +46,13 @@ void gfx_draw(Shader &myShader,
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
+    Frame lightPos(glm::vec3(1.2f, 1.0f, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+
     myShader.use();
+    myShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+    myShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+    myShader.setVec3("lightPos", lightPos.getPosition());
+
 
     /* -------------------- Transformation examples --------------------*/
     // glm::mat4 transform = glm::mat4(1.0f);

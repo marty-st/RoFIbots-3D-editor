@@ -45,7 +45,7 @@ Simulator::Simulator()
     : osi::Simulator()
     // camera frame, object frame, camera, object
     , myShader{"./data/shaders/basicshader.vert",
-               "./data/shaders/basicshader.frag"}
+               "./data/shaders/lightshader.frag"}
     , camera{60.0f}
     , object{{
               0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
@@ -56,10 +56,15 @@ Simulator::Simulator()
               0, 1, 2,
               3, 4, 5,
               6, 7, 8
+             },
+             {
+                0, 1, 1,   0, 0, -1,     0, 0, -1,
+                0, 1, 1,   0, 0, -1,     0, 0, -1,
+                0, 1, 1,   1, 0,  0,     1, 0,  0
              }
             }
     , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
-    , obj_frame{{ 0.0f, 0.0f, 0.0f }, { 90.0f, 0.0f, 0.0f }}
+    , obj_frame{{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }}
     , cam_control{cam_frame}
     , obj_control{obj_frame}
     // , object{{ 1.0f, -1.0f, 0.0f }, 
@@ -92,6 +97,7 @@ Simulator::Simulator()
     //         }}
 {
     camera.setWindowSize(window().size()); 
+    //obj_control.rotate(glm::vec3(0.0f, 50.0f, 0.0f));
 }
 
 Simulator::~Simulator() {}

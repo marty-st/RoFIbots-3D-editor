@@ -16,7 +16,7 @@ public:
     void Unbind();
     void Delete();
 
-    void LinkVBO(); // , unsigned int layout
+    void LinkVBO(unsigned int layout_loc); // , unsigned int layout
 };
 
 #endif

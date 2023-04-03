@@ -116,6 +116,12 @@ void Shader::setFloat(const std::string &name, float value) const
     glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
+void Shader::setVec3(const std::string &name, glm::vec3 value) const
+{
+    ASSUMPTION(ID != 0);
+    glUniform3fv(glGetUniformLocation(ID, name.c_str()), 1, &value[0]);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+}
 
 Shader::~Shader()
 {

@@ -12,12 +12,12 @@ VAO::~VAO()
     Delete();
 }
 
-void VAO::LinkVBO() // , unsigned int layout
+void VAO::LinkVBO(unsigned int layout_loc)
 {
     ASSUMPTION(ID != 0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glVertexAttribPointer(layout_loc, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
-    glEnableVertexAttribArray(0); // layout instead of 0s at the start
+    glEnableVertexAttribArray(layout_loc); 
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
