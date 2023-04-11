@@ -19,6 +19,38 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <SDL2/SDL.h>
 
+
+std::vector<float> generate_grid_vertices(int span)
+{
+    std::vector<float> vertices;
+
+    for (int i = -span; i <= span; ++i)
+    {
+        for(int j = 1; j >= -1; j -= 2)
+        {
+            vertices.emplace_back((float)i);
+            vertices.emplace_back(0.0f);
+            vertices.emplace_back((float)(span * j));
+        }
+        for(int j = 1; j >= -1; j -= 2)
+        {
+            vertices.emplace_back((float)(span * j));
+            vertices.emplace_back(0.0f);
+            vertices.emplace_back((float)i);
+        }
+    }
+    return vertices;
+}
+
+std::vector<unsigned int> generate_grid_indices(int span)
+{
+    std::vector<unsigned int> indices;
+    for (int i = 0; i < 8 * span + 4; ++i)
+        indices.emplace_back(i);
+    return indices;
+}
+std::vector<float> grid_normals = {0, -1, 0};
+        
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
     int modelLoc = glGetUniformLocation(myShader.getID(), "model");
@@ -46,7 +78,7 @@ void gfx_draw(Shader &myShader,
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    Frame lightPos(glm::vec3(1.2f, 10.0f, 10.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+    Frame lightPos(glm::vec3(1.2f, 2.0f, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 
     myShader.use();
     myShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
@@ -69,6 +101,7 @@ void gfx_draw(Shader &myShader,
     //                    glm::vec3(0.0f, 1.0f, 0.0f));
     /* ---------------------------------------------------------------- */
 
+    // DRAW CUBE
     glm::mat4 model = obj_frame.getModelMat() * obj_frame.getRotationMat();
 
     glm::mat4 view;
@@ -95,5 +128,25 @@ void gfx_draw(Shader &myShader,
                    GL_UNSIGNED_INT, 
                    0);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
+
+    // DRAW GRID
+    int span = 100;
+    Object grid(generate_grid_vertices(span), generate_grid_indices(span), grid_normals);
+    Frame grid_frame({0, 0, 0});
+
+    myShader.setVec3("objectColor", glm::vec3(0.5f, 0.5f, 0.5f));
+    glm::mat4 grid_model = grid_frame.getModelMat() * grid_frame.getRotationMat();
+
+    send_matrices_to_shader(myShader, grid_model, view, projection);
+
+    grid.getVAO().Bind();
+    glDrawElements(GL_LINES, 
+                   static_cast<GLsizei>(grid.getIndices().size()),
+                   GL_UNSIGNED_INT,
+                   0);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+
+
+
     //object.getVAO().Unbind();
 }

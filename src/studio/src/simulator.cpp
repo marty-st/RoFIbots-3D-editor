@@ -121,7 +121,7 @@ Simulator::Simulator()
     , obj_control{obj_frame}
 {
     camera.setWindowSize(window().size()); 
-    obj_control.rotate(glm::vec3(0.0f, 50.0f, 0.0f));
+    //obj_control.rotate(glm::vec3(0.0f, 50.0f, 0.0f));
 }
 
 Simulator::~Simulator() {}
