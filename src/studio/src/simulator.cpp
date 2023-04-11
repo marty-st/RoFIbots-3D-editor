@@ -71,26 +71,29 @@ std::vector<float> lit_cube_normals =
     0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f
 };
 
-std::vector<float> getnormals(std::vector<unsigned int> &indices, std::vector<float> &vertices)
-{
-    std::vector<float> normals;
-    for (int i = 0; i < indices.size(); i += 3) 
-    {
-        glm::vec3 v1(vertices[indices[i]*3], vertices[indices[i]*3+1], vertices[indices[i]*3+2]);
-        glm::vec3 v2(vertices[indices[i+1]*3], vertices[indices[i+1]*3+1], vertices[indices[i+1]*3+2]);
-        glm::vec3 v3(vertices[indices[i+2]*3], vertices[indices[i+2]*3+1], vertices[indices[i+2]*3+2]);
+// Object lit_cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+// Frame lit_cube_frame({0.0f, 0.0f, 0.0f});
 
-        glm::vec3 normal = glm::normalize(glm::cross(v2 - v1, v3 - v1));
-
-        for (int j = 0; j < 3; j++) 
-        {
-            normals.push_back(normal.x);
-            normals.push_back(normal.y);
-            normals.push_back(normal.z);
-        }
-    }
-    return normals;
-}
+// std::vector<float> getnormals(std::vector<unsigned int> &indices, std::vector<float> &vertices)
+// {
+//     std::vector<float> normals;
+//     for (int i = 0; i < indices.size(); i += 3) 
+//     {
+//         glm::vec3 v1(vertices[indices[i]*3], vertices[indices[i]*3+1], vertices[indices[i]*3+2]);
+//         glm::vec3 v2(vertices[indices[i+1]*3], vertices[indices[i+1]*3+1], vertices[indices[i+1]*3+2]);
+//         glm::vec3 v3(vertices[indices[i+2]*3], vertices[indices[i+2]*3+1], vertices[indices[i+2]*3+2]);
+//
+//         glm::vec3 normal = glm::normalize(glm::cross(v2 - v1, v3 - v1));
+//
+//         for (int j = 0; j < 3; j++) 
+//         {
+//             normals.push_back(normal.x);
+//             normals.push_back(normal.y);
+//             normals.push_back(normal.z);
+//         }
+//     }
+//     return normals;
+// }
 
 Simulator::Simulator()
     : osi::Simulator()
@@ -98,7 +101,7 @@ Simulator::Simulator()
     , myShader{"./data/shaders/lightshader.vert",
                "./data/shaders/lightshader.frag"}
     , camera{60.0f}
-    , object{lit_cube_vertices, lit_cube_indices, lit_cube_normals}
+    //, objects{}
     // , object{{
     //           0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
     //           0, 0, 0,   -0.2f,     2, 0,    0.2f,    2, 0,
@@ -116,12 +119,18 @@ Simulator::Simulator()
     //          }
     //         }
     , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
-    , obj_frame{{ 0.0f, 0.0f, 0.0f }}
+    , obj_frames{{{ 0.0f, 0.0f, 0.0f }}, {{ 1.2f, 10.0f, 10.0f }}}
     , cam_control{cam_frame}
-    , obj_control{obj_frame}
+    , obj_controls{obj_frames[0], obj_frames[1]}
 {
+
+    for (int i = 0; i < 2; ++i)
+    {
+        objects.emplace_back(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+    }
+
     camera.setWindowSize(window().size()); 
-    obj_control.rotate(glm::vec3(0.0f, 50.0f, 0.0f));
+    // obj_controls[0].rotate(glm::vec3(0.0f, 50.0f, 0.0f));
 }
 
 Simulator::~Simulator() {}
@@ -149,7 +158,7 @@ void Simulator::present()
         camera.setWindowSize(window().size());
     }
     
-    gfx_draw(myShader, camera, object, cam_frame, obj_frame, cam_control, obj_control);
+    gfx_draw(myShader, camera, objects, cam_frame, obj_frames, cam_control, obj_controls);
 }
 
 void Simulator::process_input()
@@ -159,8 +168,9 @@ void Simulator::process_input()
 
     if (keyboard().down().contains("O"))
     {
-        obj_control.setStep(timer().dt());
-        obj_control.move(keyboard().down());
+        // Should be selected instead of '0'
+        obj_controls[0].setStep(timer().dt()); 
+        obj_controls[0].move(keyboard().down());
     }
     else
     {

@@ -27,6 +27,15 @@ public:
            std::vector<unsigned int> const &_indices,
            std::vector<float> const &_normals);
 
+    Object(const Object &) = delete;
+    Object(Object &&other) noexcept
+    : _VAO{std::move(other._VAO)} , _VBO_vertex{std::move(other._VBO_vertex)}
+    , _VBO_normal{std::move(_VBO_normal)}, _EBO{std::move(other._EBO)}
+    , vertices{other.vertices}, indices{other.indices}, normals{other.normals} {}
+
+    Object &operator=(const Object &) = delete;
+    Object &operator=(Object &&other) = delete;
+
     std::vector<float> const &getVertices() const { return vertices; }
     void setVertices(std::vector<float> const &new_vertices) { vertices = new_vertices; }
 

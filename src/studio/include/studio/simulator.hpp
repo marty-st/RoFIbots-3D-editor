@@ -35,13 +35,16 @@ struct Simulator : public osi::Simulator
 
     private:    
     Camera camera;
-    Object object; // TO DO: vector of objects
+    // Object object; // TO DO: vector of objects
+    std::vector<Object> objects;
 
     Frame cam_frame;
-    Frame obj_frame;
+    // Frame obj_frame;
+    std::vector<Frame> obj_frames;
 
     CameraController cam_control;
-    ObjectController obj_control;
+    // ObjectController obj_control;
+    std::vector<ObjectController> obj_controls;
 
     Shader myShader;
 };

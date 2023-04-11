@@ -11,6 +11,10 @@ class VBO
 
 public:
     VBO();
+    VBO(const VBO &) = delete;
+    VBO(VBO &&other) noexcept : ID{other.ID} { other.ID = 0; }
+    VBO &operator=(const VBO &) = delete;
+    VBO &operator=(VBO &&) noexcept = delete; // ????
     ~VBO();
     void Bind();
     void Unbind();

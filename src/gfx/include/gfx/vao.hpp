@@ -11,6 +11,10 @@ class VAO
 
 public:
     VAO();
+    VAO(const VAO &) = delete;
+    VAO(VAO &&other) noexcept : ID{other.ID} { other.ID = 0; }
+    VAO &operator=(const VAO &) = delete;
+    VAO &operator=(VAO &&) noexcept = delete; // ????
     ~VAO();
     void Bind();
     void Unbind();

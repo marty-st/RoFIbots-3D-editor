@@ -16,7 +16,6 @@ bool Object::buffer_object()
     _VBO_vertex.Bind();
     _VBO_vertex.SendData(getVertices());
     _VAO.LinkVBO(0);
-    //_VBO_vertex.Unbind();
     // Normals
     _VBO_normal.Bind();
     _VBO_normal.SendData(getNormals());
@@ -25,9 +24,10 @@ bool Object::buffer_object()
     _EBO.Bind();
     _EBO.SendData(getIndices());
     
-    // Either unbind all three or none, otherwise no cube
+    // Either unbind all or none, otherwise no cube
     // _VAO.Unbind();
-    // _VBO.Unbind();
+    // _VBO_vertex.Unbind();
+    // _VBO_normal.Unbind();
     // _EBO.Unbind();
     return true;
 }

@@ -38,9 +38,9 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
 }
 
 void gfx_draw(Shader &myShader, 
-              Camera &camera, Object &object, 
-              Frame &cam_frame, Frame &obj_frame, 
-              CameraController &cam_control, ObjectController &obj_control)
+              Camera &camera, std::vector<Object> &objects, 
+              Frame &cam_frame, std::vector<Frame> &obj_frames, 
+              CameraController &cam_control, std::vector<ObjectController> &obj_controls)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -69,10 +69,10 @@ void gfx_draw(Shader &myShader,
     //                    glm::vec3(0.0f, 1.0f, 0.0f));
     /* ---------------------------------------------------------------- */
 
-    glm::mat4 model = obj_frame.getModelMat() * obj_frame.getRotationMat();
-
     glm::mat4 view;
-    view = glm::lookAt(cam_frame.getPosition(), cam_frame.getPosition() + cam_control.getFrontVec(), cam_control.getUpVec());
+    view = glm::lookAt(cam_frame.getPosition(), 
+                       cam_frame.getPosition() + cam_control.getFrontVec(), 
+                       cam_control.getUpVec());
 
     glm::mat4 projection;
     projection = glm::perspective(glm::radians(camera.getFOV()), 
@@ -80,20 +80,26 @@ void gfx_draw(Shader &myShader,
                                   0.1f, 
                                   100.0f);
 
-    send_matrices_to_shader(myShader, model, view, projection);
+    for (std::size_t idx = 0; idx < objects.size(); ++idx)
+    {
+        glm::mat4 model = obj_frames[idx].getModelMat() * obj_frames[idx].getRotationMat();
+        send_matrices_to_shader(myShader, model, view, projection);
 
-    glEnable(GL_DEPTH_TEST);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
+        glEnable(GL_DEPTH_TEST);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    object.getVAO().Bind();
-    //glDrawArrays(GL_TRIANGLES, 0, 3);
-    glDrawElements(GL_TRIANGLES, 
-                   static_cast<GLsizei>(object.getIndices().size()), 
-                   GL_UNSIGNED_INT, 
-                   0);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-    //object.getVAO().Unbind();
+        objects[idx].getVAO().Bind();
+        //glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements(GL_TRIANGLES, 
+                    static_cast<GLsizei>(objects[idx].getIndices().size()), 
+                    GL_UNSIGNED_INT, 
+                    0);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
+        // objects[idx].getVAO().Unbind();
+        // ASSUMPTION(glGetError() == GL_NO_ERROR);
+    }
+    
 }
