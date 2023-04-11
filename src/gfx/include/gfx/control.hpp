@@ -33,7 +33,7 @@ public:
     void setStep(float dt);
     void setSpeed(float new_speed);
 
-    void teleport(glm::vec3 new_position) { bound_frame.setPositionVec(new_position); }
+    void teleport(glm::vec3 new_position) { bound_frame.setPosVec(new_position); }
 
     void move(const std::unordered_set<std::string> &pressed_keys);
     void forward();

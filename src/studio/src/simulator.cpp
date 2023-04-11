@@ -116,12 +116,12 @@ Simulator::Simulator()
     //          }
     //         }
     , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
-    , obj_frame{{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }}
+    , obj_frame{{ 0.0f, 0.0f, 0.0f }}
     , cam_control{cam_frame}
     , obj_control{obj_frame}
 {
     camera.setWindowSize(window().size()); 
-    //obj_control.rotate(glm::vec3(0.0f, 50.0f, 0.0f));
+    obj_control.rotate(glm::vec3(0.0f, 50.0f, 0.0f));
 }
 
 Simulator::~Simulator() {}

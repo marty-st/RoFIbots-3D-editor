@@ -69,12 +69,8 @@ void gfx_draw(Shader &myShader,
     //                    glm::vec3(0.0f, 1.0f, 0.0f));
     /* ---------------------------------------------------------------- */
 
-    glm::mat4 model = glm::mat4(1.0f);
-    glm::mat4 rotated = obj_frame.getRotationMat() * model;
-    glm::mat4 translated = glm::translate(model, obj_frame.getPosition());
-    model = translated * rotated;
+    glm::mat4 model = obj_frame.getModelMat() * obj_frame.getRotationMat();
 
-    
     glm::mat4 view;
     view = glm::lookAt(cam_frame.getPosition(), cam_frame.getPosition() + cam_control.getFrontVec(), cam_control.getUpVec());
 

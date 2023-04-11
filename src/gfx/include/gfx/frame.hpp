@@ -15,21 +15,22 @@ class Frame
     glm::quat rotationQuat = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 
 public:
-    Frame(glm::vec3 position, glm::vec3 rotation)
+    Frame(glm::vec3 position, glm::vec3 rotation = glm::vec3(0, 0, 0))
      : positionVec{position}
     {    
-        setrotationQuat(rotation);
+        setRotationQuat(rotation);
     }
     
     glm::vec3 getPosition() { return positionVec; }
     glm::quat getRotation() { return rotationQuat; }
-    //get modelMatrix()
-    //get inverse ( view) matice
+    glm::mat4 getModelMat() { return glm::translate(glm::mat4(1.0f), positionVec); }
+    glm::mat4 getViewMat() { return glm::inverse(getModelMat()); }
     glm::mat4 getRotationMat() { return glm::toMat4(rotationQuat); }
 
-    void setPositionVec(glm::vec3 new_position) { positionVec = new_position; }
-    void setrotationQuat(glm::vec3 new_rotation) { rotationQuat *= glm::tquat(glm::radians(new_rotation)); }
-    // rozdělit na set a rotate + translate
+    void setPosVec(glm::vec3 new_position) { positionVec = new_position; }
+    void translatePosVec(glm::vec3 direction) { positionVec += direction; }
+    void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::tquat(glm::radians(new_rotation)); }
+    void rotateRotationQuat(glm::vec3 rotation) { rotationQuat *= glm::tquat(glm::radians(rotation)); }
 };
 
 #endif

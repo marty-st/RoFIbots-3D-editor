@@ -27,30 +27,30 @@ void Controller::move(const std::unordered_set<std::string> &pressed_keys)
 
 void Controller::forward()
 {
-    bound_frame.setPositionVec(bound_frame.getPosition() + step * frontVec);
+    bound_frame.translatePosVec(step * frontVec);
 }
 void Controller::backward()
 {
-    bound_frame.setPositionVec(bound_frame.getPosition() - step * frontVec);
+    bound_frame.translatePosVec(-step * frontVec);
 }
 void Controller::left()
 {
-    bound_frame.setPositionVec(bound_frame.getPosition() - step * glm::normalize(glm::cross(frontVec, upVec)));
+    bound_frame.translatePosVec(-step * glm::normalize(glm::cross(frontVec, upVec)));
 }
 void Controller::right()
 {
-    bound_frame.setPositionVec(bound_frame.getPosition() + step * glm::normalize(glm::cross(frontVec, upVec)));
+    bound_frame.translatePosVec(step * glm::normalize(glm::cross(frontVec, upVec)));
 }
 void Controller::up()
 {
-    bound_frame.setPositionVec(bound_frame.getPosition() + step * upVec);
+    bound_frame.translatePosVec(step * upVec);
 }
 void Controller::down()
 {
-    bound_frame.setPositionVec(bound_frame.getPosition() - step * upVec);
+    bound_frame.translatePosVec(-step * upVec);
 }
 
 void Controller::rotate(glm::vec3 rotational_difference)
 {
-    bound_frame.setrotationQuat(rotational_difference);
+    bound_frame.rotateRotationQuat(rotational_difference);
 }
