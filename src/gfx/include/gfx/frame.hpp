@@ -20,13 +20,21 @@ public:
     {    
         setRotationQuat(rotation);
     }
-    
+
     glm::vec3 getPosition() { return positionVec; }
     glm::quat getRotation() { return rotationQuat; }
-    glm::mat4 getModelMat() { return glm::translate(glm::mat4(1.0f), positionVec); }
-    glm::mat4 getViewMat() { return glm::inverse(getModelMat()); }
+
+    // Normalize?
+    glm::vec3 getRotationAxisX() { return glm::vec3(glm::axis(rotationQuat).x, 0, 0); }
+    glm::vec3 getRotationAxisY() { return glm::vec3(0, glm::axis(rotationQuat).y, 0); }
+    glm::vec3 getRotationAxisZ() { return glm::vec3(0, 0, glm::axis(rotationQuat).z); }
+
+    glm::mat4 getTranslationMat() { return glm::translate(glm::mat4(1.0f), positionVec); }
     glm::mat4 getRotationMat() { return glm::toMat4(rotationQuat); }
 
+    glm::mat4 getModelMat() { return getTranslationMat() * getRotationMat(); }
+    glm::mat4 getViewMat() { return glm::inverse(getModelMat()); }
+    
     void setPosVec(glm::vec3 new_position) { positionVec = new_position; }
     void translatePosVec(glm::vec3 direction) { positionVec += direction; }
     void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::tquat(glm::radians(new_rotation)); }

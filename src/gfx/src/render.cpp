@@ -102,7 +102,7 @@ void gfx_draw(Shader &myShader,
     /* ---------------------------------------------------------------- */
 
     // DRAW CUBE
-    glm::mat4 model = obj_frame.getModelMat() * obj_frame.getRotationMat();
+    glm::mat4 model = obj_frame.getModelMat();
 
     glm::mat4 view;
     view = glm::lookAt(cam_frame.getPosition(), cam_frame.getPosition() + cam_control.getFrontVec(), cam_control.getUpVec());
