@@ -20,8 +20,15 @@
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>
+#include <memory>
+#include <vector>
 
 namespace studio {
+
+using object_ptr = std::shared_ptr<Object>;
+using frame_ptr = std::shared_ptr<Frame>;
+using obj_control_ptr = std::shared_ptr<ObjectController>;
+using shader_ptr = std::shared_ptr<Shader>;
 
 struct Simulator : public osi::Simulator
 {
@@ -35,15 +42,18 @@ struct Simulator : public osi::Simulator
 
     private:    
     Camera camera;
-    Object object; // TO DO: vector of objects
+    // Object object; // TO DO: vector of objects
+    std::vector<object_ptr> objects;
 
     Frame cam_frame;
-    Frame obj_frame;
+    // Frame obj_frame;
+    std::vector<frame_ptr> obj_frames;
 
     CameraController cam_control;
-    ObjectController obj_control;
+    // ObjectController obj_control;
+    std::vector<obj_control_ptr> obj_controls;
 
-    Shader myShader;
+    std::vector<shader_ptr> myShaders;
 };
 
 }

@@ -95,10 +95,13 @@ std::vector<float> getnormals(std::vector<unsigned int> &indices, std::vector<fl
 Simulator::Simulator()
     : osi::Simulator()
     // camera frame, object frame, camera, object
-    , myShader{"./data/shaders/lightshader.vert",
-               "./data/shaders/lightshader.frag"}
+    , myShaders{std::make_shared<Shader>("./data/shaders/lightshader.vert",
+                                         "./data/shaders/lightshader.frag"),
+                std::make_shared<Shader>("./data/shaders/basicshader.vert",
+                                         "./data/shaders/basicshader.frag")}
     , camera{60.0f}
-    , object{lit_cube_vertices, lit_cube_indices, lit_cube_normals}
+    , objects{std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals),
+              std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals, glm::vec3(1.0f, 1.0f, 1.0f))}
     // , object{{
     //           0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
     //           0, 0, 0,   -0.2f,     2, 0,    0.2f,    2, 0,
@@ -115,11 +118,14 @@ Simulator::Simulator()
     //             0, 1,  0,   0, 1,  0,     0, 1,  0
     //          }
     //         }
-    , cam_frame{{0.0f, 0.0f, 3.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
-    , obj_frame{{ 0.0f, 0.0f, 0.0f }}
+    , cam_frame{{0.0f, 1.0f, 6.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
+    , obj_frames{std::make_shared<Frame>(glm::vec3(0.0f, 0.0f, 0.0f )),
+                 std::make_shared<Frame>(glm::vec3(1.2f, 2.0f, 2.0f ))}
     , cam_control{cam_frame}
-    , obj_control{obj_frame}
+    , obj_controls{std::make_shared<ObjectController>(*obj_frames[0]),
+                   std::make_shared<ObjectController>(*obj_frames[1])}
 {
+    objects[1]->setToLight(true);
     camera.setWindowSize(window().size()); 
     //obj_control.rotate(glm::vec3(0.0f, 50.0f, 0.0f));
 }
@@ -149,9 +155,10 @@ void Simulator::present()
         camera.setWindowSize(window().size());
     }
     
-    gfx_draw(myShader, camera, object, cam_frame, obj_frame, cam_control, obj_control);
+    gfx_draw(myShaders, camera, objects, cam_frame, obj_frames, cam_control, obj_controls);
 }
 
+// Object movement now works only for the first input object
 void Simulator::process_input()
 {
     if (!window().has_keyboard_focus())
@@ -159,8 +166,8 @@ void Simulator::process_input()
 
     if (keyboard().down().contains("O"))
     {
-        obj_control.setStep(timer().dt());
-        obj_control.move(keyboard().down());
+        obj_controls[0]->setStep(timer().dt());
+        obj_controls[0]->move(keyboard().down());
     }
     else
     {

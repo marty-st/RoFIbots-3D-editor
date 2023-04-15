@@ -11,10 +11,15 @@
 #include <iostream>
 #include <vector>
 
+using object_ptr = std::shared_ptr<Object>;
+using frame_ptr = std::shared_ptr<Frame>;
+using obj_control_ptr = std::shared_ptr<ObjectController>;
+using shader_ptr = std::shared_ptr<Shader>;
+
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection);
-void gfx_draw(Shader &myShader, 
-              Camera &camera, Object &object, 
-              Frame &cam_frame, Frame &obj_frame, 
-              CameraController &cam_control, ObjectController &obj_control);
+void gfx_draw(std::vector<shader_ptr> &myShaders, 
+              Camera &camera, std::vector<object_ptr> &objects, 
+              Frame &cam_frame, std::vector<frame_ptr> &obj_frames, 
+              CameraController &cam_control, std::vector<obj_control_ptr> &obj_controls);
 
 #endif

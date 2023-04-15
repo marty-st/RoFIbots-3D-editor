@@ -69,21 +69,21 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void gfx_draw(Shader &myShader, 
-              Camera &camera, Object &object, 
-              Frame &cam_frame, Frame &obj_frame, 
-              CameraController &cam_control, ObjectController &obj_control)
+void gfx_draw(std::vector<shader_ptr> &myShaders, 
+              Camera &camera, std::vector<object_ptr> &objects, 
+              Frame &cam_frame, std::vector<frame_ptr> &obj_frames, 
+              CameraController &cam_control, std::vector<obj_control_ptr> &obj_controls)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    Frame lightPos(glm::vec3(1.2f, 2.0f, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+    Frame lightPos(glm::vec3(1.2f, 2.0f, 2.0f));
 
-    myShader.use();
-    myShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
-    myShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-    myShader.setVec3("lightPos", lightPos.getPosition());
+    // myShader.use();
+    // myShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+    // myShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+    // myShader.setVec3("lightPos", lightPos.getPosition());
 
 
     /* -------------------- Transformation examples --------------------*/
@@ -101,9 +101,6 @@ void gfx_draw(Shader &myShader,
     //                    glm::vec3(0.0f, 1.0f, 0.0f));
     /* ---------------------------------------------------------------- */
 
-    // DRAW CUBE
-    glm::mat4 model = obj_frame.getModelMat();
-
     glm::mat4 view;
     view = glm::lookAt(cam_frame.getPosition(), cam_frame.getPosition() + cam_control.getFrontVec(), cam_control.getUpVec());
 
@@ -113,31 +110,54 @@ void gfx_draw(Shader &myShader,
                                   0.1f, 
                                   100.0f);
 
-    send_matrices_to_shader(myShader, model, view, projection);
-
     glEnable(GL_DEPTH_TEST);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    object.getVAO().Bind();
-    //glDrawArrays(GL_TRIANGLES, 0, 3);
-    glDrawElements(GL_TRIANGLES, 
-                   static_cast<GLsizei>(object.getIndices().size()), 
-                   GL_UNSIGNED_INT, 
-                   0);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
+    // DRAW OBJECTS
+    for (std::size_t i = 0; i < objects.size(); ++i)
+    {
+        std::size_t shader_idx;
+        if (objects[i]->is_lit())
+        {
+            myShaders[0]->use();
+            myShaders[0]->setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+            myShaders[0]->setVec3("lightPos", lightPos.getPosition());
+            shader_idx = 0;
+        }
+        else
+        {
+            myShaders[1]->use();
+            shader_idx = 1;
+        }
+        myShaders[shader_idx]->setVec3("objectColor", objects[i]->getColor());
+        
+        
+        glm::mat4 model = obj_frames[i]->getModelMat();
+
+        send_matrices_to_shader(*myShaders[shader_idx], model, view, projection);
+
+        objects[i]->getVAO().Bind();
+        //glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements(GL_TRIANGLES, 
+                    static_cast<GLsizei>(objects[i]->getIndices().size()), 
+                    GL_UNSIGNED_INT, 
+                    0);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
+    }
 
     // DRAW GRID
     int span = 100;
     Object grid(generate_grid_vertices(span), generate_grid_indices(span), grid_normals);
     Frame grid_frame({0, 0, 0});
 
-    myShader.setVec3("objectColor", glm::vec3(0.5f, 0.5f, 0.5f));
+    myShaders[1]->use();
+    myShaders[1]->setVec3("objectColor", glm::vec3(0.5f, 0.5f, 0.5f));
     glm::mat4 grid_model = grid_frame.getModelMat() * grid_frame.getRotationMat();
 
-    send_matrices_to_shader(myShader, grid_model, view, projection);
+    send_matrices_to_shader(*myShaders[0], grid_model, view, projection);
 
     grid.getVAO().Bind();
     glDrawElements(GL_LINES, 

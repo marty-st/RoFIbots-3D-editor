@@ -3,8 +3,9 @@
 
 Object::Object(std::vector<float> const &_vertices, 
                std::vector<unsigned int> const &_indices, 
-               std::vector<float> const &_normals)
- : vertices{_vertices}, indices{_indices}, normals{_normals}
+               std::vector<float> const &_normals,
+               glm::vec3 _color)
+ : vertices{_vertices}, indices{_indices}, normals{_normals}, color{_color}
 {
     buffer_object();
 }
