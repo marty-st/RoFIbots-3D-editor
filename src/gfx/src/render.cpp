@@ -80,12 +80,6 @@ void gfx_draw(std::vector<shader_ptr> &myShaders,
 
     Frame lightPos(glm::vec3(1.2f, 2.0f, 2.0f));
 
-    // myShader.use();
-    // myShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
-    // myShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-    // myShader.setVec3("lightPos", lightPos.getPosition());
-
-
     /* -------------------- Transformation examples --------------------*/
     // glm::mat4 transform = glm::mat4(1.0f);
     // transform = glm::rotate(transform, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
@@ -117,6 +111,7 @@ void gfx_draw(std::vector<shader_ptr> &myShaders,
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     // DRAW OBJECTS
+    // TO DO: Make it nicer
     for (std::size_t i = 0; i < objects.size(); ++i)
     {
         std::size_t shader_idx;
@@ -149,6 +144,7 @@ void gfx_draw(std::vector<shader_ptr> &myShaders,
     }
 
     // DRAW GRID
+    // TO DO: separate function and generate grid only once
     int span = 100;
     Object grid(generate_grid_vertices(span), generate_grid_indices(span), grid_normals);
     Frame grid_frame({0, 0, 0});

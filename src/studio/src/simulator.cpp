@@ -92,36 +92,37 @@ std::vector<float> getnormals(std::vector<unsigned int> &indices, std::vector<fl
     return normals;
 }
 
+// Axis object
+// , object{{
+//           0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
+//           0, 0, 0,   -0.2f,     2, 0,    0.2f,    2, 0,
+//           0, 0, 0,   -0.2f,     0, 3,    0.2f,    0, 3,
+//          },
+//          {
+//           0, 1, 2,
+//           3, 4, 5,
+//           6, 7, 8
+//          },
+//          {
+//             0, 0, -1,   0, 0, -1,     0, 0, -1,
+//             0, 0, -1,   0, 0, -1,     0, 0, -1,
+//             0, 1,  0,   0, 1,  0,     0, 1,  0
+//          }
+//         }
+
 Simulator::Simulator()
     : osi::Simulator()
-    // camera frame, object frame, camera, object
     , myShaders{std::make_shared<Shader>("./data/shaders/lightshader.vert",
                                          "./data/shaders/lightshader.frag"),
                 std::make_shared<Shader>("./data/shaders/basicshader.vert",
                                          "./data/shaders/basicshader.frag")}
     , camera{60.0f}
+    , cam_frame{{0.0f, 1.0f, 6.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
+    , cam_control{cam_frame}
     , objects{std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals),
               std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals, glm::vec3(1.0f, 1.0f, 1.0f))}
-    // , object{{
-    //           0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
-    //           0, 0, 0,   -0.2f,     2, 0,    0.2f,    2, 0,
-    //           0, 0, 0,   -0.2f,     0, 3,    0.2f,    0, 3,
-    //          },
-    //          {
-    //           0, 1, 2,
-    //           3, 4, 5,
-    //           6, 7, 8
-    //          },
-    //          {
-    //             0, 0, -1,   0, 0, -1,     0, 0, -1,
-    //             0, 0, -1,   0, 0, -1,     0, 0, -1,
-    //             0, 1,  0,   0, 1,  0,     0, 1,  0
-    //          }
-    //         }
-    , cam_frame{{0.0f, 1.0f, 6.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
     , obj_frames{std::make_shared<Frame>(glm::vec3(0.0f, 0.0f, 0.0f )),
                  std::make_shared<Frame>(glm::vec3(1.2f, 2.0f, 2.0f ))}
-    , cam_control{cam_frame}
     , obj_controls{std::make_shared<ObjectController>(*obj_frames[0]),
                    std::make_shared<ObjectController>(*obj_frames[1])}
 {

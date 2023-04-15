@@ -13,6 +13,7 @@ class Frame
 {
     glm::vec3 positionVec = glm::vec3(0.0f, 0.0f, 0.0f);
     glm::quat rotationQuat = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+    // TO DO: scale
 
 public:
     Frame(glm::vec3 position, glm::vec3 rotation = glm::vec3(0, 0, 0))

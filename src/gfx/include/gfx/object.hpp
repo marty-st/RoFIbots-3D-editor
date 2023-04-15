@@ -11,12 +11,12 @@
 
 class Object
 {
-    // vectory do bufferu
+    // FTO DO: vectory do bufferu
     std::vector<float> vertices;
     std::vector<unsigned int> indices;
     std::vector<float> normals;
 
-    //shared ptr, VBO do VAO
+    // FTO DO: shared ptr, VBO do VAO
     VAO _VAO;
     VBO _VBO_vertex;
     VBO _VBO_normal;
