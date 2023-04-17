@@ -49,7 +49,6 @@ std::vector<unsigned int> generate_grid_indices(int span)
         indices.emplace_back(i);
     return indices;
 }
-std::vector<float> grid_normals = {0, -1, 0};
         
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
@@ -69,16 +68,69 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
+void draw_objects(std::vector<shader_ptr> &myShaders, 
+                  std::vector<object_ptr> &objects,std::vector<frame_ptr> &obj_frames,
+                  glm::mat4 &view, glm::mat4 &projection)
+{
+    Frame lightPos(glm::vec3(1.2f, 2.0f, 2.0f));
+    for (std::size_t i = 0; i < objects.size(); ++i)
+    {
+        std::size_t shader_idx;
+        if (objects[i]->is_lit())
+        {
+            myShaders[0]->use();
+            myShaders[0]->setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+            myShaders[0]->setVec3("lightPos", lightPos.getPosition());
+            shader_idx = 0;
+        }
+        else
+        {
+            myShaders[1]->use();
+            shader_idx = 1;
+        }
+        myShaders[shader_idx]->setVec3("objectColor", objects[i]->getColor());
+        
+        
+        glm::mat4 model = obj_frames[i]->getModelMat();
+
+        send_matrices_to_shader(*myShaders[shader_idx], model, view, projection);
+
+        objects[i]->getVAO().Bind();
+        //glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements(GL_TRIANGLES, 
+                    static_cast<GLsizei>(objects[i]->getIndices().size()), 
+                    GL_UNSIGNED_INT, 
+                    0);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
+    }
+}
+
+void draw_grid(std::vector<shader_ptr> &myShaders, Object &grid, Frame &grid_frame,
+               glm::mat4 &view, glm::mat4 &projection)
+{
+    myShaders[1]->use();
+    myShaders[1]->setVec3("objectColor", glm::vec3(0.5f, 0.5f, 0.5f));
+    glm::mat4 grid_model = grid_frame.getModelMat() * grid_frame.getRotationMat();
+
+    send_matrices_to_shader(*myShaders[0], grid_model, view, projection);
+
+    grid.getVAO().Bind();
+    glDrawElements(GL_LINES, 
+                   static_cast<GLsizei>(grid.getIndices().size()),
+                   GL_UNSIGNED_INT,
+                   0);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);   
+}
+
 void gfx_draw(std::vector<shader_ptr> &myShaders, 
               Camera &camera, std::vector<object_ptr> &objects, 
               Frame &cam_frame, std::vector<frame_ptr> &obj_frames, 
-              CameraController &cam_control, std::vector<obj_control_ptr> &obj_controls)
+              CameraController &cam_control, std::vector<obj_control_ptr> &obj_controls,
+              Object &grid, Frame &grid_frame)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
-
-    Frame lightPos(glm::vec3(1.2f, 2.0f, 2.0f));
 
     /* -------------------- Transformation examples --------------------*/
     // glm::mat4 transform = glm::mat4(1.0f);
@@ -112,57 +164,10 @@ void gfx_draw(std::vector<shader_ptr> &myShaders,
 
     // DRAW OBJECTS
     // TO DO: Make it nicer
-    for (std::size_t i = 0; i < objects.size(); ++i)
-    {
-        std::size_t shader_idx;
-        if (objects[i]->is_lit())
-        {
-            myShaders[0]->use();
-            myShaders[0]->setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-            myShaders[0]->setVec3("lightPos", lightPos.getPosition());
-            shader_idx = 0;
-        }
-        else
-        {
-            myShaders[1]->use();
-            shader_idx = 1;
-        }
-        myShaders[shader_idx]->setVec3("objectColor", objects[i]->getColor());
-        
-        
-        glm::mat4 model = obj_frames[i]->getModelMat();
-
-        send_matrices_to_shader(*myShaders[shader_idx], model, view, projection);
-
-        objects[i]->getVAO().Bind();
-        //glDrawArrays(GL_TRIANGLES, 0, 3);
-        glDrawElements(GL_TRIANGLES, 
-                    static_cast<GLsizei>(objects[i]->getIndices().size()), 
-                    GL_UNSIGNED_INT, 
-                    0);
-        ASSUMPTION(glGetError() == GL_NO_ERROR);
-    }
-
+    draw_objects(myShaders, objects, obj_frames, view, projection);
+    
     // DRAW GRID
-    // TO DO: separate function and generate grid only once
-    int span = 100;
-    Object grid(generate_grid_vertices(span), generate_grid_indices(span), grid_normals);
-    Frame grid_frame({0, 0, 0});
-
-    myShaders[1]->use();
-    myShaders[1]->setVec3("objectColor", glm::vec3(0.5f, 0.5f, 0.5f));
-    glm::mat4 grid_model = grid_frame.getModelMat() * grid_frame.getRotationMat();
-
-    send_matrices_to_shader(*myShaders[0], grid_model, view, projection);
-
-    grid.getVAO().Bind();
-    glDrawElements(GL_LINES, 
-                   static_cast<GLsizei>(grid.getIndices().size()),
-                   GL_UNSIGNED_INT,
-                   0);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-
-
+    draw_grid(myShaders, grid, grid_frame, view, projection);
 
     //object.getVAO().Unbind();
 }

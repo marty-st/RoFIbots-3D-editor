@@ -49,6 +49,8 @@ struct Simulator : public osi::Simulator
     std::vector<frame_ptr> obj_frames;
     std::vector<obj_control_ptr> obj_controls;
 
+    Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0});
+    Frame grid_frame = Frame({0, 0, 0});
     // TO DO: std::map for "basic" : shader
     std::vector<shader_ptr> myShaders;
 };

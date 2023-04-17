@@ -157,7 +157,7 @@ void Simulator::present()
         camera.setWindowSize(window().size());
     }
     
-    gfx_draw(myShaders, camera, objects, cam_frame, obj_frames, cam_control, obj_controls);
+    gfx_draw(myShaders, camera, objects, cam_frame, obj_frames, cam_control, obj_controls, grid, grid_frame);
 }
 
 // Object movement now works only for the first input object

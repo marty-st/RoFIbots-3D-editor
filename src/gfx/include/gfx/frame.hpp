@@ -26,7 +26,7 @@ public:
     glm::quat getRotation() { return rotationQuat; }
     glm::vec3 getScale() { return scale; }
 
-    // Normalize?
+    // ???
     glm::vec3 getRotationAxisX() { return glm::vec3(glm::axis(rotationQuat).x, 0, 0); }
     glm::vec3 getRotationAxisY() { return glm::vec3(0, glm::axis(rotationQuat).y, 0); }
     glm::vec3 getRotationAxisZ() { return glm::vec3(0, 0, glm::axis(rotationQuat).z); }
