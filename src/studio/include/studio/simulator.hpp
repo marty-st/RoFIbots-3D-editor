@@ -49,6 +49,7 @@ struct Simulator : public osi::Simulator
     std::vector<frame_ptr> obj_frames;
     std::vector<obj_control_ptr> obj_controls;
 
+    // TO DO: std::map for "basic" : shader
     std::vector<shader_ptr> myShaders;
 };
 

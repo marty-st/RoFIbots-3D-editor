@@ -31,7 +31,7 @@ public:
     virtual glm::vec3 getFrontVec() { return frontVec; }
     virtual glm::vec3 getUpVec() { return upVec; }
     virtual void setFrontVec() = 0;
-    //void setUpVec(); // TO DO
+    // void setUpVec(); // TO DO
 
     void setStep(float dt);
     void setSpeed(float new_speed);

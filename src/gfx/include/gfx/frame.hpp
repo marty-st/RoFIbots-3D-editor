@@ -13,7 +13,7 @@ class Frame
 {
     glm::vec3 positionVec = glm::vec3(0.0f, 0.0f, 0.0f);
     glm::quat rotationQuat = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
-    // TO DO: scale
+    glm::vec3 scale = glm::vec3(1.0f, 1.0f, 1.0f);
 
 public:
     Frame(glm::vec3 position, glm::vec3 rotation = glm::vec3(0, 0, 0))
@@ -24,6 +24,7 @@ public:
 
     glm::vec3 getPosition() { return positionVec; }
     glm::quat getRotation() { return rotationQuat; }
+    glm::vec3 getScale() { return scale; }
 
     // Normalize?
     glm::vec3 getRotationAxisX() { return glm::vec3(glm::axis(rotationQuat).x, 0, 0); }
@@ -32,14 +33,16 @@ public:
 
     glm::mat4 getTranslationMat() { return glm::translate(glm::mat4(1.0f), positionVec); }
     glm::mat4 getRotationMat() { return glm::toMat4(rotationQuat); }
+    glm::mat4 getScaleMat() { return glm::scale(glm::mat4(1.0f), scale); }
 
-    glm::mat4 getModelMat() { return getTranslationMat() * getRotationMat(); }
+    glm::mat4 getModelMat() { return getTranslationMat() * getRotationMat() * getScaleMat(); }
     glm::mat4 getViewMat() { return glm::inverse(getModelMat()); }
-    
+
     void setPosVec(glm::vec3 new_position) { positionVec = new_position; }
     void translatePosVec(glm::vec3 direction) { positionVec += direction; }
     void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::tquat(glm::radians(new_rotation)); }
     void rotateRotationQuat(glm::vec3 rotation) { rotationQuat *= glm::tquat(glm::radians(rotation)); }
+    void setScale(glm::vec3 _scale) { scale = _scale; }
 };
 
 #endif

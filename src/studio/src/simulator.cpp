@@ -127,8 +127,9 @@ Simulator::Simulator()
                    std::make_shared<ObjectController>(*obj_frames[1])}
 {
     objects[1]->setToLight(true);
+    obj_frames[1]->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     camera.setWindowSize(window().size()); 
-    //obj_control.rotate(glm::vec3(0.0f, 50.0f, 0.0f));
+    // obj_controls[0]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));
 }
 
 Simulator::~Simulator() {}
@@ -139,7 +140,7 @@ void Simulator::update()
     
     process_input();
     process_mouse(); 
-    // obj_control.rotate(glm::vec3(1.0f, 0.0f, 0.0f)); // Rotation around x-axis demo
+    // obj_controls[0]->rotate(glm::vec3(1.0f, 0.0f, 0.0f)); // Rotation around x-axis demo
 }
 
 void Simulator::present()
