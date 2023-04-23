@@ -13,11 +13,6 @@
 class Controller
 {
 protected:
-    // TO DO: zrusit, pouzivat frame, camera tez
-    glm::vec3 frontVec = glm::vec3(0.0f, 0.0f, -1.0f); 
-    glm::vec3 upVec = glm::vec3(0.0f, 1.0f, 0.0f);
-
-
     float speed = 2.5f;
     float step = 0;
 
@@ -28,10 +23,9 @@ public:
     Controller(Frame &frame) 
     : bound_frame{frame} {}
 
-    virtual glm::vec3 getFrontVec() { return frontVec; }
-    virtual glm::vec3 getUpVec() { return upVec; }
-    virtual void setFrontVec() = 0;
-    // void setUpVec(); // TO DO
+    virtual glm::vec3 getFrontVec() { return -bound_frame.getRotationAxisZ(); }
+    virtual glm::vec3 getUpVec() { return glm::vec3(0.0f, 1.0f, 0.0f); }
+    // virtual void setUpVec();
 
     void setStep(float dt);
     void setSpeed(float new_speed);

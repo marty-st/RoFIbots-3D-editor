@@ -13,14 +13,8 @@
 
 class ObjectController : public Controller
 {
-    // QUESTION: set automatically relative to camera or axis movement?
-    // Currently: object axis
-    // glm::vec3 frontVec = glm::vec3(0.0f, 0.0f, -1.0f); 
-    // glm::vec3 upVec = glm::vec3(0.0f, 1.0f, 0.0f);
-
 public:
     using Controller::Controller;
-    void setFrontVec() override;
 };
 
 

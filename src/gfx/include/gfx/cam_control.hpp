@@ -10,7 +10,6 @@
 
 class CameraController : public Controller
 {
-    // TO DO: change to use quaternion
     float pitch = 0.0f;
     float yaw = -90.0f; 
 
@@ -25,7 +24,7 @@ public:
     void setPitch(float yoffset);
     void setYaw(float xoffset);
 
-    void setFrontVec() override;
+    void setFrontVec();
 
     void turn(float xoffset, float yoffset);
 

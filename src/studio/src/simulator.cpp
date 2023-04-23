@@ -117,7 +117,7 @@ Simulator::Simulator()
                 std::make_shared<Shader>("./data/shaders/basicshader.vert",
                                          "./data/shaders/basicshader.frag")}
     , camera{60.0f}
-    , cam_frame{{0.0f, 1.0f, 6.0f}, {0.0f, -90.0f, 0.0f}} // Setting camera rotation currently does nothing
+    , cam_frame{{0.0f, 1.0f, 6.0f}, {0.0f, 0.0f, 0.0f}}
     , cam_control{cam_frame}
     , objects{std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals),
               std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals, glm::vec3(1.0f, 1.0f, 1.0f))}
@@ -129,7 +129,7 @@ Simulator::Simulator()
     objects[1]->setToLight(true);
     obj_frames[1]->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     camera.setWindowSize(window().size()); 
-    // obj_controls[0]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));
+    obj_controls[0]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));
 }
 
 Simulator::~Simulator() {}
