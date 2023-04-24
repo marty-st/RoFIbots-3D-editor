@@ -18,8 +18,8 @@ protected:
     float step = 0;
 
     // FTO DO: shared ptr
-    //Frame &bound_frame;
     Frame* bound_frame;
+    //std::shared_ptr<Frame> bound_frame;
 
 public:
     Controller(Frame* frame) 

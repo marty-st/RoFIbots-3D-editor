@@ -69,7 +69,7 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void draw_objects(std::map<std::string, shader_ptr> &myShaders, 
+void draw_objects(std::map<std::string, shader_ptr> &myShaders, Frame &cam_frame,
                   std::vector<object_ptr> &objects,std::vector<frame_ptr> &obj_frames,
                   glm::mat4 &view, glm::mat4 &projection)
 {
@@ -84,6 +84,7 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders,
             // Hardcoded light index
             myShaders[shader_used]->setVec3("lightColor", objects[1]->getColor());
             myShaders[shader_used]->setVec3("lightPos", obj_frames[1]->getPosition()); 
+            myShaders[shader_used]->setVec3("viewPos", cam_frame.getPosition()); 
         }
         
         glm::mat4 model = obj_frames[i]->getModelMat();
@@ -158,7 +159,7 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders,
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     // DRAW OBJECTS
-    draw_objects(myShaders, objects, obj_frames, view, projection);
+    draw_objects(myShaders, cam_frame, objects, obj_frames, view, projection);
     
     // DRAW GRID
     draw_grid(myShaders, grid, grid_frame, view, projection);
