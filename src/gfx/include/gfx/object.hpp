@@ -4,10 +4,14 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <vector>
+#include <memory>
 
 #include <gfx/vao.hpp>
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
+
+// #include <gfx/shader.hpp>
+// using shader_ptr = std::shared_ptr<Shader>;
 
 class Object
 {
@@ -22,8 +26,9 @@ class Object
     VBO _VBO_normal;
     EBO _EBO;
 
-    glm::vec3 color = glm::vec3(1.0f, 0.5f, 0.31f);
-    bool light = false;
+    glm::vec3 color;;
+    std::string shader_type;
+    // shader_ptr used_shader = nullptr;
 
     bool buffer_object();
 
@@ -31,7 +36,10 @@ public:
     Object(std::vector<float> const &_vertices, 
            std::vector<unsigned int> const &_indices,
            std::vector<float> const &_normals,
-           glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f));
+           glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),
+           std::string _shader_type = "lit");
+
+    // void setShader;
 
     std::vector<float> const &getVertices() const { return vertices; }
     void setVertices(std::vector<float> const &new_vertices) { vertices = new_vertices; }
@@ -44,8 +52,8 @@ public:
 
     VAO &getVAO() { return _VAO; }
 
-    bool is_lit() const { return !light; }
-    void setToLight(bool b) { light = b; }
+    std::string getShaderType() const { return shader_type; }
+    void setShaderType(std::string new_type) { shader_type = new_type; }
 
     glm::vec3 getColor() const { return color; }
     void setColor(glm::vec3 _color) { color = _color; }

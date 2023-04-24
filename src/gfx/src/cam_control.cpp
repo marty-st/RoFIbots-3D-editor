@@ -22,16 +22,15 @@ void CameraController::setFrontVec()
     front.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
     front.y = sin(glm::radians(pitch));
     front.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
-    // front.x = glm::degrees(acos(cos(glm::radians(yaw)) * cos(glm::radians(pitch))));
-    // front.y = glm::degrees(asin(sin(glm::radians(pitch))));
-    // front.z = glm::degrees(sin(glm::radians(yaw)) * cos(glm::radians(pitch)));
     front = glm::normalize(front);
     glm::quat front_quat = glm::quatLookAt(front, getUpVec());
-    bound_frame.setRotationQuat(front_quat);
+    bound_frame->setRotationQuat(front_quat);
 }
 
 void CameraController::turn(float xoffset, float yoffset)
 {
+    if (xoffset == 0 && yoffset == 0)
+        return;
     setYaw(xoffset);
     setPitch(yoffset);
     setFrontVec();

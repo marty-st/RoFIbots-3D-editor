@@ -22,6 +22,7 @@
 #include <iostream>
 #include <memory>
 #include <vector>
+#include <map>
 
 namespace studio {
 
@@ -41,6 +42,7 @@ struct Simulator : public osi::Simulator
     void process_mouse();
 
     private:    
+    bool editor_running = false;
     Camera camera;
     Frame cam_frame;
     CameraController cam_control;
@@ -51,8 +53,7 @@ struct Simulator : public osi::Simulator
 
     Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0});
     Frame grid_frame = Frame({0, 0, 0});
-    // TO DO: std::map for "basic" : shader
-    std::vector<shader_ptr> myShaders;
+    std::map<std::string, shader_ptr> myShaders;
 };
 
 }

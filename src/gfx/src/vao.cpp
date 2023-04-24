@@ -12,7 +12,7 @@ VAO::~VAO()
     Delete();
 }
 
-void VAO::LinkVBO(unsigned int layout_loc) // TO DO: change to getUniform
+void VAO::LinkVBO(unsigned int layout_loc)
 {
     ASSUMPTION(ID != 0);
     glVertexAttribPointer(layout_loc, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);

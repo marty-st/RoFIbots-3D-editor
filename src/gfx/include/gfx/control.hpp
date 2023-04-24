@@ -9,6 +9,7 @@
 #include <gfx/frame.hpp>
 #include <unordered_set>
 #include <string>
+#include <memory>
 
 class Controller
 {
@@ -17,20 +18,21 @@ protected:
     float step = 0;
 
     // FTO DO: shared ptr
-    Frame &bound_frame;
+    //Frame &bound_frame;
+    Frame* bound_frame;
 
 public:
-    Controller(Frame &frame) 
+    Controller(Frame* frame) 
     : bound_frame{frame} {}
 
-    virtual glm::vec3 getFrontVec() { return -bound_frame.getRotationAxisZ(); }
+    virtual glm::vec3 getFrontVec() { return -bound_frame->getRotationAxisZ(); }
     virtual glm::vec3 getUpVec() { return glm::vec3(0.0f, 1.0f, 0.0f); }
     // virtual void setUpVec();
 
     void setStep(float dt);
     void setSpeed(float new_speed);
 
-    void teleport(glm::vec3 new_position) { bound_frame.setPosVec(new_position); }
+    void teleport(glm::vec3 new_position) { bound_frame->setPosVec(new_position); }
 
     void move(const std::unordered_set<std::string> &pressed_keys);
     void forward();

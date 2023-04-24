@@ -112,21 +112,21 @@ std::vector<float> getnormals(std::vector<unsigned int> &indices, std::vector<fl
 
 Simulator::Simulator()
     : osi::Simulator()
-    , myShaders{std::make_shared<Shader>("./data/shaders/lightshader.vert",
-                                         "./data/shaders/lightshader.frag"),
-                std::make_shared<Shader>("./data/shaders/basicshader.vert",
-                                         "./data/shaders/basicshader.frag")}
+    , myShaders{{"lit", std::make_shared<Shader>("./data/shaders/lightshader.vert",
+                                                 "./data/shaders/lightshader.frag")},
+                {"basic", std::make_shared<Shader>("./data/shaders/basicshader.vert",
+                                                   "./data/shaders/basicshader.frag")}}
     , camera{60.0f}
-    , cam_frame{{0.0f, 1.0f, 6.0f}, {0.0f, 0.0f, 0.0f}}
-    , cam_control{cam_frame}
+    , cam_frame{{0.0f, 1.0f, 6.0f}}
+    , cam_control{&cam_frame}
     , objects{std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals),
               std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals, glm::vec3(1.0f, 1.0f, 1.0f))}
-    , obj_frames{std::make_shared<Frame>(glm::vec3(0.0f, 0.0f, 0.0f )),
+    , obj_frames{std::make_shared<Frame>(),
                  std::make_shared<Frame>(glm::vec3(1.2f, 2.0f, 2.0f ))}
-    , obj_controls{std::make_shared<ObjectController>(*obj_frames[0]),
-                   std::make_shared<ObjectController>(*obj_frames[1])}
+    , obj_controls{std::make_shared<ObjectController>(obj_frames[0].get()),
+                   std::make_shared<ObjectController>(obj_frames[1].get())}
 {
-    objects[1]->setToLight(true);
+    objects[1]->setShaderType("basic");
     obj_frames[1]->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     camera.setWindowSize(window().size()); 
     obj_controls[0]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));
@@ -177,7 +177,7 @@ void Simulator::process_input()
         cam_control.move(keyboard().down());
     }
 
-    int fill_mode = keyboard().down().contains("X") ? GL_LINE : GL_FILL; // TO DO: change
+    int fill_mode = keyboard().down().contains("X") ? GL_LINE : GL_FILL; // MTO DO: change
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
@@ -197,8 +197,12 @@ void Simulator::process_mouse()
         xoffset = static_cast<float>(offset.x);
         yoffset = static_cast<float>(-offset.y);
 
-        cam_control.setSens(window().pixel_size_in_meters().x,  // TO DO: if window.is_resized()?
-                       window().pixel_size_in_meters().y);
+        if (!editor_running || (editor_running && window().is_resized()))
+        {
+            cam_control.setSens(window().pixel_size_in_meters().x,
+                                window().pixel_size_in_meters().y);
+            editor_running = true;
+        }
         xoffset *= cam_control.getSens().x;
         yoffset *= cam_control.getSens().y;
     }
