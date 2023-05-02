@@ -69,7 +69,8 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<frame_ptr> &cam_frames, int active_camera,
+void draw_objects(std::map<std::string, shader_ptr> &myShaders, Light &light,
+                  std::vector<frame_ptr> &cam_frames, int active_camera,
                   std::vector<object_ptr> &objects,std::vector<frame_ptr> &obj_frames,
                   glm::mat4 &view, glm::mat4 &projection)
 {
@@ -84,8 +85,8 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<fram
             // Hardcoded light index
             // TO DO: enum promennych z shaderu
             // TO DO: Light struct, kde bude info o pos, color
-            myShaders[shader_used]->setVec3("lightColor", objects[1]->getColor());
-            myShaders[shader_used]->setVec3("lightPos", obj_frames[1]->getPosition()); 
+            myShaders[shader_used]->setVec3("lightColor", light.getColor());
+            myShaders[shader_used]->setVec3("lightPos", light.getPosition()); 
             myShaders[shader_used]->setVec3("viewPos", cam_frames[active_camera]->getPosition()); 
         }
         
@@ -120,8 +121,7 @@ void draw_grid(std::map<std::string, shader_ptr> &myShaders, Object &grid, Frame
     ASSUMPTION(glGetError() == GL_NO_ERROR);   
 }
 
-// TO DO: only objs, shaders - no frames?
-void gfx_draw(std::map<std::string, shader_ptr> &myShaders, 
+void gfx_draw(std::map<std::string, shader_ptr> &myShaders, Light &light,
               std::vector<camera_ptr> &cameras, std::vector<frame_ptr> &cam_frames, int active_camera, 
               std::vector<object_ptr> &objects, std::vector<frame_ptr> &obj_frames, 
               Object &grid, Frame &grid_frame)
@@ -163,7 +163,7 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders,
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     // DRAW OBJECTS
-    draw_objects(myShaders, cam_frames, active_camera, objects, obj_frames, view, projection);
+    draw_objects(myShaders, light, cam_frames, active_camera, objects, obj_frames, view, projection);
     
     // DRAW GRID
     draw_grid(myShaders, grid, grid_frame, view, projection);

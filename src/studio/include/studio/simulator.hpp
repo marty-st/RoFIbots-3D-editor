@@ -63,7 +63,7 @@ struct Simulator : public osi::Simulator
 
     Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0});
     Frame grid_frame = Frame({0, 0, 0});
-    // Light light;
+    PointLight light;
     std::map<std::string, shader_ptr> myShaders;
 };
 

@@ -124,7 +124,7 @@ Simulator::Simulator()
     , obj_frames{std::make_shared<Frame>(),
                  std::make_shared<Frame>(glm::vec3(1.2f, 2.0f, 2.0f ))}
     , obj_controls{std::make_shared<ObjectController>()}
-    //, light{&obj_frames[1]->getPosition(), &objects[1]->getColor()}
+    , light{PointLight(glm::vec3(1.0f, 1.0f, 1.0f), obj_frames[1])}
 {
     // SET LIGHT CUBE SHADER AND SIZE
     objects[1]->setShaderType("basic");
@@ -166,7 +166,7 @@ void Simulator::present()
         cameras[active_camera]->setWindowSize(window().size());
     }
     
-    gfx_draw(myShaders, cameras, cam_frames, active_camera, objects, obj_frames, grid, grid_frame);
+    gfx_draw(myShaders, light, cameras, cam_frames, active_camera, objects, obj_frames, grid, grid_frame);
 }
 
 // Object movement now works only for one object

@@ -20,7 +20,7 @@ using shader_ptr = std::shared_ptr<Shader>;
 std::vector<float> generate_grid_vertices(int span);
 std::vector<unsigned int> generate_grid_indices(int span);
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection);
-void gfx_draw(std::map<std::string, shader_ptr> &myShaders, 
+void gfx_draw(std::map<std::string, shader_ptr> &myShaders, Light &light,
               std::vector<camera_ptr> &cameras, std::vector<frame_ptr> &cam_frames, int active_camera, 
               std::vector<object_ptr> &objects, std::vector<frame_ptr> &obj_frames, 
               Object &grid, Frame &grid_frame);
