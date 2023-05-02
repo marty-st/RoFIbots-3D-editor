@@ -116,20 +116,29 @@ Simulator::Simulator()
                                                  "./data/shaders/lightshader.frag")},
                 {"basic", std::make_shared<Shader>("./data/shaders/basicshader.vert",
                                                    "./data/shaders/basicshader.frag")}}
-    , camera{60.0f}
-    , cam_frame{{0.0f, 1.0f, 6.0f}}
-    , cam_control{&cam_frame}
+    , cameras{std::make_shared<Camera>(60.0f)}
+    , cam_frames{std::make_shared<Frame>(glm::vec3(0.0f, 1.0f, 6.0f))}
+    , cam_controls{std::make_shared<CameraController>()}
     , objects{std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals),
               std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals, glm::vec3(1.0f, 1.0f, 1.0f))}
     , obj_frames{std::make_shared<Frame>(),
                  std::make_shared<Frame>(glm::vec3(1.2f, 2.0f, 2.0f ))}
-    , obj_controls{std::make_shared<ObjectController>(obj_frames[0].get()),
-                   std::make_shared<ObjectController>(obj_frames[1].get())}
+    , obj_controls{std::make_shared<ObjectController>()}
+    //, light{&obj_frames[1]->getPosition(), &objects[1]->getColor()}
 {
+    // SET LIGHT CUBE SHADER AND SIZE
     objects[1]->setShaderType("basic");
     obj_frames[1]->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
-    camera.setWindowSize(window().size()); 
-    obj_controls[0]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));
+
+    // SET ACTIVE OBJECT AND ROTATE
+    active_object_idx = 0; // 1 for light
+    obj_controls[object_ctrl_type]->setFrame(obj_frames[active_object_idx]);
+    obj_controls[object_ctrl_type]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));  
+
+    // SET ACTIVE CAMERA AND CONTROLLER TYPE
+    cameras[active_camera]->setWindowSize(window().size()); 
+    cam_controls[active_camera_type]->setFrame(cam_frames[active_camera]);
+
 }
 
 Simulator::~Simulator() {}
@@ -154,13 +163,14 @@ void Simulator::present()
 
     if (window().is_resized())
     {
-        camera.setWindowSize(window().size());
+        cameras[active_camera]->setWindowSize(window().size());
     }
     
-    gfx_draw(myShaders, camera, objects, cam_frame, obj_frames, cam_control, obj_controls, grid, grid_frame);
+    gfx_draw(myShaders, cameras, cam_frames, active_camera, objects, obj_frames, grid, grid_frame);
 }
 
-// Object movement now works only for the first input object
+// Object movement now works only for one object
+// TO DO: send frames to controller somewhere?
 void Simulator::process_input()
 {
     if (!window().has_keyboard_focus())
@@ -168,13 +178,16 @@ void Simulator::process_input()
 
     if (keyboard().down().contains("O"))
     {
-        obj_controls[0]->setStep(timer().dt());
-        obj_controls[0]->move(keyboard().down());
+        for (auto &controller : obj_controls)
+        {
+            controller->setStep(timer().dt());
+            controller->move(keyboard().down());
+        }
     }
     else
     {
-        cam_control.setStep(timer().dt());
-        cam_control.move(keyboard().down());
+        cam_controls[active_camera_type]->setStep(timer().dt());
+        cam_controls[active_camera_type]->move(keyboard().down());
     }
 
     int fill_mode = keyboard().down().contains("X") ? GL_LINE : GL_FILL; // MTO DO: change
@@ -184,29 +197,6 @@ void Simulator::process_input()
 
 void Simulator::process_mouse()
 {
-    if (window().is_minimized())
-        return;
-
-    float xoffset = 0;
-    float yoffset = 0;
-
-    if (mouse().down().contains("MouseLeft")
-        && window().is_mouse_in_window())
-    {
-        glm::i32vec2 offset = mouse().pos_delta();
-        xoffset = static_cast<float>(offset.x);
-        yoffset = static_cast<float>(-offset.y);
-
-        if (!editor_running || (editor_running && window().is_resized()))
-        {
-            cam_control.setSens(window().pixel_size_in_meters().x,
-                                window().pixel_size_in_meters().y);
-            editor_running = true;
-        }
-        xoffset *= cam_control.getSens().x;
-        yoffset *= cam_control.getSens().y;
-    }
-
-    cam_control.turn(xoffset, yoffset);
+    cam_controls[active_camera_type]->process_mouse(mouse(), window(), editor_running);
 }
 }

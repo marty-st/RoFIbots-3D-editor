@@ -15,6 +15,7 @@
 #include <gfx/camera.hpp>
 #include <gfx/object.hpp>
 #include <gfx/frame.hpp>
+#include <gfx/light.hpp>
 #include <gfx/cam_control.hpp>
 #include <gfx/obj_control.hpp>
 #include <gfx/shader.hpp>
@@ -27,8 +28,10 @@
 namespace studio {
 
 using object_ptr = std::shared_ptr<Object>;
+using camera_ptr = std::shared_ptr<Camera>;
 using frame_ptr = std::shared_ptr<Frame>;
 using obj_control_ptr = std::shared_ptr<ObjectController>;
+using cam_control_ptr = std::shared_ptr<CameraController>;
 using shader_ptr = std::shared_ptr<Shader>;
 
 struct Simulator : public osi::Simulator
@@ -43,9 +46,16 @@ struct Simulator : public osi::Simulator
 
     private:    
     bool editor_running = false;
-    Camera camera;
-    Frame cam_frame;
-    CameraController cam_control;
+
+    int active_object_idx = -1; // FTO DO: vector of active objects
+    int object_ctrl_type = 0;
+
+    int active_camera = 0;  // FTO DO: vector of active cameras
+    int active_camera_type = 0;
+
+    std::vector<camera_ptr> cameras;
+    std::vector<frame_ptr> cam_frames;
+    std::vector<cam_control_ptr> cam_controls;
 
     std::vector<object_ptr> objects;
     std::vector<frame_ptr> obj_frames;
@@ -53,6 +63,7 @@ struct Simulator : public osi::Simulator
 
     Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0});
     Frame grid_frame = Frame({0, 0, 0});
+    // Light light;
     std::map<std::string, shader_ptr> myShaders;
 };
 

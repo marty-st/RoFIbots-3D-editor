@@ -11,6 +11,8 @@
 #include <string>
 #include <memory>
 
+//#include <studio/simulator.hpp>
+
 class Controller
 {
 protected:
@@ -18,12 +20,16 @@ protected:
     float step = 0;
 
     // FTO DO: shared ptr
-    Frame* bound_frame;
-    //std::shared_ptr<Frame> bound_frame;
+    // Frame* bound_frame;
+    std::shared_ptr<Frame> bound_frame;
 
 public:
-    Controller(Frame* frame) 
-    : bound_frame{frame} {}
+    // Controller(Frame* frame) 
+    // : bound_frame{frame} {}
+    Controller() = default;
+
+    void setFrame(std::shared_ptr<Frame> frame) { bound_frame = frame; }
+    // void setFrame(Frame* frame) { bound_frame = frame; }
 
     virtual glm::vec3 getFrontVec() { return -bound_frame->getRotationAxisZ(); }
     virtual glm::vec3 getUpVec() { return glm::vec3(0.0f, 1.0f, 0.0f); }
@@ -41,7 +47,6 @@ public:
     void right();
     void up();
     void down();
-
     void rotate(glm::vec3 rotational_difference);
 };
 

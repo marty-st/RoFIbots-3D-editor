@@ -13,17 +13,16 @@
 #include <map>
 
 using object_ptr = std::shared_ptr<Object>;
+using camera_ptr = std::shared_ptr<Camera>;
 using frame_ptr = std::shared_ptr<Frame>;
-using obj_control_ptr = std::shared_ptr<ObjectController>;
 using shader_ptr = std::shared_ptr<Shader>;
 
 std::vector<float> generate_grid_vertices(int span);
 std::vector<unsigned int> generate_grid_indices(int span);
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection);
 void gfx_draw(std::map<std::string, shader_ptr> &myShaders, 
-              Camera &camera, std::vector<object_ptr> &objects, 
-              Frame &cam_frame, std::vector<frame_ptr> &obj_frames, 
-              CameraController &cam_control, std::vector<obj_control_ptr> &obj_controls,
+              std::vector<camera_ptr> &cameras, std::vector<frame_ptr> &cam_frames, int active_camera, 
+              std::vector<object_ptr> &objects, std::vector<frame_ptr> &obj_frames, 
               Object &grid, Frame &grid_frame);
 
 #endif

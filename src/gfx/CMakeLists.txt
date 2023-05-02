@@ -34,6 +34,9 @@ add_library(${THIS_TARGET_NAME}
     ./include/gfx/obj_control.hpp
     ./src/obj_control.cpp
 
+    ./include/gfx/light.hpp
+    #./include/gfx/light.cpp
+
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp
     )

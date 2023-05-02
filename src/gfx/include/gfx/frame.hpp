@@ -25,6 +25,38 @@ public:
         setRotationQuat(rotation);
     }
 
+    Frame(Frame &f)
+    {
+        positionVec = f.getPosition();
+        rotationQuat = f.getRotation();
+        scaleVec = f.getScale();
+    }
+
+    Frame(Frame &&f)
+    {
+        positionVec = f.getPosition();
+        rotationQuat = f.getRotation();
+        scaleVec = f.getScale();
+    }
+
+    Frame& operator=(Frame &f)
+    {
+        positionVec = f.getPosition();
+        rotationQuat = f.getRotation();
+        scaleVec = f.getScale();
+        return *this;
+    }
+
+    Frame& operator=(Frame &&f)
+    {
+        positionVec = f.getPosition();
+        rotationQuat = f.getRotation();
+        scaleVec = f.getScale();
+        return *this;
+    }
+
+    // ~Frame() = 0;
+
     glm::vec3 getPosition() { return positionVec; }
     glm::quat getRotation() { return rotationQuat; }
     glm::vec3 getScale() { return scaleVec; }
@@ -45,6 +77,7 @@ public:
     void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::tquat(glm::radians(new_rotation)); }
     void setRotationQuat(glm::quat new_rotation) { rotationQuat = new_rotation; }
     void rotateRotationQuat(glm::vec3 rotation) { rotationQuat *= glm::tquat(glm::radians(rotation)); }
+    void rotateRotationQuat(glm::quat rotation) { rotationQuat *= rotation; }
     void setScale(glm::vec3 new_scale) { scaleVec = new_scale; }
 };
 
