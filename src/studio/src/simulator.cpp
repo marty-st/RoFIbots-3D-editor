@@ -124,7 +124,7 @@ Simulator::Simulator()
     , obj_frames{std::make_shared<Frame>(),
                  std::make_shared<Frame>(glm::vec3(1.2f, 2.0f, 2.0f ))}
     , obj_controls{std::make_shared<ObjectController>()}
-    , light{PointLight(glm::vec3(1.0f, 1.0f, 1.0f), obj_frames[1])}
+    , light{glm::vec3(1.0f, 1.0f, 1.0f), obj_frames[1]->getPosition()}
 {
     // SET LIGHT CUBE SHADER AND SIZE
     objects[1]->setShaderType("basic");

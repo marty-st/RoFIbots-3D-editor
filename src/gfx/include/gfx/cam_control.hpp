@@ -14,19 +14,11 @@
 
 class CameraController : public Controller
 {
-    float overall_pitch = 0.0f;
-    float overall_yaw = -90.0f; 
-
     glm::vec2 sens;
     float sens_multiplier = 10.0f;
 
 public:
     using Controller::Controller;
-
-    float getPitch() { return overall_pitch; }
-    float getYaw() { return overall_yaw; }
-    void adjustPitch(float yoffset);
-    void setYaw(float xoffset);
 
     void setFrontVec(float xoffset, float yoffset);
 

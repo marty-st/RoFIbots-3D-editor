@@ -1,40 +1,25 @@
 #include <gfx/cam_control.hpp>
 #include <iostream>
 
-void CameraController::adjustPitch(float yoffset)
-{
-    overall_pitch += yoffset;
-
-    if(overall_pitch > glm::radians(89.0f))
-    {
-        overall_pitch = glm::radians(89.0f);
-    }
-    else if(overall_pitch < glm::radians(-89.0f))
-    {
-        overall_pitch = glm::radians(-89.0f);
-    }
-}
-
-void CameraController::setYaw(float xoffset) { overall_yaw += xoffset; }
-
 void CameraController::setFrontVec(float xoffset, float yoffset)
 {
     // TO DO: fix pitch
     auto pitch = glm::angleAxis(yoffset, glm::vec3(1, 0, 0));
     auto yaw = glm::angleAxis(-xoffset, glm::vec3(0, 1, 0));
-    bound_frame->rotateRotationQuat(pitch * yaw);
-
-    // auto pitch = glm::angleAxis(overall_pitch, glm::vec3(1, 0, 0));
-    // auto yaw = glm::angleAxis(-overall_yaw, glm::vec3(0, 1, 0));
-    // bound_frame->setRotationQuat(pitch * yaw);
+    auto temp_rot_quat = pitch * bound_frame->getRotation();
+    auto temp_y_axis = glm::column(glm::toMat3(temp_rot_quat), 1);
+    std::cout << "dot product: " << glm::dot(temp_y_axis, glm::vec3(0, 1, 0)) << std::endl;
+    if (glm::dot(temp_y_axis, glm::vec3(0, 1, 0)) > 0.15f) // 0
+    {
+        bound_frame->rotateRotationQuat(pitch * yaw);
+    }
 }
 
 void CameraController::turn(float xoffset, float yoffset)
 {
     if (xoffset == 0 && yoffset == 0)
         return;
-    setYaw(xoffset);
-    adjustPitch(yoffset);
+
     setFrontVec(xoffset, yoffset);
 }
 

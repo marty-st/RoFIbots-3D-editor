@@ -84,7 +84,6 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, Light &light,
         {
             // Hardcoded light index
             // TO DO: enum promennych z shaderu
-            // TO DO: Light struct, kde bude info o pos, color
             myShaders[shader_used]->setVec3("lightColor", light.getColor());
             myShaders[shader_used]->setVec3("lightPos", light.getPosition()); 
             myShaders[shader_used]->setVec3("viewPos", cam_frames[active_camera]->getPosition()); 
