@@ -52,7 +52,7 @@ std::vector<unsigned int> generate_grid_indices(int span)
         
 void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
-    // QUESTION: glGetUniformLocation CPU usage high?
+    // glGetUniformLocation CPU usage high?
     int modelLoc = glGetUniformLocation(myShader.getID(), "model");
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
@@ -82,7 +82,7 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
 
         if (shader_used == "lit")
         {
-            // Hardcoded light index
+            /* Hardcoded light index */
             // TO DO: enum promennych z shaderu
             myShaders[shader_used]->setVec3("lightColor", light->getColor());
             myShaders[shader_used]->setVec3("lightPos", light->getPosition()); 
@@ -161,9 +161,9 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    // DRAW OBJECTS
+    /* DRAW OBJECTS */
     draw_objects(myShaders, light, cam_frames, active_camera, objects, obj_frames, view, projection);
     
-    // DRAW GRID
+    /* DRAW GRID */
     draw_grid(myShaders, grid, grid_frame, view, projection);
 }

@@ -26,6 +26,10 @@ public:
            glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),
            std::string _shader_type = "lit");
 
+    void SendDataToVAO(std::vector<float> const &_vertices, 
+                       std::vector<unsigned int> const &_indices,
+                       std::vector<float> const &_normals);
+
     std::vector<float> const &getVertices() const { return _VAO->getVertices(); }
     void setVertices(std::vector<float> const &new_vertices) { _VAO->setVertices(new_vertices); }
 
@@ -34,10 +38,6 @@ public:
 
     std::vector<float> const &getNormals() const { return _VAO->getNormals(); }
     void setNormals(std::vector<float> const &new_normals) { _VAO->setNormals(new_normals); }
-
-    void SendDataToVAO(std::vector<float> const &_vertices, 
-                       std::vector<unsigned int> const &_indices,
-                       std::vector<float> const &_normals);
 
     VAO* getVAO() { return _VAO.get(); }
 

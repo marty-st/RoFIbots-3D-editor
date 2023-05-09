@@ -126,16 +126,16 @@ Simulator::Simulator()
     , obj_controls{std::make_shared<ObjectController>()}
     , light{std::make_shared<Light>(glm::vec3(1.0f, 1.0f, 1.0f), obj_frames[1]->getPosition())}
 {
-    // SET LIGHT CUBE SHADER AND SIZE
+    /* SET LIGHT CUBE SHADER AND SIZE */
     objects[1]->setShaderType("basic");
     obj_frames[1]->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
 
-    // SET ACTIVE OBJECT AND ROTATE
+    /* SET ACTIVE OBJECT AND ROTATE */
     active_object_idx = 0; // 1 for light
     obj_controls[object_ctrl_type]->setFrame(obj_frames[active_object_idx]);
     obj_controls[object_ctrl_type]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));  
 
-    // SET ACTIVE CAMERA AND CONTROLLER TYPE
+    /* SET ACTIVE CAMERA AND CONTROLLER TYPE */
     cameras[active_camera]->setWindowSize(window().size()); 
     cam_controls[active_camera_type]->setFrame(cam_frames[active_camera]);
 
@@ -145,17 +145,19 @@ Simulator::~Simulator() {}
   
 void Simulator::update()
 {
-    // Update the state (i.e., transform objects, create/destroy objects, ... )
+    /* Update the state (i.e., transform objects, create/destroy objects, ... ) */
     
     process_input();
     process_mouse(); 
-    // obj_controls[0]->rotate(glm::vec3(1.0f, 0.0f, 0.0f)); // Rotation around x-axis demo
+
+    /* Rotation around x-axis demo */
+    // obj_controls[0]->rotate(glm::vec3(1.0f, 0.0f, 0.0f));
 }
 
 void Simulator::present()
 {
-    // Present the state to the user (i.e., render objects)
-    // For now, we just clear screen buffers and show some gui widget.
+    /* Present the state to the user (i.e., render objects)
+     * For now, we just clear screen buffers and show some gui widget. */
     
     ImGui::Begin("ImGui dialog");
 	    ImGui::Text("Hello, world!");
@@ -169,7 +171,7 @@ void Simulator::present()
     gfx_draw(myShaders, light, cameras, cam_frames, active_camera, objects, obj_frames, grid, grid_frame);
 }
 
-// Object movement now works only for one object
+/* Object movement now works only for one object */
 // TO DO: send frames to controller somewhere?
 void Simulator::process_input()
 {
@@ -190,7 +192,7 @@ void Simulator::process_input()
         cam_controls[active_camera_type]->move(keyboard().down());
     }
 
-    int fill_mode = keyboard().down().contains("X") ? GL_LINE : GL_FILL; // MTO DO: change
+    int fill_mode = keyboard().down().contains("X") ? GL_LINE : GL_FILL; // MTO DO: put elsewhere
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
