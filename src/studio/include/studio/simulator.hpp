@@ -32,6 +32,7 @@ using camera_ptr = std::shared_ptr<Camera>;
 using frame_ptr = std::shared_ptr<Frame>;
 using obj_control_ptr = std::shared_ptr<ObjectController>;
 using cam_control_ptr = std::shared_ptr<CameraController>;
+using light_ptr = std::shared_ptr<Light>;
 using shader_ptr = std::shared_ptr<Shader>;
 
 struct Simulator : public osi::Simulator
@@ -63,7 +64,7 @@ struct Simulator : public osi::Simulator
 
     Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0});
     Frame grid_frame = Frame({0, 0, 0});
-    PointLight light;
+    light_ptr light;
     std::map<std::string, shader_ptr> myShaders;
 };
 

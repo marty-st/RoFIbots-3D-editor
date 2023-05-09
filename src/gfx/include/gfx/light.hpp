@@ -14,8 +14,8 @@ public:
     Light(glm::vec3 _color, glm::vec3 _pos) : color{_color}, frame{_pos} {}
     glm::vec3 getColor() { return color; }
 
-    virtual glm::vec3 getPosition() { return frame.getPosition(); }
-    virtual glm::vec3 getDirection() { return frame.getPosition(); }
+    virtual glm::vec3 getPosition() const { return frame.getPosition(); }
+    virtual glm::vec3 getDirection() const { return frame.getPosition(); }
     virtual ~Light() = default;
 };
 

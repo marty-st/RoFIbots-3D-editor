@@ -24,7 +24,7 @@ public:
 
     void turn(float xoffset, float yoffset);
 
-    glm::vec2 getSens() { return sens; }
+    glm::vec2 getSens() const { return sens; }
     void setSens(float x_size, float y_size);
     void setSensMultiplier(float multiplier) { sens_multiplier = multiplier; }
 

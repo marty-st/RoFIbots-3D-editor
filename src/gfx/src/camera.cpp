@@ -3,10 +3,10 @@
 Camera::Camera(float fov) : FOV{fov} {}
 
 
-float Camera::getFOV() { return FOV; }
+float Camera::getFOV() const { return FOV; }
 void Camera::setFOV(float fov) { FOV = fov <= 120 ? fov : 120; }
 
-glm::vec2 Camera::getWindowSize()
+glm::vec2 Camera::getWindowSize() const
 {
     return window_size;
 }

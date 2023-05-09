@@ -25,20 +25,20 @@ public:
         setRotationQuat(rotation);
     }
 
-    glm::vec3 getPosition() { return positionVec; }
-    glm::quat getRotation() { return rotationQuat; }
-    glm::vec3 getScale() { return scaleVec; }
+    glm::vec3 getPosition() const { return positionVec; }
+    glm::quat getRotation() const { return rotationQuat; }
+    glm::vec3 getScale() const { return scaleVec; }
 
-    glm::vec3 getRotationAxisX() { return glm::column(glm::toMat3(rotationQuat), 0); }
-    glm::vec3 getRotationAxisY() { return glm::column(glm::toMat3(rotationQuat), 1); }
-    glm::vec3 getRotationAxisZ() { return glm::column(glm::toMat3(rotationQuat), 2); }
+    glm::vec3 getRotationAxisX() const { return glm::column(glm::toMat3(rotationQuat), 0); }
+    glm::vec3 getRotationAxisY() const { return glm::column(glm::toMat3(rotationQuat), 1); }
+    glm::vec3 getRotationAxisZ() const { return glm::column(glm::toMat3(rotationQuat), 2); }
 
-    glm::mat4 getTranslationMat() { return glm::translate(glm::mat4(1.0f), positionVec); }
-    glm::mat4 getRotationMat() { return glm::toMat4(rotationQuat); }
-    glm::mat4 getScaleMat() { return glm::scale(glm::mat4(1.0f), scaleVec); }
+    glm::mat4 getTranslationMat() const { return glm::translate(glm::mat4(1.0f), positionVec); }
+    glm::mat4 getRotationMat() const { return glm::toMat4(rotationQuat); }
+    glm::mat4 getScaleMat() const { return glm::scale(glm::mat4(1.0f), scaleVec); }
 
-    glm::mat4 getModelMat() { return getTranslationMat() * getRotationMat() * getScaleMat(); }
-    glm::mat4 getViewMat() { return glm::inverse(getModelMat()); }
+    glm::mat4 getModelMat() const { return getTranslationMat() * getRotationMat() * getScaleMat(); }
+    glm::mat4 getViewMat() const { return glm::inverse(getModelMat()); }
 
     void setPosVec(glm::vec3 new_position) { positionVec = new_position; }
     void translatePosVec(glm::vec3 direction) { positionVec += direction; }

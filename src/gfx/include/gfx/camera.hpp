@@ -15,10 +15,10 @@ class Camera
     public:
     Camera(float fov);
 
-    float getFOV();
+    float getFOV() const;
     void setFOV(float fov);
 
-    glm::vec2 getWindowSize();
+    glm::vec2 getWindowSize() const;
     void setWindowSize(glm::u32vec2 size);
 };
 
