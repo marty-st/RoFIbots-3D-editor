@@ -140,9 +140,6 @@ Simulator::Simulator()
     /* SET ACTIVE CAMERA AND CONTROLLER TYPE */
     cameras[active_camera]->setWindowSize(window().size()); 
     cam_controls[active_camera_type]->setFrame(cam_frames[active_camera]);
-
-    
-
 }
 
 Simulator::~Simulator() {}
@@ -162,17 +159,33 @@ void Simulator::present()
 {
     /* Present the state to the user (i.e., render objects)
      * For now, we just clear screen buffers and show some gui widget. */
-    
-    ImGui::Begin("ImGui dialog");
-	    ImGui::Text("Hello, world!");
-	ImGui::End();
 
+    showUI();
     if (window().is_resized())
     {
         cameras[active_camera]->setWindowSize(window().size());
     }
     
     gfx_draw(myShaders, light, cameras, cam_frames, active_camera, scene, grid, grid_frame);
+}
+
+void Simulator::showUI()
+{
+    ImGui::SetNextWindowPos(ImVec2(0, 0));
+    ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate").x * 1.5f, 80));
+    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
+	    ImGui::Text("Object Manipulation");
+
+        ImGui::Button("Select");
+        ImGui::SameLine();
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+
+        ImGui::Button("Move");
+        ImGui::SameLine();
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+
+        ImGui::Button("Rotate");
+	ImGui::End();
 }
 
 void Simulator::create_scene()

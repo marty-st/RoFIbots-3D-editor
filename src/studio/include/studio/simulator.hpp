@@ -45,6 +45,7 @@ struct Simulator : public osi::Simulator
 
     void update() override;
     void present() override;
+    void showUI();
     void create_scene();
     void process_input();
     void process_mouse();
