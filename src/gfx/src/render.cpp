@@ -71,46 +71,55 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
 
 void draw_objects(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
                   std::vector<frame_ptr> &cam_frames, int active_camera,
-                  std::vector<object_ptr> &objects,std::vector<frame_ptr> &obj_frames,
+                  std::vector<node_ptr> &scene,
                   glm::mat4 &view, glm::mat4 &projection)
 {
-    for (std::size_t i = 0; i < objects.size(); ++i)
+    for (auto &node : scene)
     {
-        std::string shader_used = objects[i]->getShaderType();
-        myShaders[shader_used]->use();
-        myShaders[shader_used]->setVec3("objectColor", objects[i]->getColor());
-
-        if (shader_used == "lit")
+        for (auto &object : node->getObjects())
         {
-            /* Hardcoded light index */
-            // TO DO: enum promennych z shaderu
-            myShaders[shader_used]->setVec3("lightColor", light->getColor());
-            myShaders[shader_used]->setVec3("lightPos", light->getPosition()); 
-            myShaders[shader_used]->setVec3("viewPos", cam_frames[active_camera]->getPosition()); 
+            auto* obj = dynamic_cast<Object*>(object.get());
+            if (!obj)
+                continue;
+
+            std::string shader_used = obj->getShaderType();
+            myShaders[shader_used]->use();
+            myShaders[shader_used]->setVec3("objectColor",obj->getColor());
+
+            if (shader_used == "lit")
+            {
+                // FTO DO: enum promennych z shaderu
+                myShaders[shader_used]->setVec3("lightColor", light->getColor());
+                myShaders[shader_used]->setVec3("lightPos", light->getPosition()); 
+                myShaders[shader_used]->setVec3("viewPos", cam_frames[active_camera]->getPosition()); 
+            }
+            
+            // TO DO: children maji relativni frame vuci parentum
+            glm::mat4 model = node->getFrame()->getModelMat();
+
+            send_matrices_to_shader(*myShaders[shader_used], model, view, projection);
+
+            obj->getVAO()->Bind();
+
+            glDrawElements(GL_TRIANGLES, 
+                        static_cast<GLsizei>(obj->getIndices().size()), 
+                        GL_UNSIGNED_INT, 
+                        0);
+            ASSUMPTION(glGetError() == GL_NO_ERROR);
         }
-        
-        glm::mat4 model = obj_frames[i]->getModelMat();
 
-        send_matrices_to_shader(*myShaders[shader_used], model, view, projection);
-
-        objects[i]->getVAO()->Bind();
-
-        glDrawElements(GL_TRIANGLES, 
-                    static_cast<GLsizei>(objects[i]->getIndices().size()), 
-                    GL_UNSIGNED_INT, 
-                    0);
-        ASSUMPTION(glGetError() == GL_NO_ERROR);
+        draw_objects(myShaders, light, cam_frames, active_camera, node->getChildren(), view, projection);
     }
 }
 
 void draw_grid(std::map<std::string, shader_ptr> &myShaders, Object &grid, Frame &grid_frame,
                glm::mat4 &view, glm::mat4 &projection)
 {
-    myShaders["basic"]->use();
-    myShaders["basic"]->setVec3("objectColor", glm::vec3(0.5f, 0.5f, 0.5f));
+    myShaders[grid.getShaderType()]->use();
+    myShaders[grid.getShaderType()]->setVec3("objectColor", grid.getColor());
     glm::mat4 grid_model = grid_frame.getModelMat() * grid_frame.getRotationMat();
 
-    send_matrices_to_shader(*myShaders["basic"], grid_model, view, projection);
+    send_matrices_to_shader(*myShaders[grid.getShaderType()], grid_model, view, projection);
 
     grid.getVAO()->Bind();
     glDrawElements(GL_LINES, 
@@ -120,9 +129,22 @@ void draw_grid(std::map<std::string, shader_ptr> &myShaders, Object &grid, Frame
     ASSUMPTION(glGetError() == GL_NO_ERROR);   
 }
 
+void find_lights(std::vector<node_ptr> &scene, std::vector<Node*> &lights)
+{
+    for (auto &node : scene)
+    {
+        for (auto &object : node->getObjects())
+        {
+            if (dynamic_cast<Light*>(object.get()))
+                lights.emplace_back(node.get());
+        } 
+        find_lights(node->getChildren(), lights);
+    }
+}
+
 void gfx_draw(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
               std::vector<camera_ptr> &cameras, std::vector<frame_ptr> &cam_frames, int active_camera, 
-              std::vector<object_ptr> &objects, std::vector<frame_ptr> &obj_frames, 
+              std::vector<node_ptr> &scene,
               Object &grid, Frame &grid_frame)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
@@ -161,8 +183,11 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
+    std::vector<Node*> lights;
+    find_lights(scene, lights);
+
     /* DRAW OBJECTS */
-    draw_objects(myShaders, light, cam_frames, active_camera, objects, obj_frames, view, projection);
+    draw_objects(myShaders, light, cam_frames, active_camera, scene, view, projection);
     
     /* DRAW GRID */
     draw_grid(myShaders, grid, grid_frame, view, projection);

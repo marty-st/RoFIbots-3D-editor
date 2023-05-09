@@ -130,14 +130,18 @@ Simulator::Simulator()
     objects[1]->setShaderType("basic");
     obj_frames[1]->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
 
+    create_scene();
+
     /* SET ACTIVE OBJECT AND ROTATE */
     active_object_idx = 0; // 1 for light
-    obj_controls[object_ctrl_type]->setFrame(obj_frames[active_object_idx]);
+    obj_controls[object_ctrl_type]->setFrame(scene[active_object_idx]->getFrame());
     obj_controls[object_ctrl_type]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));  
 
     /* SET ACTIVE CAMERA AND CONTROLLER TYPE */
     cameras[active_camera]->setWindowSize(window().size()); 
     cam_controls[active_camera_type]->setFrame(cam_frames[active_camera]);
+
+    
 
 }
 
@@ -168,19 +172,20 @@ void Simulator::present()
         cameras[active_camera]->setWindowSize(window().size());
     }
     
-    gfx_draw(myShaders, light, cameras, cam_frames, active_camera, objects, obj_frames, grid, grid_frame);
+    gfx_draw(myShaders, light, cameras, cam_frames, active_camera, scene, grid, grid_frame);
 }
 
 void Simulator::create_scene()
 {
     for (std::size_t i = 0; i < objects.size(); ++i)
     {
-        scene.emplace_back(std::make_shared<Node>(*obj_frames[i]));
+        scene.emplace_back(std::make_shared<Node>(obj_frames[i]));
         scene[i]->addObject(objects[i]);
     }
-    scene.emplace_back(std::make_shared<Node>(grid_frame));
-    scene.back()->addObject(grid);
-    // add light
+    // scene.emplace_back(std::make_shared<Node>(grid_frame));
+    // scene.back()->addObject(grid);
+    // scene.emplace_back(std::make_shared<Node>(light->getPosition()));
+    // scene.back()->addObject(std::make_shared<Light>(light));
 }
 
 /* Object movement now works only for one object */

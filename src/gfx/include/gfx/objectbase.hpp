@@ -2,6 +2,10 @@
 #define OBJECTBASE_INCLUDED
 
 // Encapsulates Object, Camera and Light classes
-class ObjectBase {};
+class ObjectBase
+{
+public:
+    virtual int polymorph() { return 1; }
+};
 
 #endif

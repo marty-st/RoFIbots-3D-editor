@@ -69,7 +69,8 @@ struct Simulator : public osi::Simulator
     std::vector<node_ptr> scene;
     Node* selection;
 
-    Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0});
+    Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0},
+                         glm::vec3(0.5f, 0.5f, 0.5f), "basic");
     Frame grid_frame = Frame({0, 0, 0});
     light_ptr light;
     std::map<std::string, shader_ptr> myShaders;
