@@ -93,7 +93,7 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
 
         send_matrices_to_shader(*myShaders[shader_used], model, view, projection);
 
-        objects[i]->getVAO().Bind();
+        objects[i]->getVAO()->Bind();
 
         glDrawElements(GL_TRIANGLES, 
                     static_cast<GLsizei>(objects[i]->getIndices().size()), 
@@ -112,7 +112,7 @@ void draw_grid(std::map<std::string, shader_ptr> &myShaders, Object &grid, Frame
 
     send_matrices_to_shader(*myShaders["basic"], grid_model, view, projection);
 
-    grid.getVAO().Bind();
+    grid.getVAO()->Bind();
     glDrawElements(GL_LINES, 
                    static_cast<GLsizei>(grid.getIndices().size()),
                    GL_UNSIGNED_INT,

@@ -43,3 +43,34 @@ void VAO::Delete()
         ID = 0;
     }
 }
+
+void VAO::BindVertices()
+{
+    _VBO_vertex = std::make_shared<VBO>();
+    _VBO_vertex->Bind();
+    _VBO_vertex->SendData(vertices);
+    LinkVBO(0);
+}
+
+void VAO::BindNormals()
+{
+    _VBO_normal = std::make_shared<VBO>();
+    _VBO_normal->Bind();
+    _VBO_normal->SendData(normals);
+    LinkVBO(1);
+}
+
+void VAO::BindIndices()
+{
+    _EBO = std::make_shared<EBO>();
+    _EBO->Bind();
+    _EBO->SendData(indices);
+}
+
+void VAO::BindBuffers()
+{    
+    BindVertices();
+    BindIndices();
+    if (!normals.empty())
+        BindNormals();
+}

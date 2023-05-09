@@ -6,28 +6,18 @@ Object::Object(std::vector<float> const &_vertices,
                std::vector<float> const &_normals,
                glm::vec3 _color,
                std::string _shader_type)
- : vertices{_vertices}, indices{_indices}, normals{_normals}, color{_color}, shader_type{_shader_type}
+ : color{_color}, shader_type{_shader_type}
 {
-    buffer_object();
+    _VAO->Bind();
+    SendDataToVAO(_vertices, _indices, _normals);
+    _VAO->BindBuffers();
 }
 
-bool Object::buffer_object()
+void Object::SendDataToVAO(std::vector<float> const &_vertices, 
+                       std::vector<unsigned int> const &_indices,
+                       std::vector<float> const &_normals)
 {
-    _VAO.Bind();
-    // Vertices
-    _VBO_vertex.Bind();
-    _VBO_vertex.SendData(getVertices());
-    _VAO.LinkVBO(0);
-    // Normals
-    _VBO_normal.Bind();
-    _VBO_normal.SendData(getNormals());
-    _VAO.LinkVBO(1);
-    // Indices
-    _EBO.Bind();
-    _EBO.SendData(getIndices());
-    
-    // _VAO.Unbind();
-    // _VBO.Unbind();
-    // _EBO.Unbind();
-    return true;
+    _VAO->setVertices(_vertices);
+    _VAO->setIndices(_indices);
+    _VAO->setNormals(_normals);
 }

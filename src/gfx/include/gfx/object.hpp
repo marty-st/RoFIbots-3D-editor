@@ -10,47 +10,36 @@
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
 
-// #include <gfx/shader.hpp>
-// using shader_ptr = std::shared_ptr<Shader>;
+using VAO_ptr = std::shared_ptr<VAO>;
 
 class Object
 {
-    // FTO DO: vectory do bufferu
-    std::vector<float> vertices;
-    std::vector<unsigned int> indices;
-    std::vector<float> normals;
+    VAO_ptr _VAO = std::make_shared<VAO>();
 
-    // FTO DO: shared ptr, VBO do VAO
-    VAO _VAO;
-    VBO _VBO_vertex;
-    VBO _VBO_normal;
-    EBO _EBO;
-
-    glm::vec3 color;;
+    glm::vec3 color;
     std::string shader_type;
-    // shader_ptr used_shader = nullptr;
-
-    bool buffer_object();
 
 public:
     Object(std::vector<float> const &_vertices, 
            std::vector<unsigned int> const &_indices,
-           std::vector<float> const &_normals,
+           std::vector<float> const &_normals = {},
            glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),
            std::string _shader_type = "lit");
 
-    // void setShader;
+    std::vector<float> const &getVertices() const { return _VAO->getVertices(); }
+    void setVertices(std::vector<float> const &new_vertices) { _VAO->setVertices(new_vertices); }
 
-    std::vector<float> const &getVertices() const { return vertices; }
-    void setVertices(std::vector<float> const &new_vertices) { vertices = new_vertices; }
+    std::vector<unsigned int> const &getIndices() const { return _VAO->getIndices(); }
+    void setIndices(std::vector<unsigned int> const &new_indices) { _VAO->setIndices(new_indices); }
 
-    std::vector<unsigned int> const &getIndices() const { return indices; }
-    void setIndices(std::vector<unsigned int> const &new_indices) { indices = new_indices; }
+    std::vector<float> const &getNormals() const { return _VAO->getNormals(); }
+    void setNormals(std::vector<float> const &new_normals) { _VAO->setNormals(new_normals); }
 
-    std::vector<float> const &getNormals() const { return normals; }
-    void setNormals(std::vector<float> const &new_normals) { normals = new_normals; }
+    void SendDataToVAO(std::vector<float> const &_vertices, 
+                       std::vector<unsigned int> const &_indices,
+                       std::vector<float> const &_normals);
 
-    VAO &getVAO() { return _VAO; }
+    VAO* getVAO() { return _VAO.get(); }
 
     std::string getShaderType() const { return shader_type; }
     void setShaderType(std::string new_type) { shader_type = new_type; }
