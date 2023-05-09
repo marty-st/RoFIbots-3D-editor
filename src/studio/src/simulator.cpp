@@ -171,6 +171,18 @@ void Simulator::present()
     gfx_draw(myShaders, light, cameras, cam_frames, active_camera, objects, obj_frames, grid, grid_frame);
 }
 
+void Simulator::create_scene()
+{
+    for (std::size_t i = 0; i < objects.size(); ++i)
+    {
+        scene.emplace_back(std::make_shared<Node>(*obj_frames[i]));
+        scene[i]->addObject(objects[i]);
+    }
+    scene.emplace_back(std::make_shared<Node>(grid_frame));
+    scene.back()->addObject(grid);
+    // add light
+}
+
 /* Object movement now works only for one object */
 // TO DO: send frames to controller somewhere?
 void Simulator::process_input()

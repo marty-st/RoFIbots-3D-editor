@@ -6,7 +6,9 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-class Camera
+#include <gfx/objectbase.hpp>
+
+class Camera : public ObjectBase
 {
     float FOV = 45.0f;
 

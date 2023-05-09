@@ -6,13 +6,14 @@
 #include <vector>
 #include <memory>
 
+#include <gfx/objectbase.hpp>
 #include <gfx/vao.hpp>
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
 
 using VAO_ptr = std::shared_ptr<VAO>;
 
-class Object
+class Object : public ObjectBase
 {
     VAO_ptr _VAO = std::make_shared<VAO>();
 

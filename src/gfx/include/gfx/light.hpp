@@ -3,9 +3,11 @@
 
 #include <glad/glad.h>
 #include <glm/glm.hpp>
-#include <gfx/frame.hpp>
 
-class Light
+#include <gfx/frame.hpp>
+#include <gfx/objectbase.hpp>
+
+class Light : public ObjectBase
 {
 protected:
     glm::vec3 color;

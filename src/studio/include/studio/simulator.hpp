@@ -13,9 +13,11 @@
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
 #include <gfx/camera.hpp>
+#include <gfx/objectbase.hpp>
 #include <gfx/object.hpp>
 #include <gfx/frame.hpp>
 #include <gfx/light.hpp>
+#include <gfx/node.hpp>
 #include <gfx/cam_control.hpp>
 #include <gfx/obj_control.hpp>
 #include <gfx/shader.hpp>
@@ -30,6 +32,7 @@ namespace studio {
 using object_ptr = std::shared_ptr<Object>;
 using camera_ptr = std::shared_ptr<Camera>;
 using frame_ptr = std::shared_ptr<Frame>;
+using node_ptr = std::shared_ptr<Node>;
 using obj_control_ptr = std::shared_ptr<ObjectController>;
 using cam_control_ptr = std::shared_ptr<CameraController>;
 using light_ptr = std::shared_ptr<Light>;
@@ -42,6 +45,7 @@ struct Simulator : public osi::Simulator
 
     void update() override;
     void present() override;
+    void create_scene();
     void process_input();
     void process_mouse();
 
@@ -61,6 +65,9 @@ struct Simulator : public osi::Simulator
     std::vector<object_ptr> objects;
     std::vector<frame_ptr> obj_frames;
     std::vector<obj_control_ptr> obj_controls;
+
+    std::vector<node_ptr> scene;
+    Node* selection;
 
     Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0});
     Frame grid_frame = Frame({0, 0, 0});

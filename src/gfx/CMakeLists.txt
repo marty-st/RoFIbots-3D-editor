@@ -37,6 +37,12 @@ add_library(${THIS_TARGET_NAME}
     ./include/gfx/light.hpp
     #./include/gfx/light.cpp
 
+    ./include/gfx/node.hpp
+    #./include/gfx/node.cpp
+
+    ./include/gfx/objectbase.hpp
+    #./include/gfx/objectbase.cpp
+
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp
     )
