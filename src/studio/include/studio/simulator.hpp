@@ -64,9 +64,6 @@ private:
     std::vector<cam_control_ptr> cam_controls;
 
     /* SCENE */
-    std::vector<object_ptr> objects;
-    std::vector<frame_ptr> obj_frames;
-    
     std::vector<node_ptr> scene;
     node_ptr selection;
 
