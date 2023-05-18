@@ -46,6 +46,8 @@ struct Simulator : public osi::Simulator
     void update() override;
     void present() override;
     void showUI();
+    void find_lights(std::vector<node_ptr> &scene);
+    void find_cameras(std::vector<node_ptr> &scene);
     void create_scene();
     void process_input();
     void process_mouse();
@@ -59,7 +61,6 @@ struct Simulator : public osi::Simulator
     int active_camera = 0;  // FTO DO: vector of active cameras
     int active_camera_type = 0;
 
-    std::vector<camera_ptr> cameras;
     std::vector<frame_ptr> cam_frames;
     std::vector<cam_control_ptr> cam_controls;
 
@@ -68,7 +69,10 @@ struct Simulator : public osi::Simulator
     std::vector<obj_control_ptr> obj_controls;
 
     std::vector<node_ptr> scene;
-    Node* selection;
+    node_ptr selection;
+    std::vector<light_ptr> lights;
+    std::vector<camera_ptr> cameras;
+    // find cameras, lights zde vektory
 
     Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0},
                          glm::vec3(0.5f, 0.5f, 0.5f), "basic");

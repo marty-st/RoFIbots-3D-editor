@@ -5,19 +5,27 @@
 #include <glm/glm.hpp>
 
 #include <gfx/frame.hpp>
+#include <gfx/node.hpp>
 #include <gfx/objectbase.hpp>
+
+using frame_ptr = std::shared_ptr<Frame>;
+using frame_weak_ptr = std::weak_ptr<Frame>;
 
 class Light : public ObjectBase
 {
 protected:
     glm::vec3 color;
-    Frame frame;
+    frame_weak_ptr frame;
 public:
-    Light(glm::vec3 _color, glm::vec3 _pos) : color{_color}, frame{_pos} {}
+    Light(glm::vec3 _color, frame_ptr _pos) : color{_color}, frame{_pos} {}
     glm::vec3 getColor() { return color; }
 
-    virtual glm::vec3 getPosition() const { return frame.getPosition(); }
-    virtual glm::vec3 getDirection() const { return frame.getPosition(); }
+    virtual glm::vec3 getPosition() const
+    { 
+        frame_ptr f = frame.lock();
+        return f->getPosition();
+    }
+    virtual glm::vec3 getDirection() const { return getPosition(); }
     virtual ~Light() = default;
 };
 

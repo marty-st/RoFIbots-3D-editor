@@ -29,9 +29,9 @@ public:
     glm::quat getRotation() const { return rotationQuat; }
     glm::vec3 getScale() const { return scaleVec; }
 
-    glm::vec3 getRotationAxisX() const { return glm::column(glm::toMat3(rotationQuat), 0); }
-    glm::vec3 getRotationAxisY() const { return glm::column(glm::toMat3(rotationQuat), 1); }
-    glm::vec3 getRotationAxisZ() const { return glm::column(glm::toMat3(rotationQuat), 2); }
+    glm::vec3 getRotationAxisX() const { return glm::normalize(glm::column(glm::toMat3(rotationQuat), 0)); }
+    glm::vec3 getRotationAxisY() const { return glm::normalize(glm::column(glm::toMat3(rotationQuat), 1)); }
+    glm::vec3 getRotationAxisZ() const { return glm::normalize(glm::column(glm::toMat3(rotationQuat), 2)); }
 
     glm::mat4 getTranslationMat() const { return glm::translate(glm::mat4(1.0f), positionVec); }
     glm::mat4 getRotationMat() const { return glm::toMat4(rotationQuat); }
@@ -42,11 +42,13 @@ public:
 
     void setPosVec(glm::vec3 new_position) { positionVec = new_position; }
     void translatePosVec(glm::vec3 direction) { positionVec += direction; }
-    void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::tquat(glm::radians(new_rotation)); }
-    void setRotationQuat(glm::quat new_rotation) { rotationQuat = new_rotation; }
-    void rotateRotationQuat(glm::vec3 rotation) { rotationQuat *= glm::tquat(glm::radians(rotation)); }
-    void rotateRotationQuat(glm::quat rotation) { rotationQuat *= rotation; }
+    void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::normalize(glm::tquat(glm::radians(new_rotation))); normalizeQuat(); }
+    void setRotationQuat(glm::quat new_rotation) { rotationQuat = glm::normalize(new_rotation); normalizeQuat(); }
+    void rotateRotationQuat(glm::vec3 rotation) { rotationQuat *= glm::normalize(glm::tquat(glm::radians(rotation))); normalizeQuat(); }
+    void rotateRotationQuat(glm::quat rotation) { rotationQuat *= glm::normalize(rotation); normalizeQuat(); }
     void setScale(glm::vec3 new_scale) { scaleVec = new_scale; }
+
+    void normalizeQuat() { rotationQuat = glm::normalize(rotationQuat); } 
 };
 
 #endif

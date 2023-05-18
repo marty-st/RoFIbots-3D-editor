@@ -5,7 +5,8 @@
 class ObjectBase
 {
 public:
-    virtual int polymorph() { return 1; }
+    // virtual int polymorph() { return 1; }
+    virtual ~ObjectBase() = default;
 };
 
 #endif

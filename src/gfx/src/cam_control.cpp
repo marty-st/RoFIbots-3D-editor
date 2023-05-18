@@ -3,16 +3,23 @@
 
 void CameraController::setFrontVec(float xoffset, float yoffset)
 {
-    // TO DO: fix pitch
-    auto pitch = glm::angleAxis(yoffset, glm::vec3(1, 0, 0));
-    auto yaw = glm::angleAxis(-xoffset, glm::vec3(0, 1, 0));
-    auto temp_rot_quat = pitch * bound_frame->getRotation();
-    auto temp_y_axis = glm::column(glm::toMat3(temp_rot_quat), 1);
-    std::cout << "dot product: " << glm::dot(temp_y_axis, glm::vec3(0, 1, 0)) << std::endl;
-    if (glm::dot(temp_y_axis, glm::vec3(0, 1, 0)) > 0.15f) // 0
+    // TO DO: fix yaw - normalizing zero vectors is an issue?
+    auto pitch = glm::angleAxis(yoffset, bound_frame->getRotationAxisX());
+    auto yaw = glm::angleAxis(-xoffset, glm::vec3(0.0f, 1.0f, 0.0f));
+    //auto yaw = glm::angleAxis(0.0001f, glm::vec3(0.0f, 1.0f, 0.0f));
+
+    auto R = glm::toMat3(glm::angleAxis(yoffset, bound_frame->getRotationAxisX()));
+    glm::vec3 rotated_y = R * bound_frame->getRotationAxisY();
+    
+    auto dprod = glm::dot(rotated_y, glm::vec3(0.0f, 1.0f, 0.0f));
+    std::cout << "dot: " << dprod << std::endl;
+
+    if (dprod > 0.0f)
     {
-        bound_frame->rotateRotationQuat(pitch * yaw);
+        bound_frame->rotateRotationQuat(yaw);
+        bound_frame->rotateRotationQuat(pitch);
     }
+
 }
 
 void CameraController::turn(float xoffset, float yoffset)

@@ -25,7 +25,7 @@ public:
     void setFrame(std::shared_ptr<Frame> frame) { bound_frame = frame; }
 
     virtual glm::vec3 getFrontVec() const { return -bound_frame->getRotationAxisZ(); }
-    virtual glm::vec3 getUpVec() const { return glm::vec3(0.0f, 1.0f, 0.0f); }
+    virtual glm::vec3 getUpVec() const { return bound_frame->getRotationAxisY(); }
     // virtual void setUpVec();
 
     void setStep(float dt);

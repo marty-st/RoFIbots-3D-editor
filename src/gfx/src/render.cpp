@@ -183,8 +183,8 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    std::vector<Node*> lights;
-    find_lights(scene, lights);
+    // std::vector<Node*> lights;
+    // find_lights(scene, lights);
 
     /* DRAW OBJECTS */
     draw_objects(myShaders, light, cam_frames, active_camera, scene, view, projection);

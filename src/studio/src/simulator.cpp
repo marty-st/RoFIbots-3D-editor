@@ -124,13 +124,15 @@ Simulator::Simulator()
     , obj_frames{std::make_shared<Frame>(),
                  std::make_shared<Frame>(glm::vec3(1.2f, 2.0f, 2.0f ))}
     , obj_controls{std::make_shared<ObjectController>()}
-    , light{std::make_shared<Light>(glm::vec3(1.0f, 1.0f, 1.0f), obj_frames[1]->getPosition())}
+    //, light{std::make_shared<Light>(glm::vec3(1.0f, 1.0f, 1.0f), obj_frames[1]->getPosition())}
 {
     /* SET LIGHT CUBE SHADER AND SIZE */
     objects[1]->setShaderType("basic");
     obj_frames[1]->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
 
     create_scene();
+    find_cameras(scene);
+    find_lights(scene);
 
     /* SET ACTIVE OBJECT AND ROTATE */
     active_object_idx = 0; // 1 for light
@@ -148,6 +150,8 @@ void Simulator::update()
 {
     /* Update the state (i.e., transform objects, create/destroy objects, ... ) */
     
+    // find_cameras(scene);
+    // find_lights(scene);
     process_input();
     process_mouse(); 
 
@@ -166,7 +170,7 @@ void Simulator::present()
         cameras[active_camera]->setWindowSize(window().size());
     }
     
-    gfx_draw(myShaders, light, cameras, cam_frames, active_camera, scene, grid, grid_frame);
+    gfx_draw(myShaders, lights[0], cameras, cam_frames, active_camera, scene, grid, grid_frame);
 }
 
 void Simulator::showUI()
@@ -188,6 +192,34 @@ void Simulator::showUI()
 	ImGui::End();
 }
 
+void Simulator::find_lights(std::vector<node_ptr> &scene)
+{
+    for (auto &node : scene)
+    {
+        for (auto &object : node->getObjects())
+        {
+            auto light = dynamic_pointer_cast<Light>(object);
+            if (light)
+                lights.emplace_back(light);
+        } 
+        find_lights(node->getChildren());
+    }
+}
+
+void Simulator::find_cameras(std::vector<node_ptr> &scene)
+{
+    for (auto &node : scene)
+    {
+        for (auto &object : node->getObjects())
+        {
+            auto camera = dynamic_pointer_cast<Camera>(object);
+            if (camera)
+                cameras.emplace_back(camera);
+        } 
+        find_lights(node->getChildren());
+    }
+}
+
 void Simulator::create_scene()
 {
     for (std::size_t i = 0; i < objects.size(); ++i)
@@ -197,8 +229,8 @@ void Simulator::create_scene()
     }
     // scene.emplace_back(std::make_shared<Node>(grid_frame));
     // scene.back()->addObject(grid);
-    // scene.emplace_back(std::make_shared<Node>(light->getPosition()));
-    // scene.back()->addObject(std::make_shared<Light>(light));
+    scene.emplace_back(std::make_shared<Node>(obj_frames[1]));
+    scene.back()->addObject(std::make_shared<Light>(glm::vec3(1.0f, 1.0f, 1.0f), scene.back()->getFrame()));
 }
 
 /* Object movement now works only for one object */
