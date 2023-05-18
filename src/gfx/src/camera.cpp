@@ -1,6 +1,6 @@
 #include <gfx/camera.hpp>
 
-Camera::Camera(float fov) : FOV{fov} {}
+Camera::Camera(float _FOV, frame_weak_ptr _frame) : FOV{_FOV}, frame{_frame} {}
 
 
 float Camera::getFOV() const { return FOV; }

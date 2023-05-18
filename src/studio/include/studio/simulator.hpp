@@ -52,32 +52,30 @@ struct Simulator : public osi::Simulator
     void process_input();
     void process_mouse();
 
-    private:    
+private:    
     bool editor_running = false;
 
+    /* CONTROLS */
     int active_object_idx = -1; // FTO DO: vector of active objects
     int object_ctrl_type = 0;
-
-    int active_camera = 0;  // FTO DO: vector of active cameras
     int active_camera_type = 0;
 
-    std::vector<frame_ptr> cam_frames;
+    std::vector<obj_control_ptr> obj_controls;
     std::vector<cam_control_ptr> cam_controls;
 
+    /* SCENE */
     std::vector<object_ptr> objects;
     std::vector<frame_ptr> obj_frames;
-    std::vector<obj_control_ptr> obj_controls;
-
+    
     std::vector<node_ptr> scene;
     node_ptr selection;
-    std::vector<light_ptr> lights;
-    std::vector<camera_ptr> cameras;
-    // find cameras, lights zde vektory
 
-    // Object grid = Object(generate_grid_vertices(100), generate_grid_indices(100), {0, -1, 0},
-    //                      glm::vec3(0.5f, 0.5f, 0.5f), "basic");
-    // Frame grid_frame = Frame({0, 0, 0});
-    // light_ptr light;
+    std::vector<light_ptr> lights;
+
+    std::vector<camera_ptr> cameras;
+    std::vector<camera_ptr> active_cameras;
+
+    /* SHADERS */
     std::map<std::string, shader_ptr> myShaders;
 };
 

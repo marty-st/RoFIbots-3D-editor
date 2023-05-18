@@ -70,7 +70,7 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
 }
 
 void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<light_ptr> lights,
-                  std::vector<frame_ptr> &cam_frames, int active_camera,
+                  camera_ptr camera,
                   const std::vector<node_ptr> &scene,
                   glm::mat4 &view, glm::mat4 &projection)
 {
@@ -92,11 +92,11 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<ligh
                 // Currently 1 light only
                 myShaders[shader_used]->setVec3("lightColor", lights[0]->getColor());
                 myShaders[shader_used]->setVec3("lightPos", lights[0]->getPosition()); 
-                myShaders[shader_used]->setVec3("viewPos", cam_frames[active_camera]->getPosition()); 
+                myShaders[shader_used]->setVec3("viewPos", camera->getFrame()->getPosition()); 
             }
-            // else if (shader_used == "basic") 
+            // if (shader_used == "basic") ...
             
-            // TO DO: children maji relativni frame vuci parentum
+            // FTO DO: children maji relativni frame vuci parentum
             glm::mat4 model = node->getFrame()->getModelMat();
 
             send_matrices_to_shader(*myShaders[shader_used], model, view, projection);
@@ -110,42 +110,13 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<ligh
             ASSUMPTION(glGetError() == GL_NO_ERROR);
         }
 
-        draw_objects(myShaders, lights, cam_frames, active_camera, node->getChildren(), view, projection);
+        draw_objects(myShaders, lights, camera, node->getChildren(), view, projection);
     }
 }
 
-void draw_grid(std::map<std::string, shader_ptr> &myShaders, Object &grid, Frame &grid_frame,
-               glm::mat4 &view, glm::mat4 &projection)
-{
-    myShaders[grid.getShaderType()]->use();
-    myShaders[grid.getShaderType()]->setVec3("objectColor", grid.getColor());
-    glm::mat4 grid_model = grid_frame.getModelMat() * grid_frame.getRotationMat();
-
-    send_matrices_to_shader(*myShaders[grid.getShaderType()], grid_model, view, projection);
-
-    grid.getVAO()->Bind();
-    glDrawElements(GL_LINES, 
-                   static_cast<GLsizei>(grid.getIndices().size()),
-                   GL_UNSIGNED_INT,
-                   0);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);   
-}
-
-void find_lights(const std::vector<node_ptr> &scene, std::vector<Node*> &lights)
-{
-    for (auto &node : scene)
-    {
-        for (auto &object : node->getObjects())
-        {
-            if (dynamic_cast<Light*>(object.get()))
-                lights.emplace_back(node.get());
-        } 
-        find_lights(node->getChildren(), lights);
-    }
-}
-
-void gfx_draw(std::map<std::string, shader_ptr> &myShaders, std::vector<light_ptr> lights,
-              std::vector<camera_ptr> &cameras, std::vector<frame_ptr> &cam_frames, int active_camera, 
+void gfx_draw(std::map<std::string, shader_ptr> &myShaders, 
+              std::vector<light_ptr> lights,
+              camera_ptr camera,
               std::vector<node_ptr> &scene)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
@@ -168,13 +139,13 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders, std::vector<light_pt
     /* ---------------------------------------------------------------- */
 
     glm::mat4 view;
-    view = glm::lookAt(cam_frames[active_camera]->getPosition(), 
-                       cam_frames[active_camera]->getPosition() + -cam_frames[active_camera]->getRotationAxisZ(), 
+    view = glm::lookAt(camera->getFrame()->getPosition(), 
+                       camera->getFrame()->getPosition() + -camera->getFrame()->getRotationAxisZ(), 
                        glm::vec3(0.0f, 1.0f, 0.0f));
 
     glm::mat4 projection;
-    projection = glm::perspective(glm::radians(cameras[active_camera]->getFOV()), 
-                                  cameras[active_camera]->getWindowSize().x / cameras[active_camera]->getWindowSize().y, 
+    projection = glm::perspective(glm::radians(camera->getFOV()), 
+                                  camera->getWindowSize().x / camera->getWindowSize().y, 
                                   0.1f, 
                                   100.0f);
 
@@ -184,13 +155,6 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders, std::vector<light_pt
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    // std::vector<Node*> lights;
-    // find_lights(scene, lights);
-
     /* DRAW OBJECTS */
-    draw_objects(myShaders, lights, cam_frames, active_camera, scene, view, projection);
-    
-    /* DRAW GRID */
-    //find_grid();
-    // draw_grid(myShaders, grid, grid_frame, view, projection);
+    draw_objects(myShaders, lights, camera, scene, view, projection);
 }

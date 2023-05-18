@@ -116,15 +116,12 @@ Simulator::Simulator()
                                                  "./data/shaders/lightshader.frag")},
                 {"basic", std::make_shared<Shader>("./data/shaders/basicshader.vert",
                                                    "./data/shaders/basicshader.frag")}}
-    , cameras{std::make_shared<Camera>(60.0f)}
-    , cam_frames{std::make_shared<Frame>(glm::vec3(0.0f, 1.0f, 6.0f))}
     , cam_controls{std::make_shared<CameraController>()}
     , objects{std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals),
               std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals, glm::vec3(1.0f, 1.0f, 1.0f))}
     , obj_frames{std::make_shared<Frame>(),
                  std::make_shared<Frame>(glm::vec3(1.2f, 2.0f, 2.0f ))}
     , obj_controls{std::make_shared<ObjectController>()}
-    //, light{std::make_shared<Light>(glm::vec3(1.0f, 1.0f, 1.0f), obj_frames[1]->getPosition())}
 {
     /* SET LIGHT CUBE SHADER AND SIZE */
     objects[1]->setShaderType("basic");
@@ -139,9 +136,11 @@ Simulator::Simulator()
     obj_controls[object_ctrl_type]->setFrame(scene[active_object_idx]->getFrame());
     obj_controls[object_ctrl_type]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));  
 
-    /* SET ACTIVE CAMERA AND CONTROLLER TYPE */
-    cameras[active_camera]->setWindowSize(window().size()); 
-    cam_controls[active_camera_type]->setFrame(cam_frames[active_camera]);
+    /* SET ACTIVE CAMERA AND CONTROLLER TYPE 
+     * ADD ACTIVE CAMERAS HERE. */
+    active_cameras.emplace_back(cameras[0]);
+    active_cameras[0]->setWindowSize(window().size()); 
+    cam_controls[active_camera_type]->setFrame(active_cameras[0]->getFrame());
 }
 
 Simulator::~Simulator() {}
@@ -165,12 +164,16 @@ void Simulator::present()
      * For now, we just clear screen buffers and show some gui widget. */
 
     showUI();
-    if (window().is_resized())
+
+    for (auto &active_cam : active_cameras)
     {
-        cameras[active_camera]->setWindowSize(window().size());
+        if (window().is_resized())
+        {
+            active_cam->setWindowSize(window().size());
+        }
+        gfx_draw(myShaders, lights, active_cam, scene);
     }
     
-    gfx_draw(myShaders, lights, cameras, cam_frames, active_camera, scene);
 }
 
 void Simulator::showUI()
@@ -241,6 +244,10 @@ void Simulator::create_scene()
     /* ADD LIGHT */
     scene.emplace_back(std::make_shared<Node>(obj_frames[1]));
     scene.back()->addObject(std::make_shared<Light>(glm::vec3(1.0f, 1.0f, 1.0f), scene.back()->getFrame()));
+
+    /* ADD CAMERA */
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0.0f, 1.0f, 6.0f))));
+    scene.back()->addObject(std::make_shared<Camera>(60.0f, scene.back()->getFrame()));
 }
 
 /* Object movement now works only for one object */
