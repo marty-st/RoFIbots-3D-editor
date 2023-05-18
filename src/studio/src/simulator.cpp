@@ -170,7 +170,7 @@ void Simulator::present()
         cameras[active_camera]->setWindowSize(window().size());
     }
     
-    gfx_draw(myShaders, lights[0], cameras, cam_frames, active_camera, scene, grid, grid_frame);
+    gfx_draw(myShaders, lights, cameras, cam_frames, active_camera, scene);
 }
 
 void Simulator::showUI()
@@ -192,7 +192,7 @@ void Simulator::showUI()
 	ImGui::End();
 }
 
-void Simulator::find_lights(std::vector<node_ptr> &scene)
+void Simulator::find_lights(const std::vector<node_ptr> &scene)
 {
     for (auto &node : scene)
     {
@@ -206,7 +206,7 @@ void Simulator::find_lights(std::vector<node_ptr> &scene)
     }
 }
 
-void Simulator::find_cameras(std::vector<node_ptr> &scene)
+void Simulator::find_cameras(const std::vector<node_ptr> &scene)
 {
     for (auto &node : scene)
     {
@@ -227,8 +227,18 @@ void Simulator::create_scene()
         scene.emplace_back(std::make_shared<Node>(obj_frames[i]));
         scene[i]->addObject(objects[i]);
     }
-    // scene.emplace_back(std::make_shared<Node>(grid_frame));
-    // scene.back()->addObject(grid);
+
+    /* ADD GRID */
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0, 0, 0))));
+    object_ptr grid = std::make_shared<Object>(generate_grid_vertices(100), 
+                                               generate_grid_indices(100), 
+                                               std::vector<float>{0, -1, 0},
+                                               glm::vec3(0.5f, 0.5f, 0.5f), 
+                                               "basic");
+    grid->setDrawMode(GL_LINES);                                            
+    scene.back()->addObject(std::move(grid));
+
+    /* ADD LIGHT */
     scene.emplace_back(std::make_shared<Node>(obj_frames[1]));
     scene.back()->addObject(std::make_shared<Light>(glm::vec3(1.0f, 1.0f, 1.0f), scene.back()->getFrame()));
 }

@@ -19,6 +19,7 @@ class Object : public ObjectBase
 
     glm::vec3 color;
     std::string shader_type;
+    int draw_mode = GL_TRIANGLES;
 
 public:
     Object(std::vector<float> const &_vertices, 
@@ -47,6 +48,9 @@ public:
 
     glm::vec3 getColor() const { return color; }
     void setColor(glm::vec3 _color) { color = _color; }
+
+    int getDrawMode() const { return draw_mode; }
+    void setDrawMode(int _draw_mode) { draw_mode = _draw_mode; }
 };
 
 #endif

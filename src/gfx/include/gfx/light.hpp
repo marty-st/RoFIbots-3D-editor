@@ -18,7 +18,7 @@ protected:
     frame_weak_ptr frame;
 public:
     Light(glm::vec3 _color, frame_ptr _pos) : color{_color}, frame{_pos} {}
-    glm::vec3 getColor() { return color; }
+    glm::vec3 getColor() const { return color; }
 
     virtual glm::vec3 getPosition() const
     { 

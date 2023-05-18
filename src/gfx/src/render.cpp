@@ -69,9 +69,9 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void draw_objects(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
+void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<light_ptr> lights,
                   std::vector<frame_ptr> &cam_frames, int active_camera,
-                  std::vector<node_ptr> &scene,
+                  const std::vector<node_ptr> &scene,
                   glm::mat4 &view, glm::mat4 &projection)
 {
     for (auto &node : scene)
@@ -89,10 +89,12 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
             if (shader_used == "lit")
             {
                 // FTO DO: enum promennych z shaderu
-                myShaders[shader_used]->setVec3("lightColor", light->getColor());
-                myShaders[shader_used]->setVec3("lightPos", light->getPosition()); 
+                // Currently 1 light only
+                myShaders[shader_used]->setVec3("lightColor", lights[0]->getColor());
+                myShaders[shader_used]->setVec3("lightPos", lights[0]->getPosition()); 
                 myShaders[shader_used]->setVec3("viewPos", cam_frames[active_camera]->getPosition()); 
             }
+            // else if (shader_used == "basic") 
             
             // TO DO: children maji relativni frame vuci parentum
             glm::mat4 model = node->getFrame()->getModelMat();
@@ -101,14 +103,14 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
 
             obj->getVAO()->Bind();
 
-            glDrawElements(GL_TRIANGLES, 
+            glDrawElements(obj->getDrawMode(),
                         static_cast<GLsizei>(obj->getIndices().size()), 
                         GL_UNSIGNED_INT, 
                         0);
             ASSUMPTION(glGetError() == GL_NO_ERROR);
         }
 
-        draw_objects(myShaders, light, cam_frames, active_camera, node->getChildren(), view, projection);
+        draw_objects(myShaders, lights, cam_frames, active_camera, node->getChildren(), view, projection);
     }
 }
 
@@ -129,7 +131,7 @@ void draw_grid(std::map<std::string, shader_ptr> &myShaders, Object &grid, Frame
     ASSUMPTION(glGetError() == GL_NO_ERROR);   
 }
 
-void find_lights(std::vector<node_ptr> &scene, std::vector<Node*> &lights)
+void find_lights(const std::vector<node_ptr> &scene, std::vector<Node*> &lights)
 {
     for (auto &node : scene)
     {
@@ -142,10 +144,9 @@ void find_lights(std::vector<node_ptr> &scene, std::vector<Node*> &lights)
     }
 }
 
-void gfx_draw(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
+void gfx_draw(std::map<std::string, shader_ptr> &myShaders, std::vector<light_ptr> lights,
               std::vector<camera_ptr> &cameras, std::vector<frame_ptr> &cam_frames, int active_camera, 
-              std::vector<node_ptr> &scene,
-              Object &grid, Frame &grid_frame)
+              std::vector<node_ptr> &scene)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -187,8 +188,9 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders, light_ptr light,
     // find_lights(scene, lights);
 
     /* DRAW OBJECTS */
-    draw_objects(myShaders, light, cam_frames, active_camera, scene, view, projection);
+    draw_objects(myShaders, lights, cam_frames, active_camera, scene, view, projection);
     
     /* DRAW GRID */
-    draw_grid(myShaders, grid, grid_frame, view, projection);
+    //find_grid();
+    // draw_grid(myShaders, grid, grid_frame, view, projection);
 }
