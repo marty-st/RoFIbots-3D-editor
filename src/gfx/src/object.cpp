@@ -6,7 +6,7 @@ Object::Object(std::vector<float> const &_vertices,
                std::vector<float> const &_normals,
                glm::vec3 _color,
                std::string _shader_type)
- : color{_color}, shader_type{_shader_type}
+ : color{_color}, shader_type{_shader_type}, aabb{_vertices}
 {
     _VAO->Bind();
     SendDataToVAO(_vertices, _indices, _normals);

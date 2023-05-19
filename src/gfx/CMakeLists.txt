@@ -35,13 +35,16 @@ add_library(${THIS_TARGET_NAME}
     ./src/obj_control.cpp
 
     ./include/gfx/light.hpp
-    #./include/gfx/light.cpp
+    #./src/light.cpp
 
     ./include/gfx/node.hpp
-    #./include/gfx/node.cpp
+    #./src/node.cpp
 
     ./include/gfx/objectbase.hpp
-    #./include/gfx/objectbase.cpp
+    #./src/objectbase.cpp
+
+    ./include/gfx/aabb.hpp
+    ./src/aabb.cpp
 
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp

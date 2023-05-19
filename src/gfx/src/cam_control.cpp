@@ -12,7 +12,7 @@ void CameraController::setFrontVec(float xoffset, float yoffset)
     glm::vec3 rotated_y = R * bound_frame->getRotationAxisY();
     
     auto dprod = glm::dot(rotated_y, glm::vec3(0.0f, 1.0f, 0.0f));
-    std::cout << "dot: " << dprod << std::endl;
+    // std::cout << "dot: " << dprod << std::endl;
 
     if (dprod > 0.0f)
     {

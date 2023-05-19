@@ -38,6 +38,8 @@ using cam_control_ptr = std::shared_ptr<CameraController>;
 using light_ptr = std::shared_ptr<Light>;
 using shader_ptr = std::shared_ptr<Shader>;
 
+enum class state { select, move, rotate };
+
 struct Simulator : public osi::Simulator
 {
     Simulator();
@@ -59,6 +61,8 @@ private:
     int active_object_idx = -1; // FTO DO: vector of active objects
     int object_ctrl_type = 0;
     int active_camera_type = 0;
+
+    state control_state = state::select;
 
     std::vector<obj_control_ptr> obj_controls;
     std::vector<cam_control_ptr> cam_controls;

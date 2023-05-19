@@ -175,15 +175,27 @@ void Simulator::showUI()
     ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
 	    ImGui::Text("Object Manipulation");
 
-        ImGui::Button("Select");
+        if (ImGui::Button("Select"))
+        {
+            control_state = state::select;
+            std::cout << "mode: SELECT" << std::endl;
+        } 
         ImGui::SameLine();
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
 
-        ImGui::Button("Move");
+        if (ImGui::Button("Move"))
+        {
+            control_state = state::move;
+            std::cout << "mode: MOVE" << std::endl;
+        }
         ImGui::SameLine();
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
 
-        ImGui::Button("Rotate");
+        if (ImGui::Button("Rotate"))
+        {
+            control_state = state::rotate;
+            std::cout << "mode: ROTATE" << std::endl;
+        }
 	ImGui::End();
 }
 
@@ -218,14 +230,19 @@ void Simulator::find_cameras(const std::vector<node_ptr> &scene)
 void Simulator::create_scene()
 {
     /* ADD DEFAULT CUBE */
+    Object cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{})));
-    scene.back()->addObject(std::make_shared<Object>(lit_cube_vertices, lit_cube_indices, lit_cube_normals));
+    scene.back()->addObject(std::make_shared<Object>(std::move(cube))); // TO DO: No move constructor?
+    /* ADD CUBE AABB */
+    Object cube_bbox(cube.getAABB().getVertices(), cube.getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
+    cube_bbox.setDrawMode(GL_LINES);
+    scene.back()->addObject(std::make_shared<Object>(std::move(cube_bbox))); 
 
     /* ADD LIGHT CUBE AND ITS LIGHT */
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(1.2f, 2.0f, 2.0f)})));
     scene.back()->addObject(std::make_shared<Object>(lit_cube_vertices, 
                                                      lit_cube_indices, 
-                                                     lit_cube_normals, 
+                                                     std::vector<float>{},
                                                      glm::vec3(1.0f, 1.0f, 1.0f), 
                                                      "basic"));
     scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
@@ -235,7 +252,7 @@ void Simulator::create_scene()
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0, 0, 0))));
     object_ptr grid = std::make_shared<Object>(generate_grid_vertices(100), 
                                                generate_grid_indices(100), 
-                                               std::vector<float>{0, -1, 0},
+                                               std::vector<float>{},
                                                glm::vec3(0.5f, 0.5f, 0.5f), 
                                                "basic");
     grid->setDrawMode(GL_LINES);                                            
