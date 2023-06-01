@@ -53,7 +53,8 @@ struct Simulator : public osi::Simulator
     void create_scene();
     void process_input();
 
-    void add_ray(camera_ptr camera, glm::vec3 rayDirection);
+    void find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirection);
+    void add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection);
     void select_object();
     void process_mouse();
 

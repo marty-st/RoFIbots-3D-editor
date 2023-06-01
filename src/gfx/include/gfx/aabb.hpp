@@ -17,6 +17,7 @@ class AABB
 
 public:
     AABB(std::vector<float> const &_vertices);
+    std::pair<glm::vec3, glm::vec3> const &getLH() const { return LH; }
     std::vector<float> getVertices() const;
     std::vector<unsigned int> getIndices() const;
 };
