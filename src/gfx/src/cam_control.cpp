@@ -45,7 +45,7 @@ void CameraController::process_mouse(const osi::Mouse &mouse, const osi::Window 
     float xoffset = 0;
     float yoffset = 0;
 
-    if (mouse.down().contains("MouseLeft")
+    if (mouse.down().contains("MouseRight")
         && window.is_mouse_in_window())
     {
         glm::i32vec2 offset = mouse.pos_delta();

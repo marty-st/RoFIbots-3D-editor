@@ -52,6 +52,9 @@ struct Simulator : public osi::Simulator
     void find_cameras(const std::vector<node_ptr> &scene);
     void create_scene();
     void process_input();
+
+    void add_ray(camera_ptr camera, glm::vec3 rayDirection);
+    void select_object();
     void process_mouse();
 
 private:    
