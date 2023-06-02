@@ -464,8 +464,7 @@ void Simulator::manage_selection(node_ptr nearest_node)
 {
     if (selection_AABB)
     {
-        // Not node tree compatible
-        auto it = std::find(scene.begin(), scene.end(), selection_AABB); // WRONG?
+        auto it = std::find(scene.begin(), scene.end(), selection_AABB);
         if (it != scene.end())
             scene.erase(it);
         selection_AABB = nullptr;
