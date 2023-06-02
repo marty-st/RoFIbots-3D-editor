@@ -53,11 +53,15 @@ struct Simulator : public osi::Simulator
     void create_scene();
     void process_input();
 
-    void intersect_axis(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH, float t_small, float t_big);
-    std::pair<float, float> intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH);
-    void find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirection);
     void add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection);
     void display_selection_AABB(node_ptr node);
+
+    std::pair<float, float> intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a);
+    std::pair<float, float> intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH);
+    node_ptr find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirection);
+    std::pair<glm::vec3, glm::vec3> get_pick_ray();
+    void manage_selection(node_ptr nearest_node);
+
     void select_object();
     void process_mouse();
 
@@ -65,8 +69,7 @@ private:
     bool editor_running = false;
 
     /* CONTROLS */
-    int active_object_idx = -1; // FTO DO: vector of active objects
-    node_ptr active_object;
+    node_ptr active_object; // FTODO: vector of active objects?
     int object_ctrl_type = 0;
     int active_camera_type = 0;
 

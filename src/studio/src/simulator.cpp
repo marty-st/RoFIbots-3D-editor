@@ -132,9 +132,8 @@ Simulator::Simulator()
     find_cameras(scene);
     find_lights(scene);
 
-    /* SET ACTIVE OBJECT AND ROTATE */
-    active_object_idx = 0; // 1 for light
-    obj_controls[object_ctrl_type]->setFrame(scene[active_object_idx]->getFrame());
+    /* ROTATE FIRST OBJECT */
+    obj_controls[object_ctrl_type]->setFrame(scene[0]->getFrame());
     obj_controls[object_ctrl_type]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));  
 
     /* SET ACTIVE CAMERA AND CONTROLLER TYPE 
@@ -283,7 +282,8 @@ void Simulator::create_scene()
                                                std::vector<float>{},
                                                glm::vec3(0.5f, 0.5f, 0.5f), 
                                                "basic");
-    grid->setDrawMode(GL_LINES);                                            
+    grid->setDrawMode(GL_LINES);     
+    grid->setSelectability(false);                                       
     scene.back()->addObject(std::move(grid));
 
     /* ADD CAMERA */
@@ -292,7 +292,6 @@ void Simulator::create_scene()
 }
 
 /* Object movement now works only for one object */
-// TO DO: send frames to controller somewhere?
 void Simulator::process_input()
 {
     if (!window().has_keyboard_focus())
@@ -318,103 +317,15 @@ void Simulator::process_input()
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void Simulator::intersect_axis(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH, float t_small, float t_big)
+void Simulator::add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection)
 {
+    object_ptr ray = std::make_shared<Object>(Object{{0, 0, 0, rayDirection.x, rayDirection.y, rayDirection.z}, {0, 1}, {}, glm::vec3(0.5f, 1, 0.31f), "basic"});
+    ray->setDrawMode(GL_LINES);
+    ray->setSelectability(false);
 
-}
-
-std::pair<float, float> Simulator::intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH)
-{
-    float tx;
-    float tX;
-    if (rayDirection.x == 0 && LH.first.x <= rayPosition.x && rayPosition.x <= LH.second.x)
-    {
-        tx = -std::numeric_limits<float>::infinity();
-        tX = std::numeric_limits<float>::infinity();
-    }
-    else
-    {
-        tx = glm::min((LH.first.x - rayPosition.x) / rayDirection.x, (LH.second.x - rayPosition.x) / rayDirection.x);
-        tX = glm::max((LH.first.x - rayPosition.x) / rayDirection.x, (LH.second.x - rayPosition.x) / rayDirection.x);
-    }
-
-    float ty;
-    float tY;
-    if (rayDirection.y == 0 && LH.first.y <= rayPosition.y && rayPosition.y <= LH.second.y)
-    {
-        ty = -std::numeric_limits<float>::infinity();
-        tY = std::numeric_limits<float>::infinity();
-    }
-    else
-    {
-        ty = glm::min((LH.first.y - rayPosition.y) / rayDirection.y, (LH.second.y - rayPosition.y) / rayDirection.y);
-        tY = glm::max((LH.first.y - rayPosition.y) / rayDirection.y, (LH.second.y - rayPosition.y) / rayDirection.y);
-    }
-
-    float tz;
-    float tZ;
-    if (rayDirection.z == 0 && LH.first.z <= rayPosition.z && rayPosition.z <= LH.second.z)
-    {
-        tz = -std::numeric_limits<float>::infinity();
-        tZ = std::numeric_limits<float>::infinity(); 
-    }
-    else
-    {
-        tz = glm::min((LH.first.z - rayPosition.z) / rayDirection.z, (LH.second.z - rayPosition.z) / rayDirection.z);
-        tZ = glm::max((LH.first.z - rayPosition.z) / rayDirection.z, (LH.second.z - rayPosition.z) / rayDirection.z);
-    }
-
-    float t0 = glm::max(tx, glm::max(ty, tz));
-    float t1 = glm::min(tX, glm::min(tY, tZ));
-
-    return {t0, t1};
-}
-
-void Simulator::find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirection)
-{
-    node_ptr nearest_node = nullptr;
-    float nearest_t = std::numeric_limits<float>::infinity();
-    for (auto &node : scene)
-    {
-        for (auto &object : node->getObjects())
-        {
-            auto obj = dynamic_pointer_cast<Object>(object);
-            if (!obj)
-                continue;
-            
-            auto LH = obj->getAABB().getLH();
-            auto t = intersect(rayPosition, rayDirection, LH);
-            if (t.second > t.first || t.second < 0)
-                continue;
-            if (t.first < 0 && t.second < nearest_t)
-            {
-                nearest_t = t.second;
-                nearest_node = node;
-            }
-            else if (t.first < nearest_t)
-            {
-                nearest_t = t.first;
-                nearest_node = node;
-            }
-        }
-    }
-    if (nearest_node)
-    {
-        selection = nearest_node;
-        display_selection_AABB(nearest_node);
-    }
-    else
-    {
-        selection = nullptr;
-        if (selection_AABB)
-        {
-            // Not node tree compatible
-            auto it = std::find(scene.begin(), scene.end(), selection_AABB);
-            if (it != scene.end())
-                scene.erase(it);
-            selection_AABB = nullptr;
-        }
-    }    
+    frame_ptr ray_frame = std::make_shared<Frame>(rayPosition);
+    scene.emplace_back(std::make_shared<Node>(ray_frame));
+    scene.back()->addObject(std::move(ray));
 }
 
 void Simulator::display_selection_AABB(node_ptr node)
@@ -429,75 +340,89 @@ void Simulator::display_selection_AABB(node_ptr node)
         
         std::cout << "added AABB into scene" << std::endl;
         Object obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
+        obj_bbox.setSelectability(false);
         obj_bbox.setDrawMode(GL_LINES);
         scene.back()->addObject(std::make_shared<Object>(std::move(obj_bbox)));
     }
 }
 
-void Simulator::add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection)
+std::pair<float, float> Simulator::intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a)
 {
-    object_ptr ray = std::make_shared<Object>(Object{{0, 0, 0, rayDirection.x, rayDirection.y, rayDirection.z}, {0, 1}, {}, glm::vec3(0.5f, 1, 0.31f), "basic"});
-    ray->setDrawMode(GL_LINES);
+    float t_low;
+    float t_high;
+    if (rayDirection_a == 0 && LH_first_a <= rayPosition_a && rayPosition_a <= LH_second_a)
+    {
+        t_low = -std::numeric_limits<float>::infinity();
+        t_high = std::numeric_limits<float>::infinity();
+    }
+    else
+    {
+        t_low = glm::min((LH_first_a - rayPosition_a) / rayDirection_a, (LH_second_a - rayPosition_a) / rayDirection_a);
+        t_high = glm::max((LH_first_a - rayPosition_a) / rayDirection_a, (LH_second_a - rayPosition_a) / rayDirection_a);
+    }
 
-    frame_ptr ray_frame = std::make_shared<Frame>(rayPosition);
-    scene.emplace_back(std::make_shared<Node>(ray_frame));
-    scene.back()->addObject(std::move(ray));
+    return { t_low, t_high };
 }
 
-void Simulator::select_object()
+std::pair<float, float> Simulator::intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH)
 {
-    if (!mouse().just_released().contains("MouseLeft"))
-        return;
+    auto [ tx, tX ] = intersect_axis(rayDirection.x, rayPosition.x, LH.first.x, LH.second.x);
+    auto [ ty, tY ] = intersect_axis(rayDirection.y, rayPosition.y, LH.first.y, LH.second.y);
+    auto [ tz, tZ ] = intersect_axis(rayDirection.z, rayPosition.z, LH.first.z, LH.second.z);
 
+    float t0 = glm::max(tx, glm::max(ty, tz));
+    float t1 = glm::min(tX, glm::min(tY, tZ));
+
+    return {t0, t1};
+}
+
+node_ptr Simulator::find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirection)
+{
+    node_ptr nearest_node = nullptr;
+    float nearest_t = std::numeric_limits<float>::infinity();
+    for (auto &node : scene)
+    {
+        for (auto &object : node->getObjects())
+        {
+            auto obj = dynamic_pointer_cast<Object>(object);
+            if (!obj || !obj->is_selectable())
+                continue;
+            
+            auto t = intersect(rayPosition, rayDirection, obj->getAABB().getLH());
+            if (t.second > t.first || t.second < 0)
+                continue;
+            if (t.first < 0 && t.second < nearest_t)
+            {
+                nearest_t = t.second;
+                nearest_node = node;
+            }
+            else if (t.first < nearest_t)
+            {
+                nearest_t = t.first;
+                nearest_node = node;
+            }
+        }
+    }
+
+    return nearest_node;
+}
+
+std::pair<glm::vec3, glm::vec3> Simulator::get_pick_ray()
+{
     camera_ptr camera = active_cameras[0];
 
-    glm::mat4 view;
-    view = glm::lookAt(camera->getFrame()->getPosition(), 
-                       camera->getFrame()->getPosition() + -camera->getFrame()->getRotationAxisZ(), 
-                       glm::vec3(0.0f, 1.0f, 0.0f));
-    glm::mat4 projection;
-    projection = glm::perspective(glm::radians(camera->getFOV()), 
-                                  camera->getWindowSize().x / camera->getWindowSize().y, 
-                                  0.1f, 
-                                  100.0f);
-
-    /* ATTEMPT 1 */
-    // https://antongerdelan.net/opengl/raycasting.html
-    // float x_ = mouse().pos().x - (window().size().x / 2) - 1.0f;
-    // float y_ = 1.0f - mouse().pos().y - (window().size().y / 2);
-    // float z_ = 1.0f;
-    // glm::vec3 ray_ndc = glm::vec3(x_, y_, z_);
-    // glm::vec4 ray_clip = glm::vec4(ray_ndc.x, ray_ndc.y, -1.0f, 1.0f);
-
-    // glm::vec4 ray_eye = glm::inverse(projection) * ray_clip;
-    // ray_eye.z = -1.0f;
-    // ray_eye.w = 0.0f;
-
-    // glm::vec3 ray_wor = (glm::inverse(view) * ray_eye);
-    // ray_wor = glm::normalize(ray_wor);
-
-    // /* ATTEMPT 2 */
-    // // WHITEBOARD
-    // float u = static_cast<float>(mouse().pos().x - (window().size().x / 2.0f));
-    // float v = static_cast<float>((window().size().y - mouse().pos().y) - (window().size().y / 2.0f));
-    // glm::vec2 uv = glm::normalize(glm::vec2(u, v));
-
-    // glm::vec3 camPos = camera->getFrame()->getPosition();
-    // glm::vec3 P = camPos + 0.1f * -camera->getFrame()->getRotationAxisZ() + uv.x * camera->getFrame()->getRotationAxisX() + uv.y * camera->getFrame()->getRotationAxisY();
-    // glm::vec3 w = P - camPos;
-    // w = glm::normalize(w);
-    // w.z = 1.0f;
-
-    // std::cout << "P point is: " << P.x << ", " << P.y << ", " << P.z << std::endl;
-    // std::cout << "camPos is: " << camPos.x << ", " << camPos.y << ", " << camPos.z << std::endl;
-    // std::cout << "w vector is: " << w.x << ", " << w.y << ", " << w.z << std::endl << std::endl;
-
-
-    /* ATTEMPT 3 */
+    glm::mat4 view = glm::lookAt(camera->getFrame()->getPosition(), 
+                                 camera->getFrame()->getPosition() + -camera->getFrame()->getRotationAxisZ(), 
+                                 glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::mat4 projection = glm::perspective(glm::radians(camera->getFOV()), 
+                                            camera->getWindowSize().x / camera->getWindowSize().y, 
+                                            0.1f, 
+                                            100.0f);
+    
     // https://gamedev.stackexchange.com/questions/12360/how-do-you-determine-which-object-surface-the-users-pointing-at-with-lwjgl/12370#12370
     //get the mouse position in screenSpace coords
-    float ascpectRatio = camera->getWindowSize().x / camera->getWindowSize().y;
-    float screenSpaceX = ((float) mouse().pos().x / (window().size().x / 2) - 1.0f) * ascpectRatio;
+    float aspectRatio = camera->getWindowSize().x / camera->getWindowSize().y;
+    float screenSpaceX = ((float) mouse().pos().x / (window().size().x / 2) - 1.0f) * aspectRatio;
     float screenSpaceY = (1.0f - (float) mouse().pos().y / (window().size().y / 2));
 
     float viewRatio = glm::tan((glm::pi<float>() / (180.f/camera->getFOV()) / 2.0f));  // * zoomFactor;
@@ -512,8 +437,7 @@ void Simulator::select_object()
     glm::vec4 cameraSpaceFar = glm::vec4(screenSpaceX * farPlane,  screenSpaceY * farPlane,  -farPlane, 1);
 
     //Unproject the 2D window into 3D to see where in 3D we're actually clicking
-    glm::mat4 tmpView = glm::mat4(view);
-    glm::mat4 invView = glm::inverse(tmpView);
+    glm::mat4 invView = glm::inverse(view);
     // Matrix4f.transform(invView, cameraSpaceNear, worldSpaceNear); ??????????????
     glm::vec4 worldSpaceNear = invView * cameraSpaceNear;
     // Matrix4f.transform(invView, cameraSpaceFar, worldSpaceFar); ???????????????
@@ -525,12 +449,46 @@ void Simulator::select_object()
 
     rayDirection = camera->getFrame()->getRotation() * rayDirection;
 
+    /* VISUAL REPRESENTATION OF RAY */
     add_ray(rayPosition, rayDirection);
+
     rayDirection = glm::normalize(rayDirection);
 
+    return {rayPosition, rayDirection};
+}
+
+void Simulator::manage_selection(node_ptr nearest_node)
+{
+    if (selection_AABB)
+    {
+        // Not node tree compatible
+        auto it = std::find(scene.begin(), scene.end(), selection_AABB); // WRONG?
+        if (it != scene.end())
+            scene.erase(it);
+        selection_AABB = nullptr;
+    }
+
+    if (!nearest_node)
+    {
+        selection = nullptr;
+        return;
+    }
+    selection = nearest_node;
+    display_selection_AABB(nearest_node);
+}
+
+void Simulator::select_object()
+{
+    if (!mouse().just_released().contains("MouseLeft"))
+        return;
+
+    auto [ rayPosition, rayDirection ] = get_pick_ray();
     std::cout << "rayDirection vector is: " << rayDirection.x << ", " << rayDirection.y << ", " << rayDirection.z << std::endl << std::endl;
 
-    find_intersection(rayPosition, rayDirection);
+    auto nearest_node = find_intersection(rayPosition, rayDirection);
+
+    manage_selection(nearest_node);
+
 }
 
 void Simulator::process_mouse()

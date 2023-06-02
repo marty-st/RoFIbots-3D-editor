@@ -19,6 +19,7 @@ class Object : public ObjectBase
     VAO_ptr _VAO = std::make_shared<VAO>();
     glm::vec3 color;
     std::string shader_type;
+    bool selectable = true;
 
     int draw_mode = GL_TRIANGLES;
     AABB aabb;
@@ -48,6 +49,9 @@ public:
 
     std::string getShaderType() const { return shader_type; }
     void setShaderType(std::string new_type) { shader_type = new_type; }
+
+    bool is_selectable() const { return selectable; }
+    void setSelectability(bool _selectable) { selectable = _selectable; }
 
     glm::vec3 getColor() const { return color; }
     void setColor(glm::vec3 _color) { color = _color; }
