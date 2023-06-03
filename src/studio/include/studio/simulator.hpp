@@ -54,7 +54,7 @@ struct Simulator : public osi::Simulator
     void process_input();
 
     void add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection);
-    void display_selection_AABB(node_ptr node);
+    void add_selection_AABB(node_ptr node);
 
     std::pair<float, float> intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a);
     std::pair<float, float> intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH);

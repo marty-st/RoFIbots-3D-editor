@@ -62,3 +62,16 @@ std::vector<unsigned int> AABB::getIndices() const
              3, 5, 3, 6
             };
 }
+
+std::pair<glm::vec3, glm::vec3> AABB::getLHWorld(node_ptr node) const
+{
+    std::pair<glm::vec3, glm::vec3> LH_world;
+
+    auto node_trans = node->getFrame()->getTranslationMat();
+    auto node_scale = node->getFrame()->getScaleMat();
+
+    LH_world.first = node_trans * node_scale * glm::vec4(LH.first, 1);
+    LH_world.second = node_trans * node_scale * glm::vec4(LH.second, 1);
+
+    return LH_world;
+}

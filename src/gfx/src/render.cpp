@@ -69,6 +69,21 @@ void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
+glm::mat4 get_view_matrix(camera_ptr camera)
+{
+    return glm::lookAt(camera->getFrame()->getPosition(), 
+                       camera->getFrame()->getPosition() + -camera->getFrame()->getRotationAxisZ(), 
+                       glm::vec3(0.0f, 1.0f, 0.0f));
+}
+
+glm::mat4 get_projection_matrix(camera_ptr camera)
+{
+    return glm::perspective(glm::radians(camera->getFOV()), 
+                            camera->getWindowSize().x / camera->getWindowSize().y, 
+                            0.1f, 
+                            100.0f);
+}
+
 void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<light_ptr> lights,
                   camera_ptr camera,
                   const std::vector<node_ptr> &scene,
@@ -138,16 +153,8 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders,
     //                    glm::vec3(0.0f, 1.0f, 0.0f));
     /* ---------------------------------------------------------------- */
 
-    glm::mat4 view;
-    view = glm::lookAt(camera->getFrame()->getPosition(), 
-                       camera->getFrame()->getPosition() + -camera->getFrame()->getRotationAxisZ(), 
-                       glm::vec3(0.0f, 1.0f, 0.0f));
-
-    glm::mat4 projection;
-    projection = glm::perspective(glm::radians(camera->getFOV()), 
-                                  camera->getWindowSize().x / camera->getWindowSize().y, 
-                                  0.1f, 
-                                  100.0f);
+    glm::mat4 view = get_view_matrix(camera);
+    glm::mat4 projection = get_projection_matrix(camera);
 
     glEnable(GL_DEPTH_TEST);
     ASSUMPTION(glGetError() == GL_NO_ERROR);

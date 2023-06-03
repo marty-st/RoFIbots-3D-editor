@@ -6,6 +6,10 @@
 #include <vector>
 #include <array>
 #include <utility>
+#include <memory>
+#include <gfx/node.hpp>
+
+using node_ptr = std::shared_ptr<Node>;
 
 class AABB
 {
@@ -20,6 +24,7 @@ public:
     std::pair<glm::vec3, glm::vec3> const &getLH() const { return LH; }
     std::vector<float> getVertices() const;
     std::vector<unsigned int> getIndices() const;
+    std::pair<glm::vec3, glm::vec3> getLHWorld(node_ptr node) const;
 };
 
 #endif

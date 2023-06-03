@@ -241,29 +241,18 @@ void Simulator::create_scene()
     Object cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{})));
     scene.back()->addObject(std::make_shared<Object>(std::move(cube))); // TO DO: No move constructor?
-    /* ADD CUBE AABB */
-    // Object cube_bbox(cube.getAABB().getVertices(), cube.getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
-    // cube_bbox.setDrawMode(GL_LINES);
-    // // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(scene.back()->getFrame()->getPosition())));
-    // scene.back()->addObject(std::make_shared<Object>(std::move(cube_bbox))); 
 
     // AXIS OBJECT
     Object axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);
     axis.setShaderType("basic");
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(3, 2, 0)})));
     scene.back()->addObject(std::make_shared<Object>(std::move(axis)));
-    // Object axis_bbox(axis.getAABB().getVertices(), axis.getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
-    // axis_bbox.setDrawMode(GL_LINES);
-    // scene.back()->addObject(std::make_shared<Object>(std::move(axis_bbox)));
 
     // TRIANGLE
     Object triangle(triangle_vertices, triangle_indices);
     triangle.setShaderType("basic");
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(-2, 1, 0)})));
     scene.back()->addObject(std::make_shared<Object>(std::move(triangle)));
-    // Object triangle_bbox(triangle.getAABB().getVertices(), triangle.getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
-    // triangle_bbox.setDrawMode(GL_LINES);
-    // scene.back()->addObject(std::make_shared<Object>(std::move(triangle_bbox)));
 
     /* ADD LIGHT CUBE AND ITS LIGHT */
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(1.2f, 2.0f, 2.0f)})));
@@ -328,7 +317,7 @@ void Simulator::add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection)
     scene.back()->addObject(std::move(ray));
 }
 
-void Simulator::display_selection_AABB(node_ptr node)
+void Simulator::add_selection_AABB(node_ptr node)
 {
     scene.emplace_back(std::make_shared<Node>(node->getFrame()));
     selection_AABB = scene.back();
@@ -388,10 +377,9 @@ node_ptr Simulator::find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirect
             if (!obj || !obj->is_selectable())
                 continue;
             
-            auto LH = obj->getAABB().getLH();
-            LH.first = node->getFrame()->getTranslationMat() * node->getFrame()->getScaleMat() * glm::vec4(LH.first, 1);
-            LH.second = node->getFrame()->getTranslationMat() * node->getFrame()->getScaleMat() * glm::vec4(LH.second, 1);
-            auto [ t0, t1 ] = intersect(rayPosition, rayDirection, LH);
+            auto LH_world = obj->getAABB().getLHWorld(node);
+            auto [ t0, t1 ] = intersect(rayPosition, rayDirection, LH_world);
+
             if ( t1 < t0 || t1 < 0)
                 continue;
             if (t0 < 0 && t1 < nearest_t)
@@ -412,15 +400,9 @@ node_ptr Simulator::find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirect
 
 std::pair<glm::vec3, glm::vec3> Simulator::get_pick_ray()
 {
-    camera_ptr camera = active_cameras[0];
-
-    glm::mat4 view = glm::lookAt(camera->getFrame()->getPosition(), 
-                                 camera->getFrame()->getPosition() + -camera->getFrame()->getRotationAxisZ(), 
-                                 glm::vec3(0.0f, 1.0f, 0.0f));
-    glm::mat4 projection = glm::perspective(glm::radians(camera->getFOV()), 
-                                            camera->getWindowSize().x / camera->getWindowSize().y, 
-                                            0.1f, 
-                                            100.0f);
+    camera_ptr camera = active_cameras[0]; // Should be changed to which viewport is in focus
+    glm::mat4 view = get_view_matrix(camera);
+    glm::mat4 projection = get_projection_matrix(camera);
     
     // https://gamedev.stackexchange.com/questions/12360/how-do-you-determine-which-object-surface-the-users-pointing-at-with-lwjgl/12370#12370
     //get the mouse position in screenSpace coords
@@ -476,7 +458,7 @@ void Simulator::manage_selection(node_ptr nearest_node)
         return;
     }
     selection = nearest_node;
-    display_selection_AABB(nearest_node);
+    add_selection_AABB(nearest_node);
 }
 
 void Simulator::select_object()
@@ -485,12 +467,13 @@ void Simulator::select_object()
         return;
 
     auto [ rayPosition, rayDirection ] = get_pick_ray();
-    std::cout << "rayDirection vector is: " << rayDirection.x << ", " << rayDirection.y << ", " << rayDirection.z << std::endl << std::endl;
+    std::cout << "rayDirection vector is: " 
+              << rayDirection.x << ", " << rayDirection.y << ", " << rayDirection.z 
+              << std::endl << std::endl;
 
     auto nearest_node = find_intersection(rayPosition, rayDirection);
 
     manage_selection(nearest_node);
-
 }
 
 void Simulator::process_mouse()
