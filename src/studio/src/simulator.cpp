@@ -364,6 +364,24 @@ void Simulator::add_selection_AABB(node_ptr node)
     }
 }
 
+void Simulator::add_pre_add_AABB(node_ptr node, Frame position)
+{
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
+    pre_add_AABB = scene.back();
+    for (auto &object : node->getObjects())
+    {
+        auto obj = dynamic_pointer_cast<Object>(object);
+        if (!obj)
+            continue;
+            
+        Object obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
+        obj_bbox.setSelectability(false);
+        obj_bbox.setDrawMode(GL_LINES);
+        scene.back()->addObject(std::make_shared<Object>(std::move(obj_bbox)));
+    }
+    scene.erase(scene.end() - 2);
+}
+
 std::pair<float, float> Simulator::intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a)
 {
     float t_low;
@@ -464,22 +482,37 @@ std::pair<glm::vec3, glm::vec3> Simulator::get_pick_ray()
     rayDirection = camera->getFrame()->getRotation() * rayDirection;
 
     /* VISUAL REPRESENTATION OF RAY */
-    add_ray(rayPosition, rayDirection);
+    // add_ray(rayPosition, rayDirection);
 
     rayDirection = glm::normalize(rayDirection);
 
     return {rayPosition, rayDirection};
 }
 
+void Simulator::remove_node(node_ptr node)
+{
+    if (!node)
+        return;
+    auto it = std::find(scene.begin(), scene.end(), node);
+    if (it != scene.end())
+        scene.erase(it);
+    node = nullptr;
+}
+
+void Simulator::change_draw_mode(node_ptr node, unsigned int mode)
+{
+    for (auto &object : node->getObjects())
+    {
+        auto obj = dynamic_pointer_cast<Object>(object);
+        if (!obj)
+            continue;
+        obj->setDrawMode(mode);
+    }
+}
+
 void Simulator::manage_selection(node_ptr nearest_node)
 {
-    if (selection_AABB)
-    {
-        auto it = std::find(scene.begin(), scene.end(), selection_AABB);
-        if (it != scene.end())
-            scene.erase(it);
-        selection_AABB = nullptr;
-    }
+    remove_node(selection_AABB);
 
     if (!nearest_node)
     {
@@ -517,23 +550,37 @@ void Simulator::rotate_object()
 
 void Simulator::add_object()
 {
-    if (!selection || !mouse().just_released().contains("MouseLeft"))
+    if (!selection || !(mouse().just_released().contains("MouseLeft") || mouse().down().contains("MouseLeft")))
         return;
+
+    remove_node(pre_add_AABB);
 
     glm::vec3 position = selection->getFrame()->getPosition();
     glm::quat rotation =selection->getFrame()->getRotation();
     glm::vec3 scale = selection->getFrame()->getScale();
 
-    auto camera = active_cameras[0];
-    auto camera_pos = camera->getFrame()->getPosition();
+    auto [ rayPosition , rayDirection ] = get_pick_ray();
 
-    float distance = glm::length(camera_pos - position);
-    auto [ unused , rayDirection ] = get_pick_ray();
-    auto new_item_pos = camera_pos + distance * rayDirection;
+    float distance = glm::length(rayPosition - position);
+    
+    auto new_item_pos = rayPosition + distance * rayDirection;
+    Frame new_item_frame(new_item_pos, rotation, scale);
 
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{new_item_pos, rotation, scale})));
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(new_item_frame)));
     for (auto &object : selection->getObjects())
         scene.back()->addObject(object);
+
+    if (mouse().just_released().contains("MouseLeft"))
+    {
+        selection = scene.back();
+        manage_selection(selection);
+
+        remove_node(pre_add_AABB);
+    }
+    else if (mouse().down().contains("MouseLeft"))
+    {
+        add_pre_add_AABB(scene.back(), new_item_frame);
+    }
 }
 
 void Simulator::process_mouse()

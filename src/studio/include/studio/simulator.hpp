@@ -58,12 +58,16 @@ struct Simulator : public osi::Simulator
 
     void add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection);
     void add_selection_AABB(node_ptr node);
+    void add_pre_add_AABB(node_ptr node, Frame position);
 
     std::pair<float, float> intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a);
     std::pair<float, float> intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH);
     node_ptr find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirection); // Not node tree compatible
     std::pair<glm::vec3, glm::vec3> get_pick_ray();
     void manage_selection(node_ptr nearest_node); // Not node tree compatible
+
+    void remove_node(node_ptr node);
+    void change_draw_mode(node_ptr node, unsigned int mode);
 
     void select_object();
     void rotate_object();
@@ -75,7 +79,6 @@ private:
     bool editor_running = false;
 
     /* CONTROLS */
-    node_ptr active_object; // FTODO: vector of active objects?
     int object_ctrl_type = 0;
     int active_camera_type = 0;
 
@@ -88,6 +91,7 @@ private:
     std::vector<node_ptr> scene;
     node_ptr selection;
     node_ptr selection_AABB;
+    node_ptr pre_add_AABB;
 
     std::vector<light_ptr> lights;
 

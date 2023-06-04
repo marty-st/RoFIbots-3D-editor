@@ -28,10 +28,7 @@ public:
     Frame(glm::vec3 position,
           glm::quat rotation,
           glm::vec3 scale = glm::vec3(1.0f, 1.0f, 1.0f))
-     : positionVec{position}, scaleVec(scale)
-    {    
-        setRotationQuat(rotation);
-    }
+     : positionVec{position}, rotationQuat{glm::normalize(rotation)}, scaleVec(scale) {}
 
     glm::vec3 getPosition() const { return positionVec; }
     glm::quat getRotation() const { return rotationQuat; }
@@ -50,10 +47,10 @@ public:
 
     void setPosVec(glm::vec3 new_position) { positionVec = new_position; }
     void translatePosVec(glm::vec3 direction) { positionVec += direction; }
-    void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::normalize(glm::tquat(glm::radians(new_rotation))); normalizeQuat(); }
-    void setRotationQuat(glm::quat new_rotation) { rotationQuat = glm::normalize(new_rotation); normalizeQuat(); }
-    void rotateRotationQuat(glm::vec3 rotation) { rotationQuat *= glm::normalize(glm::tquat(glm::radians(rotation))); normalizeQuat(); }
-    void rotateRotationQuat(glm::quat rotation) { rotationQuat *= glm::normalize(rotation); normalizeQuat(); }
+    void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::normalize(glm::tquat(glm::radians(new_rotation))); }
+    void setRotationQuat(glm::quat new_rotation) { rotationQuat = glm::normalize(new_rotation); }
+    void rotateRotationQuat(glm::vec3 rotation) { rotationQuat *= glm::normalize(glm::tquat(glm::radians(rotation))); }
+    void rotateRotationQuat(glm::quat rotation) { rotationQuat *= glm::normalize(rotation); }
     void setScale(glm::vec3 new_scale) { scaleVec = new_scale; }
 
     void normalizeQuat() { rotationQuat = glm::normalize(rotationQuat); } 
