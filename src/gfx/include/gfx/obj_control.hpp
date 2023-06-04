@@ -11,10 +11,13 @@
 #include <unordered_set>
 #include <string>
 
+#include <osi/mouse.hpp>
+
 class ObjectController : public Controller
 {
 public:
     using Controller::Controller;
+    void mouse_rotate(const osi::Mouse &mouse);
 };
 
 

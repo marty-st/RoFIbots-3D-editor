@@ -29,6 +29,7 @@ public:
     // virtual void setUpVec();
 
     void setStep(float dt);
+    float getSpeed() const { return speed; }
     void setSpeed(float new_speed);
 
     void teleport(glm::vec3 new_position) { bound_frame->setPosVec(new_position); }

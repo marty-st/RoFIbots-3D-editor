@@ -134,7 +134,8 @@ Simulator::Simulator()
 
     /* ROTATE FIRST OBJECT */
     obj_controls[object_ctrl_type]->setFrame(scene[0]->getFrame());
-    obj_controls[object_ctrl_type]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));  
+    obj_controls[object_ctrl_type]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));
+    obj_controls[object_ctrl_type]->rotate(glm::vec3(45.0f, 0.0f, 0.0f));  
 
     /* SET ACTIVE CAMERA AND CONTROLLER TYPE 
      * ADD ACTIVE CAMERAS HERE. */
@@ -476,6 +477,16 @@ void Simulator::select_object()
     manage_selection(nearest_node);
 }
 
+void Simulator::rotate_object()
+{
+    if (!selection)
+        return;
+    auto controller = obj_controls[object_ctrl_type];
+    controller->setFrame(selection->getFrame());
+    controller->setStep(timer().dt());
+    controller->mouse_rotate(mouse());
+}
+
 void Simulator::process_mouse()
 {
     cam_controls[active_camera_type]->process_mouse(mouse(), window(), editor_running);
@@ -488,7 +499,7 @@ void Simulator::process_mouse()
             // happens in obj controller
             break;
         case state::rotate:
-            // happens in obj controller
+            rotate_object();
             break;
         default:
             break;

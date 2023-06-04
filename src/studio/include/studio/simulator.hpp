@@ -63,6 +63,7 @@ struct Simulator : public osi::Simulator
     void manage_selection(node_ptr nearest_node); // Not node tree compatible
 
     void select_object();
+    void rotate_object();
     void process_mouse();
 
 private:    
