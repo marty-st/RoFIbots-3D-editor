@@ -25,6 +25,14 @@ public:
         setRotationQuat(rotation);
     }
 
+    Frame(glm::vec3 position,
+          glm::quat rotation,
+          glm::vec3 scale = glm::vec3(1.0f, 1.0f, 1.0f))
+     : positionVec{position}, scaleVec(scale)
+    {    
+        setRotationQuat(rotation);
+    }
+
     glm::vec3 getPosition() const { return positionVec; }
     glm::quat getRotation() const { return rotationQuat; }
     glm::vec3 getScale() const { return scaleVec; }

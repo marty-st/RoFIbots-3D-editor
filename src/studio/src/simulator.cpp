@@ -177,12 +177,30 @@ void Simulator::present()
     
 }
 
+std::string Simulator::state_to_str()
+{
+    using enum state;
+    switch(control_state)
+    {
+        case select:
+            return "Select";
+        case move:
+            return "Move";
+        case rotate:
+            return "Rotate";
+        case plus:
+            return "+";
+        default:
+            return "Enum Error";
+    }
+}
+
 void Simulator::showUI()
 {
     ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate").x * 1.5f, 80));
+    ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
     ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
-	    ImGui::Text("Object Manipulation");
+	    ImGui::Text("Operation: %s", state_to_str().c_str());
 
         if (ImGui::Button("Select"))
         {
@@ -205,6 +223,16 @@ void Simulator::showUI()
             control_state = state::rotate;
             std::cout << "mode: ROTATE" << std::endl;
         }
+
+        ImGui::SameLine();
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+
+        if (ImGui::Button("+"))
+        {
+            control_state = state::plus;
+            std::cout << "mode: +" << std::endl;
+        }
+
 	ImGui::End();
 }
 
@@ -487,6 +515,27 @@ void Simulator::rotate_object()
     controller->mouse_rotate(mouse());
 }
 
+void Simulator::add_object()
+{
+    if (!selection || !mouse().just_released().contains("MouseLeft"))
+        return;
+
+    glm::vec3 position = selection->getFrame()->getPosition();
+    glm::quat rotation =selection->getFrame()->getRotation();
+    glm::vec3 scale = selection->getFrame()->getScale();
+
+    auto camera = active_cameras[0];
+    auto camera_pos = camera->getFrame()->getPosition();
+
+    float distance = glm::length(camera_pos - position);
+    auto [ unused , rayDirection ] = get_pick_ray();
+    auto new_item_pos = camera_pos + distance * rayDirection;
+
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{new_item_pos, rotation, scale})));
+    for (auto &object : selection->getObjects())
+        scene.back()->addObject(object);
+}
+
 void Simulator::process_mouse()
 {
     cam_controls[active_camera_type]->process_mouse(mouse(), window(), editor_running);
@@ -500,6 +549,9 @@ void Simulator::process_mouse()
             break;
         case state::rotate:
             rotate_object();
+            break;
+        case state::plus:
+            add_object();
             break;
         default:
             break;

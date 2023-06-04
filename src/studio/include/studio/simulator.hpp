@@ -38,7 +38,7 @@ using cam_control_ptr = std::shared_ptr<CameraController>;
 using light_ptr = std::shared_ptr<Light>;
 using shader_ptr = std::shared_ptr<Shader>;
 
-enum class state { select, move, rotate };
+enum class state { select, move, rotate, plus };
 
 struct Simulator : public osi::Simulator
 {
@@ -47,7 +47,10 @@ struct Simulator : public osi::Simulator
 
     void update() override;
     void present() override;
+
+    std::string state_to_str();
     void showUI();
+
     void find_lights(const std::vector<node_ptr> &scene);
     void find_cameras(const std::vector<node_ptr> &scene);
     void create_scene();
@@ -64,6 +67,8 @@ struct Simulator : public osi::Simulator
 
     void select_object();
     void rotate_object();
+    void move_object(); // TO DO
+    void add_object();
     void process_mouse();
 
 private:    
