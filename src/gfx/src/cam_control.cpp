@@ -1,33 +1,23 @@
 #include <gfx/cam_control.hpp>
-#include <iostream>
-
-void CameraController::setFrontVec(float xoffset, float yoffset)
-{
-    // TO DO: fix yaw - normalizing zero vectors is an issue?
-    auto pitch = glm::angleAxis(yoffset, bound_frame->getRotationAxisX());
-    auto yaw = glm::angleAxis(-xoffset, glm::vec3(0.0f, 1.0f, 0.0f));
-    //auto yaw = glm::angleAxis(0.0001f, glm::vec3(0.0f, 1.0f, 0.0f));
-
-    auto R = glm::toMat3(glm::angleAxis(yoffset, bound_frame->getRotationAxisX()));
-    glm::vec3 rotated_y = R * bound_frame->getRotationAxisY();
-    
-    auto dprod = glm::dot(rotated_y, glm::vec3(0.0f, 1.0f, 0.0f));
-    // std::cout << "dot: " << dprod << std::endl;
-
-    if (dprod > 0.0f)
-    {
-        bound_frame->rotateRotationQuat(yaw);
-        bound_frame->rotateRotationQuat(pitch);
-    }
-
-}
 
 void CameraController::turn(float xoffset, float yoffset)
 {
     if (xoffset == 0 && yoffset == 0)
         return;
 
-    setFrontVec(xoffset, yoffset);
+    auto vertical_rot = glm::angleAxis(-yoffset, bound_frame->getRotationAxisX());
+    auto horizontal_rot = glm::angleAxis(xoffset, glm::vec3(0.0f, 1.0f, 0.0f));
+
+    auto R = glm::toMat3(glm::angleAxis(-yoffset, bound_frame->getRotationAxisX()));
+    glm::vec3 rotated_y = glm::normalize(R * bound_frame->getRotationAxisY());
+    
+    auto dprod = glm::dot(rotated_y, glm::vec3(0.0f, 1.0f, 0.0f));
+
+    if (dprod > 0.0f)
+    {
+        bound_frame->rotateRotationQuat(vertical_rot);
+        bound_frame->rotateRotationQuat(horizontal_rot);
+    }
 }
 
 void CameraController::setSens(float x_size, float y_size)

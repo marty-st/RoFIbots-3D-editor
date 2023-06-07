@@ -36,6 +36,7 @@ set(ROFIBOTS_3RD_PARTY_LIBRARIES_TO_LINK_WITH
     glad::glad
     glm::glm
     imgui::imgui
+    tinyobjloader
     ${Boost_LIBRARIES}
     )
 

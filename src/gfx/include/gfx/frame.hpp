@@ -49,8 +49,8 @@ public:
     void translatePosVec(glm::vec3 direction) { positionVec += direction; }
     void setRotationQuat(glm::vec3 new_rotation) { rotationQuat = glm::normalize(glm::tquat(glm::radians(new_rotation))); }
     void setRotationQuat(glm::quat new_rotation) { rotationQuat = glm::normalize(new_rotation); }
-    void rotateRotationQuat(glm::vec3 rotation) { rotationQuat *= glm::normalize(glm::tquat(glm::radians(rotation))); }
-    void rotateRotationQuat(glm::quat rotation) { rotationQuat *= glm::normalize(rotation); }
+    void rotateRotationQuat(glm::vec3 rotation) { rotationQuat = glm::normalize(glm::tquat(glm::radians(rotation)) * rotationQuat); }
+    void rotateRotationQuat(glm::quat rotation) { rotationQuat = glm::normalize(rotation * rotationQuat); }
     void setScale(glm::vec3 new_scale) { scaleVec = new_scale; }
 
     void normalizeQuat() { rotationQuat = glm::normalize(rotationQuat); } 

@@ -12,6 +12,7 @@
 #include <glm/gtc/constants.hpp>
 #include <limits>
 #include <algorithm>
+#include <tiny_obj_loader.h>
 
 namespace studio {
 std::vector<float> obj_vertices =
@@ -482,7 +483,7 @@ std::pair<glm::vec3, glm::vec3> Simulator::get_pick_ray()
     rayDirection = camera->getFrame()->getRotation() * rayDirection;
 
     /* VISUAL REPRESENTATION OF RAY */
-    // add_ray(rayPosition, rayDirection);
+    add_ray(rayPosition, rayDirection);
 
     rayDirection = glm::normalize(rayDirection);
 

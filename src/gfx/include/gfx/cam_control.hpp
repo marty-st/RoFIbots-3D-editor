@@ -20,8 +20,6 @@ class CameraController : public Controller
 public:
     using Controller::Controller;
 
-    void setFrontVec(float xoffset, float yoffset);
-
     void turn(float xoffset, float yoffset);
 
     glm::vec2 getSens() const { return sens; }
