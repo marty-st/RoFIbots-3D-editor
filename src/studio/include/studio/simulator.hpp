@@ -84,6 +84,9 @@ private:
 
     state control_state = state::select;
 
+    bool object_moving = false;
+    glm::vec3 prev_plane_intersect;
+
     std::vector<obj_control_ptr> obj_controls;
     std::vector<cam_control_ptr> cam_controls;
 

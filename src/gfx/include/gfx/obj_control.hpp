@@ -18,6 +18,7 @@ class ObjectController : public Controller
 public:
     using Controller::Controller;
     void mouse_rotate(const osi::Mouse &mouse);
+    void mouse_move(const osi::Mouse &mouse, glm::vec3 pos_diff);
 };
 
 

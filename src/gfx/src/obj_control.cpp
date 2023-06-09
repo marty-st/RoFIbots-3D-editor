@@ -16,3 +16,11 @@ void ObjectController::mouse_rotate(const osi::Mouse &mouse)
 
     bound_frame->rotateRotationQuat(glm::angleAxis(xoffset * step, glm::vec3(0.0f, 1.0f, 0.0f)));
 }
+
+void ObjectController::mouse_move(const osi::Mouse &mouse, glm::vec3 pos_diff)
+{
+    if (!mouse.down().contains("MouseLeft"))
+        return;
+
+    bound_frame->translatePosVec(pos_diff);
+}

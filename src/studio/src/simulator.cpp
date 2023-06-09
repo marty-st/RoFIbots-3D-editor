@@ -10,6 +10,7 @@
 #include <vector>
 
 #include <glm/gtc/constants.hpp>
+#include <glm/gtx/intersect.hpp>
 #include <limits>
 #include <algorithm>
 #include <tiny_obj_loader.h>
@@ -483,7 +484,7 @@ std::pair<glm::vec3, glm::vec3> Simulator::get_pick_ray()
     rayDirection = camera->getFrame()->getRotation() * rayDirection;
 
     /* VISUAL REPRESENTATION OF RAY */
-    add_ray(rayPosition, rayDirection);
+    // add_ray(rayPosition, rayDirection);
 
     rayDirection = glm::normalize(rayDirection);
 
@@ -539,6 +540,53 @@ void Simulator::select_object()
     manage_selection(nearest_node);
 }
 
+void Simulator::move_object()
+{
+    if(!selection)
+        return;
+
+    if (object_moving && !mouse().down().contains("MouseLeft"))
+    {
+        object_moving = false;
+        return;
+    }
+    auto controller = obj_controls[object_ctrl_type];
+    controller->setFrame(selection->getFrame());
+    controller->setStep(timer().dt());
+
+    auto selection_y_pos = selection->getFrame()->getPosition().y;
+    auto [ rayPosition, rayDirection ] = get_pick_ray();
+
+    if (mouse().just_pressed().contains("MouseLeft") && find_intersection(rayPosition, rayDirection) != selection)
+        return;
+
+    float t = -(glm::dot(glm::vec3(0, 1, 0), rayPosition) + 0) / glm::dot(glm::vec3(0, 1, 0), rayDirection);
+    // std::cout << "t is: " << t << std::endl;
+
+    if (t > 100.0f) // Far Plane
+        t = 100.0f;
+    if (t < 0) // No intersection
+        return;
+
+    glm::vec3 new_pos = rayPosition + rayDirection * t;
+
+    glm::vec3 path;
+    if (!object_moving)
+    {
+        prev_plane_intersect = new_pos;
+        object_moving = true;
+        path = glm::vec3(0, 0, 0);
+    }
+    else
+        path = new_pos - prev_plane_intersect;
+
+    path.y = 0;
+    // std::cout << "path is: " << path.x << ", " << path.y << ", " << path.z << std::endl;
+    controller->mouse_move(mouse(), path);
+
+    prev_plane_intersect = new_pos;
+}
+
 void Simulator::rotate_object()
 {
     if (!selection)
@@ -557,7 +605,7 @@ void Simulator::add_object()
     remove_node(pre_add_AABB);
 
     glm::vec3 position = selection->getFrame()->getPosition();
-    glm::quat rotation =selection->getFrame()->getRotation();
+    glm::quat rotation = selection->getFrame()->getRotation();
     glm::vec3 scale = selection->getFrame()->getScale();
 
     auto [ rayPosition , rayDirection ] = get_pick_ray();
@@ -593,7 +641,7 @@ void Simulator::process_mouse()
             select_object();
             break;
         case state::move:
-            // happens in obj controller
+            move_object();
             break;
         case state::rotate:
             rotate_object();
