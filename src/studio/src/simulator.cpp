@@ -542,49 +542,34 @@ void Simulator::select_object()
 
 void Simulator::move_object()
 {
+    
+
     if(!selection)
         return;
 
-    if (object_moving && !mouse().down().contains("MouseLeft"))
+    if (!object_moving && mouse().down().contains("MouseLeft")) // User didn't click on the object // TO DO: doesn't register properly everytime
+        return;
+
+    if (object_moving && !mouse().down().contains("MouseLeft")) // User stopped movement
     {
         object_moving = false;
         return;
     }
+
+    auto [ rayPosition, rayDirection ] = get_pick_ray();
+
+    if (!object_moving && find_intersection(rayPosition, rayDirection) != selection)
+        return;
+
+    /* Controller setup */
     auto controller = obj_controls[object_ctrl_type];
     controller->setFrame(selection->getFrame());
     controller->setStep(timer().dt());
 
-    auto selection_y_pos = selection->getFrame()->getPosition().y;
-    auto [ rayPosition, rayDirection ] = get_pick_ray();
-
-    if (mouse().just_pressed().contains("MouseLeft") && find_intersection(rayPosition, rayDirection) != selection)
-        return;
-
-    float t = -(glm::dot(glm::vec3(0, 1, 0), rayPosition) + 0) / glm::dot(glm::vec3(0, 1, 0), rayDirection);
-    // std::cout << "t is: " << t << std::endl;
-
-    if (t > 100.0f) // Far Plane
-        t = 100.0f;
-    if (t < 0) // No intersection
-        return;
-
-    glm::vec3 new_pos = rayPosition + rayDirection * t;
-
-    glm::vec3 path;
-    if (!object_moving)
-    {
-        prev_plane_intersect = new_pos;
-        object_moving = true;
-        path = glm::vec3(0, 0, 0);
-    }
+    if (keyboard().down().contains("LeftShift"))
+        controller->mouse_elevation_move(rayPosition, rayDirection, active_cameras[0]->getFrame()->getRotation(), prev_plane_intersect, object_moving);
     else
-        path = new_pos - prev_plane_intersect;
-
-    path.y = 0;
-    // std::cout << "path is: " << path.x << ", " << path.y << ", " << path.z << std::endl;
-    controller->mouse_move(mouse(), path);
-
-    prev_plane_intersect = new_pos;
+        controller->mouse_horizontal_move(rayPosition, rayDirection, prev_plane_intersect, object_moving);
 }
 
 void Simulator::rotate_object()
