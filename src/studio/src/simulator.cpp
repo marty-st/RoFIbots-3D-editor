@@ -201,7 +201,9 @@ void Simulator::showUI()
 {
     ImGui::SetNextWindowPos(ImVec2(0, 0));
     ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
-    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
+    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove 
+                                      | ImGuiWindowFlags_NoResize 
+                                      | ImGuiWindowFlags_NoCollapse);
 	    ImGui::Text("Operation: %s", state_to_str().c_str());
 
         if (ImGui::Button("Select"))
@@ -338,7 +340,8 @@ void Simulator::process_input()
 
 void Simulator::add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection)
 {
-    object_ptr ray = std::make_shared<Object>(Object{{0, 0, 0, rayDirection.x, rayDirection.y, rayDirection.z}, {0, 1}, {}, glm::vec3(0.5f, 1, 0.31f), "basic"});
+    object_ptr ray = std::make_shared<Object>(Object{{0, 0, 0, rayDirection.x, rayDirection.y, rayDirection.z},
+                                                     {0, 1}, {}, glm::vec3(0.5f, 1, 0.31f), "basic"});
     ray->setDrawMode(GL_LINES);
     ray->setSelectability(false);
 
@@ -357,7 +360,8 @@ void Simulator::add_selection_AABB(node_ptr node)
         if (!obj)
             continue;
         
-        Object obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
+        Object obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), 
+                        std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
         obj_bbox.setSelectability(false);
         obj_bbox.setDrawMode(GL_LINES);
         scene.back()->addObject(std::make_shared<Object>(std::move(obj_bbox)));
@@ -374,7 +378,8 @@ void Simulator::add_pre_add_AABB(node_ptr node, Frame position)
         if (!obj)
             continue;
             
-        Object obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
+        Object obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), 
+                        std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
         obj_bbox.setSelectability(false);
         obj_bbox.setDrawMode(GL_LINES);
         scene.back()->addObject(std::make_shared<Object>(std::move(obj_bbox)));
@@ -382,7 +387,8 @@ void Simulator::add_pre_add_AABB(node_ptr node, Frame position)
     scene.erase(scene.end() - 2);
 }
 
-std::pair<float, float> Simulator::intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a)
+std::pair<float, float> Simulator::intersect_axis(float rayDirection_a, float rayPosition_a, 
+                                                  float LH_first_a, float LH_second_a)
 {
     float t_low;
     float t_high;
@@ -393,14 +399,17 @@ std::pair<float, float> Simulator::intersect_axis(float rayDirection_a, float ra
     }
     else
     {
-        t_low = glm::min((LH_first_a - rayPosition_a) / rayDirection_a, (LH_second_a - rayPosition_a) / rayDirection_a);
-        t_high = glm::max((LH_first_a - rayPosition_a) / rayDirection_a, (LH_second_a - rayPosition_a) / rayDirection_a);
+        t_low = glm::min((LH_first_a - rayPosition_a) / rayDirection_a, 
+                         (LH_second_a - rayPosition_a) / rayDirection_a);
+        t_high = glm::max((LH_first_a - rayPosition_a) / rayDirection_a,
+                          (LH_second_a - rayPosition_a) / rayDirection_a);
     }
 
     return { t_low, t_high };
 }
 
-std::pair<float, float> Simulator::intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH)
+std::pair<float, float> Simulator::intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, 
+                                             std::pair<glm::vec3, glm::vec3> LH)
 {
     auto [ tx, tX ] = intersect_axis(rayDirection.x, rayPosition.x, LH.first.x, LH.second.x);
     auto [ ty, tY ] = intersect_axis(rayDirection.y, rayPosition.y, LH.first.y, LH.second.y);
@@ -477,7 +486,9 @@ std::pair<glm::vec3, glm::vec3> Simulator::get_pick_ray()
 
     //calculate the ray position and direction
     glm::vec3 rayPosition = glm::vec3(worldSpaceNear.x, worldSpaceNear.y, worldSpaceNear.z);
-    glm::vec3 rayDirection = -glm::vec3(worldSpaceFar.x - worldSpaceNear.x, worldSpaceFar.y - worldSpaceNear.y, worldSpaceFar.z - worldSpaceNear.z);
+    glm::vec3 rayDirection = -glm::vec3(worldSpaceFar.x - worldSpaceNear.x, 
+                                        worldSpaceFar.y - worldSpaceNear.y, 
+                                        worldSpaceFar.z - worldSpaceNear.z);
 
     rayDirection = camera->getFrame()->getRotation() * rayDirection;
 
@@ -562,7 +573,9 @@ void Simulator::move_object()
     controller->setup(timer().dt(), selection->getFrame());
 
     if (keyboard().down().contains("LeftShift"))
-        controller->mouse_elevation_move(rayPosition, rayDirection, active_cameras[0]->getFrame()->getRotation(), prev_plane_intersect, object_moving);
+        controller->mouse_elevation_move(rayPosition, rayDirection, 
+                                         active_cameras[0]->getFrame()->getRotation(), 
+                                         prev_plane_intersect, object_moving);
     else
         controller->mouse_horizontal_move(rayPosition, rayDirection, prev_plane_intersect, object_moving);
 }
