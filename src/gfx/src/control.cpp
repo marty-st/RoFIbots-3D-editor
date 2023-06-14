@@ -9,7 +9,13 @@ void Controller::setSpeed(float new_speed)
     speed = new_speed;
 }
 
-void Controller::move(const std::unordered_set<std::string> &pressed_keys)
+void Controller::setup(float dt, frame_ptr frame)
+{
+    setFrame(frame);
+    setStep(dt);
+}
+
+void Controller::keyboard_move(const std::unordered_set<std::string> &pressed_keys)
 {
     if (pressed_keys.contains("W"))
         forward();

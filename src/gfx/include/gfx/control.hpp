@@ -11,18 +11,21 @@
 #include <string>
 #include <memory>
 
+using frame_ptr = std::shared_ptr<Frame>;
+
 class Controller
 {
 protected:
     float speed = 2.5f;
     float step = 0;
 
-    std::shared_ptr<Frame> bound_frame;
+    frame_ptr bound_frame;
 
 public:
     Controller() = default;
 
-    void setFrame(std::shared_ptr<Frame> frame) { bound_frame = frame; }
+    void setFrame(frame_ptr frame) { bound_frame = frame; }
+    void setup(float dt, frame_ptr frame);
 
     virtual glm::vec3 getFrontVec() const { return -bound_frame->getRotationAxisZ(); }
     virtual glm::vec3 getUpVec() const { return bound_frame->getRotationAxisY(); }
@@ -34,7 +37,7 @@ public:
 
     void teleport(glm::vec3 new_position) { bound_frame->setPosVec(new_position); }
 
-    void move(const std::unordered_set<std::string> &pressed_keys);
+    void keyboard_move(const std::unordered_set<std::string> &pressed_keys);
     void forward();
     void backward();
     void left();

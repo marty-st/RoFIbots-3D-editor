@@ -11,11 +11,11 @@ using frame_ptr = std::shared_ptr<Frame>;
 
 class Node;
 
+using node_ptr = std::shared_ptr<Node>;
 using parent_weak_ptr = std::weak_ptr<Node>;
 
 class Node
 {
-    using node_ptr = std::shared_ptr<Node>;
     frame_ptr frame;
     std::vector<node_ptr> children;
     parent_weak_ptr parent;

@@ -271,7 +271,7 @@ void Simulator::create_scene()
     /* ADD DEFAULT CUBE */
     Object cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{})));
-    scene.back()->addObject(std::make_shared<Object>(std::move(cube))); // TO DO: No move constructor?
+    scene.back()->addObject(std::make_shared<Object>(std::move(cube)));
 
     // AXIS OBJECT
     Object axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);
@@ -321,15 +321,14 @@ void Simulator::process_input()
     {
         for (auto &controller : obj_controls)
         {
-            controller->setFrame(selection->getFrame());
-            controller->setStep(timer().dt());
-            controller->move(keyboard().down());
+            controller->setup(timer().dt(), selection->getFrame());
+            controller->keyboard_move(keyboard().down());
         }
     }
     else
     {
         cam_controls[active_camera_type]->setStep(timer().dt());
-        cam_controls[active_camera_type]->move(keyboard().down());
+        cam_controls[active_camera_type]->keyboard_move(keyboard().down());
     }
 
     int fill_mode = keyboard().down().contains("X") ? GL_LINE : GL_FILL; // MTO DO: put elsewhere
@@ -358,7 +357,6 @@ void Simulator::add_selection_AABB(node_ptr node)
         if (!obj)
             continue;
         
-        std::cout << "added AABB into scene" << std::endl;
         Object obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
         obj_bbox.setSelectability(false);
         obj_bbox.setDrawMode(GL_LINES);
@@ -531,9 +529,6 @@ void Simulator::select_object()
         return;
 
     auto [ rayPosition, rayDirection ] = get_pick_ray();
-    std::cout << "rayDirection vector is: " 
-              << rayDirection.x << ", " << rayDirection.y << ", " << rayDirection.z 
-              << std::endl << std::endl;
 
     auto nearest_node = find_intersection(rayPosition, rayDirection);
 
@@ -542,15 +537,15 @@ void Simulator::select_object()
 
 void Simulator::move_object()
 {
-    
-
     if(!selection)
         return;
 
-    if (!object_moving && mouse().down().contains("MouseLeft")) // User didn't click on the object // TO DO: doesn't register properly everytime
+    // Mouse held down with init. click not on object
+    if (!object_moving && !mouse().just_pressed().contains("MouseLeft")) 
         return;
 
-    if (object_moving && !mouse().down().contains("MouseLeft")) // User stopped movement
+    // User stopped movement
+    if (object_moving && !mouse().down().contains("MouseLeft"))
     {
         object_moving = false;
         return;
@@ -558,13 +553,13 @@ void Simulator::move_object()
 
     auto [ rayPosition, rayDirection ] = get_pick_ray();
 
-    if (!object_moving && find_intersection(rayPosition, rayDirection) != selection)
+    // Initial click not onto the selected object
+    if (!object_moving && find_intersection(rayPosition, rayDirection) != selection) 
         return;
 
     /* Controller setup */
     auto controller = obj_controls[object_ctrl_type];
-    controller->setFrame(selection->getFrame());
-    controller->setStep(timer().dt());
+    controller->setup(timer().dt(), selection->getFrame());
 
     if (keyboard().down().contains("LeftShift"))
         controller->mouse_elevation_move(rayPosition, rayDirection, active_cameras[0]->getFrame()->getRotation(), prev_plane_intersect, object_moving);
@@ -577,8 +572,7 @@ void Simulator::rotate_object()
     if (!selection)
         return;
     auto controller = obj_controls[object_ctrl_type];
-    controller->setFrame(selection->getFrame());
-    controller->setStep(timer().dt());
+    controller->setup(timer().dt(), selection->getFrame());
     controller->mouse_rotate(mouse());
 }
 
