@@ -1,0 +1,11 @@
+variables - snake_case
+functions - snake_case
+
+classes - PascalCase
+attributes - snake_case
+private / protected methods - cammelCase
+public methods - cammelCase
+
+When a parameter is used to overwrite an attribute, 
+their names should match with the parameter being 
+preceded by an underscore ( sens -> _sens).

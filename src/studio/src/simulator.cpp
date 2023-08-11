@@ -630,7 +630,7 @@ void Simulator::add_object()
 
 void Simulator::process_mouse()
 {
-    cam_controls[active_camera_type]->process_mouse(mouse(), window(), editor_running);
+    cam_controls[active_camera_type]->processMouse(mouse(), window(), editor_running);
     switch(control_state)
     {
         case state::select:

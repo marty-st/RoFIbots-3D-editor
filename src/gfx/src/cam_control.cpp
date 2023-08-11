@@ -27,7 +27,7 @@ void CameraController::setSens(float x_size, float y_size)
 }
 
 
-void CameraController::process_mouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
+void CameraController::processMouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
 {
     if (window.is_minimized())
         return;

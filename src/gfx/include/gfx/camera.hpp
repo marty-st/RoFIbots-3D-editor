@@ -24,10 +24,10 @@ public:
     Camera(float _FOV, frame_weak_ptr _frame);
 
     float getFOV() const;
-    void setFOV(float fov);
+    void setFOV(float _FOV);
 
     glm::vec2 getWindowSize() const;
-    void setWindowSize(glm::u32vec2 size);
+    void setWindowSize(glm::u32vec2 _window_size);
 
     frame_ptr getFrame() const
     {

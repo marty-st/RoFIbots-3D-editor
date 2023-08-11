@@ -24,9 +24,9 @@ public:
 
     glm::vec2 getSens() const { return sens; }
     void setSens(float x_size, float y_size);
-    void setSensMultiplier(float multiplier) { sens_multiplier = multiplier; }
+    void setSensMultiplier(float _sens_multiplier) { sens_multiplier = _sens_multiplier; }
 
-    void process_mouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running);
+    void processMouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running);
 };
 
 #endif

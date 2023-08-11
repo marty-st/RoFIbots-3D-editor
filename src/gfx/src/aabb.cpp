@@ -1,26 +1,26 @@
 #include <gfx/aabb.hpp>
 
-AABB::AABB(std::vector<float> const &_vertices)
+AABB::AABB(std::vector<float> const &vertices)
 {
-    find_LH(_vertices);
+    findLH(vertices);
     getFullAABB();
 }
 
-void AABB::find_LH(std::vector<float> const &_vertices)
+void AABB::findLH(std::vector<float> const &vertices)
 {
-    LH.first = glm::vec3(_vertices[0], _vertices[1], _vertices[2]);
-    LH.second = glm::vec3(_vertices[0], _vertices[1], _vertices[2]);
+    LH.first = glm::vec3(vertices[0], vertices[1], vertices[2]);
+    LH.second = glm::vec3(vertices[0], vertices[1], vertices[2]);
 
-    for (std::size_t i = 3; i < _vertices.size() - 2; i += 3)
+    for (std::size_t i = 3; i < vertices.size() - 2; i += 3)
     {
         LH.first = glm::min(LH.first, 
-                            glm::vec3(_vertices[i], 
-                                      _vertices[i + 1], 
-                                      _vertices[i + 2]));
+                            glm::vec3(vertices[i], 
+                                      vertices[i + 1], 
+                                      vertices[i + 2]));
         LH.second = glm::max(LH.second, 
-                            glm::vec3(_vertices[i], 
-                                      _vertices[i + 1], 
-                                      _vertices[i + 2]));
+                            glm::vec3(vertices[i], 
+                                      vertices[i + 1], 
+                                      vertices[i + 2]));
     }
 }
 

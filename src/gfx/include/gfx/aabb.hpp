@@ -16,11 +16,11 @@ class AABB
     std::pair<glm::vec3, glm::vec3> LH;
     std::array<glm::vec3, 8> full_bbox;
 
-    void find_LH(std::vector<float> const &_vertices);
+    void findLH(std::vector<float> const &vertices);
     void getFullAABB();
 
 public:
-    AABB(std::vector<float> const &_vertices);
+    AABB(std::vector<float> const &vertices);
     std::pair<glm::vec3, glm::vec3> const &getLH() const { return LH; }
     std::vector<float> getVertices() const;
     std::vector<unsigned int> getIndices() const;
