@@ -16,8 +16,9 @@ class Light : public ObjectBase
 protected:
     glm::vec3 color;
     frame_weak_ptr frame;
+    
 public:
-    Light(glm::vec3 _color, frame_ptr _pos) : color{_color}, frame{_pos} {}
+    Light(glm::vec3 _color, frame_ptr _frame) : color{_color}, frame{_frame} {}
     glm::vec3 getColor() const { return color; }
 
     virtual glm::vec3 getPosition() const

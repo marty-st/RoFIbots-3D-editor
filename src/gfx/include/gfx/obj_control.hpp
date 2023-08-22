@@ -21,11 +21,12 @@ public:
     glm::vec3 getFrontVec() const override { return glm::vec3(0.0f, 0.0f, -1.0f); }
     glm::vec3 getUpVec() const override { return glm::vec3(0.0f, 1.0f, 0.0f); }
 
-    void mouse_rotate(const osi::Mouse &mouse);
-    glm::vec3 make_path(glm::vec3 &new_pos, glm::vec3 &prev_plane_intersect, bool &object_moving);
-    void mouse_horizontal_move(const glm::vec3 &rayPosition, const glm::vec3 &rayDirection, glm::vec3 &prev_plane_intersect, bool &object_moving);
-    void mouse_elevation_move(const glm::vec3 &rayPosition, const glm::vec3 &rayDirection, const glm::quat &cameraRotation, glm::vec3 &prev_plane_intersect, bool &object_moving);
+    void mouseRotate(const osi::Mouse &mouse);
+    void mouseHorizontalMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, glm::vec3 &prev_plane_intersect, bool &object_moving);
+    void mouseElevationMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, const glm::quat &camera_rotation, glm::vec3 &prev_plane_intersect, bool &object_moving);
 };
+
+glm::vec3 make_path(glm::vec3 &new_pos, glm::vec3 &prev_plane_intersect, bool &object_moving);
 
 
 #endif

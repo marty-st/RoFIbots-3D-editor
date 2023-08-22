@@ -1,6 +1,6 @@
 #include <gfx/obj_control.hpp>
 
-void ObjectController::mouse_rotate(const osi::Mouse &mouse)
+void ObjectController::mouseRotate(const osi::Mouse &mouse)
 {
     // check for start at object?
     if (!mouse.down().contains("MouseLeft"))
@@ -17,32 +17,22 @@ void ObjectController::mouse_rotate(const osi::Mouse &mouse)
     bound_frame->rotateRotationQuat(glm::angleAxis(xoffset * step, glm::vec3(0.0f, 1.0f, 0.0f)));
 }
 
-glm::vec3 ObjectController::make_path(glm::vec3 &new_pos, glm::vec3 &prev_plane_intersect, bool &object_moving)
-{
-    if (object_moving)
-        return new_pos - prev_plane_intersect;
-    
-    prev_plane_intersect = new_pos;
-    object_moving = true;
-    return glm::vec3(0.0f, 0.0f, 0.0f);
-}
-
-void ObjectController::mouse_horizontal_move(const glm::vec3 &rayPosition, const glm::vec3 &rayDirection, glm::vec3 &prev_plane_intersect, bool &object_moving)
+void ObjectController::mouseHorizontalMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, glm::vec3 &prev_plane_intersect, bool &object_moving)
 {
     auto selection_y_pos = bound_frame->getPosition().y;
 
     // NOTE: Worked incorrectly with normal (0, 1, 0)
-    if (glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), rayDirection) == 0)
+    if (glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_direction) == 0)
         return;
 
-    float t = -(glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), rayPosition) + selection_y_pos) / glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), rayDirection);
+    float t = -(glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_position) + selection_y_pos) / glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_direction);
 
     if (t < 0)      // No intersection
         return;
     if (t > 100.0f) // Far Plane
         t = 100.0f;
     
-    glm::vec3 new_pos = rayPosition + rayDirection * t;
+    glm::vec3 new_pos = ray_position + ray_direction * t;
 
     auto path = make_path(new_pos, prev_plane_intersect, object_moving);
     path.y = 0.0f;
@@ -52,21 +42,21 @@ void ObjectController::mouse_horizontal_move(const glm::vec3 &rayPosition, const
     prev_plane_intersect = new_pos;
 }
 
-void ObjectController::mouse_elevation_move(const glm::vec3 &rayPosition, const glm::vec3 &rayDirection, const glm::quat &cameraRotation, glm::vec3 &prev_plane_intersect, bool &object_moving)
+void ObjectController::mouseElevationMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, const glm::quat &camera_rotation, glm::vec3 &prev_plane_intersect, bool &object_moving)
 {
-    Frame atObjectVerticalPlane(bound_frame->getPosition(), cameraRotation);
+    Frame atObjectVerticalPlane(bound_frame->getPosition(), camera_rotation);
 
     auto normal = glm::normalize(glm::cross(atObjectVerticalPlane.getRotationAxisX(), glm::vec3(0.0f, 1.0f, 0.0f)));
     auto d = glm::dot(normal, glm::vec3(0, 0, 0) - bound_frame->getPosition()) / glm::length(normal);
 
-    float t = -(glm::dot(normal, rayPosition) + d) / glm::dot(normal, rayDirection);
+    float t = -(glm::dot(normal, ray_position) + d) / glm::dot(normal, ray_direction);
 
     if (t < 0)      // No intersection
         return;
     if (t > 100.0f) // Far Plane
         t = 100.0f;
     
-    glm::vec3 new_pos = rayPosition + rayDirection * t;
+    glm::vec3 new_pos = ray_position + ray_direction * t;
 
     auto path = make_path(new_pos, prev_plane_intersect, object_moving);
     path.x = 0.0f;
@@ -75,4 +65,14 @@ void ObjectController::mouse_elevation_move(const glm::vec3 &rayPosition, const 
     bound_frame->translatePosVec(path);
 
     prev_plane_intersect = new_pos;
+}
+
+glm::vec3 make_path(glm::vec3 &new_pos, glm::vec3 &prev_plane_intersect, bool &object_moving)
+{
+    if (object_moving)
+        return new_pos - prev_plane_intersect;
+    
+    prev_plane_intersect = new_pos;
+    object_moving = true;
+    return glm::vec3(0.0f, 0.0f, 0.0f);
 }

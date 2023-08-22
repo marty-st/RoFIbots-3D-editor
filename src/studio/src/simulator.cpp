@@ -577,11 +577,11 @@ void Simulator::move_object()
     controller->setup(timer().dt(), selection->getFrame());
 
     if (keyboard().down().contains("LeftShift"))
-        controller->mouse_elevation_move(rayPosition, rayDirection, 
+        controller->mouseElevationMove(rayPosition, rayDirection, 
                                          active_cameras[0]->getFrame()->getRotation(), 
                                          prev_plane_intersect, object_moving);
     else
-        controller->mouse_horizontal_move(rayPosition, rayDirection, prev_plane_intersect, object_moving);
+        controller->mouseHorizontalMove(rayPosition, rayDirection, prev_plane_intersect, object_moving);
 }
 
 void Simulator::rotate_object()
@@ -590,7 +590,7 @@ void Simulator::rotate_object()
         return;
     auto controller = obj_controls[object_ctrl_type];
     controller->setup(timer().dt(), selection->getFrame());
-    controller->mouse_rotate(mouse());
+    controller->mouseRotate(mouse());
 }
 
 void Simulator::add_object()

@@ -38,8 +38,8 @@ public:
     // void setChildren(std::vector<node_ptr> _children) { children = _children; }
     void setParent(parent_weak_ptr _parent) { parent = _parent; }
 
-    void addObject(ObjectBase _obj) { objects.emplace_back(std::make_shared<ObjectBase>(_obj)); }
-    void addObject(objectbase_ptr _obj) { objects.emplace_back(_obj); }
+    void addObject(ObjectBase obj) { objects.emplace_back(std::make_shared<ObjectBase>(obj)); }
+    void addObject(objectbase_ptr obj) { objects.emplace_back(obj); }
 
 };
 
