@@ -328,13 +328,13 @@ void Simulator::process_input()
         for (auto &controller : obj_controls)
         {
             controller->setup(timer().dt(), selection->getFrame());
-            controller->keyboard_move(keyboard().down());
+            controller->keyboardMove(keyboard().down());
         }
     }
     else
     {
         cam_controls[active_camera_type]->setStep(timer().dt());
-        cam_controls[active_camera_type]->keyboard_move(keyboard().down());
+        cam_controls[active_camera_type]->keyboardMove(keyboard().down());
     }
 
     int fill_mode = keyboard().down().contains("X") ? GL_LINE : GL_FILL; // MTO DO: put elsewhere

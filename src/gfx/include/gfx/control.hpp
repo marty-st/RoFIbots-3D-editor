@@ -33,11 +33,11 @@ public:
 
     void setStep(float dt);
     float getSpeed() const { return speed; }
-    void setSpeed(float new_speed);
+    void setSpeed(float _speed);
 
     void teleport(glm::vec3 new_position) { bound_frame->setPosVec(new_position); }
 
-    void keyboard_move(const std::unordered_set<std::string> &pressed_keys);
+    void keyboardMove(const std::unordered_set<std::string> &pressed_keys);
     void forward();
     void backward();
     void left();

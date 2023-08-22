@@ -63,8 +63,8 @@ void VAO::BindNormals()
 void VAO::BindIndices()
 {
     _EBO = std::make_shared<EBO>();
-    _EBO->Bind();
-    _EBO->SendData(indices);
+    _EBO->bind();
+    _EBO->sendData(indices);
 }
 
 void VAO::BindBuffers()
