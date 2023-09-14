@@ -130,9 +130,9 @@ Simulator::Simulator()
     , obj_controls{std::make_shared<ObjectController>()}
     , cam_controls{std::make_shared<CameraController>()}
 {
-    create_scene();
-    find_cameras(scene);
-    find_lights(scene);
+    createScene();
+    findCameras(scene);
+    findLights(scene);
 
     /* ROTATE FIRST OBJECT */
     obj_controls[object_ctrl_type]->setFrame(scene[0]->getFrame());
@@ -152,10 +152,10 @@ void Simulator::update()
 {
     /* Update the state (i.e., transform objects, create/destroy objects, ... ) */
     
-    // find_cameras(scene);
-    // find_lights(scene);
-    process_input();
-    process_mouse(); 
+    // findCameras(scene);
+    // findLights(scene);
+    processInput();
+    processMouse(); 
 
     /* Rotation around x-axis demo */
     // obj_controls[0]->rotate(glm::vec3(1.0f, 0.0f, 0.0f));
@@ -179,7 +179,7 @@ void Simulator::present()
     
 }
 
-std::string Simulator::state_to_str()
+std::string Simulator::stateToStr()
 {
     using enum state;
     switch(control_state)
@@ -204,7 +204,7 @@ void Simulator::showUI()
     ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove 
                                       | ImGuiWindowFlags_NoResize 
                                       | ImGuiWindowFlags_NoCollapse);
-	    ImGui::Text("Operation: %s", state_to_str().c_str());
+	    ImGui::Text("Operation: %s", stateToStr().c_str());
 
         if (ImGui::Button("Select"))
         {
@@ -240,7 +240,7 @@ void Simulator::showUI()
 	ImGui::End();
 }
 
-void Simulator::find_lights(const std::vector<node_ptr> &scene)
+void Simulator::findLights(const std::vector<node_ptr> &scene)
 {
     for (auto &node : scene)
     {
@@ -250,11 +250,11 @@ void Simulator::find_lights(const std::vector<node_ptr> &scene)
             if (light)
                 lights.emplace_back(light);
         } 
-        find_lights(node->getChildren());
+        findLights(node->getChildren());
     }
 }
 
-void Simulator::find_cameras(const std::vector<node_ptr> &scene)
+void Simulator::findCameras(const std::vector<node_ptr> &scene)
 {
     for (auto &node : scene)
     {
@@ -264,11 +264,11 @@ void Simulator::find_cameras(const std::vector<node_ptr> &scene)
             if (camera)
                 cameras.emplace_back(camera);
         } 
-        find_lights(node->getChildren());
+        findCameras(node->getChildren());
     }
 }
 
-void Simulator::create_scene()
+void Simulator::createScene()
 {
     /* ADD DEFAULT CUBE */
     Object cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
@@ -318,7 +318,7 @@ void Simulator::create_scene()
 }
 
 /* Object movement now works only for one object */
-void Simulator::process_input()
+void Simulator::processInput()
 {
     if (!window().has_keyboard_focus())
         return;
@@ -342,7 +342,7 @@ void Simulator::process_input()
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void Simulator::add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection)
+void Simulator::addRay(glm::vec3 rayPosition, glm::vec3 rayDirection)
 {
     object_ptr ray = std::make_shared<Object>(Object{{0, 0, 0, rayDirection.x, rayDirection.y, rayDirection.z},
                                                      {0, 1}, {}, glm::vec3(0.5f, 1, 0.31f), "basic"});
@@ -354,7 +354,7 @@ void Simulator::add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection)
     scene.back()->addObject(std::move(ray));
 }
 
-void Simulator::add_selection_AABB(node_ptr node)
+void Simulator::addSelectionAABB(node_ptr node)
 {
     scene.emplace_back(std::make_shared<Node>(node->getFrame()));
     selection_AABB = scene.back();
@@ -372,7 +372,7 @@ void Simulator::add_selection_AABB(node_ptr node)
     }
 }
 
-void Simulator::add_pre_add_AABB(node_ptr node, Frame position)
+void Simulator::addPreAddAABB(node_ptr node, Frame position)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
     pre_add_AABB = scene.back();
@@ -391,41 +391,7 @@ void Simulator::add_pre_add_AABB(node_ptr node, Frame position)
     scene.erase(scene.end() - 2);
 }
 
-std::pair<float, float> Simulator::intersect_axis(float rayDirection_a, float rayPosition_a, 
-                                                  float LH_first_a, float LH_second_a)
-{
-    float t_low;
-    float t_high;
-    if (rayDirection_a == 0 && LH_first_a <= rayPosition_a && rayPosition_a <= LH_second_a)
-    {
-        t_low = -std::numeric_limits<float>::infinity();
-        t_high = std::numeric_limits<float>::infinity();
-    }
-    else
-    {
-        t_low = glm::min((LH_first_a - rayPosition_a) / rayDirection_a, 
-                         (LH_second_a - rayPosition_a) / rayDirection_a);
-        t_high = glm::max((LH_first_a - rayPosition_a) / rayDirection_a,
-                          (LH_second_a - rayPosition_a) / rayDirection_a);
-    }
-
-    return { t_low, t_high };
-}
-
-std::pair<float, float> Simulator::intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, 
-                                             std::pair<glm::vec3, glm::vec3> LH)
-{
-    auto [ tx, tX ] = intersect_axis(rayDirection.x, rayPosition.x, LH.first.x, LH.second.x);
-    auto [ ty, tY ] = intersect_axis(rayDirection.y, rayPosition.y, LH.first.y, LH.second.y);
-    auto [ tz, tZ ] = intersect_axis(rayDirection.z, rayPosition.z, LH.first.z, LH.second.z);
-
-    float t0 = glm::max(tx, glm::max(ty, tz));
-    float t1 = glm::min(tX, glm::min(tY, tZ));
-
-    return {t0, t1};
-}
-
-node_ptr Simulator::find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirection)
+node_ptr Simulator::findIntersection(glm::vec3 rayPosition, glm::vec3 rayDirection)
 {
     node_ptr nearest_node = nullptr;
     float nearest_t = std::numeric_limits<float>::infinity();
@@ -497,14 +463,14 @@ std::pair<glm::vec3, glm::vec3> Simulator::get_pick_ray()
     rayDirection = camera->getFrame()->getRotation() * rayDirection;
 
     /* VISUAL REPRESENTATION OF RAY */
-    // add_ray(rayPosition, rayDirection);
+    // addRay(rayPosition, rayDirection);
 
     rayDirection = glm::normalize(rayDirection);
 
     return {rayPosition, rayDirection};
 }
 
-void Simulator::remove_node(node_ptr node)
+void Simulator::removeNode(node_ptr node)
 {
     if (!node)
         return;
@@ -514,7 +480,7 @@ void Simulator::remove_node(node_ptr node)
     node = nullptr;
 }
 
-void Simulator::change_draw_mode(node_ptr node, unsigned int mode)
+void Simulator::changeDrawMode(node_ptr node, unsigned int mode)
 {
     for (auto &object : node->getObjects())
     {
@@ -525,9 +491,9 @@ void Simulator::change_draw_mode(node_ptr node, unsigned int mode)
     }
 }
 
-void Simulator::manage_selection(node_ptr nearest_node)
+void Simulator::manageSelection(node_ptr nearest_node)
 {
-    remove_node(selection_AABB);
+    removeNode(selection_AABB);
 
     if (!nearest_node)
     {
@@ -535,22 +501,22 @@ void Simulator::manage_selection(node_ptr nearest_node)
         return;
     }
     selection = nearest_node;
-    add_selection_AABB(nearest_node);
+    addSelectionAABB(nearest_node);
 }
 
-void Simulator::select_object()
+void Simulator::selectObject()
 {
     if (!mouse().just_released().contains("MouseLeft"))
         return;
 
     auto [ rayPosition, rayDirection ] = get_pick_ray();
 
-    auto nearest_node = find_intersection(rayPosition, rayDirection);
+    auto nearest_node = findIntersection(rayPosition, rayDirection);
 
-    manage_selection(nearest_node);
+    manageSelection(nearest_node);
 }
 
-void Simulator::move_object()
+void Simulator::moveObject()
 {
     if(!selection)
         return;
@@ -569,7 +535,7 @@ void Simulator::move_object()
     auto [ rayPosition, rayDirection ] = get_pick_ray();
 
     // Initial click not onto the selected object
-    if (!object_moving && find_intersection(rayPosition, rayDirection) != selection) 
+    if (!object_moving && findIntersection(rayPosition, rayDirection) != selection) 
         return;
 
     /* Controller setup */
@@ -584,7 +550,7 @@ void Simulator::move_object()
         controller->mouseHorizontalMove(rayPosition, rayDirection, prev_plane_intersect, object_moving);
 }
 
-void Simulator::rotate_object()
+void Simulator::rotateObject()
 {
     if (!selection)
         return;
@@ -593,12 +559,12 @@ void Simulator::rotate_object()
     controller->mouseRotate(mouse());
 }
 
-void Simulator::add_object()
+void Simulator::addObject()
 {
     if (!selection || !(mouse().just_released().contains("MouseLeft") || mouse().down().contains("MouseLeft")))
         return;
 
-    remove_node(pre_add_AABB);
+    removeNode(pre_add_AABB);
 
     glm::vec3 position = selection->getFrame()->getPosition();
     glm::quat rotation = selection->getFrame()->getRotation();
@@ -618,35 +584,72 @@ void Simulator::add_object()
     if (mouse().just_released().contains("MouseLeft"))
     {
         selection = scene.back();
-        manage_selection(selection);
+        manageSelection(selection);
 
-        remove_node(pre_add_AABB);
+        removeNode(pre_add_AABB);
     }
     else if (mouse().down().contains("MouseLeft"))
     {
-        add_pre_add_AABB(scene.back(), new_item_frame);
+        addPreAddAABB(scene.back(), new_item_frame);
     }
 }
 
-void Simulator::process_mouse()
+void Simulator::processMouse()
 {
     cam_controls[active_camera_type]->processMouse(mouse(), window(), editor_running);
     switch(control_state)
     {
         case state::select:
-            select_object();
+            selectObject();
             break;
         case state::move:
-            move_object();
+            moveObject();
             break;
         case state::rotate:
-            rotate_object();
+            rotateObject();
             break;
         case state::plus:
-            add_object();
+            addObject();
             break;
         default:
             break;
     }
 }
+
+/* INDEPENDENT FUNCTIONS */
+
+std::pair<float, float> intersect_axis(float rayDirection_a, float rayPosition_a, 
+                                                  float LH_first_a, float LH_second_a)
+{
+    float t_low;
+    float t_high;
+    if (rayDirection_a == 0 && LH_first_a <= rayPosition_a && rayPosition_a <= LH_second_a)
+    {
+        t_low = -std::numeric_limits<float>::infinity();
+        t_high = std::numeric_limits<float>::infinity();
+    }
+    else
+    {
+        t_low = glm::min((LH_first_a - rayPosition_a) / rayDirection_a, 
+                         (LH_second_a - rayPosition_a) / rayDirection_a);
+        t_high = glm::max((LH_first_a - rayPosition_a) / rayDirection_a,
+                          (LH_second_a - rayPosition_a) / rayDirection_a);
+    }
+
+    return { t_low, t_high };
+}
+
+std::pair<float, float> intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, 
+                                             std::pair<glm::vec3, glm::vec3> LH)
+{
+    auto [ tx, tX ] = intersect_axis(rayDirection.x, rayPosition.x, LH.first.x, LH.second.x);
+    auto [ ty, tY ] = intersect_axis(rayDirection.y, rayPosition.y, LH.first.y, LH.second.y);
+    auto [ tz, tZ ] = intersect_axis(rayDirection.z, rayPosition.z, LH.first.z, LH.second.z);
+
+    float t0 = glm::max(tx, glm::max(ty, tz));
+    float t1 = glm::min(tX, glm::min(tY, tZ));
+
+    return {t0, t1};
+}
+
 }

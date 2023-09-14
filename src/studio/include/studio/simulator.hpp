@@ -42,39 +42,39 @@ enum class state { select, move, rotate, plus };
 
 struct Simulator : public osi::Simulator
 {
+    // TODO: Non-void methods to functions with extra parameters
     Simulator();
     ~Simulator();
 
     void update() override;
     void present() override;
 
-    std::string state_to_str();
+    std::string stateToStr();
     void showUI();
 
-    void find_lights(const std::vector<node_ptr> &scene);
-    void find_cameras(const std::vector<node_ptr> &scene);
-    void create_scene();
+    void findLights(const std::vector<node_ptr> &scene);
+    void findCameras(const std::vector<node_ptr> &scene);
+    void createScene();
     
-    void process_input();
+    void processInput();
 
-    void add_ray(glm::vec3 rayPosition, glm::vec3 rayDirection);
-    void add_selection_AABB(node_ptr node);
-    void add_pre_add_AABB(node_ptr node, Frame position);
+    void addRay(glm::vec3 rayPosition, glm::vec3 rayDirection);
+    void addSelectionAABB(node_ptr node);
+    void addPreAddAABB(node_ptr node, Frame position);
 
-    std::pair<float, float> intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a);
-    std::pair<float, float> intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH);
-    node_ptr find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirection); // Not node tree compatible
+    //findIntersection uses functions 'intersect_axis' and 'intersect'
+    node_ptr findIntersection(glm::vec3 rayPosition, glm::vec3 rayDirection); // Not node tree compatible
     std::pair<glm::vec3, glm::vec3> get_pick_ray();
-    void manage_selection(node_ptr nearest_node); // Not node tree compatible
+    void manageSelection(node_ptr nearest_node); // Not node tree compatible
 
-    void remove_node(node_ptr node);
-    void change_draw_mode(node_ptr node, unsigned int mode);
+    void removeNode(node_ptr node);
+    void changeDrawMode(node_ptr node, unsigned int mode);
 
-    void select_object();
-    void rotate_object();
-    void move_object();
-    void add_object();
-    void process_mouse();
+    void selectObject();
+    void rotateObject();
+    void moveObject();
+    void addObject();
+    void processMouse();
 
 private:    
     bool editor_running = false;
@@ -105,6 +105,9 @@ private:
     /* SHADERS */
     std::map<std::string, shader_ptr> my_shaders;
 };
+
+std::pair<float, float> intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a);
+std::pair<float, float> intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH);
 
 }
 
