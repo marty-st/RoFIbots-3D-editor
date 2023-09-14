@@ -116,7 +116,7 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
 
             send_matrices_to_shader(*my_shaders[shader_used], model, view, projection);
 
-            obj->getVAO()->Bind();
+            obj->getVAO()->bind();
 
             glDrawElements(obj->getDrawMode(),
                         static_cast<GLsizei>(obj->getIndices().size()), 

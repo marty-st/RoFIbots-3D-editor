@@ -7,6 +7,9 @@
 #include <iostream>
 #include <filesystem>
 
+// NOTE: code is largely from https://github.com/JoeyDeVries/LearnOpenGL
+// for now I decided not to apply naming_conventions here.
+
 class Shader
 {
     //private

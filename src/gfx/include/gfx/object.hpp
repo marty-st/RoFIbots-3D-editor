@@ -24,7 +24,7 @@ class Object : public ObjectBase
     int draw_mode = GL_TRIANGLES;
     AABB aabb;
 
-    void SendDataToVAO(std::vector<float> const &_vertices, 
+    void sendDataToVAO(std::vector<float> const &_vertices, 
                        std::vector<unsigned int> const &_indices,
                        std::vector<float> const &_normals);
     

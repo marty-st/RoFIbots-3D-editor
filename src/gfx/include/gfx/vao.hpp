@@ -25,26 +25,26 @@ class VAO
 public:
     VAO();
     ~VAO();
-    void Bind();
-    void Unbind();
-    void Delete();
+    void bind();
+    void unbind();
+    void deleteArray();
 
-    void LinkVBO(unsigned int layout_loc);
+    void linkVBO(unsigned int layout_loc);
 
-    void BindVertices();
-    void BindNormals();
-    void BindIndices();
+    void bindVertices();
+    void bindNormals();
+    void bindIndices();
 
-    void BindBuffers();
+    void bindBuffers();
 
     std::vector<float> const &getVertices() const { return vertices; }
-    void setVertices(std::vector<float> const &new_vertices) { vertices = new_vertices; }
+    void setVertices(std::vector<float> const &_vertices) { vertices = _vertices; }
 
     std::vector<unsigned int> const &getIndices() const { return indices; }
-    void setIndices(std::vector<unsigned int> const &new_indices) { indices = new_indices; }
+    void setIndices(std::vector<unsigned int> const &_indices) { indices = _indices; }
 
     std::vector<float> const &getNormals() const { return normals; }
-    void setNormals(std::vector<float> const &new_normals) { normals = new_normals; }
+    void setNormals(std::vector<float> const &_normals) { normals = _normals; }
 };
 
 #endif

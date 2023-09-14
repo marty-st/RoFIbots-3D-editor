@@ -7,6 +7,8 @@
 #include <sstream>
 #include <iostream>
 
+// NOTE: code is largely from https://github.com/JoeyDeVries/LearnOpenGL
+// for now I decided not to apply naming_conventions here.
 
 //constructor
 Shader::Shader(std::filesystem::path const& vertexPath, std::filesystem::path const& fragmentPath)

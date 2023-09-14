@@ -8,12 +8,12 @@ Object::Object(std::vector<float> const &_vertices,
                std::string _shader_type)
  : color{_color}, shader_type{_shader_type}, aabb{_vertices}
 {
-    _VAO->Bind();
-    SendDataToVAO(_vertices, _indices, _normals);
-    _VAO->BindBuffers();
+    _VAO->bind();
+    sendDataToVAO(_vertices, _indices, _normals);
+    _VAO->bindBuffers();
 }
 
-void Object::SendDataToVAO(std::vector<float> const &_vertices, 
+void Object::sendDataToVAO(std::vector<float> const &_vertices, 
                        std::vector<unsigned int> const &_indices,
                        std::vector<float> const &_normals)
 {

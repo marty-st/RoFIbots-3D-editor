@@ -9,10 +9,10 @@ VAO::VAO()
 
 VAO::~VAO()
 {
-    Delete();
+    deleteArray();
 }
 
-void VAO::LinkVBO(unsigned int layout_loc)
+void VAO::linkVBO(unsigned int layout_loc)
 {
     ASSUMPTION(ID != 0);
     glVertexAttribPointer(layout_loc, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
@@ -21,20 +21,20 @@ void VAO::LinkVBO(unsigned int layout_loc)
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void VAO::Bind()
+void VAO::bind()
 {
     ASSUMPTION(ID != 0);
     glBindVertexArray(ID);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void VAO::Unbind()
+void VAO::unbind()
 {
     glBindVertexArray(0);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void VAO::Delete()
+void VAO::deleteArray()
 {
     if (ID != 0)
     {
@@ -44,33 +44,33 @@ void VAO::Delete()
     }
 }
 
-void VAO::BindVertices()
+void VAO::bindVertices()
 {
     _VBO_vertex = std::make_shared<VBO>();
-    _VBO_vertex->Bind();
-    _VBO_vertex->SendData(vertices);
-    LinkVBO(0);
+    _VBO_vertex->bind();
+    _VBO_vertex->sendData(vertices);
+    linkVBO(0);
 }
 
-void VAO::BindNormals()
+void VAO::bindNormals()
 {
     _VBO_normal = std::make_shared<VBO>();
-    _VBO_normal->Bind();
-    _VBO_normal->SendData(normals);
-    LinkVBO(1);
+    _VBO_normal->bind();
+    _VBO_normal->sendData(normals);
+    linkVBO(1);
 }
 
-void VAO::BindIndices()
+void VAO::bindIndices()
 {
     _EBO = std::make_shared<EBO>();
     _EBO->bind();
     _EBO->sendData(indices);
 }
 
-void VAO::BindBuffers()
+void VAO::bindBuffers()
 {    
-    BindVertices();
-    BindIndices();
+    bindVertices();
+    bindIndices();
     if (!normals.empty())
-        BindNormals();
+        bindNormals();
 }
