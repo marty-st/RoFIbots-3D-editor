@@ -123,7 +123,7 @@ std::vector<float> axis_obj_normals =
 
 Simulator::Simulator()
     : osi::Simulator()
-    , myShaders{{"lit", std::make_shared<Shader>("./data/shaders/lightshader.vert",
+    , my_shaders{{"lit", std::make_shared<Shader>("./data/shaders/lightshader.vert",
                                                  "./data/shaders/lightshader.frag")},
                 {"basic", std::make_shared<Shader>("./data/shaders/basicshader.vert",
                                                    "./data/shaders/basicshader.frag")}}
@@ -174,7 +174,7 @@ void Simulator::present()
         {
             active_cam->setWindowSize(window().size());
         }
-        gfx_draw(myShaders, lights, active_cam, scene);
+        gfx_draw(my_shaders, lights, active_cam, scene);
     }
     
 }
@@ -434,7 +434,7 @@ node_ptr Simulator::find_intersection(glm::vec3 rayPosition, glm::vec3 rayDirect
         for (auto &object : node->getObjects())
         {
             auto obj = dynamic_pointer_cast<Object>(object);
-            if (!obj || !obj->is_selectable())
+            if (!obj || !obj->isSelectable())
                 continue;
             
             auto LH_world = obj->getAABB().getLHWorld(node);

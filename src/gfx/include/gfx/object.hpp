@@ -39,18 +39,18 @@ public:
     VAO* getVAO() { return _VAO.get(); }
 
     std::vector<float> const &getVertices() const { return _VAO->getVertices(); }
-    void setVertices(std::vector<float> const &new_vertices) { _VAO->setVertices(new_vertices); }
+    void setVertices(std::vector<float> const &_vertices) { _VAO->setVertices(_vertices); }
 
     std::vector<unsigned int> const &getIndices() const { return _VAO->getIndices(); }
-    void setIndices(std::vector<unsigned int> const &new_indices) { _VAO->setIndices(new_indices); }
+    void setIndices(std::vector<unsigned int> const &_indices) { _VAO->setIndices(_indices); }
 
     std::vector<float> const &getNormals() const { return _VAO->getNormals(); }
-    void setNormals(std::vector<float> const &new_normals) { _VAO->setNormals(new_normals); }
+    void setNormals(std::vector<float> const &_normals) { _VAO->setNormals(_normals); }
 
     std::string getShaderType() const { return shader_type; }
-    void setShaderType(std::string new_type) { shader_type = new_type; }
+    void setShaderType(std::string _shader_type) { shader_type = _shader_type; }
 
-    bool is_selectable() const { return selectable; }
+    bool isSelectable() const { return selectable; }
     void setSelectability(bool _selectable) { selectable = _selectable; }
 
     glm::vec3 getColor() const { return color; }

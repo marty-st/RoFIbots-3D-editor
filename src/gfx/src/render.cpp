@@ -50,20 +50,20 @@ std::vector<unsigned int> generate_grid_indices(int span)
     return indices;
 }
         
-void send_matrices_to_shader(Shader &myShader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
+void send_matrices_to_shader(Shader &my_shader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
     // glGetUniformLocation CPU usage high?
-    int modelLoc = glGetUniformLocation(myShader.getID(), "model");
+    int modelLoc = glGetUniformLocation(my_shader.getID(), "model");
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    int viewLoc = glGetUniformLocation(myShader.getID(), "view");
+    int viewLoc = glGetUniformLocation(my_shader.getID(), "view");
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    int projectionLoc = glGetUniformLocation(myShader.getID(), "projection");
+    int projectionLoc = glGetUniformLocation(my_shader.getID(), "projection");
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
@@ -84,7 +84,7 @@ glm::mat4 get_projection_matrix(camera_ptr camera)
                             100.0f);
 }
 
-void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<light_ptr> lights,
+void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<light_ptr> lights,
                   camera_ptr camera,
                   const std::vector<node_ptr> &scene,
                   glm::mat4 &view, glm::mat4 &projection)
@@ -98,23 +98,23 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<ligh
                 continue;
 
             std::string shader_used = obj->getShaderType();
-            myShaders[shader_used]->use();
-            myShaders[shader_used]->setVec3("objectColor",obj->getColor());
+            my_shaders[shader_used]->use();
+            my_shaders[shader_used]->setVec3("objectColor",obj->getColor());
 
             if (shader_used == "lit")
             {
                 // FTO DO: enum promennych z shaderu
                 // Currently 1 light only
-                myShaders[shader_used]->setVec3("lightColor", lights[0]->getColor());
-                myShaders[shader_used]->setVec3("lightPos", lights[0]->getPosition()); 
-                myShaders[shader_used]->setVec3("viewPos", camera->getFrame()->getPosition()); 
+                my_shaders[shader_used]->setVec3("lightColor", lights[0]->getColor());
+                my_shaders[shader_used]->setVec3("lightPos", lights[0]->getPosition()); 
+                my_shaders[shader_used]->setVec3("viewPos", camera->getFrame()->getPosition()); 
             }
             // if (shader_used == "basic") ...
             
             // FTO DO: children maji relativni frame vuci parentum
             glm::mat4 model = node->getFrame()->getModelMat();
 
-            send_matrices_to_shader(*myShaders[shader_used], model, view, projection);
+            send_matrices_to_shader(*my_shaders[shader_used], model, view, projection);
 
             obj->getVAO()->Bind();
 
@@ -125,11 +125,11 @@ void draw_objects(std::map<std::string, shader_ptr> &myShaders, std::vector<ligh
             ASSUMPTION(glGetError() == GL_NO_ERROR);
         }
 
-        draw_objects(myShaders, lights, camera, node->getChildren(), view, projection);
+        draw_objects(my_shaders, lights, camera, node->getChildren(), view, projection);
     }
 }
 
-void gfx_draw(std::map<std::string, shader_ptr> &myShaders, 
+void gfx_draw(std::map<std::string, shader_ptr> &my_shaders, 
               std::vector<light_ptr> lights,
               camera_ptr camera,
               std::vector<node_ptr> &scene)
@@ -163,5 +163,5 @@ void gfx_draw(std::map<std::string, shader_ptr> &myShaders,
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     /* DRAW OBJECTS */
-    draw_objects(myShaders, lights, camera, scene, view, projection);
+    draw_objects(my_shaders, lights, camera, scene, view, projection);
 }

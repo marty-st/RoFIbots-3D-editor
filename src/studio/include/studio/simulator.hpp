@@ -103,7 +103,7 @@ private:
     std::vector<camera_ptr> active_cameras;
 
     /* SHADERS */
-    std::map<std::string, shader_ptr> myShaders;
+    std::map<std::string, shader_ptr> my_shaders;
 };
 
 }
