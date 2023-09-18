@@ -42,7 +42,7 @@ enum class state { select, move, rotate, plus };
 
 struct Simulator : public osi::Simulator
 {
-    // TODO: Non-void methods to functions with extra parameters
+    // TO DO: Non-void methods to functions with extra parameters
     Simulator();
     ~Simulator();
 
@@ -58,12 +58,12 @@ struct Simulator : public osi::Simulator
     
     void processInput();
 
-    void addRay(glm::vec3 rayPosition, glm::vec3 rayDirection);
+    void addRay(glm::vec3 ray_position, glm::vec3 ray_direction);
     void addSelectionAABB(node_ptr node);
     void addPreAddAABB(node_ptr node, Frame position);
 
     //findIntersection uses functions 'intersect_axis' and 'intersect'
-    node_ptr findIntersection(glm::vec3 rayPosition, glm::vec3 rayDirection); // Not node tree compatible
+    node_ptr findIntersection(glm::vec3 ray_position, glm::vec3 ray_direction); // Not node tree compatible
     std::pair<glm::vec3, glm::vec3> get_pick_ray();
     void manageSelection(node_ptr nearest_node); // Not node tree compatible
 
@@ -106,8 +106,8 @@ private:
     std::map<std::string, shader_ptr> my_shaders;
 };
 
-std::pair<float, float> intersect_axis(float rayDirection_a, float rayPosition_a, float LH_first_a, float LH_second_a);
-std::pair<float, float> intersect(glm::vec3 rayPosition, glm::vec3 rayDirection, std::pair<glm::vec3, glm::vec3> LH);
+std::pair<float, float> intersect_axis(float ray_direction_a, float ray_position_a, float LH_first_a, float LH_second_a);
+std::pair<float, float> intersect(glm::vec3 ray_position, glm::vec3 ray_direction, std::pair<glm::vec3, glm::vec3> LH);
 
 }
 
