@@ -42,7 +42,6 @@ enum class state { select, move, rotate, plus };
 
 struct Simulator : public osi::Simulator
 {
-    // TO DO: Non-void methods to functions with extra parameters
     Simulator();
     ~Simulator();
 
@@ -62,9 +61,7 @@ struct Simulator : public osi::Simulator
     void addSelectionAABB(node_ptr node);
     void addPreAddAABB(node_ptr node, Frame position);
 
-    //findIntersection uses functions 'intersect_axis' and 'intersect'
-    node_ptr findIntersection(glm::vec3 ray_position, glm::vec3 ray_direction); // Not node tree compatible
-    std::pair<glm::vec3, glm::vec3> get_pick_ray();
+    std::pair<glm::vec3, glm::vec3> getPickRay();
     void manageSelection(node_ptr nearest_node); // Not node tree compatible
 
     void removeNode(node_ptr node);
@@ -108,6 +105,9 @@ private:
 
 std::pair<float, float> intersect_axis(float ray_direction_a, float ray_position_a, float LH_first_a, float LH_second_a);
 std::pair<float, float> intersect(glm::vec3 ray_position, glm::vec3 ray_direction, std::pair<glm::vec3, glm::vec3> LH);
+// findIntersection uses functions 'intersect_axis' and 'intersect' and is NOT node tree compatible yet
+// Also unsure if it should be a free function
+node_ptr find_intersection(std::vector<node_ptr> scene, glm::vec3 ray_position, glm::vec3 ray_direction);
 
 }
 

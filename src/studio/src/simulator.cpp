@@ -391,40 +391,7 @@ void Simulator::addPreAddAABB(node_ptr node, Frame position)
     scene.erase(scene.end() - 2);
 }
 
-node_ptr Simulator::findIntersection(glm::vec3 ray_position, glm::vec3 ray_direction)
-{
-    node_ptr nearest_node = nullptr;
-    float nearest_t = std::numeric_limits<float>::infinity();
-    for (auto &node : scene)
-    {
-        for (auto &object : node->getObjects())
-        {
-            auto obj = dynamic_pointer_cast<Object>(object);
-            if (!obj || !obj->isSelectable())
-                continue;
-            
-            auto LH_world = obj->getAABB().getLHWorld(node);
-            auto [ t0, t1 ] = intersect(ray_position, ray_direction, LH_world);
-
-            if ( t1 < t0 || t1 < 0)
-                continue;
-            if (t0 < 0 && t1 < nearest_t)
-            {
-                nearest_t = t1;
-                nearest_node = node;
-            }
-            else if (t0 < nearest_t)
-            {
-                nearest_t = t0;
-                nearest_node = node;
-            }
-        }
-    }
-
-    return nearest_node;
-}
-
-std::pair<glm::vec3, glm::vec3> Simulator::get_pick_ray()
+std::pair<glm::vec3, glm::vec3> Simulator::getPickRay()
 {
     camera_ptr camera = active_cameras[0]; // Should be changed to which viewport is in focus
     glm::mat4 view = get_view_matrix(camera);
@@ -509,9 +476,9 @@ void Simulator::selectObject()
     if (!mouse().just_released().contains("MouseLeft"))
         return;
 
-    auto [ ray_position, ray_direction ] = get_pick_ray();
+    auto [ ray_position, ray_direction ] = getPickRay();
 
-    auto nearest_node = findIntersection(ray_position, ray_direction);
+    auto nearest_node = find_intersection(scene, ray_position, ray_direction);
 
     manageSelection(nearest_node);
 }
@@ -532,10 +499,10 @@ void Simulator::moveObject()
         return;
     }
 
-    auto [ ray_position, ray_direction ] = get_pick_ray();
+    auto [ ray_position, ray_direction ] = getPickRay();
 
     // Initial click not onto the selected object
-    if (!object_moving && findIntersection(ray_position, ray_direction) != selection) 
+    if (!object_moving && find_intersection(scene, ray_position, ray_direction) != selection) 
         return;
 
     /* Controller setup */
@@ -570,7 +537,7 @@ void Simulator::addObject()
     glm::quat rotation = selection->getFrame()->getRotation();
     glm::vec3 scale = selection->getFrame()->getScale();
 
-    auto [ ray_position , ray_direction ] = get_pick_ray();
+    auto [ ray_position , ray_direction ] = getPickRay();
 
     float distance = glm::length(ray_position - position);
     
@@ -650,6 +617,39 @@ std::pair<float, float> intersect(glm::vec3 ray_position, glm::vec3 ray_directio
     float t1 = glm::min(tX, glm::min(tY, tZ));
 
     return {t0, t1};
+}
+
+node_ptr find_intersection(std::vector<node_ptr> scene, glm::vec3 ray_position, glm::vec3 ray_direction)
+{
+    node_ptr nearest_node = nullptr;
+    float nearest_t = std::numeric_limits<float>::infinity();
+    for (auto &node : scene)
+    {
+        for (auto &object : node->getObjects())
+        {
+            auto obj = dynamic_pointer_cast<Object>(object);
+            if (!obj || !obj->isSelectable())
+                continue;
+            
+            auto LH_world = obj->getAABB().getLHWorld(node);
+            auto [ t0, t1 ] = intersect(ray_position, ray_direction, LH_world);
+
+            if ( t1 < t0 || t1 < 0)
+                continue;
+            if (t0 < 0 && t1 < nearest_t)
+            {
+                nearest_t = t1;
+                nearest_node = node;
+            }
+            else if (t0 < nearest_t)
+            {
+                nearest_t = t0;
+                nearest_node = node;
+            }
+        }
+    }
+
+    return nearest_node;
 }
 
 }
