@@ -77,27 +77,6 @@ std::vector<float> lit_cube_normals =
     0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f
 };
 
-std::vector<float> get_normals(std::vector<unsigned int> &indices, std::vector<float> &vertices)
-{
-    std::vector<float> normals;
-    for (int i = 0; i < indices.size(); i += 3) 
-    {
-        glm::vec3 v1(vertices[indices[i]*3], vertices[indices[i]*3+1], vertices[indices[i]*3+2]);
-        glm::vec3 v2(vertices[indices[i+1]*3], vertices[indices[i+1]*3+1], vertices[indices[i+1]*3+2]);
-        glm::vec3 v3(vertices[indices[i+2]*3], vertices[indices[i+2]*3+1], vertices[indices[i+2]*3+2]);
-
-        glm::vec3 normal = glm::normalize(glm::cross(v2 - v1, v3 - v1));
-
-        for (int j = 0; j < 3; j++) 
-        {
-            normals.push_back(normal.x);
-            normals.push_back(normal.y);
-            normals.push_back(normal.z);
-        }
-    }
-    return normals;
-}
-
 // Triangle
 std::vector<float> triangle_vertices = { 0, -0.2f, 0.5f,  0.7f, 0.3f, 0,  -0.5f, 0.5f, 1 };
 std::vector<unsigned int> triangle_indices = { 0, 1, 2 };
@@ -388,7 +367,6 @@ void Simulator::addPreAddAABB(node_ptr node, Frame position)
         obj_bbox.setDrawMode(GL_LINES);
         scene.back()->addObject(std::make_shared<Object>(std::move(obj_bbox)));
     }
-    scene.erase(scene.end() - 2);
 }
 
 std::pair<glm::vec3, glm::vec3> Simulator::getPickRay()
@@ -531,8 +509,6 @@ void Simulator::addObject()
     if (!selection || !(mouse().just_released().contains("MouseLeft") || mouse().down().contains("MouseLeft")))
         return;
 
-    removeNode(pre_add_AABB);
-
     glm::vec3 position = selection->getFrame()->getPosition();
     glm::quat rotation = selection->getFrame()->getRotation();
     glm::vec3 scale = selection->getFrame()->getScale();
@@ -543,21 +519,28 @@ void Simulator::addObject()
     
     auto new_item_pos = ray_position + distance * ray_direction;
     Frame new_item_frame(new_item_pos, rotation, scale);
+    Node selection_copy(std::make_shared<Frame>(new_item_frame));
 
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(new_item_frame)));
-    for (auto &object : selection->getObjects())
-        scene.back()->addObject(object);
+    // TO DO: rewrite ifs in this method - ugly
+    if ((!pre_add_AABB && mouse().down().contains("MouseLeft"))
+        || mouse().just_released().contains("MouseLeft"))
+    {    
+        for (auto &object : selection->getObjects())
+            selection_copy.addObject(object);   
+    }
 
-    if (mouse().just_released().contains("MouseLeft"))
+    if (!pre_add_AABB && mouse().down().contains("MouseLeft"))
+        addPreAddAABB(std::make_shared<Node>(std::move(selection_copy)), new_item_frame);
+    else if (mouse().down().contains("MouseLeft"))
+        pre_add_AABB->setFrame(std::make_shared<Frame>(new_item_frame));
+    else if (mouse().just_released().contains("MouseLeft"))
     {
+        scene.emplace_back(std::make_shared<Node>(std::move(selection_copy)));
         selection = scene.back();
         manageSelection(selection);
 
         removeNode(pre_add_AABB);
-    }
-    else if (mouse().down().contains("MouseLeft"))
-    {
-        addPreAddAABB(scene.back(), new_item_frame);
+        pre_add_AABB = nullptr;
     }
 }
 
@@ -650,6 +633,28 @@ node_ptr find_intersection(std::vector<node_ptr> scene, glm::vec3 ray_position, 
     }
 
     return nearest_node;
+}
+
+/* UNUSED */
+std::vector<float> get_normals(std::vector<unsigned int> &indices, std::vector<float> &vertices)
+{
+    std::vector<float> normals;
+    for (int i = 0; i < indices.size(); i += 3) 
+    {
+        glm::vec3 v1(vertices[indices[i]*3], vertices[indices[i]*3+1], vertices[indices[i]*3+2]);
+        glm::vec3 v2(vertices[indices[i+1]*3], vertices[indices[i+1]*3+1], vertices[indices[i+1]*3+2]);
+        glm::vec3 v3(vertices[indices[i+2]*3], vertices[indices[i+2]*3+1], vertices[indices[i+2]*3+2]);
+
+        glm::vec3 normal = glm::normalize(glm::cross(v2 - v1, v3 - v1));
+
+        for (int j = 0; j < 3; j++) 
+        {
+            normals.push_back(normal.x);
+            normals.push_back(normal.y);
+            normals.push_back(normal.z);
+        }
+    }
+    return normals;
 }
 
 }
