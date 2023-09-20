@@ -46,6 +46,9 @@ add_library(${THIS_TARGET_NAME}
     ./include/gfx/aabb.hpp
     ./src/aabb.cpp
 
+    ./include/gfx/obj_loader.hpp
+    ./src/obj_loader.cpp
+
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp
     )

@@ -6,14 +6,15 @@
 #include <glad/glad.h>
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
+#include <gfx/obj_loader.hpp>
 #include <iostream>
 #include <vector>
+#include <filesystem>
 
 #include <glm/gtc/constants.hpp>
 #include <glm/gtx/intersect.hpp>
 #include <limits>
 #include <algorithm>
-#include <tiny_obj_loader.h>
 
 namespace studio {
 std::vector<float> obj_vertices =
@@ -290,6 +291,22 @@ void Simulator::createScene()
     grid->setDrawMode(GL_LINES);     
     grid->setSelectability(false);                                       
     scene.back()->addObject(std::move(grid));
+
+    /* ADD DEER */
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0, 2, 0))));
+    object_ptr deer = load_object("./data/models/deer.obj");
+    scene.back()->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
+    scene.back()->addObject(std::move(deer));
+
+    /* ADD .OBJ CUBE */
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(-3, 2, 0))));
+    object_ptr file_cube = load_object("./data/models/cube.obj");
+    scene.back()->addObject(std::move(file_cube));
+
+    /* ADD .OBJ VASE */
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(2, 1, -1))));
+    object_ptr vase = load_object("./data/models/smooth_vase.obj");
+    scene.back()->addObject(std::move(vase));
 
     /* ADD CAMERA */
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0.0f, 1.0f, 6.0f))));
