@@ -3,12 +3,11 @@
 
 object_ptr load_object(std::string const& model_path)
 {
+    // TO DO: rework indices for normals from .obj
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> objmaterials;
     std::string warn, err;
-
-    
 
     if (!tinyobj::LoadObj(&attrib, &shapes, &objmaterials, &warn, &err, model_path.c_str()))
         throw(std::runtime_error(warn + err));

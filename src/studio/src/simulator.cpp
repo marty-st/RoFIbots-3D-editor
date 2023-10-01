@@ -308,6 +308,11 @@ void Simulator::createScene()
     object_ptr vase = load_object("./data/models/smooth_vase.obj");
     scene.back()->addObject(std::move(vase));
 
+    // /* ADD .OBJ GIRAFFE */
+    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(-5, 1, 3))));
+    // object_ptr giraffe = load_object("./data/models/final_giraffe.obj");
+    // scene.back()->addObject(std::move(giraffe));
+
     /* ADD CAMERA */
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0.0f, 1.0f, 6.0f))));
     scene.back()->addObject(std::make_shared<Camera>(60.0f, scene.back()->getFrame()));
