@@ -1,6 +1,8 @@
+# with the line below, the project won't build 
+# when tinyobjloader is included here (and in the hpp/cpp files)
+# though it fixes the two warnings
+# cmake_minimum_required(VERSION 3.11 FATAL_ERROR)
 project(RoFIbots)
-
-cmake_minimum_required(VERSION 3.11 FATAL_ERROR)
 
 if(NOT CMAKE_BUILD_TYPE)
     message("Build type not set => setting 'Release' as default.")

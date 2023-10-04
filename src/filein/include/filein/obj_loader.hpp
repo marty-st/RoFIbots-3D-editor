@@ -3,8 +3,6 @@
 
 #include <gfx/mesh.hpp>
 
-#include <tiny_obj_loader.h>
-
 #include <memory>
 #include <string>
 #include <stdexcept>

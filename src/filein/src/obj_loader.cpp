@@ -1,5 +1,10 @@
 #include <filein/obj_loader.hpp>
 
+#ifndef TINYOBJLOADER_IMPLEMENTATION
+#define TINYOBJLOADER_IMPLEMENTATION
+#endif
+#include <tiny_obj_loader.h>
+
 mesh_ptr load_object(std::string const& model_path)
 {
     // TO DO: rework indices for normals from .obj
