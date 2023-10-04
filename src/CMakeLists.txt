@@ -5,6 +5,8 @@ include_directories(
     "${PROJECT_SOURCE_DIR}/src/gfx/include"
     "${PROJECT_SOURCE_DIR}/src/gui/include"
     "${PROJECT_SOURCE_DIR}/src/filein/include"
+    "${PROJECT_SOURCE_DIR}/src/common/include"
+    "${PROJECT_SOURCE_DIR}/src/controls/include"
     )
 
 set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
@@ -13,6 +15,8 @@ set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
     gfx
     gui
     filein
+    common
+    controls
     )
 
 message("Including the following libraries to the build:")
@@ -26,6 +30,10 @@ add_subdirectory(./gui)
 message("-- gui")  
 add_subdirectory(./filein)
 message("-- filein")  
+add_subdirectory(./common)
+message("-- common")  
+add_subdirectory(./controls)
+message("-- controls")  
 
 message("Including the following executables to the build:")
 add_subdirectory(./studio)

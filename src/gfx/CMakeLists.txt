@@ -22,29 +22,11 @@ add_library(${THIS_TARGET_NAME}
     ./include/gfx/object.hpp
     ./src/object.cpp
 
-    ./include/gfx/frame.hpp
-    ./src/frame.cpp
-
-    ./include/gfx/control.hpp
-    ./src/control.cpp
-
-    ./include/gfx/cam_control.hpp
-    ./src/cam_control.cpp
-
-    ./include/gfx/obj_control.hpp
-    ./src/obj_control.cpp
-
     ./include/gfx/light.hpp
     #./src/light.cpp
 
-    ./include/gfx/node.hpp
-    #./src/node.cpp
-
     ./include/gfx/objectbase.hpp
     #./src/objectbase.cpp
-
-    ./include/gfx/aabb.hpp
-    ./src/aabb.cpp
 
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp

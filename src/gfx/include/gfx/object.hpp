@@ -10,7 +10,7 @@
 #include <gfx/vao.hpp>
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
-#include <gfx/aabb.hpp>
+#include <common/aabb.hpp>
 
 using VAO_ptr = std::shared_ptr<VAO>;
 

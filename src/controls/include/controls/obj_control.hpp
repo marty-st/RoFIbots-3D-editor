@@ -6,8 +6,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include <gfx/control.hpp>
-#include <gfx/frame.hpp>
+#include <controls/control.hpp>
+#include <common/frame.hpp>
 #include <unordered_set>
 #include <string>
 

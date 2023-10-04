@@ -4,8 +4,8 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 
-#include <gfx/frame.hpp>
-#include <gfx/node.hpp>
+#include <common/frame.hpp>
+#include <common/node.hpp>
 #include <gfx/objectbase.hpp>
 
 using frame_ptr = std::shared_ptr<Frame>;

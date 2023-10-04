@@ -7,7 +7,7 @@
 #include <array>
 #include <utility>
 #include <memory>
-#include <gfx/node.hpp>
+#include <common/node.hpp>
 
 using node_ptr = std::shared_ptr<Node>;
 

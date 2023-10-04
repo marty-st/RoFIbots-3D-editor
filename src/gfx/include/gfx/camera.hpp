@@ -8,7 +8,7 @@
 #include <memory>
 
 #include <gfx/objectbase.hpp>
-#include <gfx/frame.hpp>
+#include <common/frame.hpp>
 
 using frame_ptr = std::shared_ptr<Frame>;
 using frame_weak_ptr = std::weak_ptr<Frame>;

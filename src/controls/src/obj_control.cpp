@@ -1,4 +1,4 @@
-#include <gfx/obj_control.hpp>
+#include <controls/obj_control.hpp>
 
 void ObjectController::mouseRotate(const osi::Mouse &mouse)
 {

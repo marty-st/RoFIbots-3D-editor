@@ -1,4 +1,4 @@
-#include <gfx/aabb.hpp>
+#include <common/aabb.hpp>
 
 AABB::AABB(std::vector<float> const &vertices)
 {

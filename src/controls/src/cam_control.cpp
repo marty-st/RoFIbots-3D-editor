@@ -1,4 +1,4 @@
-#include <gfx/cam_control.hpp>
+#include <controls/cam_control.hpp>
 
 void CameraController::turn(float xoffset, float yoffset)
 {

@@ -1,7 +1,7 @@
 #ifndef NODE_INCLUDED
 #define NODE_INCLUDED
 
-#include <gfx/frame.hpp>
+#include <common/frame.hpp>
 #include <gfx/objectbase.hpp>
 #include <vector>
 #include <memory>

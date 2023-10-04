@@ -15,11 +15,11 @@
 #include <gfx/camera.hpp>
 #include <gfx/objectbase.hpp>
 #include <gfx/object.hpp>
-#include <gfx/frame.hpp>
+#include <common/frame.hpp>
 #include <gfx/light.hpp>
-#include <gfx/node.hpp>
-#include <gfx/cam_control.hpp>
-#include <gfx/obj_control.hpp>
+#include <common/node.hpp>
+#include <controls/cam_control.hpp>
+#include <controls/obj_control.hpp>
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
 #include <iostream>

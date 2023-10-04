@@ -6,7 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include <gfx/control.hpp>
+#include <controls/control.hpp>
 
 #include <osi/window.hpp>
 #include <osi/keyboard.hpp>

@@ -6,7 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include <gfx/frame.hpp>
+#include <common/frame.hpp>
 #include <unordered_set>
 #include <string>
 #include <memory>
