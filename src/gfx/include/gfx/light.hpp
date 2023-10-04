@@ -1,12 +1,11 @@
 #ifndef LIGHT_INCLUDED
 #define LIGHT_INCLUDED
 
-#include <glad/glad.h>
-#include <glm/glm.hpp>
-
 #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <common/objectbase.hpp>
+
+#include <utils/math.hpp>
 
 using frame_ptr = std::shared_ptr<Frame>;
 using frame_weak_ptr = std::weak_ptr<Frame>;

@@ -2,7 +2,6 @@
 #   define STUDIO_SIMULATOR_HPP_INCLUDED
 
 #   include <osi/simulator.hpp>
-#   include <utils/math.hpp>
 
 #include <common/frame.hpp>
 #include <common/objectbase.hpp>
@@ -12,11 +11,8 @@
 #include <gfx/camera.hpp>
 #include <gfx/light.hpp>
 #include <gfx/mesh.hpp>
-// #include <gfx/render.hpp>
 #include <gfx/shader.hpp>
-
-#include <glad/glad.h>
-// #include <SDL2/SDL.h>
+#include <utils/math.hpp>
 
 #include <map>
 #include <memory>

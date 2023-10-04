@@ -1,8 +1,8 @@
 #ifndef EBO_INCLUDED
 #define EBO_INCLUDED
 
-#include <glad/glad.h>
 #include <utils/assumptions.hpp>
+
 #include <vector>
 
 class EBO

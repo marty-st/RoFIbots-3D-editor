@@ -1,8 +1,8 @@
 #ifndef VBO_INCLUDED
 #define VBO_INCLUDED
 
-#include <glad/glad.h>
 #include <utils/assumptions.hpp>
+
 #include <vector>
 
 class VBO

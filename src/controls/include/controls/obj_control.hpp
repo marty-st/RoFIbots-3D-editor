@@ -4,11 +4,7 @@
 #include <common/frame.hpp>
 #include <controls/control.hpp>
 #include <osi/mouse.hpp>
-
-#include <glad/glad.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
+#include <utils/math.hpp>
 
 #include <string>
 #include <unordered_set>

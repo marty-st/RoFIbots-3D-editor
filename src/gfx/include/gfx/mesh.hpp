@@ -1,16 +1,16 @@
 #ifndef OBJECT_INCLUDED
 #define OBJECT_INCLUDED
 
-#include <glad/glad.h>
-#include <glm/glm.hpp>
-#include <vector>
-#include <memory>
-#include <utility>
+#include <common/aabb.hpp>
 #include <common/objectbase.hpp>
 #include <gfx/vao.hpp>
-#include <gfx/vbo.hpp>
-#include <gfx/ebo.hpp>
-#include <common/aabb.hpp>
+
+#include <osi/opengl.hpp>
+#include <utils/math.hpp>
+
+#include <memory>
+#include <string>
+#include <vector>
 
 using VAO_ptr = std::shared_ptr<VAO>;
 

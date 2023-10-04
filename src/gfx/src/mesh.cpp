@@ -1,4 +1,5 @@
 #include <gfx/mesh.hpp>
+
 #include <vector>
 
 Mesh::Mesh(std::vector<float> const &_vertices, 

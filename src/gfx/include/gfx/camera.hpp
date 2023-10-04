@@ -1,14 +1,11 @@
 #ifndef CAMERA_INCLUDED
 #define CAMERA_INCLUDED
 
-#include <glad/glad.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-#include <memory>
-
-#include <common/objectbase.hpp>
 #include <common/frame.hpp>
+#include <common/objectbase.hpp>
+#include <utils/math.hpp>
+
+#include <memory>
 
 using frame_ptr = std::shared_ptr<Frame>;
 using frame_weak_ptr = std::weak_ptr<Frame>;

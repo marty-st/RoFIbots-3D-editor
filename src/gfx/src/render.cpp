@@ -1,24 +1,15 @@
-#include <studio/simulator.hpp>
-#include <osi/opengl.hpp>
-#include <osi/gui.hpp>
-#include <utils/assumptions.hpp>
+#include <gfx/render.hpp>
 
-#include <gfx/vao.hpp>
-#include <gfx/vbo.hpp>
-#include <gfx/ebo.hpp>
+#include <common/frame.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/mesh.hpp>
-#include <common/frame.hpp>
-#include <gfx/render.hpp> // Order important for compile
 #include <gfx/shader.hpp>
+#include <osi/opengl.hpp>
+#include <utils/assumptions.hpp>
+#include <utils/math.hpp>
+
 #include <iostream>
 #include <vector>
-
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-#include <SDL2/SDL.h>
-
 
 std::vector<float> generate_grid_vertices(int span)
 {

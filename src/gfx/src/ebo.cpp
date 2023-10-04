@@ -1,4 +1,6 @@
 #include <gfx/ebo.hpp>
+#include <osi/opengl.hpp>
+
 #include <vector>
 
 EBO::EBO()

@@ -2,9 +2,7 @@
 #define AABB_INCLUDED
 
 #include <common/node.hpp>
-
-#include <glad/glad.h>
-#include <glm/glm.hpp>
+#include <utils/math.hpp>
 
 #include <array>
 #include <memory>

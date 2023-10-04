@@ -1,4 +1,7 @@
 #include <gfx/vbo.hpp>
+
+#include <osi/opengl.hpp>
+
 #include <vector>
 
 VBO::VBO()

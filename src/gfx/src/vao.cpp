@@ -1,5 +1,7 @@
 #include <gfx/vao.hpp>
 
+#include <osi/opengl.hpp>
+
 VAO::VAO()
 {
     glGenVertexArrays(1, &ID);

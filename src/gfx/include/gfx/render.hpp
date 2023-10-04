@@ -1,16 +1,16 @@
 #ifndef RENDER_INCLUDED
 #define RENDER_INCLUDED
 
-#include <studio/simulator.hpp>
-#include <osi/opengl.hpp>
-#include <osi/gui.hpp>
-
-#include <glad/glad.h>
+#include <common/frame.hpp>
+#include <common/node.hpp>
+#include <gfx/camera.hpp>
+#include <gfx/light.hpp>
+#include <gfx/mesh.hpp>
 #include <gfx/shader.hpp>
-#include <gfx/render.hpp>
+
 #include <iostream>
-#include <vector>
 #include <map>
+#include <vector>
 
 using mesh_ptr = std::shared_ptr<Mesh>;
 using camera_ptr = std::shared_ptr<Camera>;

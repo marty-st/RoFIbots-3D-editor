@@ -2,11 +2,7 @@
 #define CONTROL_INCLUDED
 
 #include <common/frame.hpp>
-
-#include <glad/glad.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
+#include <utils/math.hpp>
 
 #include <memory>
 #include <string>

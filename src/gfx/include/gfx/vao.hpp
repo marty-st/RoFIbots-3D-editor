@@ -1,10 +1,10 @@
 #ifndef VAO_INCLUDED
 #define VAO_INCLUDED
 
-#include <glad/glad.h>
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
 #include <utils/assumptions.hpp>
+
 #include <memory>
 
 using VBO_ptr = std::shared_ptr<VBO>;

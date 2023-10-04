@@ -3,11 +3,8 @@
 #include <filein/obj_loader.hpp>
 #include <gfx/render.hpp>
 #include <gui/ui.hpp>
+#include <osi/opengl.hpp>
 #include <utils/assumptions.hpp>
-
-#include <glad/glad.h>
-#include <glm/gtc/constants.hpp>
-#include <glm/gtx/intersect.hpp>
 
 #include <algorithm>
 #include <iostream>
