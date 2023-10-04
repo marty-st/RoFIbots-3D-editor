@@ -1,21 +1,19 @@
 #include <studio/simulator.hpp>
-#include <osi/opengl.hpp>
-#include <osi/gui.hpp>
+
+#include <filein/obj_loader.hpp>
+#include <gfx/render.hpp>
+#include <gui/ui.hpp>
 #include <utils/assumptions.hpp>
 
 #include <glad/glad.h>
-#include <gfx/shader.hpp>
-#include <gfx/render.hpp>
-#include <filein/obj_loader.hpp>
-#include <gui/ui.hpp>
-#include <iostream>
-#include <vector>
-#include <filesystem>
-
 #include <glm/gtc/constants.hpp>
 #include <glm/gtx/intersect.hpp>
-#include <limits>
+
 #include <algorithm>
+#include <iostream>
+#include <limits>
+#include <filesystem>
+#include <vector>
 
 namespace studio {
 std::vector<float> obj_vertices =

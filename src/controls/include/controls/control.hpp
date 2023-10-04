@@ -1,15 +1,16 @@
 #ifndef CONTROL_INCLUDED
 #define CONTROL_INCLUDED
 
+#include <common/frame.hpp>
+
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include <common/frame.hpp>
-#include <unordered_set>
-#include <string>
 #include <memory>
+#include <string>
+#include <unordered_set>
 
 using frame_ptr = std::shared_ptr<Frame>;
 

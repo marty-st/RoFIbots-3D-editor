@@ -1,17 +1,17 @@
 #ifndef OBJ_CONTROL_INCLUDED
 #define OBJ_CONTROL_INCLUDED
 
+#include <common/frame.hpp>
+#include <controls/control.hpp>
+#include <osi/mouse.hpp>
+
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include <controls/control.hpp>
-#include <common/frame.hpp>
-#include <unordered_set>
 #include <string>
-
-#include <osi/mouse.hpp>
+#include <unordered_set>
 
 class ObjectController : public Controller
 {

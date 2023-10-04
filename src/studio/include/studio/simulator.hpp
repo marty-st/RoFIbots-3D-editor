@@ -4,28 +4,23 @@
 #   include <osi/simulator.hpp>
 #   include <utils/math.hpp>
 
-#include <osi/opengl.hpp>
-#include <osi/gui.hpp>
-#include <SDL2/SDL.h>
-
-#include <glad/glad.h>
-#include <gfx/vao.hpp>
-#include <gfx/vbo.hpp>
-#include <gfx/ebo.hpp>
-#include <gfx/camera.hpp>
-#include <common/objectbase.hpp>
-#include <gfx/mesh.hpp>
 #include <common/frame.hpp>
-#include <gfx/light.hpp>
+#include <common/objectbase.hpp>
 #include <common/node.hpp>
 #include <controls/cam_control.hpp>
 #include <controls/obj_control.hpp>
+#include <gfx/camera.hpp>
+#include <gfx/light.hpp>
+#include <gfx/mesh.hpp>
+// #include <gfx/render.hpp>
 #include <gfx/shader.hpp>
-#include <gfx/render.hpp>
-#include <iostream>
+
+#include <glad/glad.h>
+// #include <SDL2/SDL.h>
+
+#include <map>
 #include <memory>
 #include <vector>
-#include <map>
 
 namespace studio {
 

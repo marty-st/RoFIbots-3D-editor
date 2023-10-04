@@ -1,13 +1,15 @@
 #ifndef AABB_INCLUDED
 #define AABB_INCLUDED
 
+#include <common/node.hpp>
+
 #include <glad/glad.h>
 #include <glm/glm.hpp>
-#include <vector>
+
 #include <array>
-#include <utility>
 #include <memory>
-#include <common/node.hpp>
+#include <utility>
+#include <vector>
 
 using node_ptr = std::shared_ptr<Node>;
 

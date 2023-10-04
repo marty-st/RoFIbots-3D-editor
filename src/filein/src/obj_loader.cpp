@@ -1,6 +1,5 @@
 #include <filein/obj_loader.hpp>
 
-
 mesh_ptr load_object(std::string const& model_path)
 {
     // TO DO: rework indices for normals from .obj

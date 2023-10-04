@@ -1,16 +1,15 @@
 #ifndef CAM_CONTROL_INCLUDED
 #define CAM_CONTROL_INCLUDED
 
+#include <controls/control.hpp>
+#include <osi/window.hpp>
+#include <osi/keyboard.hpp>
+#include <osi/mouse.hpp>
+
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-
-#include <controls/control.hpp>
-
-#include <osi/window.hpp>
-#include <osi/keyboard.hpp>
-#include <osi/mouse.hpp>
 
 class CameraController : public Controller
 {

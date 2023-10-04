@@ -1,13 +1,14 @@
 #ifndef OBJ_LOADER_INCLUDED
 #define OBJ_LOADER_INCLUDED
 
-#include <vector>
-#include <string>
-#include <stdexcept>
-#include <memory>
+#include <gfx/mesh.hpp>
+
 #include <tiny_obj_loader.h>
 
-#include <gfx/mesh.hpp>
+#include <memory>
+#include <string>
+#include <stdexcept>
+#include <vector>
 
 using mesh_ptr = std::shared_ptr<Mesh>;
 

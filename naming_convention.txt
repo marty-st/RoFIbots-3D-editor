@@ -9,3 +9,8 @@ public methods - cammelCase
 When a parameter is used to overwrite an attribute, 
 their names should match with the parameter being 
 preceded by an underscore ( sens -> _sens).
+
+includes should be in these groups in the following order:
+    local libraries (own hpp file first)
+    project specific libraries (OpenGL, ...)
+    standard libraries (C++ first, then C)
