@@ -10,6 +10,8 @@ add_library(${THIS_TARGET_NAME}
     ./include/common/node.hpp
     # ./src/node.cpp
 
+    ./include/common/objectbase.hpp
+    # ./src/objectbase.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES

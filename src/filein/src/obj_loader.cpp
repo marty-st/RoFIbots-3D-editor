@@ -1,7 +1,7 @@
 #include <filein/obj_loader.hpp>
 
 
-object_ptr load_object(std::string const& model_path)
+mesh_ptr load_object(std::string const& model_path)
 {
     // TO DO: rework indices for normals from .obj
     tinyobj::attrib_t attrib;
@@ -26,6 +26,6 @@ object_ptr load_object(std::string const& model_path)
         }
     }
 
-    object_ptr result = std::make_shared<Object>(attrib.vertices, indices, attrib.normals);
+    mesh_ptr result = std::make_shared<Mesh>(attrib.vertices, indices, attrib.normals);
     return std::move(result);
 }

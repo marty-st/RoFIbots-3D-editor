@@ -7,7 +7,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>
 
-#include <gfx/objectbase.hpp>
+#include <common/objectbase.hpp>
 #include <common/frame.hpp>
 
 using frame_ptr = std::shared_ptr<Frame>;

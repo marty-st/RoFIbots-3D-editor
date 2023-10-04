@@ -13,8 +13,8 @@
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
 #include <gfx/camera.hpp>
-#include <gfx/objectbase.hpp>
-#include <gfx/object.hpp>
+#include <common/objectbase.hpp>
+#include <gfx/mesh.hpp>
 #include <common/frame.hpp>
 #include <gfx/light.hpp>
 #include <common/node.hpp>
@@ -29,7 +29,7 @@
 
 namespace studio {
 
-using object_ptr = std::shared_ptr<Object>;
+using mesh_ptr = std::shared_ptr<Mesh>;
 using camera_ptr = std::shared_ptr<Camera>;
 using frame_ptr = std::shared_ptr<Frame>;
 using node_ptr = std::shared_ptr<Node>;

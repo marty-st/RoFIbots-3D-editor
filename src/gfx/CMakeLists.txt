@@ -19,14 +19,11 @@ add_library(${THIS_TARGET_NAME}
     ./include/gfx/camera.hpp
     ./src/camera.cpp
 
-    ./include/gfx/object.hpp
-    ./src/object.cpp
+    ./include/gfx/mesh.hpp
+    ./src/mesh.cpp
 
     ./include/gfx/light.hpp
     #./src/light.cpp
-
-    ./include/gfx/objectbase.hpp
-    #./src/objectbase.cpp
 
     # ./include/osi/opengl.hpp
     # ./include/osi/gui.hpp

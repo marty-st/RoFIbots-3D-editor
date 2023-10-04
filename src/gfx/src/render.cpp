@@ -7,7 +7,7 @@
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
 #include <gfx/camera.hpp>
-#include <gfx/object.hpp>
+#include <gfx/mesh.hpp>
 #include <common/frame.hpp>
 #include <gfx/render.hpp> // Order important for compile
 #include <gfx/shader.hpp>
@@ -93,7 +93,7 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
     {
         for (auto &object : node->getObjects())
         {
-            auto* obj = dynamic_cast<Object*>(object.get());
+            auto* obj = dynamic_cast<Mesh*>(object.get());
             if (!obj)
                 continue;
 

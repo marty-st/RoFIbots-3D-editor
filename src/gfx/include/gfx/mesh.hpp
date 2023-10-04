@@ -6,7 +6,7 @@
 #include <vector>
 #include <memory>
 #include <utility>
-#include <gfx/objectbase.hpp>
+#include <common/objectbase.hpp>
 #include <gfx/vao.hpp>
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
@@ -14,7 +14,7 @@
 
 using VAO_ptr = std::shared_ptr<VAO>;
 
-class Object : public ObjectBase
+class Mesh : public ObjectBase
 {
     VAO_ptr _VAO = std::make_shared<VAO>();
     glm::vec3 color;
@@ -30,7 +30,7 @@ class Object : public ObjectBase
     
 
 public:
-    Object(std::vector<float> const &_vertices, 
+    Mesh(std::vector<float> const &_vertices, 
            std::vector<unsigned int> const &_indices,
            std::vector<float> const &_normals = {},
            glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),

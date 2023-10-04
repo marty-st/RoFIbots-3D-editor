@@ -12,7 +12,7 @@
 #include <vector>
 #include <map>
 
-using object_ptr = std::shared_ptr<Object>;
+using mesh_ptr = std::shared_ptr<Mesh>;
 using camera_ptr = std::shared_ptr<Camera>;
 using frame_ptr = std::shared_ptr<Frame>;
 using node_ptr = std::shared_ptr<Node>;

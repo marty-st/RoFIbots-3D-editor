@@ -7,10 +7,10 @@
 #include <memory>
 #include <tiny_obj_loader.h>
 
-#include <gfx/object.hpp>
+#include <gfx/mesh.hpp>
 
-using object_ptr = std::shared_ptr<Object>;
+using mesh_ptr = std::shared_ptr<Mesh>;
 
-object_ptr load_object(std::string const& model_path);
+mesh_ptr load_object(std::string const& model_path);
 
 #endif

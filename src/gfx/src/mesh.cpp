@@ -1,7 +1,7 @@
-#include <gfx/object.hpp>
+#include <gfx/mesh.hpp>
 #include <vector>
 
-Object::Object(std::vector<float> const &_vertices, 
+Mesh::Mesh(std::vector<float> const &_vertices, 
                std::vector<unsigned int> const &_indices, 
                std::vector<float> const &_normals,
                glm::vec3 _color,
@@ -13,7 +13,7 @@ Object::Object(std::vector<float> const &_vertices,
     _VAO->bindBuffers();
 }
 
-void Object::sendDataToVAO(std::vector<float> const &_vertices, 
+void Mesh::sendDataToVAO(std::vector<float> const &_vertices, 
                        std::vector<unsigned int> const &_indices,
                        std::vector<float> const &_normals)
 {

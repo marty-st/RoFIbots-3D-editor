@@ -2,7 +2,7 @@
 #define NODE_INCLUDED
 
 #include <common/frame.hpp>
-#include <gfx/objectbase.hpp>
+#include <common/objectbase.hpp>
 #include <vector>
 #include <memory>
 

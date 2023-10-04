@@ -6,7 +6,7 @@
 
 #include <common/frame.hpp>
 #include <common/node.hpp>
-#include <gfx/objectbase.hpp>
+#include <common/objectbase.hpp>
 
 using frame_ptr = std::shared_ptr<Frame>;
 using frame_weak_ptr = std::weak_ptr<Frame>;
