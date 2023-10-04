@@ -6,7 +6,8 @@
 #include <glad/glad.h>
 #include <gfx/shader.hpp>
 #include <gfx/render.hpp>
-#include <gfx/obj_loader.hpp>
+#include <filein/obj_loader.hpp>
+#include <gui/ui.hpp>
 #include <iostream>
 #include <vector>
 #include <filesystem>
@@ -146,7 +147,8 @@ void Simulator::present()
     /* Present the state to the user (i.e., render objects)
      * For now, we just clear screen buffers and show some gui widget. */
 
-    showUI();
+    // showUI();
+    show_ui(control_state);
 
     for (auto &active_cam : active_cameras)
     {
@@ -159,66 +161,66 @@ void Simulator::present()
     
 }
 
-std::string Simulator::stateToStr()
-{
-    using enum state;
-    switch(control_state)
-    {
-        case select:
-            return "Select";
-        case move:
-            return "Move";
-        case rotate:
-            return "Rotate";
-        case plus:
-            return "+";
-        default:
-            return "Enum Error";
-    }
-}
+// std::string Simulator::stateToStr()
+// {
+//     using enum state;
+//     switch(control_state)
+//     {
+//         case select:
+//             return "Select";
+//         case move:
+//             return "Move";
+//         case rotate:
+//             return "Rotate";
+//         case plus:
+//             return "+";
+//         default:
+//             return "Enum Error";
+//     }
+// }
 
-void Simulator::showUI()
-{
-    ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
-    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove 
-                                      | ImGuiWindowFlags_NoResize 
-                                      | ImGuiWindowFlags_NoCollapse);
-	    ImGui::Text("Operation: %s", stateToStr().c_str());
+// void Simulator::showUI()
+// {
+//     ImGui::SetNextWindowPos(ImVec2(0, 0));
+//     ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
+//     ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove 
+//                                       | ImGuiWindowFlags_NoResize 
+//                                       | ImGuiWindowFlags_NoCollapse);
+// 	    ImGui::Text("Operation: %s", stateToStr().c_str());
 
-        if (ImGui::Button("Select"))
-        {
-            control_state = state::select;
-            std::cout << "mode: SELECT" << std::endl;
-        } 
-        ImGui::SameLine();
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+//         if (ImGui::Button("Select"))
+//         {
+//             control_state = state::select;
+//             std::cout << "mode: SELECT" << std::endl;
+//         } 
+//         ImGui::SameLine();
+//         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
 
-        if (ImGui::Button("Move"))
-        {
-            control_state = state::move;
-            std::cout << "mode: MOVE" << std::endl;
-        }
-        ImGui::SameLine();
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+//         if (ImGui::Button("Move"))
+//         {
+//             control_state = state::move;
+//             std::cout << "mode: MOVE" << std::endl;
+//         }
+//         ImGui::SameLine();
+//         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
 
-        if (ImGui::Button("Rotate"))
-        {
-            control_state = state::rotate;
-            std::cout << "mode: ROTATE" << std::endl;
-        }
+//         if (ImGui::Button("Rotate"))
+//         {
+//             control_state = state::rotate;
+//             std::cout << "mode: ROTATE" << std::endl;
+//         }
 
-        ImGui::SameLine();
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+//         ImGui::SameLine();
+//         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
 
-        if (ImGui::Button("+"))
-        {
-            control_state = state::plus;
-            std::cout << "mode: +" << std::endl;
-        }
+//         if (ImGui::Button("+"))
+//         {
+//             control_state = state::plus;
+//             std::cout << "mode: +" << std::endl;
+//         }
 
-	ImGui::End();
-}
+// 	ImGui::End();
+// }
 
 void Simulator::findLights(const std::vector<node_ptr> &scene)
 {

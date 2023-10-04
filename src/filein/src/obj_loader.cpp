@@ -1,4 +1,4 @@
-#include <gfx/obj_loader.hpp>
+#include <filein/obj_loader.hpp>
 
 
 object_ptr load_object(std::string const& model_path)

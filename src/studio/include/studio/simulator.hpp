@@ -48,8 +48,8 @@ struct Simulator : public osi::Simulator
     void update() override;
     void present() override;
 
-    std::string stateToStr();
-    void showUI();
+    // std::string stateToStr();
+    // void showUI();
 
     void findLights(const std::vector<node_ptr> &scene);
     void findCameras(const std::vector<node_ptr> &scene);
