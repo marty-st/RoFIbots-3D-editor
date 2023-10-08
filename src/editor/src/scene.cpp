@@ -193,7 +193,6 @@ void Scene::addPreAddAABB(node_ptr node, Frame position)
         obj_bbox.setSelectability(false);
         obj_bbox.setDrawMode(GL_LINES);
 
-        scene.back()->addObject(std::make_shared<Mesh>(std::move(obj_bbox)));
         addMesh(scene.back(), std::move(obj_bbox));
     }
 }
