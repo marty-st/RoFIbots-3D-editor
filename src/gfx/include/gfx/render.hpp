@@ -28,6 +28,6 @@ glm::mat4 get_projection_matrix(camera_ptr camera);
 void gfx_draw(std::map<std::string, shader_ptr> &my_shaders, 
               std::vector<light_ptr> lights,
               camera_ptr camera,
-              std::vector<node_ptr> &scene);
+              const std::vector<node_ptr> &scene);
 
 #endif

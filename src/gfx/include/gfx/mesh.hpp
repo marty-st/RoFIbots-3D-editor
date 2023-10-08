@@ -18,7 +18,7 @@ class Mesh : public ObjectBase
 {
     VAO_ptr _VAO = std::make_shared<VAO>();
     glm::vec3 color;
-    std::string shader_type;
+    std::string shader_type = "lit";
     bool selectable = true;
 
     int draw_mode = GL_TRIANGLES;

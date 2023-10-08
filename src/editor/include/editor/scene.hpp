@@ -1,0 +1,95 @@
+#ifndef SCENE_INCLUDED
+#define SCENE_INCLUDED
+
+#include <common/frame.hpp>
+#include <common/node.hpp>
+#include <gfx/camera.hpp>
+#include <gfx/light.hpp>
+#include <gfx/mesh.hpp>
+#include <utils/math.hpp>
+
+#include <memory>
+#include <string>
+#include <vector>
+
+using camera_ptr = std::shared_ptr<Camera>;
+using camera_weak_ptr = std::weak_ptr<Camera>;
+using light_ptr = std::shared_ptr<Light>;
+using mesh_ptr = std::shared_ptr<Mesh>;
+
+class Scene
+{
+private:
+    std::vector<node_ptr> scene;
+    node_ptr selection;
+    node_ptr selection_AABB;
+    node_ptr pre_add_AABB;
+
+    std::vector<light_ptr> lights;
+
+    std::vector<camera_ptr> cameras;
+    std::vector<camera_weak_ptr> active_cameras;
+
+public:
+    Scene(/* args */) = default;
+
+    /*const*/ std::vector<node_ptr>& getScene() { return scene; }
+    node_ptr getSelection() const { return selection; }
+    node_ptr getSelectionAABB() const { return selection_AABB; }
+    node_ptr getPreAddAABB() const { return pre_add_AABB; }
+
+    std::vector<light_ptr>& getLights() { return lights; }
+    std::vector<camera_ptr>& getCameras() { return cameras; }
+    std::vector<camera_weak_ptr>& getActiveCameras() { return active_cameras; }
+
+    void addActiveCamera(camera_ptr camera) { active_cameras.emplace_back(camera); }
+    void removeActiveCamera(camera_ptr camera);
+
+    void setSelection (node_ptr _selection) { selection = _selection; }
+    void setSelectionAABB (node_ptr _selection_AABB) { selection = _selection_AABB; }
+    void setPreAddAABB (node_ptr _pre_add_AABB) { pre_add_AABB = _pre_add_AABB; }
+
+    void addNode(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
+    void addNode(Frame frame = Frame());
+    void addNode(frame_ptr frame = std::make_shared<Frame>());
+    void addNode(Node node);
+
+    void removeNode(node_ptr node);
+
+    void addMeshNode(const std::string &file_name, frame_ptr frame);
+    void addMeshNode(const std::string &file_name, Frame frame);
+    void addMeshNode(const std::string &file_name, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
+
+    void addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), frame_ptr frame = std::make_shared<Frame>());
+    void addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), Frame frame = Frame{});
+    void addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
+
+    void addCameraNode(float FOV, frame_ptr frame);
+    void addCameraNode(float FOV, Frame frame);
+    void addCameraNode(float FOV, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
+
+    void addMesh(node_ptr node, const std::string &file_name);
+    void addMesh(node_ptr node, mesh_ptr mesh);
+    void addMesh(node_ptr node, Mesh mesh);
+    void addMesh(node_ptr node, std::vector<float> vertices, std::vector<unsigned int> indices, std::vector<float> normals);
+
+    void addLight(node_ptr node, light_ptr light);
+    void addLight(node_ptr node, Light light);
+    void addLight(node_ptr node, glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f));
+
+    void addCamera(node_ptr node, camera_ptr camera);
+    void addCamera(node_ptr node, Camera camera);
+    void addCamera(node_ptr node, float FOV);
+
+    void addRay(glm::vec3 ray_position, glm::vec3 ray_direction);
+    void addSelectionAABB(node_ptr node);
+    void addPreAddAABB(node_ptr node, Frame position);
+
+    void findLights(const std::vector<node_ptr> &nodes);
+    void findCameras(const std::vector<node_ptr> &nodes);
+
+    void changeDrawMode(node_ptr node, unsigned int mode);
+    void manageSelection(node_ptr nearest_node); // Not node tree compatible
+};
+
+#endif

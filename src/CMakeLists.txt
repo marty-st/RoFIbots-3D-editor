@@ -7,6 +7,7 @@ include_directories(
     "${PROJECT_SOURCE_DIR}/src/filein/include"
     "${PROJECT_SOURCE_DIR}/src/common/include"
     "${PROJECT_SOURCE_DIR}/src/controls/include"
+    "${PROJECT_SOURCE_DIR}/src/editor/include"
     )
 
 set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
@@ -17,6 +18,7 @@ set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
     filein
     common
     controls
+    editor
     )
 
 message("Including the following libraries to the build:")
@@ -34,6 +36,8 @@ add_subdirectory(./common)
 message("-- common")  
 add_subdirectory(./controls)
 message("-- controls")  
+add_subdirectory(./editor)
+message("-- editor")  
 
 message("Including the following executables to the build:")
 add_subdirectory(./studio)
