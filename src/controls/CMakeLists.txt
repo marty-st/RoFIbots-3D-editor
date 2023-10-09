@@ -10,6 +10,8 @@ add_library(${THIS_TARGET_NAME}
     ./include/controls/obj_control.hpp
     ./src/obj_control.cpp
 
+    ./include/controls/control_hub.hpp
+    ./src/control_hub.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES

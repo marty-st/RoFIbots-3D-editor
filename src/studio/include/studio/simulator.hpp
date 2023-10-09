@@ -43,7 +43,7 @@ struct Simulator : public osi::Simulator
     
     void processInput();
 
-    std::pair<glm::vec3, glm::vec3> getPickRay();
+    // std::pair<glm::vec3, glm::vec3> getPickRay();
 
     void selectObject();
     void rotateObject();
@@ -72,13 +72,6 @@ private:
     /* SHADERS */
     std::map<std::string, shader_ptr> my_shaders;
 };
-
-std::pair<float, float> intersect_axis(float ray_direction_a, float ray_position_a, float LH_first_a, float LH_second_a);
-std::pair<float, float> intersect(glm::vec3 ray_position, glm::vec3 ray_direction, std::pair<glm::vec3, glm::vec3> LH);
-// findIntersection uses functions 'intersect_axis' and 'intersect' and is NOT node tree compatible yet
-// Also unsure if it should be a free function
-node_ptr find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_position, glm::vec3 ray_direction);
-
 }
 
 #endif

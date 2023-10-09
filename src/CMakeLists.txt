@@ -8,6 +8,7 @@ include_directories(
     "${PROJECT_SOURCE_DIR}/src/common/include"
     "${PROJECT_SOURCE_DIR}/src/controls/include"
     "${PROJECT_SOURCE_DIR}/src/editor/include"
+    "${PROJECT_SOURCE_DIR}/src/algo/include"
     )
 
 set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
@@ -19,6 +20,7 @@ set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
     common
     controls
     editor
+    algo
     )
 
 message("Including the following libraries to the build:")
@@ -38,6 +40,8 @@ add_subdirectory(./controls)
 message("-- controls")  
 add_subdirectory(./editor)
 message("-- editor")  
+add_subdirectory(./algo)
+message("-- algo")  
 
 message("Including the following executables to the build:")
 add_subdirectory(./studio)

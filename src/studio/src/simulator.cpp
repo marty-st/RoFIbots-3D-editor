@@ -1,5 +1,6 @@
 #include <studio/simulator.hpp>
 
+#include <algo/cursor.hpp> // TEMPORARY
 #include <filein/obj_loader.hpp>
 #include <gfx/render.hpp>
 #include <gui/ui.hpp>
@@ -92,58 +93,12 @@ void Simulator::processInput()
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-std::pair<glm::vec3, glm::vec3> Simulator::getPickRay()
-{
-    camera_ptr camera = scene->getActiveCameras()[0].lock(); // Should be changed to which viewport is in focus
-    glm::mat4 view = get_view_matrix(camera);
-    glm::mat4 projection = get_projection_matrix(camera);
-    
-    // https://gamedev.stackexchange.com/questions/12360/how-do-you-determine-which-object-surface-the-users-pointing-at-with-lwjgl/12370#12370
-    //get the mouse position in screenSpace coords
-    float aspect_ratio = camera->getWindowSize().x / camera->getWindowSize().y;
-    float screen_space_X = ((float) mouse().pos().x / (window().size().x / 2) - 1.0f) * aspect_ratio;
-    float screen_space_Y = (1.0f - (float) mouse().pos().y / (window().size().y / 2));
-
-    float view_ratio = glm::tan((glm::pi<float>() / (180.f/camera->getFOV()) / 2.0f));  // * zoomFactor;
-
-    screen_space_X = screen_space_X * view_ratio;
-    screen_space_Y = screen_space_Y * view_ratio;
-
-    //Find the far and near camera spaces
-    float near_plane = 0.1f;
-    float far_plane = 100.0f;
-    glm::vec4 camera_space_near = glm::vec4(screen_space_X * near_plane, screen_space_Y * near_plane, -near_plane, 1);
-    glm::vec4 camera_space_far = glm::vec4(screen_space_X * far_plane,  screen_space_Y * far_plane,  -far_plane, 1);
-
-    //Unproject the 2D window into 3D to see where in 3D we're actually clicking
-    glm::mat4 inv_view = glm::inverse(view);
-    // Matrix4f.transform(invView, cameraSpaceNear, world_space_near); ??????????????
-    glm::vec4 world_space_near = inv_view * camera_space_near;
-    // Matrix4f.transform(invView, cameraSpaceFar, world_space_far); ???????????????
-    glm::vec4 world_space_far = camera_space_far * world_space_far;
-
-    //calculate the ray position and direction
-    glm::vec3 ray_position = glm::vec3(world_space_near.x, world_space_near.y, world_space_near.z);
-    glm::vec3 ray_direction = -glm::vec3(world_space_far.x - world_space_near.x, 
-                                        world_space_far.y - world_space_near.y, 
-                                        world_space_far.z - world_space_near.z);
-
-    ray_direction = camera->getFrame()->getRotation() * ray_direction;
-
-    /* VISUAL REPRESENTATION OF RAY */
-    // addRay(ray_position, ray_direction);
-
-    ray_direction = glm::normalize(ray_direction);
-
-    return {ray_position, ray_direction};
-}
-
 void Simulator::selectObject()
 {
     if (!mouse().just_released().contains("MouseLeft"))
         return;
 
-    auto [ ray_position, ray_direction ] = getPickRay();
+    auto [ ray_position, ray_direction ] = getPickRay(scene, mouse(), window());
 
     auto nearest_node = find_intersection(scene->getScene(), ray_position, ray_direction);
 
@@ -166,7 +121,7 @@ void Simulator::moveObject()
         return;
     }
 
-    auto [ ray_position, ray_direction ] = getPickRay();
+    auto [ ray_position, ray_direction ] = getPickRay(scene, mouse(), window());
 
     // Initial click not onto the selected object
     if (!object_moving && find_intersection(scene->getScene(), ray_position, ray_direction) != scene->getSelection()) 
@@ -202,7 +157,7 @@ void Simulator::addObject()
     glm::quat rotation = scene->getSelection()->getFrame()->getRotation();
     glm::vec3 scale = scene->getSelection()->getFrame()->getScale();
 
-    auto [ ray_position , ray_direction ] = getPickRay();
+    auto [ ray_position , ray_direction ] = getPickRay(scene, mouse(), window());
 
     float distance = glm::length(ray_position - position);
     
@@ -253,75 +208,6 @@ void Simulator::processMouse()
         default:
             break;
     }
-}
-
-/* INDEPENDENT FUNCTIONS */
-
-std::pair<float, float> intersect_axis(float ray_direction_a, float ray_position_a, 
-                                                  float LH_first_a, float LH_second_a)
-{
-    float t_low;
-    float t_high;
-    if (ray_direction_a == 0 && LH_first_a <= ray_position_a && ray_position_a <= LH_second_a)
-    {
-        t_low = -std::numeric_limits<float>::infinity();
-        t_high = std::numeric_limits<float>::infinity();
-    }
-    else
-    {
-        t_low = glm::min((LH_first_a - ray_position_a) / ray_direction_a, 
-                         (LH_second_a - ray_position_a) / ray_direction_a);
-        t_high = glm::max((LH_first_a - ray_position_a) / ray_direction_a,
-                          (LH_second_a - ray_position_a) / ray_direction_a);
-    }
-
-    return { t_low, t_high };
-}
-
-std::pair<float, float> intersect(glm::vec3 ray_position, glm::vec3 ray_direction, 
-                                             std::pair<glm::vec3, glm::vec3> LH)
-{
-    auto [ tx, tX ] = intersect_axis(ray_direction.x, ray_position.x, LH.first.x, LH.second.x);
-    auto [ ty, tY ] = intersect_axis(ray_direction.y, ray_position.y, LH.first.y, LH.second.y);
-    auto [ tz, tZ ] = intersect_axis(ray_direction.z, ray_position.z, LH.first.z, LH.second.z);
-
-    float t0 = glm::max(tx, glm::max(ty, tz));
-    float t1 = glm::min(tX, glm::min(tY, tZ));
-
-    return {t0, t1};
-}
-
-node_ptr find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_position, glm::vec3 ray_direction)
-{
-    node_ptr nearest_node = nullptr;
-    float nearest_t = std::numeric_limits<float>::infinity();
-    for (auto &node : scene)
-    {
-        for (auto &object : node->getObjects())
-        {
-            auto obj = dynamic_pointer_cast<Mesh>(object);
-            if (!obj || !obj->isSelectable())
-                continue;
-            
-            auto LH_world = obj->getAABB().getLHWorld(node);
-            auto [ t0, t1 ] = intersect(ray_position, ray_direction, LH_world);
-
-            if ( t1 < t0 || t1 < 0)
-                continue;
-            if (t0 < 0 && t1 < nearest_t)
-            {
-                nearest_t = t1;
-                nearest_node = node;
-            }
-            else if (t0 < nearest_t)
-            {
-                nearest_t = t0;
-                nearest_node = node;
-            }
-        }
-    }
-
-    return nearest_node;
 }
 
 /* UNUSED */
