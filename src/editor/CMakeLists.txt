@@ -4,6 +4,8 @@ add_library(${THIS_TARGET_NAME}
     ./include/editor/scene.hpp
     ./src/scene.cpp
 
+    ./include/editor/edit.hpp
+    ./src/edit.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES
