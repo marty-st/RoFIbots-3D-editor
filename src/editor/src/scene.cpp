@@ -1,13 +1,88 @@
 #include <editor/scene.hpp>
+#include <gfx/shapes.hpp>
+#include <gfx/render.hpp> // for grid vertices
 #include <filein/obj_loader.hpp>
 
 #include <iostream>
 
-void Scene::removeActiveCamera(camera_ptr camera)
+Scene::Scene()
+{
+    createScene();
+    findCameras(scene);
+    findLights(scene);
+}
+
+void Scene::createScene()
+{
+    using namespace shapes;
+
+    /* ADD DEFAULT CUBE */
+    Mesh cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+
+    addNode(Frame{});
+    addMesh(scene.back(), cube);
+
+    addNode(glm::vec3(5, 1, -4));
+    addMesh(scene.back(), cube);
+
+    /* ADD AXIS OBJECT */
+    // Mesh axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);
+    // axis.setShaderType("basic");
+    // addNode(Frame{});
+    // addMesh(scene.back(), axis);
+
+    /* ADD TRIANGLE */
+    Mesh triangle(triangle_vertices, triangle_indices);
+    triangle.setShaderType("basic");
+
+    addNode(glm::vec3(0, -0.5f, 0));
+    addMesh(scene.back(), triangle);
+
+    /* ADD LIGHT CUBE AND ITS LIGHT */
+    Mesh light_cube(lit_cube_vertices, 
+                    lit_cube_indices, 
+                    std::vector<float>{},
+                    glm::vec3(1.0f, 1.0f, 1.0f), 
+                    "basic");
+    addNode(glm::vec3(1.2f, 2.0f, 2.0f));
+    scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
+    addMesh(scene.back(), light_cube);
+    addLight(scene.back(), glm::vec3(1.0f, 1.0f, 1.0f));
+
+    /* ADD GRID */
+    mesh_ptr grid = std::make_shared<Mesh>(generate_grid_vertices(100), 
+                                               generate_grid_indices(100), 
+                                               std::vector<float>{},
+                                               glm::vec3(0.5f, 0.5f, 0.5f), 
+                                               "basic");
+    grid->setDrawMode(GL_LINES);     
+    grid->setSelectability(false);   
+
+    addNode(Frame{});
+    addMesh(scene.back(), std::move(grid));
+
+    /* ADD DEER */
+    addMeshNode("./data/models/deer.obj", glm::vec3(0, 2, 0));
+    scene.back()->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
+
+    /* ADD .OBJ CUBE */
+    addMeshNode("./data/models/cube.obj", glm::vec3(-3, 2, 0));
+
+    /* ADD .OBJ VASE */
+    addMeshNode("./data/models/smooth_vase.obj", glm::vec3(2, 1, -1));
+
+    // /* ADD .OBJ GIRAFFE */
+    // addMeshNode("./data/models/final_giraffe.obj", glm::vec3(-5, 1, 3));
+
+    /* ADD CAMERA */
+    addCameraNode(60.0f, glm::vec3(0.0f, 1.0f, 6.0f));
+}
+
+void Scene::removeActiveCamera(camera_ptr camera) // TO DO: fix
 {
     // if (!camera)
     //     return;
-    // auto it = std::find(active_cameras.begin(), active_cameras.end(), camera);
+    // auto it = std::find(active_cameras.begin(), active_cameras.end(),camera);
     // if (it != active_cameras.end())
     //     active_cameras.erase(it);
 }
@@ -212,17 +287,14 @@ void Scene::findLights(const std::vector<node_ptr> &nodes)
 
 void Scene::findCameras(const std::vector<node_ptr> &nodes)
 {
-    int node_num = 0;
     for (auto &node : nodes)
     {
-        std::cout << node_num << std::endl;
         for (auto &object : node->getObjects())
         {
             auto camera = dynamic_pointer_cast<Camera>(object);
             if (camera)
                 cameras.emplace_back(camera);
         } 
-        ++node_num;
         findCameras(node->getChildren());
     }
 }

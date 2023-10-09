@@ -40,22 +40,10 @@ struct Simulator : public osi::Simulator
 
     void update() override;
     void present() override;
-
-    // void findLights(const std::vector<node_ptr> &scene);
-    // void findCameras(const std::vector<node_ptr> &scene);
-    void createScene();
     
     void processInput();
 
-    // void addRay(glm::vec3 ray_position, glm::vec3 ray_direction);
-    // void addSelectionAABB(node_ptr node);
-    // void addPreAddAABB(node_ptr node, Frame position);
-
     std::pair<glm::vec3, glm::vec3> getPickRay();
-    // void manageSelection(node_ptr nearest_node); // Not node tree compatible
-
-    // void removeNode(node_ptr node);
-    // void changeDrawMode(node_ptr node, unsigned int mode);
 
     void selectObject();
     void rotateObject();
@@ -80,15 +68,6 @@ private:
 
     /* SCENE */
     scene_ptr scene = std::make_shared<Scene>();
-    // std::vector<node_ptr> scene;
-    // node_ptr selection;
-    // node_ptr selection_AABB;
-    // node_ptr pre_add_AABB;
-
-    // std::vector<light_ptr> lights;
-
-    // std::vector<camera_ptr> cameras;
-    // std::vector<camera_ptr> active_cameras;
 
     /* SHADERS */
     std::map<std::string, shader_ptr> my_shaders;

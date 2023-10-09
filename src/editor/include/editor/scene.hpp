@@ -31,7 +31,9 @@ private:
     std::vector<camera_weak_ptr> active_cameras;
 
 public:
-    Scene(/* args */) = default;
+    Scene();
+
+    void createScene();
 
     /*const*/ std::vector<node_ptr>& getScene() { return scene; }
     node_ptr getSelection() const { return selection; }

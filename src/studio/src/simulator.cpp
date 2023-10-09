@@ -13,90 +13,6 @@
 #include <vector>
 
 namespace studio {
-std::vector<float> obj_vertices =
-    {
-        // positions
-        //front
-        0.2f, 0.2f, 0.2f,   // top right
-        0.2f, -0.2f, 0.2f,   // bottom right
-        -0.2f, -0.2f, 0.2f,  // bottom left
-        -0.2f, 0.2f, 0.2f,  // top left
-        //back
-        0.2f, 0.2f, -0.2f,   // top right
-        0.2f, -0.2f, -0.2f,  // bottom right
-        -0.2f, -0.2f, -0.2f,  // bottom left
-        -0.2f, 0.2f, -0.2f  // top left
-    };
-
-std::vector<unsigned int> obj_indices =
-    {
-       // front
-       0, 1, 3, 1, 2, 3,
-       // back
-       4, 5, 7, 5, 6, 7,
-       // right
-       0, 1, 4, 1, 4, 5,
-       // left
-       2, 3, 7, 2, 6, 7,
-       // top
-       0, 3, 4, 3, 4, 7,
-       // bottom
-       1, 2, 5, 2, 5, 6
-    };
-
-std::vector<float> lit_cube_vertices =
-{
-    -1.0f,  1.0f, -1.0f, 1.0f,  1.0f, -1.0f, -1.0f,  1.0f,  1.0f, 1.0f,  1.0f,  1.0f, // +Y
-    -1.0f,  -1.0f, -1.0f, 1.0f,  -1.0f, -1.0f, -1.0f,  -1.0f,  1.0f, 1.0f,  -1.0f,  1.0f, // -Y
-        1.0f,  1.0f,  1.0f, 1.0f,  1.0f, -1.0f, 1.0f, -1.0f,  1.0f, 1.0f, -1.0f, -1.0f, // +X
-    -1.0f,  1.0f,  1.0f, -1.0f,  1.0f, -1.0f, -1.0f, -1.0f,  1.0f, -1.0f, -1.0f, -1.0f, // -X
-    -1.0f,  1.0f, 1.0f, 1.0f,  1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, -1.0f, 1.0f, // +Z
-    -1.0f,  1.0f, -1.0f, 1.0f,  1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 1.0f, -1.0f, -1.0f // -Z
-};
-
-std::vector<unsigned int> lit_cube_indices =
-{
-    8, 9, 10, 9, 11, 10,
-    14, 13, 12, 14, 15, 13,
-    1, 2, 0, 3, 2, 1,
-    4, 6, 5, 5, 6, 7,
-    17, 18, 16, 19, 18, 17,
-    20, 22, 21, 21, 22, 23
-};
-
-std::vector<float> lit_cube_normals =
-{
-    0.0f, 1.0f, 0.0f,  0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-    0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f,  0.0f, -1.0f, 0.0f, 
-    1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-    -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f
-};
-
-// Triangle
-std::vector<float> triangle_vertices = { 0, -0.2f, 0.5f,  0.7f, 0.3f, 0,  -0.5f, 0.5f, 1 };
-std::vector<unsigned int> triangle_indices = { 0, 1, 2 };
-
-// Axis object
-std::vector<float> axis_obj_vertices = 
-        {
-          0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
-          0, 0, 0,   -0.2f,     2, 0,    0.2f,    2, 0,
-          0, 0, 0,   -0.2f,     0, 3,    0.2f,    0, 3,
-        };
-
-std::vector<unsigned int> axis_obj_indices = 
-        { 0, 1, 2,
-          3, 4, 5,
-          6, 7, 8
-        };
-std::vector<float> axis_obj_normals = 
-          { 0, 0, -1,   0, 0, -1,     0, 0, -1,
-            0, 0, -1,   0, 0, -1,     0, 0, -1,
-            0, 1,  0,   0, 1,  0,     0, 1,  0
-          };
-
 Simulator::Simulator()
     : osi::Simulator()
     , my_shaders{{"lit", std::make_shared<Shader>("./data/shaders/lightshader.vert",
@@ -106,12 +22,6 @@ Simulator::Simulator()
     , obj_controls{std::make_shared<ObjectController>()}
     , cam_controls{std::make_shared<CameraController>()}
 {
-    createScene();
-    // findCameras(scene);
-    // findLights(scene);
-    scene->findCameras(scene->getScene());
-    scene->findLights(scene->getScene());
-
     /* ROTATE FIRST OBJECT */
     obj_controls[object_ctrl_type]->setFrame(scene->getScene()[0]->getFrame());
     obj_controls[object_ctrl_type]->rotate(glm::vec3(0.0f, 50.0f, 0.0f));
@@ -119,11 +29,8 @@ Simulator::Simulator()
 
     /* SET ACTIVE CAMERA AND CONTROLLER TYPE 
      * ADD ACTIVE CAMERAS HERE. */
-    // active_cameras.emplace_back(cameras[0]);
     scene->addActiveCamera(scene->getCameras()[0]);
-    // active_cameras[0]->setWindowSize(window().size()); 
     scene->getActiveCameras()[0].lock()->setWindowSize(window().size());
-    // cam_controls[active_camera_type]->setFrame(active_cameras[0]->getFrame());
     cam_controls[active_camera_type]->setFrame(scene->getActiveCameras()[0].lock()->getFrame());
 }
 
@@ -133,8 +40,8 @@ void Simulator::update()
 {
     /* Update the state (i.e., transform objects, create/destroy objects, ... ) */
     
-    // findCameras(scene);
-    // findLights(scene);
+    // scene->findCameras(scene->getScene());
+    // scene->findLights(scene->getScene());
     processInput();
     processMouse(); 
 
@@ -158,133 +65,6 @@ void Simulator::present()
         gfx_draw(my_shaders, scene->getLights(), active_cam.lock(), scene->getScene());
     }
     
-}
-
-// void Simulator::findLights(const std::vector<node_ptr> &scene)
-// {
-//     for (auto &node : scene)
-//     {
-//         for (auto &object : node->getObjects())
-//         {
-//             auto light = dynamic_pointer_cast<Light>(object);
-//             if (light)
-//                 lights.emplace_back(light);
-//         } 
-//         findLights(node->getChildren());
-//     }
-// }
-
-// void Simulator::findCameras(const std::vector<node_ptr> &scene)
-// {
-//     for (auto &node : scene)
-//     {
-//         for (auto &object : node->getObjects())
-//         {
-//             auto camera = dynamic_pointer_cast<Camera>(object);
-//             if (camera)
-//                 cameras.emplace_back(camera);
-//         } 
-//         findCameras(node->getChildren());
-//     }
-// }
-
-void Simulator::createScene()
-{
-    /* ADD DEFAULT CUBE */
-    Mesh cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{})));
-    // scene.back()->addObject(std::make_shared<Mesh>(std::move(cube)));
-    // auto cube_ptr = scene.back()->getObjects()[0];
-
-    scene->addNode(Frame{});
-    scene->addMesh(scene->getScene().back(), cube);
-
-    // // AXIS OBJECT
-    // Mesh axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);
-    // axis.setShaderType("basic");
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(3, 2, 0)})));
-    // scene.back()->addObject(std::make_shared<Mesh>(std::move(axis)));
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(5, 1, -4)})));
-    // scene.back()->addObject(cube_ptr);
-
-    scene->addNode(glm::vec3(5, 1, -4));
-    scene->addMesh(scene->getScene().back(), cube);
-
-    // TRIANGLE
-    Mesh triangle(triangle_vertices, triangle_indices);
-    triangle.setShaderType("basic");
-    //scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(-2, 1, 0)})));
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(0, -0.5f, 0)})));
-    // scene.back()->addObject(std::make_shared<Mesh>(std::move(triangle)));
-
-    scene->addNode(glm::vec3(0, -0.5f, 0));
-    scene->addMesh(scene->getScene().back(), triangle);
-
-    /* ADD LIGHT CUBE AND ITS LIGHT */
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(Frame{glm::vec3(1.2f, 2.0f, 2.0f)})));
-    // scene.back()->addObject(std::make_shared<Mesh>(lit_cube_vertices, 
-    //                                                  lit_cube_indices, 
-    //                                                  std::vector<float>{},
-    //                                                  glm::vec3(1.0f, 1.0f, 1.0f), 
-    //                                                  "basic"));
-    // scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
-    // scene.back()->addObject(std::make_shared<Light>(glm::vec3(1.0f, 1.0f, 1.0f), scene.back()->getFrame()));
-
-
-    Mesh light_cube(lit_cube_vertices, 
-                    lit_cube_indices, 
-                    std::vector<float>{},
-                    glm::vec3(1.0f, 1.0f, 1.0f), 
-                    "basic");
-    scene->addNode(glm::vec3(1.2f, 2.0f, 2.0f));
-    scene->getScene().back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
-    scene->addMesh(scene->getScene().back(), light_cube);
-    scene->addLight(scene->getScene().back(), glm::vec3(1.0f, 1.0f, 1.0f));
-
-    /* ADD GRID */
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0, 0, 0))));
-    mesh_ptr grid = std::make_shared<Mesh>(generate_grid_vertices(100), 
-                                               generate_grid_indices(100), 
-                                               std::vector<float>{},
-                                               glm::vec3(0.5f, 0.5f, 0.5f), 
-                                               "basic");
-    grid->setDrawMode(GL_LINES);     
-    grid->setSelectability(false);   
-
-    // scene.back()->addObject(std::move(grid)); 
-
-    scene->addNode(Frame{});
-    scene->addMesh(scene->getScene().back(), std::move(grid));
-
-    /* ADD DEER */
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0, 2, 0))));
-    // mesh_ptr deer = load_object("./data/models/deer.obj");
-    // scene.back()->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
-    // scene.back()->addObject(std::move(deer));
-    scene->addMeshNode("./data/models/deer.obj", glm::vec3(0, 2, 0));
-    scene->getScene().back()->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
-
-    /* ADD .OBJ CUBE */
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(-3, 2, 0))));
-    // mesh_ptr file_cube = load_object("./data/models/cube.obj");
-    // scene.back()->addObject(std::move(file_cube));
-    scene->addMeshNode("./data/models/cube.obj", glm::vec3(-3, 2, 0));
-
-    /* ADD .OBJ VASE */
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(2, 1, -1))));
-    // mesh_ptr vase = load_object("./data/models/smooth_vase.obj");
-    // scene.back()->addObject(std::move(vase));
-    scene->addMeshNode("./data/models/smooth_vase.obj", glm::vec3(2, 1, -1));
-
-    // /* ADD .OBJ GIRAFFE */
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(-5, 1, 3))));
-    // mesh_ptr giraffe = load_object("./data/models/final_giraffe.obj");
-    // scene.back()->addObject(std::move(giraffe));
-
-    /* ADD CAMERA */
-    // scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(glm::vec3(0.0f, 1.0f, 6.0f))));
-    // scene.back()->addObject(std::make_shared<Camera>(60.0f, scene.back()->getFrame()));
-    scene->addCameraNode(60.0f, glm::vec3(0.0f, 1.0f, 6.0f));
 }
 
 /* Object movement now works only for one object */
@@ -311,54 +91,6 @@ void Simulator::processInput()
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
-
-// void Simulator::addRay(glm::vec3 ray_position, glm::vec3 ray_direction)
-// {
-//     mesh_ptr ray = std::make_shared<Mesh>(Mesh{{0, 0, 0, ray_direction.x, ray_direction.y, ray_direction.z},
-//                                                      {0, 1}, {}, glm::vec3(0.5f, 1, 0.31f), "basic"});
-//     ray->setDrawMode(GL_LINES);
-//     ray->setSelectability(false);
-
-//     frame_ptr ray_frame = std::make_shared<Frame>(ray_position);
-//     scene.emplace_back(std::make_shared<Node>(ray_frame));
-//     scene.back()->addObject(std::move(ray));
-// }
-
-// void Simulator::addSelectionAABB(node_ptr node)
-// {
-//     scene.emplace_back(std::make_shared<Node>(node->getFrame()));
-//     selection_AABB = scene.back();
-//     for (auto &object : node->getObjects())
-//     {
-//         auto obj = dynamic_pointer_cast<Mesh>(object);
-//         if (!obj)
-//             continue;
-        
-//         Mesh obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), 
-//                         std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
-//         obj_bbox.setSelectability(false);
-//         obj_bbox.setDrawMode(GL_LINES);
-//         scene.back()->addObject(std::make_shared<Mesh>(std::move(obj_bbox)));
-//     }
-// }
-
-// void Simulator::addPreAddAABB(node_ptr node, Frame position)
-// {
-//     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
-//     pre_add_AABB = scene.back();
-//     for (auto &object : node->getObjects())
-//     {
-//         auto obj = dynamic_pointer_cast<Mesh>(object);
-//         if (!obj)
-//             continue;
-            
-//         Mesh obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), 
-//                         std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
-//         obj_bbox.setSelectability(false);
-//         obj_bbox.setDrawMode(GL_LINES);
-//         scene.back()->addObject(std::make_shared<Mesh>(std::move(obj_bbox)));
-//     }
-// }
 
 std::pair<glm::vec3, glm::vec3> Simulator::getPickRay()
 {
@@ -405,40 +137,6 @@ std::pair<glm::vec3, glm::vec3> Simulator::getPickRay()
 
     return {ray_position, ray_direction};
 }
-
-// void Simulator::removeNode(node_ptr node)
-// {
-//     if (!node)
-//         return;
-//     auto it = std::find(scene.begin(), scene.end(), node);
-//     if (it != scene.end())
-//         scene.erase(it);
-//     node = nullptr;
-// }
-
-// void Simulator::changeDrawMode(node_ptr node, unsigned int mode)
-// {
-//     for (auto &object : node->getObjects())
-//     {
-//         auto obj = dynamic_pointer_cast<Mesh>(object);
-//         if (!obj)
-//             continue;
-//         obj->setDrawMode(mode);
-//     }
-// }
-
-// void Simulator::manageSelection(node_ptr nearest_node)
-// {
-//     removeNode(selection_AABB);
-
-//     if (!nearest_node)
-//     {
-//         selection = nullptr;
-//         return;
-//     }
-//     selection = nearest_node;
-//     addSelectionAABB(nearest_node);
-// }
 
 void Simulator::selectObject()
 {

@@ -1,0 +1,88 @@
+#include <vector>
+
+namespace shapes
+{
+static std::vector<float> obj_vertices =
+{
+    // positions
+    //front
+    0.2f, 0.2f, 0.2f,   // top right
+    0.2f, -0.2f, 0.2f,   // bottom right
+    -0.2f, -0.2f, 0.2f,  // bottom left
+    -0.2f, 0.2f, 0.2f,  // top left
+    //back
+    0.2f, 0.2f, -0.2f,   // top right
+    0.2f, -0.2f, -0.2f,  // bottom right
+    -0.2f, -0.2f, -0.2f,  // bottom left
+    -0.2f, 0.2f, -0.2f  // top left
+};
+
+static std::vector<unsigned int> obj_indices =
+    {
+       // front
+       0, 1, 3, 1, 2, 3,
+       // back
+       4, 5, 7, 5, 6, 7,
+       // right
+       0, 1, 4, 1, 4, 5,
+       // left
+       2, 3, 7, 2, 6, 7,
+       // top
+       0, 3, 4, 3, 4, 7,
+       // bottom
+       1, 2, 5, 2, 5, 6
+    };
+
+static std::vector<float> lit_cube_vertices =
+{
+    -1.0f,  1.0f, -1.0f, 1.0f,  1.0f, -1.0f, -1.0f,  1.0f,  1.0f, 1.0f,  1.0f,  1.0f, // +Y
+    -1.0f,  -1.0f, -1.0f, 1.0f,  -1.0f, -1.0f, -1.0f,  -1.0f,  1.0f, 1.0f,  -1.0f,  1.0f, // -Y
+        1.0f,  1.0f,  1.0f, 1.0f,  1.0f, -1.0f, 1.0f, -1.0f,  1.0f, 1.0f, -1.0f, -1.0f, // +X
+    -1.0f,  1.0f,  1.0f, -1.0f,  1.0f, -1.0f, -1.0f, -1.0f,  1.0f, -1.0f, -1.0f, -1.0f, // -X
+    -1.0f,  1.0f, 1.0f, 1.0f,  1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, -1.0f, 1.0f, // +Z
+    -1.0f,  1.0f, -1.0f, 1.0f,  1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 1.0f, -1.0f, -1.0f // -Z
+};
+
+static std::vector<unsigned int> lit_cube_indices =
+{
+    8, 9, 10, 9, 11, 10,
+    14, 13, 12, 14, 15, 13,
+    1, 2, 0, 3, 2, 1,
+    4, 6, 5, 5, 6, 7,
+    17, 18, 16, 19, 18, 17,
+    20, 22, 21, 21, 22, 23
+};
+
+static std::vector<float> lit_cube_normals =
+{
+    0.0f, 1.0f, 0.0f,  0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+    0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f,  0.0f, -1.0f, 0.0f, 
+    1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+    -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+    0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f
+};
+
+// Triangle
+static std::vector<float> triangle_vertices = { 0, -0.2f, 0.5f,  0.7f, 0.3f, 0,  -0.5f, 0.5f, 1 };
+static std::vector<unsigned int> triangle_indices = { 0, 1, 2 };
+
+// Axis object
+static std::vector<float> axis_obj_vertices = 
+        {
+          0, 0, 0,       1, -0.2f, 0,       1, 0.2f, 0,
+          0, 0, 0,   -0.2f,     2, 0,    0.2f,    2, 0,
+          0, 0, 0,   -0.2f,     0, 3,    0.2f,    0, 3,
+        };
+
+static std::vector<unsigned int> axis_obj_indices = 
+        { 0, 1, 2,
+          3, 4, 5,
+          6, 7, 8
+        };
+static std::vector<float> axis_obj_normals = 
+          { 0, 0, -1,   0, 0, -1,     0, 0, -1,
+            0, 0, -1,   0, 0, -1,     0, 0, -1,
+            0, 1,  0,   0, 1,  0,     0, 1,  0
+          };
+}

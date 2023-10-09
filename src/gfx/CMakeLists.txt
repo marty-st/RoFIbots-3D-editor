@@ -25,8 +25,8 @@ add_library(${THIS_TARGET_NAME}
     ./include/gfx/light.hpp
     #./src/light.cpp
 
-    # ./include/osi/opengl.hpp
-    # ./include/osi/gui.hpp
+    ./include/gfx/shapes.hpp
+    #./src/shapes.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES
