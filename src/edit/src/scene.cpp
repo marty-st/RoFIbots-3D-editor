@@ -1,4 +1,4 @@
-#include <editor/scene.hpp>
+#include <edit/scene.hpp>
 #include <gfx/shapes.hpp>
 #include <gfx/render.hpp> // for grid vertices
 #include <filein/obj_loader.hpp>

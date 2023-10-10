@@ -1,0 +1,122 @@
+#include <edit/editor.hpp>
+#include <algo/raycast.hpp>
+
+namespace edit
+{
+void Editor::doObjectAction(scene_ptr scene, ctrlhub_ptr controls)
+{
+    switch(control_state)
+    {
+        case state::select:
+            selectObject(scene, controls);
+            break;
+        case state::move:
+            moveObject(scene, controls);
+            break;
+        case state::rotate:
+            rotateObject(scene, controls);
+            break;
+        case state::plus:
+            addObject(scene, controls);
+            break;
+        default:
+            break;
+    }
+}
+
+void Editor::selectObject(scene_ptr scene, ctrlhub_ptr controls)
+{
+    if (!mouse.just_released().contains("MouseLeft"))
+        return;
+
+    auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
+
+    auto nearest_node = find_intersection(scene->getScene(), ray_position, ray_direction);
+
+    scene->manageSelection(nearest_node);
+}
+
+void Editor::rotateObject(scene_ptr scene, ctrlhub_ptr controls)
+{
+    if (!scene->getSelection())
+        return;
+    auto controller = controls->getActiveObjCtrl();
+    controller->setup(timer.dt(), scene->getSelection()->getFrame());
+    controller->mouseRotate(mouse);
+}
+
+void Editor::moveObject(scene_ptr scene, ctrlhub_ptr controls)
+{
+    if(!scene->getSelection())
+        return;
+
+    // Mouse held down with init. click not on object
+    if (!object_moving && !mouse.just_pressed().contains("MouseLeft")) 
+        return;
+
+    // User stopped movement
+    if (object_moving && !mouse.down().contains("MouseLeft"))
+    {
+        object_moving = false;
+        return;
+    }
+
+    auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
+
+    // Initial click not onto the selected object
+    if (!object_moving && find_intersection(scene->getScene(), ray_position, ray_direction) != scene->getSelection()) 
+        return;
+
+    /* Controller setup */
+    auto controller = controls->getActiveObjCtrl();
+    controller->setup(timer.dt(), scene->getSelection()->getFrame());
+
+    if (keyboard.down().contains("LeftShift"))
+        controller->mouseElevationMove(ray_position, ray_direction, 
+                                         scene->getActiveCameras()[0].lock()->getFrame()->getRotation(), 
+                                         prev_plane_intersect, object_moving);
+    else
+        controller->mouseHorizontalMove(ray_position, ray_direction, prev_plane_intersect, object_moving);
+}
+
+void Editor::addObject(scene_ptr scene, ctrlhub_ptr controls)
+{
+    if (!scene->getSelection() || !(mouse.just_released().contains("MouseLeft") || mouse.down().contains("MouseLeft")))
+        return;
+
+    glm::vec3 position = scene->getSelection()->getFrame()->getPosition();
+    glm::quat rotation = scene->getSelection()->getFrame()->getRotation();
+    glm::vec3 scale = scene->getSelection()->getFrame()->getScale();
+
+    auto [ ray_position , ray_direction ] = get_pick_ray(scene, mouse, window);
+
+    float distance = glm::length(ray_position - position);
+    
+    auto new_item_pos = ray_position + distance * ray_direction;
+    Frame new_item_frame(new_item_pos, rotation, scale);
+    Node selection_copy(std::make_shared<Frame>(new_item_frame));
+
+    // TO DO: rewrite ifs in this method - ugly
+    if ((!scene->getPreAddAABB() && mouse.down().contains("MouseLeft"))
+        || mouse.just_released().contains("MouseLeft"))
+    {    
+        for (auto &object : scene->getSelection()->getObjects())
+            selection_copy.addObject(object);   
+    }
+
+    if (!scene->getPreAddAABB() && mouse.down().contains("MouseLeft"))
+        scene->addPreAddAABB(std::make_shared<Node>(std::move(selection_copy)), new_item_frame);
+    else if (mouse.down().contains("MouseLeft"))
+        scene->getPreAddAABB()->setFrame(std::make_shared<Frame>(new_item_frame));
+    else if (mouse.just_released().contains("MouseLeft"))
+    {
+        scene->addNode(std::move(selection_copy));
+        scene->setSelection(scene->getScene().back());
+        scene->manageSelection(scene->getSelection());
+
+        scene->removeNode(scene->getPreAddAABB());
+        scene->setPreAddAABB(nullptr);
+    }
+}
+
+}

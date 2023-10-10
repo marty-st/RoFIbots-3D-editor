@@ -1,8 +1,8 @@
 set(THIS_TARGET_NAME algo)
 
 add_library(${THIS_TARGET_NAME}
-    ./include/algo/cursor.hpp
-    ./src/cursor.cpp
+    ./include/algo/raycast.hpp
+    ./src/raycast.cpp
 
     )
 

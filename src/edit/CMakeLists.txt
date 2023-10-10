@@ -1,11 +1,11 @@
-set(THIS_TARGET_NAME editor)
+set(THIS_TARGET_NAME edit)
 
 add_library(${THIS_TARGET_NAME}
-    ./include/editor/scene.hpp
+    ./include/edit/scene.hpp
     ./src/scene.cpp
 
-    ./include/editor/edit.hpp
-    ./src/edit.cpp
+    ./include/edit/editor.hpp
+    ./src/editor.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES

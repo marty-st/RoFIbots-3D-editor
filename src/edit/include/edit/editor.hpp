@@ -1,0 +1,64 @@
+#ifndef EDITOR_INCLUDED
+#define EDITOR_INCLUDED
+
+#include <controls/control_hub.hpp>
+#include <edit/scene.hpp>
+#include <osi/keyboard.hpp>
+#include <osi/mouse.hpp>
+#include <osi/timer.hpp>
+#include <osi/window.hpp>
+#include <utils/math.hpp>
+
+#include <memory>
+
+using ctrlhub_ptr = std::shared_ptr<ControlHub>;
+using scene_ptr = std::shared_ptr<Scene>;
+
+namespace edit
+{
+
+    enum class state { select, move, rotate, plus };
+
+class Editor
+{
+    bool editor_running = false;
+    state control_state = state::select;
+
+    bool object_moving = false;
+    glm::vec3 prev_plane_intersect;
+
+    const osi::Keyboard &keyboard;
+    const osi::Mouse &mouse;
+    const osi::Timer &timer;
+    const osi::Window &window;
+
+public:
+    Editor(const osi::Keyboard &_keyboard,
+           const osi::Mouse &_mouse,
+           const osi::Timer &_timer,
+           const osi::Window &_window) : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window} {}
+
+    bool &getEditorRunning() {return editor_running; }
+    bool isRunning() const { return editor_running; }
+    void setRunning(bool _editor_running) { editor_running = _editor_running; }
+
+    state &getControlState() { return control_state; }
+
+    bool isObjectMoving() const { return object_moving; }
+    void setObjectMoving(bool _object_moving) { object_moving = _object_moving; } 
+
+    glm::vec3 getPrevPlaneIntersect() const { return prev_plane_intersect; }
+    void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
+
+    void doObjectAction(scene_ptr scene, ctrlhub_ptr controls);
+
+    void selectObject(scene_ptr scene, ctrlhub_ptr controls);
+    void rotateObject(scene_ptr scene, ctrlhub_ptr controls);
+    void moveObject(scene_ptr scene, ctrlhub_ptr controls);
+    void addObject(scene_ptr scene, ctrlhub_ptr controls);
+
+};
+
+}
+
+#endif

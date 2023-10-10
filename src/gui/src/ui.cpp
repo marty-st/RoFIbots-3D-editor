@@ -1,8 +1,10 @@
 #include <gui/ui.hpp>
 
-std::string state_to_str(studio::state &control_state)
+#include <iostream>
+
+std::string state_to_str(edit::state &control_state)
 {
-    using enum studio::state;
+    using enum edit::state;
     switch(control_state)
     {
         case select:
@@ -18,9 +20,9 @@ std::string state_to_str(studio::state &control_state)
     }
 }
 
-void show_ui(studio::state &control_state)
+void show_ui(edit::state &control_state)
 {
-    using namespace studio;
+    using namespace edit;
     ImGui::SetNextWindowPos(ImVec2(0, 0));
     ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
     ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove 

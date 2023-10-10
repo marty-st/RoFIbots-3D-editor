@@ -7,7 +7,7 @@ include_directories(
     "${PROJECT_SOURCE_DIR}/src/filein/include"
     "${PROJECT_SOURCE_DIR}/src/common/include"
     "${PROJECT_SOURCE_DIR}/src/controls/include"
-    "${PROJECT_SOURCE_DIR}/src/editor/include"
+    "${PROJECT_SOURCE_DIR}/src/edit/include"
     "${PROJECT_SOURCE_DIR}/src/algo/include"
     )
 
@@ -19,7 +19,7 @@ set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
     filein
     common
     controls
-    editor
+    edit
     algo
     )
 
@@ -38,8 +38,8 @@ add_subdirectory(./common)
 message("-- common")  
 add_subdirectory(./controls)
 message("-- controls")  
-add_subdirectory(./editor)
-message("-- editor")  
+add_subdirectory(./edit)
+message("-- edit")  
 add_subdirectory(./algo)
 message("-- algo")  
 

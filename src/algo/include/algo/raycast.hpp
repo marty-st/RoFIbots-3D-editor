@@ -2,7 +2,7 @@
 #define CURSOR_INCLUDED
 
 #include <common/node.hpp>
-#include <editor/scene.hpp>
+#include <edit/scene.hpp>
 #include <osi/mouse.hpp>
 #include <osi/window.hpp>
 #include <utils/math.hpp>
@@ -18,6 +18,6 @@ std::pair<float, float> intersect(glm::vec3 ray_position, glm::vec3 ray_directio
 // findIntersection uses functions 'intersect_axis' and 'intersect' and is NOT node tree compatible yet
 node_ptr find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_position, glm::vec3 ray_direction);
 
-std::pair<glm::vec3, glm::vec3> getPickRay(const scene_ptr &scene, const osi::Mouse &mouse, const osi::Window &window);
+std::pair<glm::vec3, glm::vec3> get_pick_ray(const scene_ptr &scene, const osi::Mouse &mouse, const osi::Window &window);
 
 #endif

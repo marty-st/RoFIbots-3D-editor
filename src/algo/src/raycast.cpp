@@ -1,4 +1,4 @@
-#include <algo/cursor.hpp>
+#include <algo/raycast.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/mesh.hpp>
 #include <gfx/render.hpp>
@@ -72,7 +72,7 @@ node_ptr find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_pos
     return nearest_node;
 }
 
-std::pair<glm::vec3, glm::vec3> getPickRay(const scene_ptr &scene, const osi::Mouse &mouse, const osi::Window &window)
+std::pair<glm::vec3, glm::vec3> get_pick_ray(const scene_ptr &scene, const osi::Mouse &mouse, const osi::Window &window)
 {
     camera_ptr camera = scene->getActiveCameras()[0].lock(); // Should be changed to which viewport is in focus
     glm::mat4 view = get_view_matrix(camera);
