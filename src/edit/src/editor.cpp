@@ -90,9 +90,16 @@ void Editor::addObject(scene_ptr scene, ctrlhub_ptr controls)
 
     auto [ ray_position , ray_direction ] = get_pick_ray(scene, mouse, window);
 
-    float distance = glm::length(ray_position - position);
+    bool cam_is_perspective = scene->getActiveCameras()[0].lock()->isPerspective();
+    float distance = cam_is_perspective
+                     ? glm::length(ray_position - position)
+                     : 1.0f;
     
     auto new_item_pos = ray_position + distance * ray_direction;
+
+    if (!cam_is_perspective)
+        new_item_pos[build_level.getActiveIndex()] = build_level.getActive();
+
     Frame new_item_frame(new_item_pos, rotation, scale);
     Node selection_copy(std::make_shared<Frame>(new_item_frame));
 

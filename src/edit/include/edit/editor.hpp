@@ -9,6 +9,7 @@
 #include <osi/window.hpp>
 #include <utils/math.hpp>
 
+#include <array>
 #include <memory>
 
 using ctrlhub_ptr = std::shared_ptr<ControlHub>;
@@ -19,10 +20,29 @@ namespace edit
 
     enum class state { select, move, rotate, plus };
 
+class Level
+{
+    std::array<float, 3> axes = {0.0f, 0.0f, 0.0f};
+
+    std::uint8_t active = 2;
+
+public:
+    std::uint8_t getActiveIndex() const { return active; }
+    float getActive() const { return axes[active]; }
+    void setActiveX() { active = 0; }
+    void setActiveY() { active = 1; }
+    void setActiveZ() { active = 2; }
+
+    Level& operator++() { ++axes[active]; return *this; }
+    Level& operator--() { --axes[active]; return *this; }
+};
+
+
 class Editor
 {
     bool editor_running = false;
     state control_state = state::select;
+    Level build_level;
 
     bool object_moving = false;
     glm::vec3 prev_plane_intersect;
