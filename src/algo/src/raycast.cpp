@@ -72,12 +72,8 @@ node_ptr find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_pos
     return nearest_node;
 }
 
-std::pair<glm::vec3, glm::vec3> get_pick_ray(const scene_ptr &scene, const osi::Mouse &mouse, const osi::Window &window)
+std::pair<glm::vec3, glm::vec3> get_pick_ray_perspective(const camera_ptr &camera, const glm::mat4 view, const osi::Mouse &mouse, const osi::Window &window)
 {
-    camera_ptr camera = scene->getActiveCameras()[0].lock(); // Should be changed to which viewport is in focus
-    glm::mat4 view = get_view_matrix(camera);
-    glm::mat4 projection = get_projection_matrix(camera);
-    
     // https://gamedev.stackexchange.com/questions/12360/how-do-you-determine-which-object-surface-the-users-pointing-at-with-lwjgl/12370#12370
     //get the mouse position in screenSpace coords
     float aspect_ratio = camera->getWindowSize().x / camera->getWindowSize().y;
@@ -110,9 +106,48 @@ std::pair<glm::vec3, glm::vec3> get_pick_ray(const scene_ptr &scene, const osi::
 
     ray_direction = camera->getFrame()->getRotation() * ray_direction;
 
-    /* VISUAL REPRESENTATION OF RAY */
+     /* VISUAL REPRESENTATION OF RAY */
     // addRay(ray_position, ray_direction);
 
     ray_direction = glm::normalize(ray_direction);
 
-    return {ray_position, ray_direction};}
+    return {ray_position, ray_direction};
+}
+
+std::pair<glm::vec3, glm::vec3> get_pick_ray_ortho(const camera_ptr &camera, const glm::mat4 view, const osi::Mouse &mouse, const osi::Window &window)
+{
+    // https://stackoverflow.com/a/66813405
+
+    // get x and y coordinates relative to frustum width and height.
+    // glOrthoWidth and glOrthoHeight are the sizeX and sizeY values 
+    // you created your projection matrix with. If your frustum has a width of 100, 
+    // x would become -50 when the mouse is left and +50 when the mouse is right.
+
+    // NOTE: the / 2.0f / 128.0f corresponds to dividing numbers in render.cpp (get_projection_matrix)
+    float x = +(2.0f * (float) mouse.pos().x / window.size().x  - 1) * (window.size().x / 2.0f / 128.0f);
+    float y = -(2.0f * (float) mouse.pos().y / window.size().y - 1) * (window.size().y / 2.0f / 128.0f);
+
+    // Now, you want to calculate the camera's local right and up vectors 
+    // (depending on the camera's current view direction):
+    glm::vec3 cameraRight = camera->getFrame()->getRotationAxisX();
+    glm::vec3 cameraUp = camera->getFrame()->getRotationAxisY();
+
+    // Finally, calculate the ray origin:
+    glm::vec3 ray_position = camera->getFrame()->getPosition() + cameraRight * x + cameraUp * y;
+    glm::vec3 ray_direction = -camera->getFrame()->getRotationAxisZ();;
+
+    ray_direction = glm::normalize(ray_direction);
+
+    return {ray_position, ray_direction};
+}
+
+std::pair<glm::vec3, glm::vec3> get_pick_ray(const scene_ptr &scene, const osi::Mouse &mouse, const osi::Window &window)
+{
+    camera_ptr camera = scene->getActiveCameras()[0].lock(); // Should be changed to which viewport is in focus
+    glm::mat4 view = get_view_matrix(camera);
+    glm::mat4 projection = get_projection_matrix(camera);
+
+    
+    return camera->isPerspective() ? get_pick_ray_perspective(camera, view, mouse, window) 
+                                   : get_pick_ray_ortho(camera, view, mouse, window);
+}

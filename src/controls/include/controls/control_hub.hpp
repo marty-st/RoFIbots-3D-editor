@@ -45,7 +45,7 @@ public:
                       const osi::Window &window, 
                       bool &editor_running);
 
-    /* Methods for manul in-code control */
+    /* Methods for manual in-code control */
     void rotate_cam(glm::vec3 rotation);
     void rotate_obj(glm::vec3 rotation);
 

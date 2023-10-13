@@ -69,10 +69,16 @@ glm::mat4 get_view_matrix(camera_ptr camera)
 
 glm::mat4 get_projection_matrix(camera_ptr camera)
 {
-    return glm::perspective(glm::radians(camera->getFOV()), 
-                            camera->getWindowSize().x / camera->getWindowSize().y, 
-                            0.1f, 
-                            100.0f);
+    return camera->isPerspective() ? 
+            glm::perspective(glm::radians(camera->getFOV()), 
+                             camera->getWindowSize().x / camera->getWindowSize().y, 
+                             0.1f, 
+                             100.0f) 
+            : 
+            glm::ortho(-camera->getWindowSize().x / 2.0f / 128.0f, camera->getWindowSize().x / 2.0f / 128.0f, 
+                       -camera->getWindowSize().y / 2.0f / 128.0f, camera->getWindowSize().y / 2.0f / 128.0f,
+                       0.1f,
+                       100.0f);
 }
 
 void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<light_ptr> lights,

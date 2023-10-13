@@ -14,6 +14,7 @@ class Camera : public ObjectBase
 {
     float FOV = 45.0f;
     glm::u32vec2 window_size = glm::u32vec2{0, 0};
+    bool is_perspective = true;
 
     frame_weak_ptr frame;
 
@@ -25,6 +26,9 @@ public:
 
     glm::vec2 getWindowSize() const;
     void setWindowSize(glm::u32vec2 _window_size);
+
+    bool isPerspective() const { return is_perspective; }
+    void setPerspective(bool _is_perspective) { is_perspective = _is_perspective; }
 
     frame_ptr getFrame() const
     {

@@ -45,6 +45,9 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
         active_camera_type->keyboardMove(keyboard.down());
     }
 
+    if (keyboard.just_pressed().contains("C"))
+        scene->getActiveCameras()[0].lock()->setPerspective(!scene->getActiveCameras()[0].lock()->isPerspective());
+
     // int fill_mode = keyboard.down().contains("X") ? GL_LINE : GL_FILL; // TO DO: put elsewhere
     // glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
     // ASSUMPTION(glGetError() == GL_NO_ERROR);
