@@ -33,6 +33,14 @@ public:
     void setSpeed(float _speed);
 
     void teleport(glm::vec3 new_position) { bound_frame->setPosVec(new_position); }
+    void setRotation(glm::vec3 rotation) { bound_frame->setRotationQuat(rotation); }
+    void setRotation(glm::quat rotation) { bound_frame->setRotationQuat(rotation); }
+
+    void setPos(glm::vec3 position) { bound_frame->setPosVec(position); }
+    void setPos(float x, float y, float z) { bound_frame->setPosVec(glm::vec3(x, y, z)); }
+    void setPosX(float coord) { bound_frame->setPosVec(glm::vec3(coord, bound_frame->getPosition().y, bound_frame->getPosition().z)); }
+    void setPosY(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, coord, bound_frame->getPosition().z)); }
+    void setPosZ(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, bound_frame->getPosition().y, coord)); }    
 
     void keyboardMove(const std::unordered_set<std::string> &pressed_keys);
     void forward();

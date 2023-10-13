@@ -24,6 +24,33 @@ void Editor::doObjectAction(scene_ptr scene, ctrlhub_ptr controls)
     }
 }
 
+void Editor::updateCamera(scene_ptr scene, ctrlhub_ptr controls)
+{
+    if (!keyboard.just_pressed().contains("I") 
+        && !keyboard.just_pressed().contains("K") 
+        && !keyboard.just_pressed().contains("L") )
+        return;
+
+    std::array<float, 3> levels = build_level.getAll();
+    std::array<glm::vec3, 3> rotations = { glm::vec3(0.0f, 90.0f, 0.0f), // L(x-depth)
+                                           glm::vec3(-89.0f, 0.0f, 0.0f), // I (y-depth) // FIX - should be -90.0f
+                                           glm::vec3(0.0f, 00.0f, 0.0f)  }; // K (z-depth)
+    std::uint8_t new_active = 0;
+
+    if (keyboard.just_pressed().contains("I"))
+        new_active = 1;
+
+    if (keyboard.just_pressed().contains("K"))
+        new_active = 2;
+
+    if (keyboard.just_pressed().contains("L"))
+        new_active = 0;
+
+    levels[new_active] += 5.0f;
+    build_level.setActiveIndex(new_active);
+    controls->getActiveCamCtrl()->setRotation(rotations[new_active]);
+    controls->getActiveCamCtrl()->setPos(levels[0], levels[1], levels[2]);
+}
 void Editor::selectObject(scene_ptr scene, ctrlhub_ptr controls)
 {
     if (!mouse.just_released().contains("MouseLeft"))

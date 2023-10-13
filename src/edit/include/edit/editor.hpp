@@ -29,6 +29,12 @@ class Level
 public:
     std::uint8_t getActiveIndex() const { return active; }
     float getActive() const { return axes[active]; }
+    float getX() { return axes[0]; }
+    float getY() { return axes[1]; }
+    float getZ() { return axes[2]; }
+    std::array<float, 3> getAll() const { return axes; }
+
+    void setActiveIndex(std::uint8_t index) { active = index; }
     void setActiveX() { active = 0; }
     void setActiveY() { active = 1; }
     void setActiveZ() { active = 2; }
@@ -71,6 +77,7 @@ public:
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
     void doObjectAction(scene_ptr scene, ctrlhub_ptr controls);
+    void updateCamera(scene_ptr scene, ctrlhub_ptr controls);
 
     void selectObject(scene_ptr scene, ctrlhub_ptr controls);
     void rotateObject(scene_ptr scene, ctrlhub_ptr controls);

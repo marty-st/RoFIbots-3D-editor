@@ -37,6 +37,7 @@ void Simulator::update()
     controls->processInput(scene, keyboard(), timer(), window());
     controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
 
+    editor->updateCamera(scene, controls);
     editor->doObjectAction(scene, controls);
 
     /* Rotation around x-axis demo */
