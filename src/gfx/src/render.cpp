@@ -81,10 +81,18 @@ glm::mat4 get_projection_matrix(camera_ptr camera)
                        100.0f);
 }
 
+bool node_in_active(camera_ptr camera, frame_ptr frame, const edit::Level &build_level) // will be more complicated in the future
+{
+    if (camera->isPerspective())
+        return true;
+    return frame->getPosition()[build_level.getActiveIndex()] == build_level.getActive();
+}
+
 void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<light_ptr> lights,
                   camera_ptr camera,
                   const std::vector<node_ptr> &scene,
-                  glm::mat4 &view, glm::mat4 &projection)
+                  glm::mat4 &view, glm::mat4 &projection,
+                  const edit::Level &build_level)
 {
     for (auto &node : scene)
     {
@@ -115,21 +123,24 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
 
             obj->getVAO()->bind();
 
-            glDrawElements(obj->getDrawMode(),
+            glPolygonMode(GL_FRONT_AND_BACK, node_in_active(camera, node->getFrame(), build_level) ? GL_FILL : GL_LINE);
+
+            glDrawElements(obj->getDrawMode() ,
                         static_cast<GLsizei>(obj->getIndices().size()), 
                         GL_UNSIGNED_INT, 
                         0);
             ASSUMPTION(glGetError() == GL_NO_ERROR);
         }
 
-        draw_objects(my_shaders, lights, camera, node->getChildren(), view, projection);
+        draw_objects(my_shaders, lights, camera, node->getChildren(), view, projection, build_level);
     }
 }
 
 void gfx_draw(std::map<std::string, shader_ptr> &my_shaders, 
               std::vector<light_ptr> lights,
               camera_ptr camera,
-              const std::vector<node_ptr> &scene)
+              const std::vector<node_ptr> &scene,
+              const edit::Level &build_level)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -160,5 +171,5 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     /* DRAW OBJECTS */
-    draw_objects(my_shaders, lights, camera, scene, view, projection);
+    draw_objects(my_shaders, lights, camera, scene, view, projection, build_level);
 }

@@ -39,6 +39,10 @@ void Simulator::update()
 
     editor->updateCamera(scene, controls);
     editor->doObjectAction(scene, controls);
+    editor->changeLevel(scene, controls);
+
+    auto cam_frame = scene->getActiveCameras()[0].lock()->getFrame()->getPosition();
+    std::cout << "Camera coords: X " << cam_frame.x << " | Y " << cam_frame.y << " | Z " << cam_frame.z << std::endl;
 
     /* Rotation around x-axis demo */
     // controls->rotate_obj(glm::vec3(1.0f, 0.0f, 0.0f));
@@ -57,7 +61,7 @@ void Simulator::present()
         {
             active_cam.lock()->setWindowSize(window().size());
         }
-        gfx_draw(my_shaders, scene->getLights(), active_cam.lock(), scene->getScene());
+        gfx_draw(my_shaders, scene->getLights(), active_cam.lock(), scene->getScene(), editor->getLevel());
     }
     
 }

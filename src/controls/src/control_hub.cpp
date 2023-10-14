@@ -36,13 +36,13 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
         for (auto &controller : obj_controls)
         {
             controller->setup(timer.dt(), scene->getSelection()->getFrame());
-            controller->keyboardMove(keyboard.down());
+            controller->keyboardMove(keyboard.down(), keyboard.just_released());
         }
     }
     else
     {
         active_camera_type->setStep(timer.dt());
-        active_camera_type->keyboardMove(keyboard.down());
+        active_camera_type->keyboardMove(keyboard.down(), keyboard.just_pressed());
     }
 
     if (keyboard.just_pressed().contains("C"))

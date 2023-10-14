@@ -42,7 +42,8 @@ public:
     void setPosY(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, coord, bound_frame->getPosition().z)); }
     void setPosZ(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, bound_frame->getPosition().y, coord)); }    
 
-    void keyboardMove(const std::unordered_set<std::string> &pressed_keys);
+    void keyboardMove(const std::unordered_set<std::string> &held_keys, 
+                      const std::unordered_set<std::string> &pressed_keys);
     void forward();
     void backward();
     void left();
@@ -50,6 +51,9 @@ public:
     void up();
     void down();
     void rotate(glm::vec3 rotational_difference);
+
+    void stepForward(float step_size);
+    void stepBackward(float step_size);
 };
 
 #endif

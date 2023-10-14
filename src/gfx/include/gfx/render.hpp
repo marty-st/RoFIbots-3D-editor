@@ -3,6 +3,7 @@
 
 #include <common/frame.hpp>
 #include <common/node.hpp>
+#include <edit/editor.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/light.hpp>
 #include <gfx/mesh.hpp>
@@ -28,6 +29,7 @@ glm::mat4 get_projection_matrix(camera_ptr camera);
 void gfx_draw(std::map<std::string, shader_ptr> &my_shaders, 
               std::vector<light_ptr> lights,
               camera_ptr camera,
-              const std::vector<node_ptr> &scene);
+              const std::vector<node_ptr> &scene,
+              const edit::Level &build_level);
 
 #endif

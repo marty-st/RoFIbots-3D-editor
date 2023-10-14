@@ -75,7 +75,7 @@ void Scene::createScene()
     // addMeshNode("./data/models/final_giraffe.obj", glm::vec3(-5, 1, 3));
 
     /* ADD CAMERA */
-    addCameraNode(60.0f, glm::vec3(0.0f, 1.0f, 6.0f));
+    addCameraNode(60.0f, glm::vec3(0.0f, 1.0f, -6.0f), glm::vec3(0.0f, 180.0f, 0.0f));
 }
 
 void Scene::removeActiveCamera(camera_ptr camera) // TO DO: fix
@@ -164,9 +164,9 @@ void Scene::addCameraNode(float FOV, Frame frame)
     scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
 }
 
-void Scene::addCameraNode(float FOV, glm::vec3 position)
+void Scene::addCameraNode(float FOV, glm::vec3 position, glm::vec3 rotation)
 {
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
+    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position, rotation)));
     scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
 }
 

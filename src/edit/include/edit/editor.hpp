@@ -69,6 +69,7 @@ public:
     void setRunning(bool _editor_running) { editor_running = _editor_running; }
 
     state &getControlState() { return control_state; }
+    const Level &getLevel() { return build_level; }
 
     bool isObjectMoving() const { return object_moving; }
     void setObjectMoving(bool _object_moving) { object_moving = _object_moving; } 
@@ -78,6 +79,7 @@ public:
 
     void doObjectAction(scene_ptr scene, ctrlhub_ptr controls);
     void updateCamera(scene_ptr scene, ctrlhub_ptr controls);
+    void changeLevel(scene_ptr scene, ctrlhub_ptr controls);
 
     void selectObject(scene_ptr scene, ctrlhub_ptr controls);
     void rotateObject(scene_ptr scene, ctrlhub_ptr controls);

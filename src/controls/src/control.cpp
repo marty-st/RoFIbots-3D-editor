@@ -15,20 +15,26 @@ void Controller::setup(float dt, frame_ptr frame)
     setStep(dt);
 }
 
-void Controller::keyboardMove(const std::unordered_set<std::string> &pressed_keys)
+void Controller::keyboardMove(const std::unordered_set<std::string> &held_keys, 
+                              const std::unordered_set<std::string> &pressed_keys)
 {
-    if (pressed_keys.contains("W"))
+    if (held_keys.contains("W"))
         forward();
-    if (pressed_keys.contains("S"))
+    if (held_keys.contains("S"))
         backward();
-    if (pressed_keys.contains("A"))
+    if (held_keys.contains("A"))
         left();
-    if (pressed_keys.contains("D"))
+    if (held_keys.contains("D"))
         right();
-    if (pressed_keys.contains("R"))
+    if (held_keys.contains("R"))
         up();
-    if (pressed_keys.contains("F"))
+    if (held_keys.contains("F"))
         down();
+
+    if (pressed_keys.contains("P"))
+        stepForward(1.0f);
+    if (pressed_keys.contains("O"))
+        stepBackward(1.0f);    
 }
 
 void Controller::forward()
@@ -59,4 +65,13 @@ void Controller::down()
 void Controller::rotate(glm::vec3 rotational_difference)
 {
     bound_frame->rotateRotationQuat(rotational_difference);
+}
+
+void Controller::stepForward(float step_size)
+{
+    bound_frame->translatePosVec(step_size * getFrontVec());
+}
+void Controller::stepBackward(float step_size)
+{
+    bound_frame->translatePosVec(-step_size * getFrontVec());
 }
