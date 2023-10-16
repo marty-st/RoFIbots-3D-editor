@@ -24,17 +24,21 @@ void Editor::doObjectAction(scene_ptr scene, ctrlhub_ptr controls)
     }
 }
 
-void Editor::updateCamera(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::updateAxesCamera(scene_ptr scene, ctrlhub_ptr controls)
 {
     if (!keyboard.just_pressed().contains("I") 
         && !keyboard.just_pressed().contains("K") 
         && !keyboard.just_pressed().contains("L") )
         return;
 
-    std::array<float, 3> cam_levels = build_level.getAll();
+    glm::vec3 cam_levels = build_level.getAll();
     std::array<glm::vec3, 3> rotations = { glm::vec3(0.0f, -90.0f, 0.0f), // L(x-depth)
-                                           glm::vec3(-90.0f, 0.0f, 0.0f), // I (y-depth) // FIX - should be -90.0f
+                                           glm::vec3(-90.0f, 0.0f, 0.0f), // I (y-depth) // FIX - breaks things
                                            glm::vec3(0.0f, 180.0f, 0.0f)  }; // K (z-depth)
+
+    std::array<glm::vec3, 3> grid_rotations = { glm::vec3(-90.0f, -90.0f, 0.0f), // L(x-depth)
+                                                glm::vec3(0.0f, 0.0f, 0.0f), // I (y-depth)
+                                                glm::vec3(-90.0f, 0.0f, 0.0f)  }; // K (z-depth)
     std::uint8_t new_active = 0;
 
     if (keyboard.just_pressed().contains("I"))
@@ -50,15 +54,41 @@ void Editor::updateCamera(scene_ptr scene, ctrlhub_ptr controls)
     build_level.setActiveIndex(new_active);
     controls->getActiveCamCtrl()->setRotation(rotations[new_active]);
     controls->getActiveCamCtrl()->setPos(cam_levels[0], cam_levels[1], cam_levels[2]);
+
+    // NOTE: grid could have its own controller ?
+    // scene->getGrid()->getFrame()->setRotationQuat(grid_rotations[new_active]);
+    adjustGridRotation(scene, controls, grid_rotations[new_active]);
+
 }
 void Editor::changeLevel(scene_ptr scene, ctrlhub_ptr controls)
 {
+    auto prev_build_level = build_level;
     if (keyboard.just_pressed().contains("P"))
         ++build_level;
         
     if (keyboard.just_pressed().contains("O"))
         --build_level;
+
+    adjustGridPosition(scene, controls, build_level - prev_build_level);
 }
+
+void Editor::adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 position)
+{
+    auto prev_active_object = controls->getActiveObjCtrl()->getFrame();
+    controls->bindObject(scene->getGrid()->getFrame());
+    controls->getActiveObjCtrl()->translate(position);
+    controls->bindObject(prev_active_object);
+}
+
+void Editor::adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 rotation)
+{
+    auto prev_active_object = controls->getActiveObjCtrl()->getFrame();
+    controls->bindObject(scene->getGrid()->getFrame());
+    controls->getActiveObjCtrl()->setRotation(rotation);
+    controls->bindObject(prev_active_object);
+
+}
+
 void Editor::selectObject(scene_ptr scene, ctrlhub_ptr controls)
 {
     if (!mouse.just_released().contains("MouseLeft"))

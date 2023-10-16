@@ -15,9 +15,9 @@ Simulator::Simulator()
                                                    "./data/shaders/basicshader.frag")}}
 {
     /* ROTATE FIRST OBJECT */
-    controls->bindObject(scene->getScene()[0]->getFrame());
-    controls->rotate_obj(glm::vec3(0.0f, 50.0f, 0.0f));
-    controls->rotate_obj(glm::vec3(45.0f, 0.0f, 0.0f));
+    // controls->bindObject(scene->getScene()[0]->getFrame());
+    // controls->rotate_obj(glm::vec3(0.0f, 50.0f, 0.0f));
+    // controls->rotate_obj(glm::vec3(45.0f, 0.0f, 0.0f));
 
     /* SET ACTIVE CAMERA AND CONTROLLER TYPE 
      * ADD ACTIVE CAMERAS HERE. */
@@ -37,7 +37,7 @@ void Simulator::update()
     controls->processInput(scene, keyboard(), timer(), window());
     controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
 
-    editor->updateCamera(scene, controls);
+    editor->updateAxesCamera(scene, controls);
     editor->doObjectAction(scene, controls);
     editor->changeLevel(scene, controls);
 

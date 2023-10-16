@@ -31,7 +31,7 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
     if (!window.has_keyboard_focus())
         return;
 
-    if (keyboard.down().contains("O") && scene->getSelection())
+    if (keyboard.down().contains("T") && scene->getSelection())
     {
         for (auto &controller : obj_controls)
         {

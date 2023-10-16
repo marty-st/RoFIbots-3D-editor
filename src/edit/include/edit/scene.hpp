@@ -25,6 +25,8 @@ private:
     node_ptr selection_AABB;
     node_ptr pre_add_AABB;
 
+    node_ptr grid;
+
     std::vector<light_ptr> lights;
 
     std::vector<camera_ptr> cameras;
@@ -39,6 +41,8 @@ public:
     node_ptr getSelection() const { return selection; }
     node_ptr getSelectionAABB() const { return selection_AABB; }
     node_ptr getPreAddAABB() const { return pre_add_AABB; }
+
+    node_ptr getGrid() const { return grid; }
 
     std::vector<light_ptr>& getLights() { return lights; }
     std::vector<camera_ptr>& getCameras() { return cameras; }

@@ -21,6 +21,7 @@ protected:
 public:
     Controller() = default;
 
+    frame_ptr getFrame() { return bound_frame; }
     void setFrame(frame_ptr frame) { bound_frame = frame; }
     void setup(float dt, frame_ptr frame);
 
@@ -40,7 +41,9 @@ public:
     void setPos(float x, float y, float z) { bound_frame->setPosVec(glm::vec3(x, y, z)); }
     void setPosX(float coord) { bound_frame->setPosVec(glm::vec3(coord, bound_frame->getPosition().y, bound_frame->getPosition().z)); }
     void setPosY(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, coord, bound_frame->getPosition().z)); }
-    void setPosZ(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, bound_frame->getPosition().y, coord)); }    
+    void setPosZ(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, bound_frame->getPosition().y, coord)); }
+
+    void translate(glm::vec3 direction) { bound_frame->translatePosVec(direction); }
 
     void keyboardMove(const std::unordered_set<std::string> &held_keys, 
                       const std::unordered_set<std::string> &pressed_keys);

@@ -22,17 +22,19 @@ namespace edit
 
 class Level
 {
-    std::array<float, 3> axes = {0.0f, 0.0f, 0.0f};
+    glm::vec3 axes = {0.0f, 0.0f, 0.0f};
 
     std::uint8_t active = 2;
 
 public:
+    Level() = default;
+    Level(glm::vec3 _axes, std::uint8_t _active) : axes{_axes}, active{_active} {}
     std::uint8_t getActiveIndex() const { return active; }
     float getActive() const { return axes[active]; }
     float getX() { return axes[0]; }
     float getY() { return axes[1]; }
     float getZ() { return axes[2]; }
-    std::array<float, 3> getAll() const { return axes; }
+    glm::vec3 getAll() const { return axes; }
 
     void setActiveIndex(std::uint8_t index) { active = index; }
     void setActiveX() { active = 0; }
@@ -41,6 +43,7 @@ public:
 
     Level& operator++() { ++axes[active]; return *this; }
     Level& operator--() { --axes[active]; return *this; }
+    glm::vec3 operator-(const Level &other) { return axes - other.axes; }
 };
 
 
@@ -78,8 +81,11 @@ public:
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
     void doObjectAction(scene_ptr scene, ctrlhub_ptr controls);
-    void updateCamera(scene_ptr scene, ctrlhub_ptr controls);
+    void updateAxesCamera(scene_ptr scene, ctrlhub_ptr controls);
     void changeLevel(scene_ptr scene, ctrlhub_ptr controls);
+
+    void adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 position);
+    void adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 rotation);
 
     void selectObject(scene_ptr scene, ctrlhub_ptr controls);
     void rotateObject(scene_ptr scene, ctrlhub_ptr controls);

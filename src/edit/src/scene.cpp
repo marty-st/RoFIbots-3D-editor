@@ -25,6 +25,13 @@ void Scene::createScene()
     addNode(glm::vec3(5, 1, -4));
     addMesh(scene.back(), cube);
 
+    addNode(glm::vec3(2, 0, 1));
+    addMesh(scene.back(), cube);
+    addNode(glm::vec3(2, 2, 1));
+    addMesh(scene.back(), cube);
+    addNode(glm::vec3(2, 2, 2));
+    addMesh(scene.back(), cube);
+
     /* ADD AXIS OBJECT */
     // Mesh axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);
     // axis.setShaderType("basic");
@@ -32,11 +39,10 @@ void Scene::createScene()
     // addMesh(scene.back(), axis);
 
     /* ADD TRIANGLE */
-    Mesh triangle(triangle_vertices, triangle_indices);
-    triangle.setShaderType("basic");
-
-    addNode(glm::vec3(0, -0.5f, 0));
-    addMesh(scene.back(), triangle);
+    // Mesh triangle(triangle_vertices, triangle_indices);
+    // triangle.setShaderType("basic");
+    // addNode(glm::vec3(0, -0.5f, 0));
+    // addMesh(scene.back(), triangle);
 
     /* ADD LIGHT CUBE AND ITS LIGHT */
     Mesh light_cube(lit_cube_vertices, 
@@ -44,32 +50,33 @@ void Scene::createScene()
                     std::vector<float>{},
                     glm::vec3(1.0f, 1.0f, 1.0f), 
                     "basic");
-    addNode(glm::vec3(1.2f, 2.0f, 2.0f));
+    addNode(glm::vec3(1.2f, 5.0f, 2.0f));
     scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     addMesh(scene.back(), light_cube);
     addLight(scene.back(), glm::vec3(1.0f, 1.0f, 1.0f));
 
     /* ADD GRID */
-    mesh_ptr grid = std::make_shared<Mesh>(generate_grid_vertices(100), 
+    mesh_ptr grid_mesh = std::make_shared<Mesh>(generate_grid_vertices(100), 
                                                generate_grid_indices(100), 
                                                std::vector<float>{},
                                                glm::vec3(0.5f, 0.5f, 0.5f), 
                                                "basic");
-    grid->setDrawMode(GL_LINES);     
-    grid->setSelectability(false);   
+    grid_mesh->setDrawMode(GL_LINES);     
+    grid_mesh->setSelectability(false);   
 
     addNode(Frame{});
-    addMesh(scene.back(), std::move(grid));
+    addMesh(scene.back(), std::move(grid_mesh));
+    grid = scene.back();
 
     /* ADD DEER */
-    addMeshNode("./data/models/deer.obj", glm::vec3(0, 2, 0));
-    scene.back()->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
+    // addMeshNode("./data/models/deer.obj", glm::vec3(0, 2, 0));
+    // scene.back()->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
 
-    /* ADD .OBJ CUBE */
-    addMeshNode("./data/models/cube.obj", glm::vec3(-3, 2, 0));
+    // /* ADD .OBJ CUBE */
+    // addMeshNode("./data/models/cube.obj", glm::vec3(-3, 2, 0));
 
-    /* ADD .OBJ VASE */
-    addMeshNode("./data/models/smooth_vase.obj", glm::vec3(2, 1, -1));
+    // /* ADD .OBJ VASE */
+    // addMeshNode("./data/models/smooth_vase.obj", glm::vec3(2, 1, -1));
 
     // /* ADD .OBJ GIRAFFE */
     // addMeshNode("./data/models/final_giraffe.obj", glm::vec3(-5, 1, 3));

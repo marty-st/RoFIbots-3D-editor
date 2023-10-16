@@ -19,17 +19,18 @@ std::vector<float> generate_grid_vertices(int span)
     {
         for(int j = 1; j >= -1; j -= 2)
         {
-            vertices.emplace_back((float)i);
+            vertices.emplace_back((float)i + 0.5f);
             vertices.emplace_back(0.0f);
-            vertices.emplace_back((float)(span * j));
+            vertices.emplace_back((float)(span * j) + 0.5f);
         }
         for(int j = 1; j >= -1; j -= 2)
         {
-            vertices.emplace_back((float)(span * j));
+            vertices.emplace_back((float)(span * j) + 0.5f);
             vertices.emplace_back(0.0f);
-            vertices.emplace_back((float)i);
+            vertices.emplace_back((float)i + 0.5f);
         }
     }
+
     return vertices;
 }
 
