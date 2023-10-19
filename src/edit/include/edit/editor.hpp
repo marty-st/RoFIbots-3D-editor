@@ -81,11 +81,11 @@ public:
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
     void doObjectAction(scene_ptr scene, ctrlhub_ptr controls);
-    void updateAxesCamera(scene_ptr scene, ctrlhub_ptr controls);
+    void changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls);
     void changeLevel(scene_ptr scene, ctrlhub_ptr controls);
 
     void adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 position);
-    void adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 rotation);
+    void adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::quat rotation);
 
     void selectObject(scene_ptr scene, ctrlhub_ptr controls);
     void rotateObject(scene_ptr scene, ctrlhub_ptr controls);

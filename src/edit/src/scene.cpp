@@ -1,4 +1,5 @@
 #include <edit/scene.hpp>
+#include <algo/raycast.hpp>
 #include <gfx/shapes.hpp>
 #include <gfx/render.hpp> // for grid vertices
 #include <filein/obj_loader.hpp>
@@ -21,16 +22,20 @@ void Scene::createScene()
 
     addNode(Frame{});
     addMesh(scene.back(), cube);
+    scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
 
     addNode(glm::vec3(5, 1, -4));
     addMesh(scene.back(), cube);
 
-    addNode(glm::vec3(2, 0, 1));
+    addNode(glm::vec3(1, 0, 1));
     addMesh(scene.back(), cube);
-    addNode(glm::vec3(2, 2, 1));
+    scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
+    addNode(glm::vec3(1, 1, 1));
     addMesh(scene.back(), cube);
-    addNode(glm::vec3(2, 2, 2));
+    scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
+    addNode(glm::vec3(1, 1, 2));
     addMesh(scene.back(), cube);
+    scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
 
     /* ADD AXIS OBJECT */
     // Mesh axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);
@@ -278,6 +283,27 @@ void Scene::addPreAddAABB(node_ptr node, Frame position)
         addMesh(scene.back(), std::move(obj_bbox));
     }
 }
+void Scene::addSideHighlight(node_ptr node, std::array<glm::vec3, 4> &side_vertices)
+{
+    addNode(node->getFrame());
+    side_higlight = scene.back();
+    std::vector<float> vertices;
+    for (auto v : side_vertices)
+    {
+        vertices.emplace_back(v.x);
+        vertices.emplace_back(v.y);
+        vertices.emplace_back(v.z - 0.05f); // TO DO: determine which side and offset higlight in front
+    }
+
+    std::vector<float> normals;
+    std::vector<unsigned int> indices = { 0, 1, 2, 1, 2, 3 };
+
+    Mesh m(vertices, indices, std::vector<float>{}, glm::vec3(0.0f, 1.0f, 0.0f), "basic");
+    m.setSelectability(false);
+
+    addMesh(side_higlight, std::move(m));
+}
+
 void Scene::findLights(const std::vector<node_ptr> &nodes)
 {
     for (auto &node : nodes)
@@ -327,4 +353,17 @@ void Scene::manageSelection(node_ptr nearest_node)
     }
     selection = nearest_node;
     addSelectionAABB(nearest_node);
+}
+
+void Scene::manageHighlight(glm::vec3 hit_coord, node_ptr selection_AABB)
+{
+    removeNode(side_higlight);
+    if (!selection_AABB)
+    {
+        side_higlight = nullptr;
+        return;
+    }
+
+    auto side_vertices = find_cube_side(selection_AABB, hit_coord);
+    addSideHighlight(selection_AABB, side_vertices);
 }

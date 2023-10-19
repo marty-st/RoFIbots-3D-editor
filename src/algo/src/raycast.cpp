@@ -1,9 +1,15 @@
 #include <algo/raycast.hpp>
+#include <edit/scene.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/mesh.hpp>
 #include <gfx/render.hpp>
+#include <utils/math.hpp>
 
+#include <algorithm>
 #include <limits>
+#include <map>
+
+using scene_ptr = std::shared_ptr<Scene>;
 
 std::pair<float, float> intersect_axis(float ray_direction_a, float ray_position_a, 
                                                   float LH_first_a, float LH_second_a)
@@ -39,7 +45,7 @@ std::pair<float, float> intersect(glm::vec3 ray_position, glm::vec3 ray_directio
     return {t0, t1};
 }
 
-node_ptr find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_position, glm::vec3 ray_direction)
+std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_position, glm::vec3 ray_direction)
 {
     node_ptr nearest_node = nullptr;
     float nearest_t = std::numeric_limits<float>::infinity();
@@ -69,7 +75,47 @@ node_ptr find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_pos
         }
     }
 
-    return nearest_node;
+    return { ray_position + (nearest_t * ray_direction), nearest_node };
+}
+
+std::array<glm::vec3, 4> nearest_vertices(std::array<glm::vec3, 8> AABB_local, std::array<glm::vec3, 8> AABB_world, glm::vec3 hit_coords)
+{
+    std::map<float, std::vector<glm::vec3>> candidates;
+    for (int i = 0; i < 8; ++i)
+    {
+        candidates[glm::distance(AABB_world[i], hit_coords)].emplace_back(AABB_local[i]);
+    }
+
+    std::array<glm::vec3, 4> result;
+    int i = 0;
+    for (auto [dist, vertices] : candidates)
+    {
+        for (auto vertex : vertices)
+        {
+            if (i >= 4)
+                break;
+            result[i] = vertex;
+            ++i;
+        }
+    }
+    return result;
+}
+
+std::array<glm::vec3, 4> find_cube_side(node_ptr node, glm::vec3 hit_coords)
+{
+    std::array<glm::vec3, 4> side_vertices;
+    for (auto &object : node->getObjects())
+        {
+            auto obj = dynamic_pointer_cast<Mesh>(object);
+            if (!obj)
+                continue;
+
+            auto AABB_local = obj->getAABB().getFullAABB();
+            auto AABB_world = obj->getAABB().getAABBWorld(node);
+            side_vertices = nearest_vertices(AABB_local, AABB_world , hit_coords);
+            break; // possibly not needed - should receive selection_AABB node
+        }
+    return side_vertices;
 }
 
 std::pair<glm::vec3, glm::vec3> get_pick_ray_perspective(const camera_ptr &camera, const glm::mat4 view, const osi::Mouse &mouse, const osi::Window &window)

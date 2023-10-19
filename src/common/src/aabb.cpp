@@ -3,7 +3,7 @@
 AABB::AABB(std::vector<float> const &vertices)
 {
     findLH(vertices);
-    getFullAABB();
+    createFullAABB();
 }
 
 void AABB::findLH(std::vector<float> const &vertices)
@@ -24,7 +24,7 @@ void AABB::findLH(std::vector<float> const &vertices)
     }
 }
 
-void AABB::getFullAABB()
+void AABB::createFullAABB()
 {
     full_bbox[0] = LH.first;
 
@@ -74,4 +74,19 @@ std::pair<glm::vec3, glm::vec3> AABB::getLHWorld(node_ptr node) const
     LH_world.second = node_trans * node_scale * glm::vec4(LH.second, 1);
 
     return LH_world;
+}
+std::array<glm::vec3, 8> AABB::getAABBWorld(node_ptr node) const
+{
+    std::array<glm::vec3, 8> AABB_world;
+
+    auto node_trans = node->getFrame()->getTranslationMat();
+    auto node_scale = node->getFrame()->getScaleMat();
+
+    for (int i = 0; i < 8; ++i)
+    {
+        AABB_world[i] = node_trans * node_scale * glm::vec4(full_bbox[i], 1);
+    }
+
+
+    return AABB_world;
 }

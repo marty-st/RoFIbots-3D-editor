@@ -24,7 +24,7 @@ void Editor::doObjectAction(scene_ptr scene, ctrlhub_ptr controls)
     }
 }
 
-void Editor::updateAxesCamera(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls)
 {
     if (!keyboard.just_pressed().contains("I") 
         && !keyboard.just_pressed().contains("K") 
@@ -32,13 +32,13 @@ void Editor::updateAxesCamera(scene_ptr scene, ctrlhub_ptr controls)
         return;
 
     glm::vec3 cam_levels = build_level.getAll();
-    std::array<glm::vec3, 3> rotations = { glm::vec3(0.0f, -90.0f, 0.0f), // L(x-depth)
-                                           glm::vec3(-90.0f, 0.0f, 0.0f), // I (y-depth) // FIX - breaks things
-                                           glm::vec3(0.0f, 180.0f, 0.0f)  }; // K (z-depth)
+    std::array<glm::quat, 3> rotations = { glm::angleAxis(glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f)), // L(x-depth)
+                                           glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)), // I (y-depth) // FIX - breaks things
+                                           glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f))  }; // K (z-depth)
 
-    std::array<glm::vec3, 3> grid_rotations = { glm::vec3(-90.0f, -90.0f, 0.0f), // L(x-depth)
-                                                glm::vec3(0.0f, 0.0f, 0.0f), // I (y-depth)
-                                                glm::vec3(-90.0f, 0.0f, 0.0f)  }; // K (z-depth)
+    std::array<glm::quat, 3> grid_rotations = {glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)) * glm::angleAxis(glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f)), // L(x-depth)
+                                                glm::quat(), // I (y-depth)
+                                                glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f))  }; // K (z-depth)
     std::uint8_t new_active = 0;
 
     if (keyboard.just_pressed().contains("I"))
@@ -51,16 +51,14 @@ void Editor::updateAxesCamera(scene_ptr scene, ctrlhub_ptr controls)
         new_active = 0;
 
     cam_levels[new_active] += new_active == 1 ? 5.0f : -5.0f; // +5 for up-down, else -5 
-    build_level.setActiveIndex(new_active);
+    // build_level.setActiveIndex(new_active);
     controls->getActiveCamCtrl()->setRotation(rotations[new_active]);
     controls->getActiveCamCtrl()->setPos(cam_levels[0], cam_levels[1], cam_levels[2]);
 
-    // NOTE: grid could have its own controller ?
-    // scene->getGrid()->getFrame()->setRotationQuat(grid_rotations[new_active]);
-    adjustGridRotation(scene, controls, grid_rotations[new_active]);
+    // adjustGridRotation(scene, controls, grid_rotations[new_active]);
 
 }
-void Editor::changeLevel(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::changeLevel(scene_ptr scene, ctrlhub_ptr controls) // Unused & incorrect
 {
     auto prev_build_level = build_level;
     if (keyboard.just_pressed().contains("P"))
@@ -69,7 +67,7 @@ void Editor::changeLevel(scene_ptr scene, ctrlhub_ptr controls)
     if (keyboard.just_pressed().contains("O"))
         --build_level;
 
-    adjustGridPosition(scene, controls, build_level - prev_build_level);
+    // adjustGridPosition(scene, controls, build_level - prev_build_level);
 }
 
 void Editor::adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 position)
@@ -80,13 +78,12 @@ void Editor::adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3
     controls->bindObject(prev_active_object);
 }
 
-void Editor::adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 rotation)
+void Editor::adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::quat rotation)
 {
     auto prev_active_object = controls->getActiveObjCtrl()->getFrame();
     controls->bindObject(scene->getGrid()->getFrame());
     controls->getActiveObjCtrl()->setRotation(rotation);
     controls->bindObject(prev_active_object);
-
 }
 
 void Editor::selectObject(scene_ptr scene, ctrlhub_ptr controls)
@@ -96,9 +93,10 @@ void Editor::selectObject(scene_ptr scene, ctrlhub_ptr controls)
 
     auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
 
-    auto nearest_node = find_intersection(scene->getScene(), ray_position, ray_direction);
+    auto [ hit_coord, nearest_node ] = find_intersection(scene->getScene(), ray_position, ray_direction);
 
     scene->manageSelection(nearest_node);
+    scene->manageHighlight(hit_coord, nearest_node); 
 }
 
 void Editor::rotateObject(scene_ptr scene, ctrlhub_ptr controls)
@@ -129,7 +127,7 @@ void Editor::moveObject(scene_ptr scene, ctrlhub_ptr controls)
     auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
 
     // Initial click not onto the selected object
-    if (!object_moving && find_intersection(scene->getScene(), ray_position, ray_direction) != scene->getSelection()) 
+    if (!object_moving && find_intersection(scene->getScene(), ray_position, ray_direction).second != scene->getSelection()) 
         return;
 
     /* Controller setup */
