@@ -283,16 +283,17 @@ void Scene::addPreAddAABB(node_ptr node, Frame position)
         addMesh(scene.back(), std::move(obj_bbox));
     }
 }
-void Scene::addSideHighlight(node_ptr node, std::array<glm::vec3, 4> &side_vertices)
+void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices)
 {
     addNode(node->getFrame());
     side_higlight = scene.back();
     std::vector<float> vertices;
     for (auto v : side_vertices)
     {
+        v += 0.01f * side_direction; // moves higlight little bit infront
         vertices.emplace_back(v.x);
         vertices.emplace_back(v.y);
-        vertices.emplace_back(v.z - 0.05f); // TO DO: determine which side and offset higlight in front
+        vertices.emplace_back(v.z);
     }
 
     std::vector<float> normals;
@@ -364,6 +365,7 @@ void Scene::manageHighlight(glm::vec3 hit_coord, node_ptr selection_AABB)
         return;
     }
 
-    auto side_vertices = find_cube_side(selection_AABB, hit_coord);
-    addSideHighlight(selection_AABB, side_vertices);
+    auto [side_direction, side_vertices] = find_cube_side(selection_AABB, hit_coord);    
+
+    addSideHighlight(selection_AABB, side_direction, side_vertices);
 }

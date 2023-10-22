@@ -91,7 +91,7 @@ public:
     void addRay(glm::vec3 ray_position, glm::vec3 ray_direction);
     void addSelectionAABB(node_ptr node);
     void addPreAddAABB(node_ptr node, Frame position);
-    void addSideHighlight(node_ptr node, std::array<glm::vec3, 4> &side_vertices);
+    void addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices);
 
     void findLights(const std::vector<node_ptr> &nodes);
     void findCameras(const std::vector<node_ptr> &nodes);

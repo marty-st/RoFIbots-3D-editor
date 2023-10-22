@@ -95,6 +95,9 @@ void Editor::selectObject(scene_ptr scene, ctrlhub_ptr controls)
 
     auto [ hit_coord, nearest_node ] = find_intersection(scene->getScene(), ray_position, ray_direction);
 
+    /* VISUAL REPRESENTATION OF RAY */
+    // scene->addRay(ray_position, hit_coord);
+
     scene->manageSelection(nearest_node);
     scene->manageHighlight(hit_coord, nearest_node); 
 }

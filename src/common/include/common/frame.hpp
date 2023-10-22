@@ -38,6 +38,7 @@ public:
     glm::mat4 getScaleMat() const { return glm::scale(glm::mat4(1.0f), scale_vec); }
 
     glm::mat4 getModelMat() const { return getTranslationMat() * getRotationMat() * getScaleMat(); }
+    glm::mat4 getInverseModelMat() const { return glm::inverse(getModelMat()); }
     glm::mat4 getViewMat() const { return glm::inverse(getModelMat()); }
 
     void setPosVec(glm::vec3 _position_vec) { position_vec = _position_vec; }

@@ -6,6 +6,7 @@
 #include <utils/math.hpp>
 
 #include <algorithm>
+#include <iostream>
 #include <limits>
 #include <map>
 
@@ -78,31 +79,51 @@ std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &sc
     return { ray_position + (nearest_t * ray_direction), nearest_node };
 }
 
-std::array<glm::vec3, 4> nearest_vertices(std::array<glm::vec3, 8> AABB_local, std::array<glm::vec3, 8> AABB_world, glm::vec3 hit_coords)
+std::map<float, std::vector<glm::vec3>> measure_distances(node_ptr node, std::array<glm::vec3, 8> AABB_local, glm::vec3 hit_coords)
 {
+    glm::vec3 hit_local = node->getFrame()->getInverseModelMat() * glm::vec4(hit_coords, 1);
     std::map<float, std::vector<glm::vec3>> candidates;
     for (int i = 0; i < 8; ++i)
-    {
-        candidates[glm::distance(AABB_world[i], hit_coords)].emplace_back(AABB_local[i]);
-    }
+        candidates[glm::distance(AABB_local[i], hit_local)].emplace_back(AABB_local[i]);
+    
+    return candidates;
+}
 
-    std::array<glm::vec3, 4> result;
+std::pair<glm::vec3, std::array<glm::vec3, 4>> find_side(std::map<float, std::vector<glm::vec3>> candidates)
+{
+    std::array<glm::vec3, 5> side;
     int i = 0;
     for (auto [dist, vertices] : candidates)
     {
         for (auto vertex : vertices)
         {
-            if (i >= 4)
+            if (i >= 5)
                 break;
-            result[i] = vertex;
+            side[i] = vertex;
             ++i;
         }
     }
-    return result;
+
+    std::pair<float, uint8_t> val_index_pair;
+    if (side[0].x == side[1].x && side[1].x == side[2].x)
+        val_index_pair = {side[0].x, 0};
+    if (side[0].y == side[1].y && side[1].y == side[2].y)
+        val_index_pair = {side[0].y, 1};
+    if (side[0].z == side[1].z && side[1].z == side[2].z)
+        val_index_pair = {side[0].z, 2};
+
+    if (side[3][val_index_pair.second] != val_index_pair.first)
+        std::swap(side[3], side[4]);
+
+    glm::vec3 side_direction = glm::vec3(0.0f, 0.0f, 0.0f);
+    side_direction[val_index_pair.second] = val_index_pair.first / std::abs(val_index_pair.first);
+
+    return { side_direction, {side[0], side[1], side[2], side[3]} };
 }
 
-std::array<glm::vec3, 4> find_cube_side(node_ptr node, glm::vec3 hit_coords)
+std::pair<glm::vec3, std::array<glm::vec3, 4>> find_cube_side(node_ptr node, glm::vec3 hit_coords)
 {
+    glm::vec3 side_direction;
     std::array<glm::vec3, 4> side_vertices;
     for (auto &object : node->getObjects())
         {
@@ -111,11 +132,11 @@ std::array<glm::vec3, 4> find_cube_side(node_ptr node, glm::vec3 hit_coords)
                 continue;
 
             auto AABB_local = obj->getAABB().getFullAABB();
-            auto AABB_world = obj->getAABB().getAABBWorld(node);
-            side_vertices = nearest_vertices(AABB_local, AABB_world , hit_coords);
+            auto candidates = measure_distances(node, AABB_local, hit_coords);
+            std::tie(side_direction, side_vertices) = find_side(candidates);
             break; // possibly not needed - should receive selection_AABB node
         }
-    return side_vertices;
+    return { side_direction, side_vertices };
 }
 
 std::pair<glm::vec3, glm::vec3> get_pick_ray_perspective(const camera_ptr &camera, const glm::mat4 view, const osi::Mouse &mouse, const osi::Window &window)
@@ -151,9 +172,6 @@ std::pair<glm::vec3, glm::vec3> get_pick_ray_perspective(const camera_ptr &camer
                                         world_space_far.z - world_space_near.z);
 
     ray_direction = camera->getFrame()->getRotation() * ray_direction;
-
-     /* VISUAL REPRESENTATION OF RAY */
-    // addRay(ray_position, ray_direction);
 
     ray_direction = glm::normalize(ray_direction);
 
