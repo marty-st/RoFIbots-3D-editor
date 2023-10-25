@@ -41,11 +41,26 @@ void Simulator::update()
     editor->changeOrthoCamAxes(scene, controls);
     // editor->changeLevel(scene, controls);
 
-    auto cam_frame = scene->getActiveCameras()[0].lock()->getFrame()->getPosition();
-    auto cam_front_vec = controls->getActiveCamCtrl()->getFrontVec();
+    // auto cam_frame = scene->getActiveCameras()[0].lock()->getFrame()->getPosition();
+    // auto cam_front_vec = controls->getActiveCamCtrl()->getFrontVec();
     // std::cout << "Camera coords: X " << cam_frame.x << " | Y " << cam_frame.y << " | Z " << cam_frame.z << std::endl;
     // std::cout << "Camera frontVec: X " << cam_front_vec.x << " | Y " << cam_front_vec.y << " | Z " << cam_front_vec.z << std::endl;
-
+    auto m_pressed = mouse().just_pressed();
+    if (!m_pressed.empty())
+    {
+        std::cout << "pressed: ";
+        for (auto button : m_pressed)
+            std::cout << button << ", ";
+        std::cout << std::endl << "held: ";
+    }
+    auto m_held = mouse().down();
+    if (!m_held.empty())
+    {
+        for (auto button : m_held)
+        std::cout << button << ", ";
+        std::cout << std::endl;
+    }
+    
     /* Rotation around x-axis demo */
     // controls->rotate_obj(glm::vec3(1.0f, 0.0f, 0.0f));
 }

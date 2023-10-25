@@ -87,7 +87,7 @@ void Scene::createScene()
     // addMeshNode("./data/models/final_giraffe.obj", glm::vec3(-5, 1, 3));
 
     /* ADD CAMERA */
-    addCameraNode(60.0f, glm::vec3(0.0f, 1.0f, -6.0f), glm::vec3(0.0f, 180.0f, 0.0f));
+    addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, -5.0f), glm::vec3(0.0f, 180.0f, 0.0f));
 }
 
 void Scene::removeActiveCamera(camera_ptr camera) // TO DO: fix

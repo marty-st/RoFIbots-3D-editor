@@ -35,7 +35,7 @@ public:
 class OrbitCameraController : public CameraController
 {
     glm::vec3 target = glm::vec3(0.0f, 0.0f, 0.0f);
-    float distance = 5.0f;
+    float zoom = 5.0f;
 
 public:
     using CameraController::CameraController;

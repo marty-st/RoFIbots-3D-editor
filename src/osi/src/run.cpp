@@ -37,8 +37,8 @@ static std::string to_button_name(std::uint8_t const button_index)
         case SDL_BUTTON_LEFT: return "MouseLeft";
         case SDL_BUTTON_RIGHT: return "MouseRight";
         case SDL_BUTTON_MIDDLE: return "MouseMiddle";
-        case SDL_BUTTON_X1: return "MouseX1";
-        case SDL_BUTTON_X2: return "MouseX2";
+        case SDL_BUTTON_X1: return "MouseWheelUp";
+        case SDL_BUTTON_X2: return "MouseWheelDown";
         default: return "MouseUNKNOWN";
     }
 }
@@ -261,6 +261,16 @@ void run(Config const& cfg)
                 if (!ImGui::GetIO().WantCaptureMouse)
                 {
                     // TODO!
+                    if(event.wheel.y > 0) // scroll up
+                    {
+                        std::string const name = to_button_name(SDL_BUTTON_X1);
+                        mouse->m_just_pressed.insert(name);
+                    }
+                    else if(event.wheel.y < 0) // scroll down
+                    {
+                        std::string const name = to_button_name(SDL_BUTTON_X2);
+                        mouse->m_just_pressed.insert(name);
+                    }
                 }
                 break;
             default: break;

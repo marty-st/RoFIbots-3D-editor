@@ -5,7 +5,7 @@ ControlHub::ControlHub()
     auto orbit_cam = std::make_shared<OrbitCameraController>();
     auto free_cam = std::make_shared<FreeFlyCameraController>();
 
-    cam_controls.emplace_back(orbit_cam); // BROKEN
+    cam_controls.emplace_back(orbit_cam);
     cam_controls.emplace_back(free_cam);
 
     obj_controls.emplace_back(std::make_shared<ObjectController>());

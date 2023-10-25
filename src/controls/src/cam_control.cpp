@@ -77,14 +77,17 @@ void OrbitCameraController::keyboardMove(const std::unordered_set<std::string> &
 }
 void OrbitCameraController::mouseMove(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
 {
-    if (window.is_minimized())
+    if (window.is_minimized()
+        || !window.is_mouse_in_window())
         return;
+        
+    if (mouse.just_pressed().contains("MouseWheelUp"))
+        zoom = (zoom - 0.5f) < 1.0f ? 1.0f : zoom - 0.5f; 
 
-    float theta = 0.0f; // azimuthal angle
-    float phi = 0.0f;   // polar angle
+    if (mouse.just_pressed().contains("MouseWheelDown"))
+        zoom = (zoom + 0.5f) > 20.0f ? 20.0f : zoom + 0.5f; 
 
-    if (mouse.down().contains("MouseRight")
-        && window.is_mouse_in_window())
+    if (mouse.down().contains("MouseRight"))
     {
         if (!editor_running || (editor_running && window.is_resized()))
         {
@@ -94,12 +97,12 @@ void OrbitCameraController::mouseMove(const osi::Mouse &mouse, const osi::Window
         }
 
         glm::i32vec2 offset = mouse.pos_delta();
-        
-        theta = -static_cast<float>(offset.x) * getSens().x; 
-        phi = -static_cast<float>(-offset.y) * getSens().y;
+        float theta = -static_cast<float>(offset.x) * getSens().x; //azimuth angle
+        float phi = static_cast<float>(offset.y) * getSens().y; // polar angle
 
         turn(theta, phi);
-        auto ahead = -bound_frame->getRotationAxisZ();
-        bound_frame->setPosVec(target - (distance * ahead));
     }
+    
+    auto front_vector = -bound_frame->getRotationAxisZ();
+    bound_frame->setPosVec(target - (zoom * front_vector));
 }
