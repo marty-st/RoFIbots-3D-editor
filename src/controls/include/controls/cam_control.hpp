@@ -20,7 +20,29 @@ public:
     void setSens(float x_size, float y_size);
     void setSensMultiplier(float _sens_multiplier) { sens_multiplier = _sens_multiplier; }
 
-    void processMouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running);
+    virtual void mouseMove(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running);
+};
+
+class FreeFlyCameraController : public CameraController
+{
+public:
+    using CameraController::CameraController;
+    // void keyboardMove(const std::unordered_set<std::string> &held_keys, 
+    //                   const std::unordered_set<std::string> &pressed_keys) override;
+    // void mouseMove(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running) override
+};
+
+class OrbitCameraController : public CameraController
+{
+    glm::vec3 target = glm::vec3(0.0f, 0.0f, 0.0f);
+    float distance = 5.0f;
+
+public:
+    using CameraController::CameraController;
+    void keyboardMove(const std::unordered_set<std::string> &held_keys, 
+                      const std::unordered_set<std::string> &pressed_keys) override;
+
+    void mouseMove(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running) override;
 };
 
 #endif

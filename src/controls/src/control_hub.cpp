@@ -2,7 +2,12 @@
 
 ControlHub::ControlHub()
 {
-    cam_controls.emplace_back(std::make_shared<CameraController>());
+    auto orbit_cam = std::make_shared<OrbitCameraController>();
+    auto free_cam = std::make_shared<FreeFlyCameraController>();
+
+    cam_controls.emplace_back(orbit_cam); // BROKEN
+    cam_controls.emplace_back(free_cam);
+
     obj_controls.emplace_back(std::make_shared<ObjectController>());
 
     active_camera_type = cam_controls[0];
@@ -54,7 +59,7 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
 }
 void ControlHub::processMouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
 {
-    active_camera_type->processMouse(mouse, window, editor_running);
+    active_camera_type->mouseMove(mouse, window, editor_running);
 }
 
 void ControlHub::rotate_cam(glm::vec3 rotation)

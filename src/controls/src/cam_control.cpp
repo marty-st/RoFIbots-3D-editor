@@ -27,7 +27,7 @@ void CameraController::setSens(float x_size, float y_size)
 }
 
 
-void CameraController::processMouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
+void CameraController::mouseMove(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
 {
     if (window.is_minimized())
         return;
@@ -53,4 +53,53 @@ void CameraController::processMouse(const osi::Mouse &mouse, const osi::Window &
     }
 
     turn(xoffset, yoffset);
+}
+void OrbitCameraController::keyboardMove(const std::unordered_set<std::string> &held_keys, const std::unordered_set<std::string> &pressed_keys)
+{
+    // these should also move the target
+    if (held_keys.contains("W")) // redo
+        forward();
+    if (held_keys.contains("S")) // redo
+        backward();
+    if (held_keys.contains("A"))
+        left();
+    if (held_keys.contains("D"))
+        right();
+    if (held_keys.contains("R")) // redo
+        up();
+    if (held_keys.contains("F")) // redo
+        down();
+
+    // if (pressed_keys.contains("P"))
+    //     stepForward(1.0f);
+    // if (pressed_keys.contains("O"))
+    //     stepBackward(1.0f);
+}
+void OrbitCameraController::mouseMove(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
+{
+    if (window.is_minimized())
+        return;
+
+    float theta = 0.0f; // azimuthal angle
+    float phi = 0.0f;   // polar angle
+
+    if (mouse.down().contains("MouseRight")
+        && window.is_mouse_in_window())
+    {
+        if (!editor_running || (editor_running && window.is_resized()))
+        {
+            setSens(window.pixel_size_in_meters().x,
+                                window.pixel_size_in_meters().y);
+            editor_running = true;
+        }
+
+        glm::i32vec2 offset = mouse.pos_delta();
+        
+        theta = -static_cast<float>(offset.x) * getSens().x; 
+        phi = -static_cast<float>(-offset.y) * getSens().y;
+
+        turn(theta, phi);
+        auto ahead = -bound_frame->getRotationAxisZ();
+        bound_frame->setPosVec(target - (distance * ahead));
+    }
 }

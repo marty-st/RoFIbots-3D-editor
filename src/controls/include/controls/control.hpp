@@ -45,8 +45,8 @@ public:
 
     void translate(glm::vec3 direction) { bound_frame->translatePosVec(direction); }
 
-    void keyboardMove(const std::unordered_set<std::string> &held_keys, 
-                      const std::unordered_set<std::string> &pressed_keys);
+    virtual void keyboardMove(const std::unordered_set<std::string> &held_keys, 
+                              const std::unordered_set<std::string> &pressed_keys);
     void forward();
     void backward();
     void left();
