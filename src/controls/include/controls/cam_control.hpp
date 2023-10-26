@@ -13,6 +13,9 @@ class CameraController : public Controller
     glm::vec2 sens;
     float sens_multiplier = 10.0f;
 
+    // Unsure if target should be a shared attribute for all camera types
+    glm::vec3 target = glm::vec3(0.0f, 0.0f, 0.0f);
+
 public:
     using Controller::Controller;
 
@@ -21,6 +24,10 @@ public:
     glm::vec2 getSens() const { return sens; }
     void setSens(float x_size, float y_size);
     void setSensMultiplier(float _sens_multiplier) { sens_multiplier = _sens_multiplier; }
+
+    glm::vec3 getTarget() const { return target; }
+    void setTarget(frame_ptr frame) { target = frame->getPosition(); }
+    void translateTarget(glm::vec3 direction) { target += direction; }
 
     std::pair<float, float> getMouseDelta(const osi::Mouse &mouse, 
                                           const osi::Window &window, 
@@ -49,16 +56,13 @@ public:
 
 class OrbitCameraController : public CameraController
 {
-    glm::vec3 target = glm::vec3(0.0f, 0.0f, 0.0f);
+    
     float zoom = 5.0f;
 
 public:
     using CameraController::CameraController;
 
     glm::vec3 getUpVec() const override { return glm::vec3(0.0f, 1.0f, 0.0f); }
-
-    void translateTarget(glm::vec3 direction) { target += direction; }
-    void setTarget(glm::vec3 position) { target = position; }
 
     void forward() override;
     void backward() override;

@@ -48,9 +48,13 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
     {
         active_camera_type->setStep(timer.dt());
         active_camera_type->keyboardMove(keyboard.down(), keyboard.just_pressed());
+
+        auto selection = scene->getSelection();
+        if (selection && keyboard.just_pressed().contains("C"))
+            active_camera_type->setTarget(selection->getFrame());
     }
 
-    if (keyboard.just_pressed().contains("C"))
+    if (keyboard.just_pressed().contains("V"))
         scene->getActiveCameras()[0].lock()->setPerspective(!scene->getActiveCameras()[0].lock()->isPerspective());
 
     // int fill_mode = keyboard.down().contains("X") ? GL_LINE : GL_FILL; // TO DO: put elsewhere

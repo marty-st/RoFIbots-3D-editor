@@ -164,6 +164,6 @@ void OrbitCameraController::mouseMove(const osi::Mouse &mouse, const osi::Window
     }
 
     auto front_vector = -bound_frame->getRotationAxisZ();
-    bound_frame->setPosVec(target - (zoom * front_vector));
+    bound_frame->setPosVec(getTarget() - (zoom * front_vector));
 }
 
