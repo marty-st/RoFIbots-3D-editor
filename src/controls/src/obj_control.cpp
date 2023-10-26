@@ -1,5 +1,30 @@
 #include <controls/obj_control.hpp>
 
+void ObjectController::forward()
+{
+    bound_frame->translatePosVec(step * getFrontVec());
+}
+void ObjectController::backward()
+{
+    bound_frame->translatePosVec(-step * getFrontVec());
+}
+void ObjectController::left()
+{
+    bound_frame->translatePosVec(-step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
+}
+void ObjectController::right()
+{
+    bound_frame->translatePosVec(step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
+}
+void ObjectController::up()
+{
+    bound_frame->translatePosVec(step * getUpVec());
+}
+void ObjectController::down()
+{
+    bound_frame->translatePosVec(-step * getUpVec());
+}
+
 void ObjectController::mouseRotate(const osi::Mouse &mouse)
 {
     // TO DO: check for start at object?

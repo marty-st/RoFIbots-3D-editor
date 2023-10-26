@@ -47,16 +47,14 @@ public:
 
     virtual void keyboardMove(const std::unordered_set<std::string> &held_keys, 
                               const std::unordered_set<std::string> &pressed_keys);
-    void forward();
-    void backward();
-    void left();
-    void right();
-    void up();
-    void down();
-    void rotate(glm::vec3 rotational_difference);
+    virtual void forward() = 0;
+    virtual void backward() = 0;
+    virtual void left() = 0;
+    virtual void right() = 0;
+    virtual void up() = 0;
+    virtual void down() = 0;
 
-    void stepForward(float step_size);
-    void stepBackward(float step_size);
+    virtual void rotate(glm::vec3 rotational_difference);
 };
 
 #endif

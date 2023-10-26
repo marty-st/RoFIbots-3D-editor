@@ -59,6 +59,10 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
 }
 void ControlHub::processMouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
 {
+    if (window.is_minimized()
+        || !window.is_mouse_in_window())
+        return;
+
     active_camera_type->mouseMove(mouse, window, editor_running);
 }
 

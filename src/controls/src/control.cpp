@@ -30,11 +30,6 @@ void Controller::keyboardMove(const std::unordered_set<std::string> &held_keys,
         up();
     if (held_keys.contains("F"))
         down();
-
-    if (pressed_keys.contains("P"))
-        stepForward(1.0f);
-    if (pressed_keys.contains("O"))
-        stepBackward(1.0f);    
 }
 
 void Controller::forward()
@@ -65,13 +60,4 @@ void Controller::down()
 void Controller::rotate(glm::vec3 rotational_difference)
 {
     bound_frame->rotateRotationQuat(rotational_difference);
-}
-
-void Controller::stepForward(float step_size)
-{
-    bound_frame->translatePosVec(step_size * getFrontVec());
-}
-void Controller::stepBackward(float step_size)
-{
-    bound_frame->translatePosVec(-step_size * getFrontVec());
 }
