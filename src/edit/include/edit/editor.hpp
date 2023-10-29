@@ -91,6 +91,8 @@ public:
     void rotateObject(scene_ptr scene, ctrlhub_ptr controls);
     void moveObject(scene_ptr scene, ctrlhub_ptr controls);
     void addObject(scene_ptr scene, ctrlhub_ptr controls);
+    void addConnector(scene_ptr scene);
+    void addModuleBase(scene_ptr scene);
 
 };
 

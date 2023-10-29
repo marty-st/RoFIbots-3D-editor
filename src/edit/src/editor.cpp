@@ -1,5 +1,6 @@
 #include <edit/editor.hpp>
 #include <algo/raycast.hpp>
+#include <gfx/shapes.hpp>
 
 namespace edit
 {
@@ -22,6 +23,12 @@ void Editor::doObjectAction(scene_ptr scene, ctrlhub_ptr controls)
         default:
             break;
     }
+
+    if (keyboard.just_pressed().contains("Q"))
+        addConnector(scene);
+
+    if (keyboard.just_pressed().contains("E"))
+        addModuleBase(scene);
 }
 
 void Editor::changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls)
@@ -190,6 +197,53 @@ void Editor::addObject(scene_ptr scene, ctrlhub_ptr controls)
         scene->removeNode(scene->getPreAddAABB());
         scene->setPreAddAABB(nullptr);
     }
+}
+
+void Editor::addConnector(scene_ptr scene)
+{
+    if (!scene->getHighlight())
+        return;
+
+    glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
+                         scene->getHighlightDirection() * scene->getSelection()->getFrame()->getScale();
+
+    // NOTE: with rotation, the position of the next added component is rotated also
+    // Frame new_item_frame(position, glm::quat(1.0f, scene->getHighlightDirection()), glm::vec3(0.1f, 0.1f, 0.1f));
+    Frame new_item_frame(position,  glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.1f, 0.1f, 0.1f));
+    scene->addNode(new_item_frame);
+
+    {
+        using namespace shapes;
+        Mesh connector = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals, glm::vec3(1.0f, 0.0f, 0.0f));
+        scene->addMesh(scene->getScene().back(), connector);
+    }
+
+    scene->manageSelection(scene->getScene().back());
+    scene->manageHighlight(glm::vec3(), nullptr);
+
+}
+
+void Editor::addModuleBase(scene_ptr scene)
+{
+    if (!scene->getHighlight())
+        return;
+
+    glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
+                         scene->getHighlightDirection() * scene->getSelection()->getFrame()->getScale() * 2.0f;
+
+    // NOTE: with rotation, the position of the next added component is rotated also
+    // Frame new_item_frame(position, glm::quat(1.0f, scene->getHighlightDirection()), glm::vec3(0.5f, 0.5f, 0.5f));
+    Frame new_item_frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.5f, 0.5f, 0.5f));
+    scene->addNode(new_item_frame);
+
+    {
+        using namespace shapes;
+        Mesh module_base = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+        scene->addMesh(scene->getScene().back(), module_base);
+    }
+
+    scene->manageSelection(scene->getScene().back());
+    scene->manageHighlight(glm::vec3(), nullptr);
 }
 
 }

@@ -367,5 +367,6 @@ void Scene::manageHighlight(glm::vec3 hit_coord, node_ptr selection_AABB)
 
     auto [side_direction, side_vertices] = find_cube_side(selection_AABB, hit_coord);    
 
+    highlight_direction = side_direction;
     addSideHighlight(selection_AABB, side_direction, side_vertices);
 }

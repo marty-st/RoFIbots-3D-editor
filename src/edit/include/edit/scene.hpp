@@ -24,6 +24,7 @@ private:
     node_ptr selection;
     node_ptr selection_AABB;
     node_ptr side_higlight;
+    glm::vec3 highlight_direction; // could use normals of the highlight Mesh
     node_ptr pre_add_AABB;
 
     node_ptr grid;
@@ -42,8 +43,10 @@ public:
     node_ptr getSelection() const { return selection; }
     node_ptr getSelectionAABB() const { return selection_AABB; }
     node_ptr getPreAddAABB() const { return pre_add_AABB; }
-
     node_ptr getGrid() const { return grid; }
+    node_ptr getHighlight() const { return side_higlight; }
+
+    glm::vec3 getHighlightDirection() const { return highlight_direction; } 
 
     std::vector<light_ptr>& getLights() { return lights; }
     std::vector<camera_ptr>& getCameras() { return cameras; }
