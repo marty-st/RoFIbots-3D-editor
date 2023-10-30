@@ -112,8 +112,9 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
                 // FTO DO: enum promennych z shaderu
                 // Currently 1 light only
                 my_shaders[shader_used]->setVec3("lightColor", lights[0]->getColor());
-                my_shaders[shader_used]->setVec3("lightPos", lights[0]->getPosition()); 
-                my_shaders[shader_used]->setVec3("viewPos", camera->getFrame()->getPosition()); 
+                my_shaders[shader_used]->setVec4("lightPos", lights[0]->getPosition());
+                // std::cout << "w: " << glm::value_ptr(lights[0]->getPosition())[3] << std::endl;
+                my_shaders[shader_used]->setVec3("viewPos", camera->getFrame()->getPosition());
             }
             // if (shader_used == "basic") ...
             

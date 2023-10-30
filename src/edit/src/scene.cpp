@@ -55,10 +55,10 @@ void Scene::createScene()
                     std::vector<float>{},
                     glm::vec3(1.0f, 1.0f, 1.0f), 
                     "basic");
-    addNode(glm::vec3(1.2f, 5.0f, 2.0f));
+    addNode(glm::vec3(-3.0f, 5.0f, -5.0f));
     scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     addMesh(scene.back(), light_cube);
-    addLight(scene.back(), glm::vec3(1.0f, 1.0f, 1.0f));
+    addLight(scene.back(), glm::vec3(1.0f, 1.0f, 1.0f), false);
 
     /* ADD GRID */
     mesh_ptr grid_mesh = std::make_shared<Mesh>(generate_grid_vertices(100), 
@@ -212,9 +212,9 @@ void Scene::addLight(node_ptr node, Light light)
     node->addObject(std::make_shared<Light>(light));
 }
 
-void Scene::addLight(node_ptr node, glm::vec3 color)
+void Scene::addLight(node_ptr node, glm::vec3 color, bool is_point)
 {
-    node->addObject(std::make_shared<Light>(Light{color, node->getFrame()}));
+    node->addObject(std::make_shared<Light>(Light{color, node->getFrame(), is_point}));
 }
 
 void Scene::addCamera(node_ptr node, camera_ptr camera)

@@ -38,7 +38,8 @@ void Editor::changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls)
         && !keyboard.just_pressed().contains("L") )
         return;
 
-    glm::vec3 cam_levels = build_level.getAll();
+    // glm::vec3 cam_levels = build_level.getAll();
+    glm::vec3 cam_levels = controls->getActiveCamCtrl()->getTarget();
     std::array<glm::quat, 3> rotations = { glm::angleAxis(glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f)), // L(x-depth)
                                            glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)), // I (y-depth) // FIX - breaks things
                                            glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f))  }; // K (z-depth)
@@ -57,10 +58,11 @@ void Editor::changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls)
     if (keyboard.just_pressed().contains("L"))
         new_active = 0;
 
-    cam_levels[new_active] += new_active == 1 ? 5.0f : -5.0f; // +5 for up-down, else -5 
+    // cam_levels[new_active] += new_active == 1 ? 5.0f : -5.0f; // +5 for up-down, else -5 
     // build_level.setActiveIndex(new_active);
     controls->getActiveCamCtrl()->setRotation(rotations[new_active]);
-    controls->getActiveCamCtrl()->setPos(cam_levels[0], cam_levels[1], cam_levels[2]);
+    // controls->getActiveCamCtrl()->setPos(cam_levels[0], cam_levels[1], cam_levels[2]);
+    // controls->getActiveCamCtrl()->setTarget()
 
     // adjustGridRotation(scene, controls, grid_rotations[new_active]);
 

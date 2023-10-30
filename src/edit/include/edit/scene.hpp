@@ -85,7 +85,7 @@ public:
 
     void addLight(node_ptr node, light_ptr light);
     void addLight(node_ptr node, Light light);
-    void addLight(node_ptr node, glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f));
+    void addLight(node_ptr node, glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), bool is_point = true);
 
     void addCamera(node_ptr node, camera_ptr camera);
     void addCamera(node_ptr node, Camera camera);
