@@ -99,16 +99,22 @@ void FreeFlyCameraController::mouseMove(const osi::Mouse &mouse, const osi::Wind
 
 void OrbitCameraController::forward()
 {
-    // TO DO: fix movement slowing down, when looking up / down
     auto front_vec = getFrontVec();
+    auto length_orig = glm::length(front_vec);
+
     front_vec.y = 0.0f;
+    front_vec *= length_orig / glm::length(front_vec);;
 
     translateTarget(step * front_vec);
 }
 void OrbitCameraController::backward()
 {
     auto front_vec = getFrontVec();
+    auto length_orig = glm::length(front_vec);
+
     front_vec.y = 0.0f;
+    front_vec *= length_orig / glm::length(front_vec);
+
     translateTarget(-step * front_vec);
 }
 void OrbitCameraController::left()
