@@ -16,6 +16,13 @@ void Connector::removeVoxel(voxel_weak_ptr voxel)
     (connection.first.lock() == voxel.lock() ? connection.first.reset() : connection.second.reset());
 }
 
+voxel_weak_ptr Connector::getOtherConnection()
+{
+    ASSUMPTION(!(connection.first.expired() && connection.second.expired()));
+    ASSUMPTION(!(!connection.first.expired() && !connection.second.expired()));
+
+    return !connection.first.expired() ? connection.first : connection.second;
+}
 side vec_to_enum(glm::vec3 local_direction)
 {
     using enum side;

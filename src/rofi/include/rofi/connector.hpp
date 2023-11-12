@@ -2,6 +2,7 @@
 #define CONNECTOR_INCLUDED
 
 #include <common/frame.hpp>
+#include <common/objectbase.hpp>
 #include <rofi/voxel.hpp>
 #include <utils/assumptions.hpp>
 
@@ -18,7 +19,7 @@ using voxel_weak_ptr = std::weak_ptr<Voxel>;
 
     enum class side { x_pos, x_neg, y_pos, y_neg, z_pos, z_neg };
 
-class Connector
+class Connector : public ObjectBase
 {
     frame_ptr frame;
     std::pair<voxel_weak_ptr, voxel_weak_ptr> connection = std::pair(voxel_weak_ptr(), voxel_weak_ptr());
@@ -44,7 +45,10 @@ public:
     void removeVoxel(voxel_weak_ptr voxel);
 
     bool isFull() const { return !connection.first.expired() && !connection.first.expired(); }
-    
+    voxel_weak_ptr getOtherConnection();
+    std::pair<voxel_weak_ptr, voxel_weak_ptr> getConnection() { return connection; }
+
+    virtual ~Connector() = default;
 };
 
 class FixedConnector : public Connector
@@ -68,7 +72,10 @@ public:
 };
 
 class SharedRotationConnector : public Connector
-{};
+{
+public:
+    using Connector::Connector;
+};
 
 side vec_to_enum(glm::vec3 local_direction);
 glm::vec3 enum_to_vec(enum class side s);

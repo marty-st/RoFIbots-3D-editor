@@ -3,6 +3,7 @@
 
 
 #include <common/frame.hpp>
+#include <common/objectbase.hpp>
 #include <rofi/connector.hpp>
 #include <utils/math.hpp>
 
@@ -16,7 +17,7 @@ namespace rofi
 class Connector;
 using connector_weak_ptr = std::weak_ptr<Connector>;
 
-class Voxel
+class Voxel : public ObjectBase
 {
     frame_ptr frame;
     std::map<enum class side, connector_weak_ptr> connections;

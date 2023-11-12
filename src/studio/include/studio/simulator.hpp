@@ -7,6 +7,7 @@
 #include <edit/editor.hpp>
 #include <edit/scene.hpp>
 #include <gfx/shader.hpp>
+#include <rofi/voxel_graph.hpp>
 
 #include <map>
 #include <memory>
@@ -18,6 +19,7 @@ using scene_ptr = std::shared_ptr<Scene>;
 using shader_ptr = std::shared_ptr<Shader>;
 using ctrlhub_ptr = std::shared_ptr<ControlHub>;
 using editor_ptr = std::shared_ptr<edit::Editor>;
+using voxel_graph_ptr = std::shared_ptr<rofi::VoxelGraph>;
 
 struct Simulator : public osi::Simulator
 {
@@ -41,8 +43,11 @@ private:
     /* CONTROLS */
     ctrlhub_ptr controls = std::make_shared<ControlHub>();
 
+    /* ROFI STRUCTURE 1st PHASE */
+    voxel_graph_ptr voxel_graph = std::make_shared<rofi::VoxelGraph>();
+
     /* EDITOR */
-    editor_ptr editor = std::make_shared<edit::Editor>(keyboard(), mouse(), timer(), window());
+    editor_ptr editor = std::make_shared<edit::Editor>(keyboard(), mouse(), timer(), window(), voxel_graph);
 };
 }
 

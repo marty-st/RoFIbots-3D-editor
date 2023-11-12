@@ -24,6 +24,7 @@ Simulator::Simulator()
     scene->addActiveCamera(scene->getCameras()[0]);
     scene->getActiveCameras()[0].lock()->setWindowSize(window().size());
     controls->bindCamera(scene->getActiveCameras()[0].lock()->getFrame());
+    editor->initializeEnvironment(scene);
 }
 
 Simulator::~Simulator() {}

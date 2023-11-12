@@ -24,18 +24,20 @@ void Scene::createScene()
     addMesh(scene.back(), cube);
     scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
 
-    addNode(glm::vec3(5, 1, -4));
-    addMesh(scene.back(), cube);
+    
 
-    addNode(glm::vec3(1, 0, 1));
-    addMesh(scene.back(), cube);
-    scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
-    addNode(glm::vec3(1, 1, 1));
-    addMesh(scene.back(), cube);
-    scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
-    addNode(glm::vec3(1, 1, 2));
-    addMesh(scene.back(), cube);
-    scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
+    // addNode(glm::vec3(5, 1, -4));
+    // addMesh(scene.back(), cube);
+
+    // addNode(glm::vec3(1, 0, 1));
+    // addMesh(scene.back(), cube);
+    // scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
+    // addNode(glm::vec3(1, 1, 1));
+    // addMesh(scene.back(), cube);
+    // scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
+    // addNode(glm::vec3(1, 1, 2));
+    // addMesh(scene.back(), cube);
+    // scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
 
     /* ADD AXIS OBJECT */
     // Mesh axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);

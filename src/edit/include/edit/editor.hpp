@@ -7,6 +7,9 @@
 #include <osi/mouse.hpp>
 #include <osi/timer.hpp>
 #include <osi/window.hpp>
+#include <rofi/connector.hpp>
+#include <rofi/voxel.hpp>
+#include <rofi/voxel_graph.hpp>
 #include <utils/math.hpp>
 
 #include <array>
@@ -14,6 +17,10 @@
 
 using ctrlhub_ptr = std::shared_ptr<ControlHub>;
 using scene_ptr = std::shared_ptr<Scene>;
+
+using connector_ptr = std::shared_ptr<rofi::Connector>;
+using voxel_ptr = std::shared_ptr<rofi::Voxel>;
+using voxel_graph_ptr = std::shared_ptr<rofi::VoxelGraph>;
 
 namespace edit
 {
@@ -61,11 +68,20 @@ class Editor
     const osi::Timer &timer;
     const osi::Window &window;
 
+    voxel_graph_ptr voxel_graph;
+
 public:
     Editor(const osi::Keyboard &_keyboard,
            const osi::Mouse &_mouse,
            const osi::Timer &_timer,
-           const osi::Window &_window) : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window} {}
+           const osi::Window &_window,
+           voxel_graph_ptr _voxel_graph)
+            : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, voxel_graph{_voxel_graph} 
+    {
+        voxel_graph->addVoxel(std::make_shared<Frame>());
+    }
+
+    void initializeEnvironment(scene_ptr scene);
 
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }
@@ -87,12 +103,18 @@ public:
     void adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 position);
     void adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::quat rotation);
 
+    bool isVoxel(node_ptr selection) const;
+    bool isConnector(node_ptr selection) const;
+
+    voxel_ptr getVoxel(node_ptr selection);
+    connector_ptr getConnector(node_ptr selection);
+
     void selectObject(scene_ptr scene, ctrlhub_ptr controls);
     void rotateObject(scene_ptr scene, ctrlhub_ptr controls);
     void moveObject(scene_ptr scene, ctrlhub_ptr controls);
     void addObject(scene_ptr scene, ctrlhub_ptr controls);
     void addConnector(scene_ptr scene);
-    void addModuleBase(scene_ptr scene);
+    void addVoxel(scene_ptr scene);
 
 };
 
