@@ -9,6 +9,7 @@ include_directories(
     "${PROJECT_SOURCE_DIR}/src/controls/include"
     "${PROJECT_SOURCE_DIR}/src/edit/include"
     "${PROJECT_SOURCE_DIR}/src/algo/include"
+    "${PROJECT_SOURCE_DIR}/src/rofi/include"
     )
 
 set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
@@ -21,6 +22,7 @@ set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
     controls
     edit
     algo
+    rofi
     )
 
 message("Including the following libraries to the build:")
@@ -42,6 +44,8 @@ add_subdirectory(./edit)
 message("-- edit")  
 add_subdirectory(./algo)
 message("-- algo")  
+add_subdirectory(./rofi)
+message("-- rofi")  
 
 message("Including the following executables to the build:")
 add_subdirectory(./studio)
