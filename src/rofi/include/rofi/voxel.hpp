@@ -15,6 +15,8 @@ using frame_ptr = std::shared_ptr<Frame>;
 namespace rofi
 {
 class Connector;
+enum class side vec_to_enum(glm::vec3 local_direction);
+
 using connector_weak_ptr = std::weak_ptr<Connector>;
 
 class Voxel : public ObjectBase
@@ -22,16 +24,21 @@ class Voxel : public ObjectBase
     frame_ptr frame;
     std::map<enum class side, connector_weak_ptr> connections;
 
+    friend class VoxelGraph;
+
+    void connectConnection(enum class side s, connector_weak_ptr connector);
+    void disconnectConnection(enum class side s);
+    void disconnectConnection(connector_weak_ptr connector);
+
 public:
     Voxel(frame_ptr _frame) : frame{_frame} {}
     Voxel(Frame _frame) : frame{std::make_shared<Frame>(_frame)} {}
     Voxel(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : frame{std::make_shared<Frame>(position, rotation)} {}
 
     frame_ptr getFrame() { return frame; }
-    std::map<enum class side, connector_weak_ptr> getConnections() { return connections; }
-    void addConnection(enum class side s, connector_weak_ptr connector);
-    void removeConnection(enum class side s);
-    void removeConnection(connector_weak_ptr connector);
+    const std::map<enum class side, connector_weak_ptr> &getConnections() { return connections; }
+    bool isConnectedAt(enum class side s) const { return connections.contains(s); }
+    bool isConnectedAt(glm::vec3 side_direction) const { return isConnectedAt(vec_to_enum(side_direction)); }
 };
 
 }

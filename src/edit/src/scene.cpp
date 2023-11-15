@@ -18,11 +18,11 @@ void Scene::createScene()
     using namespace shapes;
 
     /* ADD DEFAULT CUBE */
-    Mesh cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+    // Mesh cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
 
-    addNode(Frame{});
-    addMesh(scene.back(), cube);
-    scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
+    // addNode(Frame{});
+    // addMesh(scene.back(), cube);
+    // scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
 
     
 
@@ -101,24 +101,28 @@ void Scene::removeActiveCamera(camera_ptr camera) // TO DO: fix
     //     active_cameras.erase(it);
 }
 
-void Scene::addNode(glm::vec3 position) 
+node_ptr Scene::addNode(glm::vec3 position) 
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
+    return scene.back();
 }
 
-void Scene::addNode(Frame frame)
+node_ptr Scene::addNode(Frame frame)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
+    return scene.back();
 }
 
-void Scene::addNode(frame_ptr frame)
+node_ptr Scene::addNode(frame_ptr frame)
 {
     scene.emplace_back(std::make_shared<Node>(frame));
+    return scene.back();
 }
 
-void Scene::addNode(Node node)
+node_ptr Scene::addNode(Node node)
 {
     scene.emplace_back(std::make_shared<Node>(std::move(node)));
+    return scene.back();
 }
 
 void Scene::removeNode(node_ptr node)
@@ -130,58 +134,67 @@ void Scene::removeNode(node_ptr node)
         scene.erase(it);
     node = nullptr;
 }
-void Scene::addMeshNode(const std::string &file_name, frame_ptr frame)
+node_ptr Scene::addMeshNode(const std::string &file_name, frame_ptr frame)
 {
     scene.emplace_back(std::make_shared<Node>(frame));
     scene.back()->addObject(load_object(file_name));
+    return scene.back();
 }
 
-void Scene::addMeshNode(const std::string &file_name, Frame frame)
+node_ptr Scene::addMeshNode(const std::string &file_name, Frame frame)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
     scene.back()->addObject(load_object(file_name));
+    return scene.back();
 }
 
-void Scene::addMeshNode(const std::string &file_name, glm::vec3 position)
+node_ptr Scene::addMeshNode(const std::string &file_name, glm::vec3 position)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
     scene.back()->addObject(load_object(file_name));
+    return scene.back();
 }
 
-void Scene::addLightNode(glm::vec3 color, frame_ptr frame)
+node_ptr Scene::addLightNode(glm::vec3 color, frame_ptr frame)
 {
     scene.emplace_back(std::make_shared<Node>(frame));
     scene.back()->addObject(std::make_shared<Light>(color, scene.back()->getFrame()));
+    return scene.back();
 }
 
-void Scene::addLightNode(glm::vec3 color, Frame frame)
+node_ptr Scene::addLightNode(glm::vec3 color, Frame frame)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
     scene.back()->addObject(std::make_shared<Light>(color, scene.back()->getFrame()));
+    return scene.back();
 }
 
-void Scene::addLightNode(glm::vec3 color, glm::vec3 position)
+node_ptr Scene::addLightNode(glm::vec3 color, glm::vec3 position)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
     scene.back()->addObject(std::make_shared<Light>(color, scene.back()->getFrame()));
+    return scene.back();
 }
 
-void Scene::addCameraNode(float FOV, frame_ptr frame)
+node_ptr Scene::addCameraNode(float FOV, frame_ptr frame)
 {
     scene.emplace_back(std::make_shared<Node>(frame));
     scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
+    return scene.back();
 }
 
-void Scene::addCameraNode(float FOV, Frame frame)
+node_ptr Scene::addCameraNode(float FOV, Frame frame)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
     scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
+    return scene.back();
 }
 
-void Scene::addCameraNode(float FOV, glm::vec3 position, glm::vec3 rotation)
+node_ptr Scene::addCameraNode(float FOV, glm::vec3 position, glm::vec3 rotation)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position, rotation)));
     scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
+    return scene.back();
 }
 
 void Scene::addMesh(node_ptr node, const std::string &file_name)

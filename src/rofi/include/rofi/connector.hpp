@@ -17,12 +17,19 @@ class Voxel;
 using voxel_ptr = std::shared_ptr<Voxel>;
 using voxel_weak_ptr = std::weak_ptr<Voxel>;
 
-    enum class side { x_pos, x_neg, y_pos, y_neg, z_pos, z_neg };
+    enum class side { x_pos, x_neg, y_pos, y_neg, z_pos, z_neg, undefined };
 
 class Connector : public ObjectBase
 {
     frame_ptr frame;
     std::pair<voxel_weak_ptr, voxel_weak_ptr> connection = std::pair(voxel_weak_ptr(), voxel_weak_ptr());
+    std::pair<enum class side, enum class side> voxel_side = std::pair(side::undefined, side::undefined);
+
+    // NOTE: friends do not get inherited
+    friend class VoxelGraph;
+
+    void connectVoxel(enum class side s, voxel_weak_ptr voxel);
+    void disconnectVoxel(voxel_weak_ptr voxel);
 
 public:
     Connector(frame_ptr _frame) : frame{_frame} {}
@@ -41,12 +48,10 @@ public:
     // Connector(voxel_ptr fst, voxel_ptr snd, glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) 
     // : frame{std::make_shared<Frame>(position, rotation)}, connection{std::pair(fst, snd)} {}
 
-    void addVoxel(voxel_weak_ptr voxel);
-    void removeVoxel(voxel_weak_ptr voxel);
-
-    bool isFull() const { return !connection.first.expired() && !connection.first.expired(); }
+    bool isFull() const { return !connection.first.expired() && !connection.second.expired(); }
     voxel_weak_ptr getOtherConnection();
-    std::pair<voxel_weak_ptr, voxel_weak_ptr> getConnection() { return connection; }
+    const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
+    const std::pair<enum class side, enum class side> &getVoxelSide() { return voxel_side; }
 
     virtual ~Connector() = default;
 };
@@ -77,7 +82,7 @@ public:
     using Connector::Connector;
 };
 
-side vec_to_enum(glm::vec3 local_direction);
+enum class side vec_to_enum(glm::vec3 local_direction);
 glm::vec3 enum_to_vec(enum class side s);
 
 }

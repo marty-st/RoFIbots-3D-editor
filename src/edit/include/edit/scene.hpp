@@ -24,7 +24,7 @@ private:
     node_ptr selection;
     node_ptr selection_AABB;
     node_ptr side_higlight;
-    glm::vec3 highlight_direction; // could use normals of the highlight Mesh
+    glm::vec3 highlight_direction;
     node_ptr pre_add_AABB;
 
     node_ptr grid;
@@ -59,24 +59,24 @@ public:
     void setSelectionAABB (node_ptr _selection_AABB) { selection = _selection_AABB; }
     void setPreAddAABB (node_ptr _pre_add_AABB) { pre_add_AABB = _pre_add_AABB; }
 
-    void addNode(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
-    void addNode(Frame frame = Frame());
-    void addNode(frame_ptr frame = std::make_shared<Frame>());
-    void addNode(Node node);
+    node_ptr addNode(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
+    node_ptr addNode(Frame frame = Frame());
+    node_ptr addNode(frame_ptr frame = std::make_shared<Frame>());
+    node_ptr addNode(Node node);
 
     void removeNode(node_ptr node);
 
-    void addMeshNode(const std::string &file_name, frame_ptr frame);
-    void addMeshNode(const std::string &file_name, Frame frame);
-    void addMeshNode(const std::string &file_name, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
+    node_ptr addMeshNode(const std::string &file_name, frame_ptr frame);
+    node_ptr addMeshNode(const std::string &file_name, Frame frame);
+    node_ptr addMeshNode(const std::string &file_name, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
 
-    void addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), frame_ptr frame = std::make_shared<Frame>());
-    void addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), Frame frame = Frame{});
-    void addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
+    node_ptr addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), frame_ptr frame = std::make_shared<Frame>());
+    node_ptr addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), Frame frame = Frame{});
+    node_ptr addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
 
-    void addCameraNode(float FOV, frame_ptr frame);
-    void addCameraNode(float FOV, Frame frame);
-    void addCameraNode(float FOV, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 rotation = glm::vec3(0.0f, 0.0f, 0.0f));
+    node_ptr addCameraNode(float FOV, frame_ptr frame);
+    node_ptr addCameraNode(float FOV, Frame frame);
+    node_ptr addCameraNode(float FOV, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 rotation = glm::vec3(0.0f, 0.0f, 0.0f));
 
     void addMesh(node_ptr node, const std::string &file_name);
     void addMesh(node_ptr node, mesh_ptr mesh);

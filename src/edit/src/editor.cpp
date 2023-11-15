@@ -7,12 +7,6 @@
 namespace edit
 {
 
-void Editor::initializeEnvironment(scene_ptr scene)
-{
-    voxel_graph->addVoxel(scene->getScene()[0]->getFrame());
-    scene->getScene()[0]->addObject(voxel_graph->getVoxels()[0]);
-}
-
 void Editor::doObjectAction(scene_ptr scene, ctrlhub_ptr controls)
 {
     switch (control_state)
@@ -38,6 +32,13 @@ void Editor::doObjectAction(scene_ptr scene, ctrlhub_ptr controls)
 
     if (keyboard.just_pressed().contains("E"))
         addVoxel(scene);
+
+    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
+        removeConnector(scene);
+
+    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
+        removeVoxel(scene);
+    
 }
 
 void Editor::changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls)
@@ -267,67 +268,89 @@ void Editor::addObject(scene_ptr scene, ctrlhub_ptr controls)
     }
 }
 
+/* ------------ */
+/* ROFI OBJECTS */
+/* ------------ */
+
 void Editor::addConnector(scene_ptr scene)
 {
-    /* CHECK VALID HIGHLIGHT */
-    if (!scene->getHighlight())
+    if (!checkConnectorRequest(scene))
         return;
+
+    auto new_item_frame = createConnectorFrame(scene);
+    auto node = scene->addNode(new_item_frame);
+
+    addConnectorMesh(scene, node);
+    auto connector = createConnector(scene, node);
+
+    auto voxel = getVoxel(scene->getSelection());
+    voxel_graph->join(connector, scene->getHighlightDirection(), voxel);
+
+    scene->manageSelection(node);
+    scene->manageHighlight(glm::vec3(), nullptr);
+}
+
+bool Editor::checkConnectorRequest(scene_ptr scene)
+{
+    if (!scene->getHighlight())
+        return false;
+
     if (!isVoxel(scene->getSelection()))
     {
         std::cout << "To add a connector, you must select a voxel to add it to." << std::endl;
-        return;
+        return false;
     }
 
-    /* CHECK IF VOXEL SIDE HAS A CONNECTOR ALREADY */
     auto voxel = getVoxel(scene->getSelection());
-    if (voxel->getConnections().contains(rofi::vec_to_enum(scene->getHighlightDirection())))
+    if (voxel->isConnectedAt(scene->getHighlightDirection()))
     {
         std::cout << "Voxel already contains connector in this direction" << std::endl;
-        return;
+        return false;
     }
-        
 
-    /* PUT NODE INTO SCENE */
+    return true;
+}
+
+frame_ptr Editor::createConnectorFrame(scene_ptr scene)
+{
     glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
-                         scene->getHighlightDirection() * scene->getSelection()->getFrame()->getScale();
+                         scene->getHighlightDirection() * (scene->getSelection()->getFrame()->getScale() / 2.0f);
 
     position = scene->getSelection()->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
 
-    // NOTE: with rotation, the position of the next added component is rotated also
-    // Frame new_item_frame(position, glm::quat(1.0f, scene->getHighlightDirection()), glm::vec3(0.1f, 0.1f, 0.1f));
-    Frame new_item_frame(position,  glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.1f, 0.1f, 0.1f));
-    scene->addNode(new_item_frame);
+    // TO DO: add rotations!
+    Frame frame(position,  glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.2f, 0.2f, 0.2f));
+    return std::make_shared<Frame>(frame);
+}
 
-    /* PUT MESH INTO SCENE */
-    {
-        using namespace shapes;
-        Mesh connector = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals, glm::vec3(1.0f, 0.0f, 0.0f));
-        scene->addMesh(scene->getScene().back(), connector);
-    }
-    /* PUT CONNECTOR INTO VOXEL_GRAPH AND JOIN WITH SELECTED VOXEL */
-    {
-        using namespace rofi;
-        auto connector = voxel_graph->addConnector(scene->getScene().back()->getFrame(), connector_type::fixed);
-        scene->getScene().back()->addObject(connector);
-        voxel_graph->join(connector, scene->getHighlightDirection(), voxel);
-    }
+void Editor::addConnectorMesh(scene_ptr scene, node_ptr node)
+{
+    using namespace shapes;
+    Mesh connector = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+    connector.setColor(glm::vec3(1.0f, 0.0f, 0.0f));
+    scene->addMesh(node, connector);
+}
 
-    scene->manageSelection(scene->getScene().back());
-    scene->manageHighlight(glm::vec3(), nullptr);
+connector_ptr Editor::createConnector(scene_ptr scene, node_ptr node) //, connector_type type
+{
+    using namespace rofi;
+    auto connector = voxel_graph->addConnector(node->getFrame(), connector_type::fixed);
+    node->addObject(connector);
 
+    return connector;
 }
 
 void Editor::addVoxel(scene_ptr scene)
 {
-    /* CHECK VALID HIGHLIGHT */
-    if (!scene->getHighlight())
-        return;
-
-    if (!isConnector(scene->getSelection()))
+    /* INITIAL VOXEL CASE */
+    if (voxel_graph->getVoxels().empty())
     {
-        std::cout << "To add a voxel, you must select a connector to add it to." << std::endl;
+        addVoxelAtPosition(scene, glm::vec3(0.0f, 0.0f, 0.0f));
         return;
     }
+        
+    if(!checkVoxelRequest(scene))
+        return;
     
     // TO DO: This never triggers
     /* CHECK IF CONNECTOR DOESN'T ALREADY HAVE TWO CONNECTIONS */
@@ -341,37 +364,140 @@ void Editor::addVoxel(scene_ptr scene)
     /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
     auto other_voxel = connector->getOtherConnection().lock();
     if (!other_voxel->getConnections().contains(rofi::vec_to_enum(scene->getHighlightDirection()))
-        || other_voxel->getConnections()[rofi::vec_to_enum(scene->getHighlightDirection())].lock() != connector)
+        || other_voxel->getConnections().find(rofi::vec_to_enum(scene->getHighlightDirection()))->second.lock() != connector)
     {
         std::cout << "Wrong side of the connector selected - not opposite of a voxel" << std::endl;
         return;
     }
 
     /* PUT NODE INTO SCENE */
-    // glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
-    //                      scene->getHighlightDirection() * scene->getSelection()->getFrame()->getScale() * 2.0f;
     glm::vec3 position = other_voxel->getFrame()->getPosition() + scene->getHighlightDirection();
+    Frame new_item_frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+    auto node = scene->addNode(new_item_frame);
 
-    // NOTE: with rotation, the position of the next added component is rotated also
-    // Frame new_item_frame(position, glm::quat(1.0f, scene->getHighlightDirection()), glm::vec3(0.5f, 0.5f, 0.5f));
-    Frame new_item_frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.5f, 0.5f, 0.5f));
-    scene->addNode(new_item_frame);
-    /* PUT MESH INTO SCENE */
-    {
-        using namespace shapes;
-        Mesh voxel = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
-        scene->addMesh(scene->getScene().back(), voxel);
-    }
-    /* PUT VOXEL INTO VOXEL_GRAPH AND JOIN WITH SELECTED CONNECTOR */
-    {
-        using namespace rofi;
-        auto voxel = voxel_graph->addVoxel(scene->getScene().back()->getFrame());
-        scene->getScene().back()->addObject(voxel);
-        // NOTE: The tiny little '-' very important here
-        voxel_graph->join(connector, -scene->getHighlightDirection(), voxel);
-    }
+    addVoxelMesh(scene, node);
+
+    auto voxel = createVoxel(scene, node);
+    // NOTE: The tiny little '-' very important here
+    voxel_graph->join(connector, -scene->getHighlightDirection(), voxel);
 
     scene->manageSelection(scene->getScene().back());
+    scene->manageHighlight(glm::vec3(), nullptr);
+}
+
+node_ptr Editor::addVoxelAtPosition(scene_ptr scene, frame_ptr frame)
+{
+    auto node = scene->addNode(frame);
+    addVoxelMesh(scene, node);
+    createVoxel(scene, node);
+    scene->manageSelection(node);
+    return node;
+}
+node_ptr Editor::addVoxelAtPosition(scene_ptr scene, glm::vec3 position)
+{
+    return addVoxelAtPosition(scene, std::make_shared<Frame>(position));
+}
+
+bool Editor::checkVoxelRequest(scene_ptr scene)
+{
+    /* CHECK VALID HIGHLIGHT */
+    if (!scene->getHighlight())
+        return false;
+
+    if (!isConnector(scene->getSelection()))
+    {
+        std::cout << "To add a voxel, you must select a connector to add it to." << std::endl;
+        return false;
+    }
+
+    return true;
+}
+
+void Editor::addVoxelMesh(scene_ptr scene, node_ptr node)
+{
+    using namespace shapes;
+    Mesh voxel = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+    scene->addMesh(node, voxel);
+}
+
+voxel_ptr Editor::createVoxel(scene_ptr scene, node_ptr node)
+{
+    using namespace rofi;
+    auto voxel = voxel_graph->addVoxel(node->getFrame());
+    node->addObject(voxel);
+    
+    return voxel;
+}
+
+void Editor::removeConnector(scene_ptr scene)
+{
+    auto selection = scene->getSelection();
+    if (!isConnector(selection))
+    {
+        std::cout << "Select a connector to remove" << std::endl;
+        return;
+    }
+
+    auto connector = getConnector(selection);
+    auto connection = connector->getConnection();
+
+    /* REMOVE CONNECTION FROM VOXEL */
+    if (!connection.first.expired()) // TO DO: make this a connector method
+    {
+        auto first = connection.first.lock();
+        auto voxel_connections = first->getConnections();
+        std::vector<rofi::side> to_erase;
+        // for (auto [key, val] : voxel_connections)
+        // {
+        //     if (val.lock() == first)
+        //         to_erase.emplace_back(key);
+        // }
+        for (auto s : to_erase)
+            voxel_connections.erase(s);
+    }
+    if (!connection.second.expired())
+    {
+        auto second = connection.second.lock();
+        auto voxel_connections = second->getConnections();
+        std::vector<rofi::side> to_erase;
+        // for (auto [key, val] : voxel_connections)
+        // {
+        //     if (val.lock() == second)
+        //         to_erase.emplace_back(key);
+        // }
+        for (auto s : to_erase)
+            voxel_connections.erase(s);
+    }
+
+    /* REMOVE CONNECTOR FROM VOXEL_GRAPH */
+    voxel_graph->removeConnector(connector);
+
+    scene->removeNode(selection);
+    scene->manageSelection(nullptr);
+    scene->manageHighlight(glm::vec3(), nullptr);
+}
+
+void Editor::removeVoxel(scene_ptr scene)
+{
+    auto selection = scene->getSelection();
+    if (!isVoxel(selection))
+    {
+        std::cout << "Select a voxel to remove" << std::endl;
+        return;
+    }
+
+    auto voxel = getVoxel(selection);
+    auto voxel_connections = voxel->getConnections();
+    for (auto [key, val] : voxel_connections)
+    {
+        auto con = val.lock();
+        voxel_graph->disjoin(con, voxel);
+    }
+
+    voxel_graph->removeVoxel(voxel);
+
+    scene->removeNode(selection);
+    scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(), nullptr);
 }
 

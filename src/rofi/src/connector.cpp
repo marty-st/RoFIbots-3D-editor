@@ -3,17 +3,29 @@
 namespace rofi
 {
 
-void Connector::addVoxel(voxel_weak_ptr voxel)
+void Connector::connectVoxel(enum class side s, voxel_weak_ptr voxel)
 {
-    ASSUMPTION(connection.first.expired() || connection.second.expired());
+    ASSUMPTION(!isFull());
 
-    (!connection.first.expired() ? connection.first : connection.second) = voxel;
+    (connection.first.expired() ? connection.first : connection.second) = voxel;
+
+    ASSUMPTION(!connection.first.expired() || !connection.second.expired());
+
+    (voxel_side.first == side::undefined ? voxel_side.first : voxel_side.second) = s;
+
+    ASSUMPTION(voxel_side.first != voxel_side.second);
+
+    if (voxel_side.first != side::undefined && voxel_side.second != side::undefined)
+    {
+        ASSUMPTION(!connection.first.expired() && !connection.second.expired());
+        ASSUMPTION(enum_to_vec(voxel_side.first) == -enum_to_vec(voxel_side.second));
+    }  
 }
-void Connector::removeVoxel(voxel_weak_ptr voxel)
+void Connector::disconnectVoxel(voxel_weak_ptr voxel)
 {
     ASSUMPTION(connection.first.lock() == voxel.lock() || connection.second.lock() == voxel.lock());
     
-    (connection.first.lock() == voxel.lock() ? connection.first.reset() : connection.second.reset());
+    connection.first.lock() == voxel.lock() ? connection.first.reset() : connection.second.reset();
 }
 
 voxel_weak_ptr Connector::getOtherConnection()
@@ -23,7 +35,7 @@ voxel_weak_ptr Connector::getOtherConnection()
 
     return !connection.first.expired() ? connection.first : connection.second;
 }
-side vec_to_enum(glm::vec3 local_direction)
+enum class side vec_to_enum(glm::vec3 local_direction)
 {
     using enum side;
     if (local_direction == glm::vec3(1.0f, 0.0f, 0.0f))

@@ -29,16 +29,19 @@ class VoxelGraph
     connector_ptr addConnectorByType(frame_ptr frame, connector_type t);
 
 public:
-    std::vector<voxel_ptr> getVoxels() { return voxels; }
-    std::vector<connector_ptr> getConnections() { return connections; }
+    const std::vector<voxel_ptr> &getVoxels() const { return voxels; }
+    const std::vector<connector_ptr> &getConnections() const { return connections; }
 
     voxel_ptr addVoxel(frame_ptr frame);
     connector_ptr addConnector(frame_ptr frame, enum class connector_type t);
 
+    void removeVoxel(voxel_ptr voxel);
+    void removeConnector(connector_ptr connector);
+
     void join(connector_ptr connector, glm::vec3 local_direction, voxel_ptr voxel);
     // void join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
 
-    void disjoin(glm::vec3 direction, voxel_ptr voxel);
+    void disjoin(glm::vec3 direction, voxel_ptr voxel); //vec jako const ref
     void disjoin(connector_ptr connector, voxel_ptr voxel);
     // void disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
 };

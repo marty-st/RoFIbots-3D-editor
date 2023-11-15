@@ -76,12 +76,7 @@ public:
            const osi::Timer &_timer,
            const osi::Window &_window,
            voxel_graph_ptr _voxel_graph)
-            : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, voxel_graph{_voxel_graph} 
-    {
-        voxel_graph->addVoxel(std::make_shared<Frame>());
-    }
-
-    void initializeEnvironment(scene_ptr scene);
+            : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, voxel_graph{_voxel_graph} {}
 
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }
@@ -113,8 +108,22 @@ public:
     void rotateObject(scene_ptr scene, ctrlhub_ptr controls);
     void moveObject(scene_ptr scene, ctrlhub_ptr controls);
     void addObject(scene_ptr scene, ctrlhub_ptr controls);
+
     void addConnector(scene_ptr scene);
+    bool checkConnectorRequest(scene_ptr scene);
+    frame_ptr createConnectorFrame(scene_ptr scene);
+    void addConnectorMesh(scene_ptr scene, node_ptr node);
+    connector_ptr createConnector(scene_ptr scene, node_ptr node);
+
     void addVoxel(scene_ptr scene);
+    node_ptr addVoxelAtPosition(scene_ptr scene, frame_ptr frame);
+    node_ptr addVoxelAtPosition(scene_ptr scene, glm::vec3 position);
+    bool checkVoxelRequest(scene_ptr scene);
+    void addVoxelMesh(scene_ptr scene, node_ptr node);
+    voxel_ptr createVoxel(scene_ptr scene, node_ptr node);
+
+    void removeConnector(scene_ptr scene);
+    void removeVoxel(scene_ptr scene);
 
 };
 

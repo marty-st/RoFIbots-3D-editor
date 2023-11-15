@@ -39,13 +39,26 @@ connector_ptr VoxelGraph::addConnector(frame_ptr frame, connector_type t)
     return addConnectorByType(frame, t);    
 }
 
+void VoxelGraph::removeVoxel(voxel_ptr voxel)
+{
+    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+    voxels.erase(std::find(voxels.begin(), voxels.end(), voxel));
+}
+
+void VoxelGraph::removeConnector(connector_ptr connector)
+{
+    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+    connections.erase(std::find(connections.begin(), connections.end(), connector));
+}
+
 void VoxelGraph::join(connector_ptr connector, glm::vec3 local_direction, voxel_ptr voxel)
 {
     ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
     ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
 
-    connector->addVoxel(voxel);
-    voxel->addConnection(vec_to_enum(local_direction), connector);
+    auto s = vec_to_enum(local_direction);
+    connector->connectVoxel(s, voxel);
+    voxel->connectConnection(s, connector);
 }
 
 // void VoxelGraph::join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel)
@@ -55,12 +68,16 @@ void VoxelGraph::join(connector_ptr connector, glm::vec3 local_direction, voxel_
 void VoxelGraph::disjoin(glm::vec3 direction, voxel_ptr voxel)
 {
     auto s = vec_to_enum(direction);
-    auto connector = voxel->getConnections()[s].lock();
-    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
-    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
 
-    connector->removeVoxel(voxel);
-    voxel->removeConnection(s);
+    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+    ASSUMPTION(voxel->getConnections().contains(s));
+
+    auto connector = voxel->getConnections().find(s)->second.lock();
+
+    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+
+    connector->disconnectVoxel(voxel);
+    voxel->disconnectConnection(s);
 }
 
 void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel) 
@@ -68,8 +85,8 @@ void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel)
     ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
     ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
 
-    connector->removeVoxel(voxel);
-    voxel->removeConnection(connector);
+    connector->disconnectVoxel(voxel);
+    voxel->disconnectConnection(connector);
 }
 
 // void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel)
