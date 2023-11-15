@@ -30,6 +30,8 @@ class Connector : public ObjectBase
 
     void connectVoxel(enum class side s, voxel_weak_ptr voxel);
     void disconnectVoxel(voxel_weak_ptr voxel);
+    void disconnectVoxel(enum class side s);
+    void disconnectAll();
 
 public:
     Connector(frame_ptr _frame) : frame{_frame} {}

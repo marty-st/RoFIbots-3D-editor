@@ -89,6 +89,31 @@ void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel)
     voxel->disconnectConnection(connector);
 }
 
+void VoxelGraph::disjoinAll(voxel_ptr voxel)
+{
+    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+
+    for (auto [key, val] : voxel->getConnections())
+    {
+        val.lock()->disconnectVoxel(voxel);
+        // TO DO: if no connections exist remove connector from scene (except Open)
+    }
+
+    // voxel->disconnectAll();
+}
+
+void VoxelGraph::disjoinAll(connector_ptr connector)
+{
+    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+
+    /* REMOVES THE CONNECTOR ENTRIES IN ASSOCIATED VOXELS*/
+    if (!connector->getConnection().first.expired())
+        connector->getConnection().first.lock()->disconnectConnection(connector);
+    if (!connector->getConnection().second.expired())
+        connector->getConnection().second.lock()->disconnectConnection(connector);
+
+    // connector->disconnectAll();
+}
 // void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel)
 // {
 // }

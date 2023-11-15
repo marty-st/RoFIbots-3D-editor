@@ -29,6 +29,7 @@ class Voxel : public ObjectBase
     void connectConnection(enum class side s, connector_weak_ptr connector);
     void disconnectConnection(enum class side s);
     void disconnectConnection(connector_weak_ptr connector);
+    void disconnectAll();
 
 public:
     Voxel(frame_ptr _frame) : frame{_frame} {}

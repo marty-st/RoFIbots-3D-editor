@@ -18,14 +18,23 @@ void Voxel::disconnectConnection(side s)
 
 void Voxel::disconnectConnection(connector_weak_ptr connector)
 {
+    auto locked_connector = connector.lock();
+    std::vector<enum class side> to_remove;
+
     for (auto [key, val] : connections)
     {
-        if (val.lock() == connector.lock())
-            connections.erase(key);
-            return;
+        if (val.lock() == locked_connector)
+            to_remove.emplace_back(key); 
     }
 
-    ASSUMPTION(false);
+    ASSUMPTION(!to_remove.empty());
+
+    for (auto key : to_remove)
+        connections.erase(key);
 }
 
+void Voxel::disconnectAll()
+{
+    connections.clear();
+}
 }

@@ -43,6 +43,8 @@ public:
 
     void disjoin(glm::vec3 direction, voxel_ptr voxel); //vec jako const ref
     void disjoin(connector_ptr connector, voxel_ptr voxel);
+    void disjoinAll(voxel_ptr voxel);
+    void disjoinAll(connector_ptr connector);
     // void disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
 };
 

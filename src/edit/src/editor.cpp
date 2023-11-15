@@ -352,8 +352,6 @@ void Editor::addVoxel(scene_ptr scene)
     if(!checkVoxelRequest(scene))
         return;
     
-    // TO DO: This never triggers
-    /* CHECK IF CONNECTOR DOESN'T ALREADY HAVE TWO CONNECTIONS */
     auto connector = getConnector(scene->getSelection());
     if (connector->isFull())
     {
@@ -438,38 +436,9 @@ void Editor::removeConnector(scene_ptr scene)
         return;
     }
 
-    auto connector = getConnector(selection);
-    auto connection = connector->getConnection();
-
-    /* REMOVE CONNECTION FROM VOXEL */
-    if (!connection.first.expired()) // TO DO: make this a connector method
-    {
-        auto first = connection.first.lock();
-        auto voxel_connections = first->getConnections();
-        std::vector<rofi::side> to_erase;
-        // for (auto [key, val] : voxel_connections)
-        // {
-        //     if (val.lock() == first)
-        //         to_erase.emplace_back(key);
-        // }
-        for (auto s : to_erase)
-            voxel_connections.erase(s);
-    }
-    if (!connection.second.expired())
-    {
-        auto second = connection.second.lock();
-        auto voxel_connections = second->getConnections();
-        std::vector<rofi::side> to_erase;
-        // for (auto [key, val] : voxel_connections)
-        // {
-        //     if (val.lock() == second)
-        //         to_erase.emplace_back(key);
-        // }
-        for (auto s : to_erase)
-            voxel_connections.erase(s);
-    }
-
     /* REMOVE CONNECTOR FROM VOXEL_GRAPH */
+    auto connector = getConnector(selection);
+    voxel_graph->disjoinAll(connector);
     voxel_graph->removeConnector(connector);
 
     scene->removeNode(selection);
@@ -486,14 +455,9 @@ void Editor::removeVoxel(scene_ptr scene)
         return;
     }
 
+    /* REMOVE VOXEL FROM VOXEL_GRAPH */
     auto voxel = getVoxel(selection);
-    auto voxel_connections = voxel->getConnections();
-    for (auto [key, val] : voxel_connections)
-    {
-        auto con = val.lock();
-        voxel_graph->disjoin(con, voxel);
-    }
-
+    voxel_graph->disjoinAll(voxel);
     voxel_graph->removeVoxel(voxel);
 
     scene->removeNode(selection);

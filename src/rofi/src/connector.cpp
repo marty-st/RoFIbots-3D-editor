@@ -25,9 +25,35 @@ void Connector::disconnectVoxel(voxel_weak_ptr voxel)
 {
     ASSUMPTION(connection.first.lock() == voxel.lock() || connection.second.lock() == voxel.lock());
     
-    connection.first.lock() == voxel.lock() ? connection.first.reset() : connection.second.reset();
+    if(connection.first.lock() == voxel.lock())
+    {
+        connection.first.reset();
+        voxel_side.first = side::undefined;
+    }
+    else
+    {
+        connection.second.reset();
+        voxel_side.second = side::undefined;
+    }
 }
 
+void Connector::disconnectAll()
+{
+    connection.first.reset();
+    connection.second.reset();
+    voxel_side.first = side::undefined;
+    voxel_side.second = side::undefined;
+}
+
+void Connector::disconnectVoxel(side s)
+{
+    ASSUMPTION(voxel_side.first == s || voxel_side.second == s);
+
+    if (voxel_side.first == s)
+        disconnectVoxel(connection.first);
+    else
+        disconnectVoxel(connection.second);
+}
 voxel_weak_ptr Connector::getOtherConnection()
 {
     ASSUMPTION(!(connection.first.expired() && connection.second.expired()));
