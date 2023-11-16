@@ -47,7 +47,7 @@ private:
     voxel_graph_ptr voxel_graph = std::make_shared<rofi::VoxelGraph>();
 
     /* EDITOR */
-    editor_ptr editor = std::make_shared<edit::Editor>(keyboard(), mouse(), timer(), window(), voxel_graph);
+    editor_ptr editor = std::make_shared<edit::Editor>(keyboard(), mouse(), timer(), window(), scene, voxel_graph);
 };
 }
 

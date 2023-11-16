@@ -38,8 +38,8 @@ void Simulator::update()
     controls->processInput(scene, keyboard(), timer(), window());
     controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
 
-    editor->doObjectAction(scene, controls);
-    editor->changeOrthoCamAxes(scene, controls);
+    editor->doObjectAction(controls);
+    editor->changeOrthoCamAxes(controls);
     // editor->changeLevel(scene, controls);
 
     // auto cam_frame = scene->getActiveCameras()[0].lock()->getFrame()->getPosition();

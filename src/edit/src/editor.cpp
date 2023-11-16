@@ -7,41 +7,41 @@
 namespace edit
 {
 
-void Editor::doObjectAction(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::doObjectAction(ctrlhub_ptr controls)
 {
     switch (control_state)
     {
         case state::select:
-            selectObject(scene, controls);
+            selectObject(controls);
             break;
         case state::move:
-            moveObject(scene, controls);
+            moveObject(controls);
             break;
         case state::rotate:
-            rotateObject(scene, controls);
+            rotateObject(controls);
             break;
         case state::plus:
-            addObject(scene, controls);
+            addObject(controls);
             break;
         default:
             break;
     }
 
     if (keyboard.just_pressed().contains("Q"))
-        addConnector(scene);
+        addConnector();
 
     if (keyboard.just_pressed().contains("E"))
-        addVoxel(scene);
+        addVoxel();
 
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
-        removeConnector(scene);
+        removeConnector();
 
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
-        removeVoxel(scene);
+        removeVoxel();
     
 }
 
-void Editor::changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::changeOrthoCamAxes(ctrlhub_ptr controls)
 {
     if (!keyboard.just_pressed().contains("I") 
         && !keyboard.just_pressed().contains("K") 
@@ -74,10 +74,10 @@ void Editor::changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls)
     // controls->getActiveCamCtrl()->setPos(cam_levels[0], cam_levels[1], cam_levels[2]);
     // controls->getActiveCamCtrl()->setTarget()
 
-    // adjustGridRotation(scene, controls, grid_rotations[new_active]);
+    // adjustGridRotation(controls, grid_rotations[new_active]);
 
 }
-void Editor::changeLevel(scene_ptr scene, ctrlhub_ptr controls) // Unused & incorrect
+void Editor::changeLevel(ctrlhub_ptr controls) // Unused & incorrect
 {
     auto prev_build_level = build_level;
     if (keyboard.just_pressed().contains("P"))
@@ -86,10 +86,10 @@ void Editor::changeLevel(scene_ptr scene, ctrlhub_ptr controls) // Unused & inco
     if (keyboard.just_pressed().contains("O"))
         --build_level;
 
-    // adjustGridPosition(scene, controls, build_level - prev_build_level);
+    // adjustGridPosition(controls, build_level - prev_build_level);
 }
 
-void Editor::adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 position)
+void Editor::adjustGridPosition(ctrlhub_ptr controls, glm::vec3 position)
 {
     auto prev_active_object = controls->getActiveObjCtrl()->getFrame();
     controls->bindObject(scene->getGrid()->getFrame());
@@ -97,7 +97,7 @@ void Editor::adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3
     controls->bindObject(prev_active_object);
 }
 
-void Editor::adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::quat rotation)
+void Editor::adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation)
 {
     auto prev_active_object = controls->getActiveObjCtrl()->getFrame();
     controls->bindObject(scene->getGrid()->getFrame());
@@ -162,7 +162,7 @@ connector_ptr Editor::getConnector(node_ptr selection)
     return nullptr;
 }
 
-void Editor::selectObject(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::selectObject(ctrlhub_ptr controls)
 {
     if (!mouse.just_released().contains("MouseLeft"))
         return;
@@ -178,7 +178,7 @@ void Editor::selectObject(scene_ptr scene, ctrlhub_ptr controls)
     scene->manageHighlight(hit_coord, nearest_node); 
 }
 
-void Editor::rotateObject(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::rotateObject(ctrlhub_ptr controls)
 {
     if (!scene->getSelection())
         return;
@@ -187,7 +187,7 @@ void Editor::rotateObject(scene_ptr scene, ctrlhub_ptr controls)
     controller->mouseRotate(mouse);
 }
 
-void Editor::moveObject(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::moveObject(ctrlhub_ptr controls)
 {
     if(!scene->getSelection())
         return;
@@ -221,7 +221,7 @@ void Editor::moveObject(scene_ptr scene, ctrlhub_ptr controls)
         controller->mouseHorizontalMove(ray_position, ray_direction, prev_plane_intersect, object_moving);
 }
 
-void Editor::addObject(scene_ptr scene, ctrlhub_ptr controls)
+void Editor::addObject(ctrlhub_ptr controls)
 {
     if (!scene->getSelection() || !(mouse.just_released().contains("MouseLeft") || mouse.down().contains("MouseLeft")))
         return;
@@ -272,16 +272,16 @@ void Editor::addObject(scene_ptr scene, ctrlhub_ptr controls)
 /* ROFI OBJECTS */
 /* ------------ */
 
-void Editor::addConnector(scene_ptr scene)
+void Editor::addConnector()
 {
-    if (!checkConnectorRequest(scene))
+    if (!checkConnectorRequest())
         return;
 
-    auto new_item_frame = createConnectorFrame(scene);
+    auto new_item_frame = createConnectorFrame();
     auto node = scene->addNode(new_item_frame);
 
-    addConnectorMesh(scene, node);
-    auto connector = createConnector(scene, node);
+    addConnectorMesh(node);
+    auto connector = createConnector(node);
 
     auto voxel = getVoxel(scene->getSelection());
     voxel_graph->join(connector, scene->getHighlightDirection(), voxel);
@@ -290,7 +290,7 @@ void Editor::addConnector(scene_ptr scene)
     scene->manageHighlight(glm::vec3(), nullptr);
 }
 
-bool Editor::checkConnectorRequest(scene_ptr scene)
+bool Editor::checkConnectorRequest()
 {
     if (!scene->getHighlight())
         return false;
@@ -311,7 +311,7 @@ bool Editor::checkConnectorRequest(scene_ptr scene)
     return true;
 }
 
-frame_ptr Editor::createConnectorFrame(scene_ptr scene)
+frame_ptr Editor::createConnectorFrame()
 {
     glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
                          scene->getHighlightDirection() * (scene->getSelection()->getFrame()->getScale() / 2.0f);
@@ -323,7 +323,7 @@ frame_ptr Editor::createConnectorFrame(scene_ptr scene)
     return std::make_shared<Frame>(frame);
 }
 
-void Editor::addConnectorMesh(scene_ptr scene, node_ptr node)
+void Editor::addConnectorMesh(node_ptr node)
 {
     using namespace shapes;
     Mesh connector = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
@@ -331,7 +331,7 @@ void Editor::addConnectorMesh(scene_ptr scene, node_ptr node)
     scene->addMesh(node, connector);
 }
 
-connector_ptr Editor::createConnector(scene_ptr scene, node_ptr node) //, connector_type type
+connector_ptr Editor::createConnector(node_ptr node) //, connector_type type
 {
     using namespace rofi;
     auto connector = voxel_graph->addConnector(node->getFrame(), connector_type::fixed);
@@ -340,16 +340,16 @@ connector_ptr Editor::createConnector(scene_ptr scene, node_ptr node) //, connec
     return connector;
 }
 
-void Editor::addVoxel(scene_ptr scene)
+void Editor::addVoxel()
 {
     /* INITIAL VOXEL CASE */
     if (voxel_graph->getVoxels().empty())
     {
-        addVoxelAtPosition(scene, glm::vec3(0.0f, 0.0f, 0.0f));
+        addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f));
         return;
     }
         
-    if(!checkVoxelRequest(scene))
+    if(!checkVoxelRequest())
         return;
     
     auto connector = getConnector(scene->getSelection());
@@ -368,12 +368,12 @@ void Editor::addVoxel(scene_ptr scene)
         return;
     }
 
-    auto new_item_frame = createVoxelFrame(scene, other_voxel);
+    auto new_item_frame = createVoxelFrame(other_voxel);
     auto node = scene->addNode(new_item_frame);
 
-    addVoxelMesh(scene, node);
+    addVoxelMesh(node);
 
-    auto voxel = createVoxel(scene, node);
+    auto voxel = createVoxel(node);
     // NOTE: The tiny little '-' very important here
     voxel_graph->join(connector, -scene->getHighlightDirection(), voxel);
 
@@ -381,20 +381,20 @@ void Editor::addVoxel(scene_ptr scene)
     scene->manageHighlight(glm::vec3(), nullptr);
 }
 
-node_ptr Editor::addVoxelAtPosition(scene_ptr scene, frame_ptr frame)
+node_ptr Editor::addVoxelAtPosition(frame_ptr frame)
 {
     auto node = scene->addNode(frame);
-    addVoxelMesh(scene, node);
-    createVoxel(scene, node);
+    addVoxelMesh(node);
+    createVoxel(node);
     scene->manageSelection(node);
     return node;
 }
-node_ptr Editor::addVoxelAtPosition(scene_ptr scene, glm::vec3 position)
+node_ptr Editor::addVoxelAtPosition(glm::vec3 position)
 {
-    return addVoxelAtPosition(scene, std::make_shared<Frame>(position));
+    return addVoxelAtPosition(std::make_shared<Frame>(position));
 }
 
-bool Editor::checkVoxelRequest(scene_ptr scene)
+bool Editor::checkVoxelRequest()
 {
     /* CHECK VALID HIGHLIGHT */
     if (!scene->getHighlight())
@@ -409,7 +409,7 @@ bool Editor::checkVoxelRequest(scene_ptr scene)
     return true;
 }
 
-frame_ptr Editor::createVoxelFrame(scene_ptr scene, voxel_ptr other_voxel)
+frame_ptr Editor::createVoxelFrame(voxel_ptr other_voxel)
 {
     // TO DO: add rotations!
     glm::vec3 position = other_voxel->getFrame()->getPosition() + scene->getHighlightDirection();
@@ -417,14 +417,14 @@ frame_ptr Editor::createVoxelFrame(scene_ptr scene, voxel_ptr other_voxel)
     return std::make_shared<Frame>(frame);
 }
 
-void Editor::addVoxelMesh(scene_ptr scene, node_ptr node)
+void Editor::addVoxelMesh(node_ptr node)
 {
     using namespace shapes;
     Mesh voxel = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
     scene->addMesh(node, voxel);
 }
 
-voxel_ptr Editor::createVoxel(scene_ptr scene, node_ptr node)
+voxel_ptr Editor::createVoxel(node_ptr node)
 {
     using namespace rofi;
     auto voxel = voxel_graph->addVoxel(node->getFrame());
@@ -433,7 +433,7 @@ voxel_ptr Editor::createVoxel(scene_ptr scene, node_ptr node)
     return voxel;
 }
 
-void Editor::removeConnector(scene_ptr scene)
+void Editor::removeConnector()
 {
     auto selection = scene->getSelection();
     if (!isConnector(selection))
@@ -452,7 +452,7 @@ void Editor::removeConnector(scene_ptr scene)
     scene->manageHighlight(glm::vec3(), nullptr);
 }
 
-void Editor::removeVoxel(scene_ptr scene)
+void Editor::removeVoxel()
 {
     auto selection = scene->getSelection();
     if (!isVoxel(selection))
@@ -466,16 +466,15 @@ void Editor::removeVoxel(scene_ptr scene)
     voxel_graph->disjoinAll(voxel);
     voxel_graph->removeVoxel(voxel);
 
-    seekAndDestroyOrphans(scene);
-
     scene->removeNode(selection);
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(), nullptr);
+
+    seekAndDestroyOrphans();
 }
 
-void Editor::seekOrphans(scene_ptr scene,
-                         std::vector<node_ptr> &to_remove_nodes, 
-                        std::vector<connector_ptr> &to_remove_connectors)
+void Editor::seekOrphans(std::vector<node_ptr> &to_remove_nodes, 
+                         std::vector<connector_ptr> &to_remove_connectors)
 {
     for (auto node : scene->getScene())
     {
@@ -491,8 +490,7 @@ void Editor::seekOrphans(scene_ptr scene,
     }
 }
 
-void Editor::destroyOrphans(scene_ptr scene, 
-                            const std::vector<node_ptr> &to_remove_nodes, 
+void Editor::destroyOrphans(const std::vector<node_ptr> &to_remove_nodes, 
                             const std::vector<connector_ptr> &to_remove_connectors)
 {
     for (auto node : to_remove_nodes)
@@ -502,13 +500,14 @@ void Editor::destroyOrphans(scene_ptr scene,
         voxel_graph->removeConnector(con);
 }
 
-void Editor::seekAndDestroyOrphans(scene_ptr scene)
+void Editor::seekAndDestroyOrphans()
 {
     std::vector<node_ptr> to_remove_nodes;
     std::vector<connector_ptr> to_remove_connectors;
 
-    seekOrphans(scene, to_remove_nodes, to_remove_connectors);
-    destroyOrphans(scene, to_remove_nodes, to_remove_connectors);
+    seekOrphans(to_remove_nodes, to_remove_connectors);
+    // MTO DO: saveChildren() if nodes would have children worth saving
+    destroyOrphans(to_remove_nodes, to_remove_connectors);
 }
 
 }

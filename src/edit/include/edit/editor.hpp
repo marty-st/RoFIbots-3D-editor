@@ -68,6 +68,7 @@ class Editor
     const osi::Timer &timer;
     const osi::Window &window;
 
+    scene_ptr scene;
     voxel_graph_ptr voxel_graph;
 
 public:
@@ -75,8 +76,10 @@ public:
            const osi::Mouse &_mouse,
            const osi::Timer &_timer,
            const osi::Window &_window,
+           scene_ptr _scene,
            voxel_graph_ptr _voxel_graph)
-            : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, voxel_graph{_voxel_graph} {}
+            : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, 
+              scene{_scene}, voxel_graph{_voxel_graph} {}
 
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }
@@ -91,12 +94,12 @@ public:
     glm::vec3 getPrevPlaneIntersect() const { return prev_plane_intersect; }
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
-    void doObjectAction(scene_ptr scene, ctrlhub_ptr controls);
-    void changeOrthoCamAxes(scene_ptr scene, ctrlhub_ptr controls);
-    void changeLevel(scene_ptr scene, ctrlhub_ptr controls);
+    void doObjectAction(ctrlhub_ptr controls);
+    void changeOrthoCamAxes(ctrlhub_ptr controls);
+    void changeLevel(ctrlhub_ptr controls);
 
-    void adjustGridPosition(scene_ptr scene, ctrlhub_ptr controls, glm::vec3 position);
-    void adjustGridRotation(scene_ptr scene, ctrlhub_ptr controls, glm::quat rotation);
+    void adjustGridPosition(ctrlhub_ptr controls, glm::vec3 position);
+    void adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation);
 
     bool isVoxel(node_ptr selection) const;
     bool isConnector(node_ptr selection) const;
@@ -104,35 +107,33 @@ public:
     voxel_ptr getVoxel(node_ptr selection);
     connector_ptr getConnector(node_ptr selection);
 
-    void selectObject(scene_ptr scene, ctrlhub_ptr controls);
-    void rotateObject(scene_ptr scene, ctrlhub_ptr controls);
-    void moveObject(scene_ptr scene, ctrlhub_ptr controls);
-    void addObject(scene_ptr scene, ctrlhub_ptr controls);
+    void selectObject(ctrlhub_ptr controls);
+    void rotateObject(ctrlhub_ptr controls);
+    void moveObject(ctrlhub_ptr controls);
+    void addObject(ctrlhub_ptr controls);
 
-    void addConnector(scene_ptr scene);
-    bool checkConnectorRequest(scene_ptr scene);
-    frame_ptr createConnectorFrame(scene_ptr scene);
-    void addConnectorMesh(scene_ptr scene, node_ptr node);
-    connector_ptr createConnector(scene_ptr scene, node_ptr node);
+    void addConnector();
+    bool checkConnectorRequest();
+    frame_ptr createConnectorFrame();
+    void addConnectorMesh(node_ptr node);
+    connector_ptr createConnector(node_ptr node);
 
-    void addVoxel(scene_ptr scene);
-    node_ptr addVoxelAtPosition(scene_ptr scene, frame_ptr frame);
-    node_ptr addVoxelAtPosition(scene_ptr scene, glm::vec3 position);
-    bool checkVoxelRequest(scene_ptr scene);
-    frame_ptr createVoxelFrame(scene_ptr scene, voxel_ptr other_voxel);
-    void addVoxelMesh(scene_ptr scene, node_ptr node);
-    voxel_ptr createVoxel(scene_ptr scene, node_ptr node);
+    void addVoxel();
+    node_ptr addVoxelAtPosition(frame_ptr frame);
+    node_ptr addVoxelAtPosition(glm::vec3 position);
+    bool checkVoxelRequest();
+    frame_ptr createVoxelFrame(voxel_ptr other_voxel);
+    void addVoxelMesh(node_ptr node);
+    voxel_ptr createVoxel(node_ptr node);
 
-    void removeConnector(scene_ptr scene);
-    void removeVoxel(scene_ptr scene);
+    void removeConnector();
+    void removeVoxel();
 
-    void seekOrphans(scene_ptr scene,
-                     std::vector<node_ptr> &to_remove_nodes, 
+    void seekOrphans(std::vector<node_ptr> &to_remove_nodes, 
                      std::vector<connector_ptr> &to_remove_connectors);
-    void destroyOrphans(scene_ptr scene, 
-                        const std::vector<node_ptr> &to_remove_nodes, 
+    void destroyOrphans(const std::vector<node_ptr> &to_remove_nodes, 
                         const std::vector<connector_ptr> &to_remove_connectors);
-    void seekAndDestroyOrphans(scene_ptr scene);
+    void seekAndDestroyOrphans();
 
 };
 
