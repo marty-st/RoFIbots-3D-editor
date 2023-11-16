@@ -368,9 +368,7 @@ void Editor::addVoxel(scene_ptr scene)
         return;
     }
 
-    /* PUT NODE INTO SCENE */
-    glm::vec3 position = other_voxel->getFrame()->getPosition() + scene->getHighlightDirection();
-    Frame new_item_frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+    auto new_item_frame = createVoxelFrame(scene, other_voxel);
     auto node = scene->addNode(new_item_frame);
 
     addVoxelMesh(scene, node);
@@ -409,6 +407,14 @@ bool Editor::checkVoxelRequest(scene_ptr scene)
     }
 
     return true;
+}
+
+frame_ptr Editor::createVoxelFrame(scene_ptr scene, voxel_ptr other_voxel)
+{
+    // TO DO: add rotations!
+    glm::vec3 position = other_voxel->getFrame()->getPosition() + scene->getHighlightDirection();
+    Frame frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+    return std::make_shared<Frame>(frame);
 }
 
 void Editor::addVoxelMesh(scene_ptr scene, node_ptr node)
@@ -460,9 +466,49 @@ void Editor::removeVoxel(scene_ptr scene)
     voxel_graph->disjoinAll(voxel);
     voxel_graph->removeVoxel(voxel);
 
+    seekAndDestroyOrphans(scene);
+
     scene->removeNode(selection);
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(), nullptr);
+}
+
+void Editor::seekOrphans(scene_ptr scene,
+                         std::vector<node_ptr> &to_remove_nodes, 
+                        std::vector<connector_ptr> &to_remove_connectors)
+{
+    for (auto node : scene->getScene())
+    {
+        for (auto object : node->getObjects())
+        {
+            auto con = std::dynamic_pointer_cast<rofi::Connector>(object);
+            if (con && con->isStranded())                
+            {
+                to_remove_nodes.emplace_back(node);
+                to_remove_connectors.emplace_back(con);
+            }
+        }
+    }
+}
+
+void Editor::destroyOrphans(scene_ptr scene, 
+                            const std::vector<node_ptr> &to_remove_nodes, 
+                            const std::vector<connector_ptr> &to_remove_connectors)
+{
+    for (auto node : to_remove_nodes)
+        scene->removeNode(node);
+
+    for (auto con : to_remove_connectors)
+        voxel_graph->removeConnector(con);
+}
+
+void Editor::seekAndDestroyOrphans(scene_ptr scene)
+{
+    std::vector<node_ptr> to_remove_nodes;
+    std::vector<connector_ptr> to_remove_connectors;
+
+    seekOrphans(scene, to_remove_nodes, to_remove_connectors);
+    destroyOrphans(scene, to_remove_nodes, to_remove_connectors);
 }
 
 }

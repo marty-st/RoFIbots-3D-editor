@@ -119,11 +119,20 @@ public:
     node_ptr addVoxelAtPosition(scene_ptr scene, frame_ptr frame);
     node_ptr addVoxelAtPosition(scene_ptr scene, glm::vec3 position);
     bool checkVoxelRequest(scene_ptr scene);
+    frame_ptr createVoxelFrame(scene_ptr scene, voxel_ptr other_voxel);
     void addVoxelMesh(scene_ptr scene, node_ptr node);
     voxel_ptr createVoxel(scene_ptr scene, node_ptr node);
 
     void removeConnector(scene_ptr scene);
     void removeVoxel(scene_ptr scene);
+
+    void seekOrphans(scene_ptr scene,
+                     std::vector<node_ptr> &to_remove_nodes, 
+                     std::vector<connector_ptr> &to_remove_connectors);
+    void destroyOrphans(scene_ptr scene, 
+                        const std::vector<node_ptr> &to_remove_nodes, 
+                        const std::vector<connector_ptr> &to_remove_connectors);
+    void seekAndDestroyOrphans(scene_ptr scene);
 
 };
 

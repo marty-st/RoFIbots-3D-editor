@@ -51,6 +51,9 @@ public:
     // : frame{std::make_shared<Frame>(position, rotation)}, connection{std::pair(fst, snd)} {}
 
     bool isFull() const { return !connection.first.expired() && !connection.second.expired(); }
+    bool isEmpty() const { return connection.first.expired() && connection.second.expired(); }
+    virtual bool isStranded() const { return isEmpty(); }
+
     voxel_weak_ptr getOtherConnection();
     const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
     const std::pair<enum class side, enum class side> &getVoxelSide() { return voxel_side; }
@@ -68,6 +71,7 @@ class OpenConnector : public Connector
 {
     bool occupied = false;
 public:
+    bool isStranded() const override { return false; }
     using Connector::Connector;
 };
 
