@@ -38,6 +38,9 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
 
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
         removeVoxel();
+
+    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
+        std::cout << "Breakpoint\n";
     
 }
 
@@ -107,6 +110,9 @@ void Editor::adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation)
 
 bool Editor::isVoxel(node_ptr selection) const
 {
+    if (!selection)
+        return false;
+        
     for (auto object : selection->getObjects())
     {
         auto obj = dynamic_pointer_cast<rofi::Voxel>(object);
@@ -117,6 +123,9 @@ bool Editor::isVoxel(node_ptr selection) const
 }
 bool Editor::isConnector(node_ptr selection) const
 {
+    if (!selection)
+        return false;
+    
     for (auto object : selection->getObjects())
     {
         auto obj = dynamic_pointer_cast<rofi::Connector>(object);

@@ -6,6 +6,7 @@ namespace rofi
 void Voxel::connectConnection(side s, connector_weak_ptr connector)
 {
     ASSUMPTION(!connections.contains(s));
+    ASSUMPTION(connections.size() < 6);
 
     connections.emplace(s, connector);
 }
@@ -19,22 +20,14 @@ void Voxel::disconnectConnection(side s)
 void Voxel::disconnectConnection(connector_weak_ptr connector)
 {
     auto locked_connector = connector.lock();
-    std::vector<enum class side> to_remove;
 
-    for (auto [key, val] : connections)
+    for (auto it = connections.begin(); it != connections.end(); )
     {
-        if (val.lock() == locked_connector)
-            to_remove.emplace_back(key); 
+        if (it->second.lock() == locked_connector)
+            it = connections.erase(it);
+        else
+            ++it;
     }
-
-    ASSUMPTION(!to_remove.empty());
-
-    for (auto key : to_remove)
-        connections.erase(key);
 }
 
-void Voxel::disconnectAll()
-{
-    connections.clear();
-}
 }

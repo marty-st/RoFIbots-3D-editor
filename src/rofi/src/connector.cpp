@@ -37,14 +37,6 @@ void Connector::disconnectVoxel(voxel_weak_ptr voxel)
     }
 }
 
-void Connector::disconnectAll()
-{
-    connection.first.reset();
-    connection.second.reset();
-    voxel_side.first = side::undefined;
-    voxel_side.second = side::undefined;
-}
-
 void Connector::disconnectVoxel(side s)
 {
     ASSUMPTION(voxel_side.first == s || voxel_side.second == s);
@@ -79,7 +71,7 @@ enum class side vec_to_enum(glm::vec3 local_direction)
 
     ASSUMPTION(false);
     // MSVC throws warning otherwise
-    return x_pos;
+    return undefined;
 }
 
 glm::vec3 enum_to_vec(side s)
