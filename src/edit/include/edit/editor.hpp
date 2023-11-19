@@ -124,7 +124,7 @@ public:
     node_ptr addVoxelAtPosition(frame_ptr frame);
     node_ptr addVoxelAtPosition(glm::vec3 position);
     bool checkVoxelRequest();
-    frame_ptr createVoxelFrame(voxel_ptr other_voxel);
+    frame_ptr createVoxelFrame(connector_ptr connector);
     void addVoxelMesh(node_ptr node);
     voxel_ptr createVoxel(node_ptr node);
 

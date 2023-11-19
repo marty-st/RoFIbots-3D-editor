@@ -14,6 +14,7 @@ void Connector::connectVoxel(enum class side s, voxel_weak_ptr voxel)
     (voxel_side.first == side::undefined ? voxel_side.first : voxel_side.second) = s;
 
     ASSUMPTION(voxel_side.first != voxel_side.second);
+    ASSUMPTION(connection.first.lock() != connection.second.lock());
 
     if (voxel_side.first != side::undefined && voxel_side.second != side::undefined)
     {

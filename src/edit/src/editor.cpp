@@ -1,5 +1,6 @@
 #include <edit/editor.hpp>
 #include <algo/raycast.hpp>
+#include <algo/misc.hpp>
 #include <gfx/shapes.hpp>
 
 #include <iostream>
@@ -337,14 +338,31 @@ void Editor::addConnectorMesh(node_ptr node)
 {
     using namespace shapes;
     Mesh connector = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
-    connector.setColor(glm::vec3(1.0f, 0.0f, 0.0f));
+
+    using enum rofi::connector_type;
+    switch(chosen_con_type)
+    {
+        case fixed:
+            connector.setColor(glm::vec3(1.0f, 0.0f, 0.0f));
+            break;
+        case open:
+            connector.setColor(glm::vec3(0.0f, 0.0f, 1.0f));
+            break;
+        case rotation:
+            connector.setColor(glm::vec3(1.0f, 1.0f, 1.0f));
+            break;
+        case shared_rotation:
+            connector.setColor(glm::vec3(0.0f, 0.0f, 0.0f));
+            break;
+    }
+    
     scene->addMesh(node, connector);
 }
 
-connector_ptr Editor::createConnector(node_ptr node) //, connector_type type
+connector_ptr Editor::createConnector(node_ptr node)
 {
     using namespace rofi;
-    auto connector = voxel_graph->addConnector(node->getFrame(), connector_type::fixed);
+    auto connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type);
     node->addObject(connector);
 
     return connector;
@@ -353,7 +371,7 @@ connector_ptr Editor::createConnector(node_ptr node) //, connector_type type
 void Editor::addVoxel()
 {
     /* INITIAL VOXEL CASE */
-    if (voxel_graph->getVoxels().empty())
+    if (voxel_graph->getVoxels().empty() && voxel_graph->getConnections().empty())
     {
         addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f));
         return;
@@ -370,15 +388,24 @@ void Editor::addVoxel()
     }
 
     /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
-    auto other_voxel = connector->getOtherConnection().lock();
-    if (!other_voxel->getConnections().contains(rofi::vec_to_enum(scene->getHighlightDirection()))
-        || other_voxel->getConnections().find(rofi::vec_to_enum(scene->getHighlightDirection()))->second.lock() != connector)
+    if (!connector->isEmpty())
     {
-        std::cout << "Wrong side of the connector selected - not opposite of a voxel" << std::endl;
+        auto other_voxel = connector->getOtherConnection().lock();
+        if (!other_voxel->getConnections().contains(rofi::vec_to_enum(scene->getHighlightDirection()))
+            || other_voxel->getConnections().find(rofi::vec_to_enum(scene->getHighlightDirection()))->second.lock() != connector)
+        {
+            std::cout << "Wrong side of the connector selected - not opposite of a voxel" << std::endl;
+            return;
+        }
+    }
+    
+
+    auto new_item_frame = createVoxelFrame(connector);
+    if (connector->isEmpty() & !check_grid_alignment(new_item_frame))
+    {
+        std::cout << "Cannot add voxel there - not grid aligned." << std::endl;
         return;
     }
-
-    auto new_item_frame = createVoxelFrame(other_voxel);
     auto node = scene->addNode(new_item_frame);
 
     addVoxelMesh(node);
@@ -397,7 +424,11 @@ node_ptr Editor::addVoxelAtPosition(frame_ptr frame)
     auto node = scene->addNode(frame);
     addVoxelMesh(node);
     createVoxel(node);
+
     scene->manageSelection(node);
+    scene->manageHighlight(glm::vec3(), nullptr);
+    voxel_graph->joinImplicit();
+
     return node;
 }
 node_ptr Editor::addVoxelAtPosition(glm::vec3 position)
@@ -420,10 +451,10 @@ bool Editor::checkVoxelRequest()
     return true;
 }
 
-frame_ptr Editor::createVoxelFrame(voxel_ptr other_voxel)
+frame_ptr Editor::createVoxelFrame(connector_ptr connector)
 {
     // TO DO: add rotations!
-    glm::vec3 position = other_voxel->getFrame()->getPosition() + scene->getHighlightDirection();
+    glm::vec3 position = connector->getFrame()->getPosition() + scene->getHighlightDirection() / 2.0f;
     Frame frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
     return std::make_shared<Frame>(frame);
 }

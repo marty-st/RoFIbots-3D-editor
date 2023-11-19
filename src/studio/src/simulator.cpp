@@ -42,8 +42,6 @@ void Simulator::update()
     editor->changeOrthoCamAxes(controls);
     // editor->changeLevel(scene, controls);
 
-    voxel_graph->joinImplicit();
-
     // auto cam_frame = scene->getActiveCameras()[0].lock()->getFrame()->getPosition();
     // auto cam_front_vec = controls->getActiveCamCtrl()->getFrontVec();
     // std::cout << "Camera coords: X " << cam_frame.x << " | Y " << cam_frame.y << " | Z " << cam_frame.z << std::endl;

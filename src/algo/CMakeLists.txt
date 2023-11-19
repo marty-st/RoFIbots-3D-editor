@@ -4,6 +4,8 @@ add_library(${THIS_TARGET_NAME}
     ./include/algo/raycast.hpp
     ./src/raycast.cpp
 
+    ./include/algo/misc.hpp
+    ./src/misc.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES
