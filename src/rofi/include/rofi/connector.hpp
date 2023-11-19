@@ -53,6 +53,7 @@ public:
     bool isEmpty() const { return connection.first.expired() && connection.second.expired(); }
     virtual bool isStranded() const { return isEmpty(); }
 
+    frame_ptr getFrame() { return frame; }
     voxel_weak_ptr getOtherConnection();
     const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
     const std::pair<enum class side, enum class side> &getVoxelSide() { return voxel_side; }

@@ -294,6 +294,7 @@ void Editor::addConnector()
 
     auto voxel = getVoxel(scene->getSelection());
     voxel_graph->join(connector, scene->getHighlightDirection(), voxel);
+    voxel_graph->joinImplicit();
 
     scene->manageSelection(node);
     scene->manageHighlight(glm::vec3(), nullptr);
@@ -385,6 +386,7 @@ void Editor::addVoxel()
     auto voxel = createVoxel(node);
     // NOTE: The tiny little '-' very important here
     voxel_graph->join(connector, -scene->getHighlightDirection(), voxel);
+    voxel_graph->joinImplicit();
 
     scene->manageSelection(scene->getScene().back());
     scene->manageHighlight(glm::vec3(), nullptr);

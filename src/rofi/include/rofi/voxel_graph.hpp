@@ -27,6 +27,7 @@ class VoxelGraph
     std::vector<connector_ptr> connections;
 
     connector_ptr addConnectorByType(frame_ptr frame, connector_type t);
+    void join(connector_ptr connector, enum class side s, voxel_ptr voxel);
 
 public:
     const std::vector<voxel_ptr> &getVoxels() const { return voxels; }
@@ -46,7 +47,12 @@ public:
     void disjoinAll(voxel_ptr voxel);
     void disjoinAll(connector_ptr connector);
     // void disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
+
+    void joinImplicit();
 };
+
+// NOTE: now only by position, no rotation taken into account
+enum class side in_proximity(connector_ptr connector, voxel_ptr voxel); 
 
 }
 

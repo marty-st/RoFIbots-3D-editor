@@ -28,6 +28,15 @@ connector_ptr VoxelGraph::addConnectorByType(frame_ptr frame, connector_type t)
     return connections.back();
 }
 
+void VoxelGraph::join(connector_ptr connector, side s, voxel_ptr voxel)
+{
+    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+
+    connector->connectVoxel(s, voxel);
+    voxel->connectConnection(s, connector);
+}
+
 voxel_ptr VoxelGraph::addVoxel(frame_ptr frame)
 {
     voxels.emplace_back(std::make_shared<Voxel>(frame));
@@ -115,5 +124,51 @@ void VoxelGraph::disjoinAll(connector_ptr connector)
 // void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel)
 // {
 // }
+
+void VoxelGraph::joinImplicit()
+{
+    for (auto con : connections)
+    {
+        if (con->isFull())
+            continue;
+
+        for (auto voxel : voxels)
+        {
+            if (side s = in_proximity(con, voxel); s != side::undefined
+                && !voxel->getConnections().contains(s))
+                join(con, s, voxel);
+        }
+    }
+}
+
+enum class side in_proximity(connector_ptr connector, voxel_ptr voxel)
+{   
+    // TO DO: adjust for rotations
+    auto con_position = connector->getFrame()->getPosition();
+    auto voxel_position = voxel->getFrame()->getPosition();
+
+    using enum side;
+
+    if (glm::distance(con_position, voxel_position) > 0.5f)
+        return undefined;
+
+    auto diff = con_position - voxel_position;
+
+    if (diff == glm::vec3(0.5f, 0.0f, 0.0f))
+        return x_pos;
+    if (diff == glm::vec3(-0.5f, 0.0f, 0.0f))
+        return x_neg;
+    if (diff == glm::vec3(0.0f, 0.5f, 0.0f))
+        return y_pos;
+    if (diff == glm::vec3(0.0f, -0.5f, 0.0f))
+        return y_neg;
+    if (diff == glm::vec3(0.0f, 0.0f, 0.5f))
+        return z_pos;
+    if (diff == glm::vec3(0.0f, 0.0f, -0.5f))
+        return z_neg;
+
+    ASSUMPTION(false);
+    return undefined;
+}
 
 }
