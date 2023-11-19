@@ -20,12 +20,20 @@ std::string state_to_str(edit::state &control_state)
     }
 }
 
-void show_ui(edit::state &control_state)
+void show_ui(const osi::Window &window, edit::state &control_state, rofi::connector_type &c_type)
+{
+    debug_controls(control_state);
+    connector_controls(window, c_type);
+
+	ImGui::End();
+}
+
+void debug_controls(edit::state &control_state)
 {
     using namespace edit;
     ImGui::SetNextWindowPos(ImVec2(0, 0));
     ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
-    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoMove 
+    ImGui::Begin("Debug Controls", nullptr, ImGuiWindowFlags_NoMove 
                                       | ImGuiWindowFlags_NoResize 
                                       | ImGuiWindowFlags_NoCollapse);
 	    ImGui::Text("Operation: %s", state_to_str(control_state).c_str());
@@ -60,6 +68,33 @@ void show_ui(edit::state &control_state)
             control_state = state::plus;
             std::cout << "mode: +" << std::endl;
         }
+}
 
-	ImGui::End();
+void connector_controls(const osi::Window &window, rofi::connector_type &c_type)
+{
+	ImGui::SetNextWindowPos(ImVec2(window.size().x - 200.0f, 0.0f), ImGuiCond_Always);
+
+    int con_type_count = 4;
+    float window_height = ImGui::GetTextLineHeightWithSpacing() * static_cast<float>(con_type_count) 
+                         + ImGui::GetStyle().ItemSpacing.y * static_cast<float>(con_type_count + 1)
+                         + ImGui::GetTextLineHeightWithSpacing() * 3;
+
+    ImGui::SetNextWindowSize(ImVec2(200.0f, window_height), ImGuiCond_Always);
+    ImGui::Begin("Connector Options",  nullptr, ImGuiWindowFlags_NoMove 
+                                                | ImGuiWindowFlags_NoResize 
+                                                | ImGuiWindowFlags_NoCollapse);
+
+    ImGui::Text("Choose a type:");
+
+    using namespace rofi;
+    if(ImGui::RadioButton("Fixed", c_type == connector_type::fixed))
+        c_type = connector_type::fixed;
+    if(ImGui::RadioButton("Open", c_type == connector_type::open))
+        c_type = connector_type::open;
+    if(ImGui::RadioButton("Rotational", c_type == connector_type::rotation))
+        c_type = connector_type::rotation;
+    if(ImGui::RadioButton("Shared Rotational", c_type == connector_type::shared_rotation))
+        c_type = connector_type::shared_rotation;
+
+ImGui::End();
 }

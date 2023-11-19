@@ -58,6 +58,7 @@ class Editor
 {
     bool editor_running = false;
     state control_state = state::select;
+    rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
     Level build_level;
 
     bool object_moving = false;
@@ -86,6 +87,7 @@ public:
     void setRunning(bool _editor_running) { editor_running = _editor_running; }
 
     state &getControlState() { return control_state; }
+    rofi::connector_type &getConnectorType() { return chosen_con_type; }
     const Level &getLevel() { return build_level; }
 
     bool isObjectMoving() const { return object_moving; }
