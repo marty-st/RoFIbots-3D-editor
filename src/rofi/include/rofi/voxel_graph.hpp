@@ -33,6 +33,8 @@ public:
     const std::vector<voxel_ptr> &getVoxels() const { return voxels; }
     const std::vector<connector_ptr> &getConnections() const { return connections; }
 
+    bool cellAvailable(frame_ptr frame);
+
     voxel_ptr addVoxel(frame_ptr frame);
     connector_ptr addConnector(frame_ptr frame, enum class connector_type t);
 

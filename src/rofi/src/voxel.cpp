@@ -8,6 +8,8 @@ void Voxel::connectConnection(side s, connector_weak_ptr connector)
     ASSUMPTION(!connections.contains(s));
     ASSUMPTION(connections.size() < 6);
 
+    ASSUMPTION(!std::dynamic_pointer_cast<rofi::SharedRotationConnector>(connector.lock()) || !hasSharedRotation());
+
     connections.emplace(s, connector);
 }
 void Voxel::disconnectConnection(side s)
@@ -30,4 +32,13 @@ void Voxel::disconnectConnection(connector_weak_ptr connector)
     }
 }
 
+bool Voxel::hasSharedRotation()
+{
+    for (auto [key, val] : connections)
+    {
+        if (std::dynamic_pointer_cast<rofi::SharedRotationConnector>(val.lock()))
+            return true;
+    }
+    return false;
+}
 }

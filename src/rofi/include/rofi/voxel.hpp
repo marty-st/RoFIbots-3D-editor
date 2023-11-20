@@ -39,6 +39,7 @@ public:
     const std::map<enum class side, connector_weak_ptr> &getConnections() { return connections; }
     bool isConnectedAt(enum class side s) const { return connections.contains(s); }
     bool isConnectedAt(glm::vec3 side_direction) const { return isConnectedAt(vec_to_enum(side_direction)); }
+    bool hasSharedRotation();
 };
 
 }

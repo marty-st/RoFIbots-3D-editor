@@ -77,15 +77,22 @@ public:
 
 class RotationConnector : public Connector
 {
-    glm::vec3 rotational_axis;
+    glm::vec3 rotation_axis;
 public:
     using Connector::Connector;
+    const glm::vec3 &getRotationAxis() const { return rotation_axis; }
+    void setRotationAxis(glm::vec3 &_rotation_axis) { rotation_axis = _rotation_axis; }
 };
 
 class SharedRotationConnector : public Connector
 {
+    glm::vec3 rotation_axis;
 public:
     using Connector::Connector;
+    const glm::vec3 &getRotationAxis() const { return rotation_axis; }
+    void setRotationAxis(glm::vec3 _rotation_axis) { rotation_axis = _rotation_axis; }
+
+    bool isStranded() const override { return !isFull(); }
 };
 
 enum class side vec_to_enum(glm::vec3 local_direction);

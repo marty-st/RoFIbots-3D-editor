@@ -295,7 +295,14 @@ void Editor::addConnector()
 
     auto voxel = getVoxel(scene->getSelection());
     voxel_graph->join(connector, scene->getHighlightDirection(), voxel);
-    voxel_graph->joinImplicit();
+
+    if (chosen_con_type == rofi::connector_type::shared_rotation)
+    {
+        std::dynamic_pointer_cast<rofi::SharedRotationConnector>(connector)->setRotationAxis(glm::abs(scene->getHighlightDirection()));
+        /* auto snd_voxel = */addVoxelAtPosition(voxel->getFrame()->getPosition() + scene->getHighlightDirection());
+    }    
+    else // already joins implicit in addVoxelAtPosition(...)
+        voxel_graph->joinImplicit();
 
     scene->manageSelection(node);
     scene->manageHighlight(glm::vec3(), nullptr);
@@ -316,6 +323,12 @@ bool Editor::checkConnectorRequest()
     if (voxel->isConnectedAt(scene->getHighlightDirection()))
     {
         std::cout << "Voxel already contains connector in this direction" << std::endl;
+        return false;
+    }
+
+    if (chosen_con_type == rofi::connector_type::shared_rotation && voxel->hasSharedRotation())
+    {
+        std::cout << "Voxel cannot have more than one shared rotation" << std::endl;
         return false;
     }
 
@@ -421,6 +434,12 @@ void Editor::addVoxel()
 
 node_ptr Editor::addVoxelAtPosition(frame_ptr frame)
 {
+    if (!voxel_graph->cellAvailable(frame))
+    {
+        std::cout << "Cell occupied" << std::endl;
+        return nullptr;
+    }
+
     auto node = scene->addNode(frame);
     addVoxelMesh(node);
     createVoxel(node);
@@ -539,7 +558,11 @@ void Editor::destroyOrphans(const std::vector<node_ptr> &to_remove_nodes,
         scene->removeNode(node);
 
     for (auto con : to_remove_connectors)
+    {
+        voxel_graph->disjoinAll(con);
         voxel_graph->removeConnector(con);
+    }
+        
 }
 
 void Editor::seekAndDestroyOrphans()
