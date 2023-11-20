@@ -6,6 +6,13 @@ AABB::AABB(std::vector<float> const &vertices)
     createFullAABB();
 }
 
+AABB::AABB(glm::vec3 low, glm::vec3 high)
+{
+    LH.first = low;
+    LH.second = high;
+    createFullAABB();
+}
+
 void AABB::findLH(std::vector<float> const &vertices)
 {
     LH.first = glm::vec3(vertices[0], vertices[1], vertices[2]);

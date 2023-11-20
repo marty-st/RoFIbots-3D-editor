@@ -23,6 +23,7 @@ class Mesh : public ObjectBase
 
     int draw_mode = GL_TRIANGLES;
     AABB aabb;
+    AABB custom_aabb;
 
     void sendDataToVAO(std::vector<float> const &_vertices, 
                        std::vector<unsigned int> const &_indices,
@@ -59,7 +60,9 @@ public:
     int getDrawMode() const { return draw_mode; }
     void setDrawMode(int _draw_mode) { draw_mode = _draw_mode; }
 
-    const AABB& getAABB() { return aabb; }
+    const AABB &getAABB() const { return aabb; }
+    const AABB &getCustomAABB() const { return custom_aabb; }
+    void setCustomAABB(glm::vec3 low, glm::vec3 high);
 };
 
 #endif

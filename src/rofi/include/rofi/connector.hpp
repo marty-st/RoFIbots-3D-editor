@@ -78,6 +78,11 @@ public:
 class RotationConnector : public Connector
 {
     glm::vec3 rotation_axis;
+    enum class side default_side;
+    enum class side current_side;
+
+    bool is_connected = false;
+
 public:
     using Connector::Connector;
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }

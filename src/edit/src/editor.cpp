@@ -301,8 +301,8 @@ void Editor::addConnector()
         std::dynamic_pointer_cast<rofi::SharedRotationConnector>(connector)->setRotationAxis(glm::abs(scene->getHighlightDirection()));
         /* auto snd_voxel = */addVoxelAtPosition(voxel->getFrame()->getPosition() + scene->getHighlightDirection());
     }    
-    else // already joins implicit in addVoxelAtPosition(...)
-        voxel_graph->joinImplicit();
+    
+    voxel_graph->joinImplicit();
 
     scene->manageSelection(node);
     scene->manageHighlight(glm::vec3(), nullptr);
@@ -343,14 +343,14 @@ frame_ptr Editor::createConnectorFrame()
     position = scene->getSelection()->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
 
     // TO DO: add rotations!
-    Frame frame(position,  glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.2f, 0.2f, 0.2f));
+    Frame frame(position,  glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
     return std::make_shared<Frame>(frame);
 }
 
 void Editor::addConnectorMesh(node_ptr node)
 {
     using namespace shapes;
-    Mesh connector = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+    Mesh connector = Mesh(connector_cube_vertices, lit_cube_indices, lit_cube_normals);
 
     using enum rofi::connector_type;
     switch(chosen_con_type)
@@ -481,7 +481,7 @@ frame_ptr Editor::createVoxelFrame(connector_ptr connector)
 void Editor::addVoxelMesh(node_ptr node)
 {
     using namespace shapes;
-    Mesh voxel = Mesh(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
+    Mesh voxel = Mesh(voxel_cube_vertices, lit_cube_indices, lit_cube_normals);
     scene->addMesh(node, voxel);
 }
 

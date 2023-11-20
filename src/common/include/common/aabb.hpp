@@ -21,6 +21,7 @@ class AABB
 
 public:
     AABB(std::vector<float> const &vertices);
+    AABB(glm::vec3 low, glm::vec3 high);
     std::pair<glm::vec3, glm::vec3> const &getLH() const { return LH; }
     std::array<glm::vec3, 8> const &getFullAABB() const { return full_bbox; }
     std::vector<float> getVertices() const;
