@@ -24,6 +24,17 @@ class Voxel : public ObjectBase
     frame_ptr frame;
     std::map<enum class side, connector_weak_ptr> connections;
 
+
+    using enum connector_type;
+    std::map<enum class side, std::map<enum class rofi::connector_type, bool>> slots = {
+    {side::x_pos, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}},
+    {side::x_neg, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}},
+    {side::y_pos, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}},
+    {side::y_neg, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}},
+    {side::z_pos, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}},
+    {side::z_neg, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}}
+    };
+
     friend class VoxelGraph;
 
     void connectConnection(enum class side s, connector_weak_ptr connector);

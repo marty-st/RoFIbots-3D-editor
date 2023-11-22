@@ -3,7 +3,7 @@
 
 #include <common/frame.hpp>
 #include <common/objectbase.hpp>
-#include <rofi/voxel.hpp>
+// #include <rofi/voxel.hpp>
 #include <utils/assumptions.hpp>
 
 #include <memory>
@@ -18,6 +18,7 @@ using voxel_ptr = std::shared_ptr<Voxel>;
 using voxel_weak_ptr = std::weak_ptr<Voxel>;
 
     enum class side { x_pos, x_neg, y_pos, y_neg, z_pos, z_neg, undefined };
+    enum class connector_type {fixed, open, rotation, shared_rotation};
 
 class Connector : public ObjectBase
 {

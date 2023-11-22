@@ -19,7 +19,7 @@ using connector_ptr = std::shared_ptr<Connector>;
 using connector_weak_ptr = std::weak_ptr<Connector>;
 using voxel_ptr = std::shared_ptr<Voxel>;
 
-enum class connector_type {fixed, open, rotation, shared_rotation};
+// enum class connector_type {fixed, open, rotation, shared_rotation};
 
 class VoxelGraph
 {
