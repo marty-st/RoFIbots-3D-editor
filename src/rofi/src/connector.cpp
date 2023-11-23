@@ -54,6 +54,17 @@ voxel_weak_ptr Connector::getOtherConnection()
 
     return !connection.first.expired() ? connection.first : connection.second;
 }
+
+/* Argument s: The side from which we are accessing the connector;
+   Returns voxel with opposite 's'. */
+voxel_weak_ptr Connector::getOtherConnection(side s)
+{
+    ASSUMPTION(isFull());
+    ASSUMPTION(voxel_side.first == s || voxel_side.second == s);
+
+    return voxel_side.first != s ? connection.first : connection.second;
+}
+
 enum class side vec_to_enum(glm::vec3 local_direction)
 {
     using enum side;

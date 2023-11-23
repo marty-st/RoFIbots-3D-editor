@@ -23,15 +23,16 @@ using voxel_weak_ptr = std::weak_ptr<Voxel>;
 class Connector : public ObjectBase
 {
     frame_ptr frame;
-    std::pair<voxel_weak_ptr, voxel_weak_ptr> connection = std::pair(voxel_weak_ptr(), voxel_weak_ptr());
-    std::pair<enum class side, enum class side> voxel_side = std::pair(side::undefined, side::undefined);
 
     // NOTE: friends do not get inherited
     friend class VoxelGraph;
+protected:
+    std::pair<voxel_weak_ptr, voxel_weak_ptr> connection = std::pair(voxel_weak_ptr(), voxel_weak_ptr());
+    std::pair<enum class side, enum class side> voxel_side = std::pair(side::undefined, side::undefined);
 
-    void connectVoxel(enum class side s, voxel_weak_ptr voxel);
-    void disconnectVoxel(voxel_weak_ptr voxel);
-    void disconnectVoxel(enum class side s);
+    virtual void connectVoxel(enum class side s, voxel_weak_ptr voxel);
+    virtual void disconnectVoxel(voxel_weak_ptr voxel);
+    virtual void disconnectVoxel(enum class side s);
 
 public:
     Connector(frame_ptr _frame) : frame{_frame} {}
@@ -56,8 +57,11 @@ public:
 
     frame_ptr getFrame() { return frame; }
     voxel_weak_ptr getOtherConnection();
+    voxel_weak_ptr getOtherConnection(enum class side s);
     const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
     const std::pair<enum class side, enum class side> &getVoxelSide() { return voxel_side; }
+
+    virtual const connector_type getType() const = 0;
 
     virtual ~Connector() = default;
 };
@@ -66,14 +70,16 @@ class FixedConnector : public Connector
 {
 public:
     using Connector::Connector;
+    const connector_type getType() const override { return connector_type::fixed; }
 };
 
 class OpenConnector : public Connector
 {
     bool occupied = false;
 public:
-    bool isStranded() const override { return false; }
     using Connector::Connector;
+    const connector_type getType() const override { return connector_type::open; }
+    bool isStranded() const override { return false; }
 };
 
 class RotationConnector : public Connector
@@ -86,6 +92,8 @@ class RotationConnector : public Connector
 
 public:
     using Connector::Connector;
+    const connector_type getType() const override { return connector_type::rotation; }
+
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }
     void setRotationAxis(glm::vec3 &_rotation_axis) { rotation_axis = _rotation_axis; }
 };
@@ -93,12 +101,16 @@ public:
 class SharedRotationConnector : public Connector
 {
     glm::vec3 rotation_axis;
+
+    // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
 public:
     using Connector::Connector;
+    const connector_type getType() const override { return connector_type::shared_rotation; }
+    bool isStranded() const override { return !isFull(); }
+
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }
     void setRotationAxis(glm::vec3 _rotation_axis) { rotation_axis = _rotation_axis; }
 
-    bool isStranded() const override { return !isFull(); }
 };
 
 enum class side vec_to_enum(glm::vec3 local_direction);
