@@ -95,10 +95,17 @@ void rofi::Voxel::restrictSlots(const side s, const connector_type type)
         }
     }
 
-    // if (type == connector_type::rotation)
-    // {
-    //     for (auto [side, type_map] : slots)
-    // }
+    // TO DO
+    if (type == rotation)
+    {
+        for (auto [side, type_map] : slots)
+        {
+            if (side != s)
+                type_map[rotation] = false;
+            if (side != vec_to_enum(-enum_to_vec(s)))
+                type_map[shared_rotation] = false;
+        }
+    }
 }
 
 void rofi::Voxel::releaseSlots(const side s, const connector_type type)
@@ -119,4 +126,7 @@ void rofi::Voxel::releaseSlots(const side s, const connector_type type)
             type_map[rotation] = true;    
         }
     }
+
+    // TO DO: rotation
+
 }
