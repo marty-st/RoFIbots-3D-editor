@@ -3,7 +3,6 @@
 
 #include <common/frame.hpp>
 #include <common/objectbase.hpp>
-// #include <rofi/voxel.hpp>
 #include <utils/assumptions.hpp>
 
 #include <memory>
@@ -13,12 +12,14 @@ using frame_ptr = std::shared_ptr<Frame>;
 
 namespace rofi
 {
+class Connector;
 class Voxel;
 using voxel_ptr = std::shared_ptr<Voxel>;
 using voxel_weak_ptr = std::weak_ptr<Voxel>;
+using connector_weak_ptr = std::weak_ptr<Connector>;
 
     enum class side { x_pos, x_neg, y_pos, y_neg, z_pos, z_neg, undefined };
-    enum class connector_type {fixed, open, rotation, shared_rotation};
+    enum class connector_type {fixed, open, rotation, shared_rotation, empty};
 
 class Connector : public ObjectBase
 {
@@ -85,17 +86,29 @@ public:
 class RotationConnector : public Connector
 {
     glm::vec3 rotation_axis;
-    enum class side default_side;
-    enum class side current_side;
 
-    bool is_connected = false;
+    bool is_head;
+    enum class connector_type semantic_type = connector_type::empty;
+
+    std::pair<connector_weak_ptr, connector_weak_ptr> bound_connectors = std::pair(connector_weak_ptr(), connector_weak_ptr());
 
 public:
     using Connector::Connector;
-    const connector_type getType() const override { return connector_type::rotation; }
+    RotationConnector(frame_ptr _frame, glm::vec3 _rotation_axis, bool _is_head) 
+    : Connector(_frame), rotation_axis{_rotation_axis}, is_head{_is_head} {}
+    RotationConnector(Frame _frame, glm::vec3 _rotation_axis, bool _is_head) 
+    : Connector(_frame), rotation_axis{_rotation_axis}, is_head{_is_head} {}
+    RotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis, bool _is_head)
+    : Connector(position, rotation), rotation_axis{_rotation_axis}, is_head{_is_head} {}
+
+    const connector_type getType() const override { return semantic_type; }
+    void setSemanticType(connector_type _semantic_type) { semantic_type = _semantic_type; }
 
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }
     void setRotationAxis(glm::vec3 &_rotation_axis) { rotation_axis = _rotation_axis; }
+
+    const std::pair<connector_weak_ptr, connector_weak_ptr> &getBoundConnectors() const { return bound_connectors; }
+    void setBoundConnectors(connector_weak_ptr fst, connector_weak_ptr snd) { bound_connectors.first = fst, bound_connectors.second = snd; }
 };
 
 class SharedRotationConnector : public Connector
@@ -105,12 +118,18 @@ class SharedRotationConnector : public Connector
     // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
 public:
     using Connector::Connector;
+    SharedRotationConnector(frame_ptr _frame, glm::vec3 _rotation_axis) 
+    : Connector(_frame), rotation_axis{_rotation_axis} {}
+    SharedRotationConnector(Frame _frame, glm::vec3 _rotation_axis) 
+    : Connector(_frame), rotation_axis{_rotation_axis} {}
+    SharedRotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis)
+    : Connector(position, rotation), rotation_axis{_rotation_axis} {}
+
     const connector_type getType() const override { return connector_type::shared_rotation; }
     bool isStranded() const override { return !isFull(); }
 
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }
     void setRotationAxis(glm::vec3 _rotation_axis) { rotation_axis = _rotation_axis; }
-
 };
 
 enum class side vec_to_enum(glm::vec3 local_direction);

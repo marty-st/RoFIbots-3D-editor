@@ -1,5 +1,7 @@
 #include <rofi/connector.hpp>
 
+#include <rofi/voxel.hpp>
+
 namespace rofi
 {
 
