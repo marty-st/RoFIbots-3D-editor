@@ -320,6 +320,20 @@ void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array
     addMesh(side_higlight, std::move(m));
 }
 
+void Scene::addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node)
+{
+    auto rotation_axis = addNode(selected_node->getFrame());
+    auto fst = axis_direction;
+    auto snd = -axis_direction;
+    std::vector<float> vertices = {fst.x, fst.y, fst.z, snd.x, snd.y, snd.z};
+    std::vector<unsigned int> indices = { 0, 1 };
+    Mesh m(vertices, indices, std::vector<float>{}, glm::vec3(0.0f, 0.0f, 1.0f), "basic");
+    m.setSelectability(false);
+    m.setDrawMode(GL_LINES);
+
+    addMesh(rotation_axis, std::move(m));
+}
+
 void Scene::findLights(const std::vector<node_ptr> &nodes)
 {
     for (auto &node : nodes)
@@ -384,4 +398,16 @@ void Scene::manageHighlight(glm::vec3 hit_coord, node_ptr selection_AABB)
 
     highlight_direction = side_direction;
     addSideHighlight(selection_AABB, side_direction, side_vertices);
+}
+
+void Scene::manageAxis(glm::vec3 axis_direction, node_ptr selected_node)
+{
+    removeNode(rotation_axis);
+    rotation_axis = nullptr;
+
+    if (!selected_node)
+        return;
+
+    addRotationAxis(axis_direction, selected_node);
+
 }

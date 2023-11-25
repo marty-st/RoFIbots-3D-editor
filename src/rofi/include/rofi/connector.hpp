@@ -89,8 +89,9 @@ class RotationConnector : public Connector
 
     bool is_head;
     enum class connector_type semantic_type = connector_type::empty;
-
     std::pair<connector_weak_ptr, connector_weak_ptr> bound_connectors = std::pair(connector_weak_ptr(), connector_weak_ptr());
+
+    // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
 
 public:
     using Connector::Connector;
@@ -101,8 +102,10 @@ public:
     RotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis, bool _is_head)
     : Connector(position, rotation), rotation_axis{_rotation_axis}, is_head{_is_head} {}
 
-    const connector_type getType() const override { return semantic_type; }
+    const connector_type getType() const override { return isEmpty() ? connector_type::rotation : semantic_type; }
     void setSemanticType(connector_type _semantic_type) { semantic_type = _semantic_type; }
+
+    bool isHead() const { return is_head; }
 
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }
     void setRotationAxis(glm::vec3 &_rotation_axis) { rotation_axis = _rotation_axis; }

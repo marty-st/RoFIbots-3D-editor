@@ -67,6 +67,28 @@ voxel_weak_ptr Connector::getOtherConnection(side s)
     return voxel_side.first != s ? connection.first : connection.second;
 }
 
+// void RotationConnector::connectVoxel(side s, voxel_weak_ptr voxel)
+// {
+//     ASSUMPTION(!isFull());
+
+//     (connection.first.expired() ? connection.first : connection.second) = voxel;
+
+//     ASSUMPTION(!connection.first.expired() || !connection.second.expired());
+
+//     (voxel_side.first == side::undefined ? voxel_side.first : voxel_side.second) = s;
+
+//     ASSUMPTION(voxel_side.first != voxel_side.second);
+//     ASSUMPTION(connection.first.lock() != connection.second.lock());
+
+//     if (voxel_side.first != side::undefined && voxel_side.second != side::undefined)
+//     {
+//         ASSUMPTION(!connection.first.expired() && !connection.second.expired());
+//         ASSUMPTION(enum_to_vec(voxel_side.first) == -enum_to_vec(voxel_side.second));
+//     }  
+
+//     semantic_type = connector_type::empty;
+// }
+
 enum class side vec_to_enum(glm::vec3 local_direction)
 {
     using enum side;

@@ -26,7 +26,6 @@ class VoxelGraph
     std::vector<voxel_ptr> voxels;
     std::vector<connector_ptr> connections;
 
-    connector_ptr addConnectorByType(frame_ptr frame, connector_type t);
     void join(connector_ptr connector, enum class side s, voxel_ptr voxel);
 
 public:
@@ -37,6 +36,8 @@ public:
 
     voxel_ptr addVoxel(frame_ptr frame);
     connector_ptr addConnector(frame_ptr frame, enum class connector_type t);
+    connector_ptr addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis);
+    connector_ptr addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis, bool is_head);
 
     void removeVoxel(voxel_ptr voxel);
     void removeConnector(connector_ptr connector);

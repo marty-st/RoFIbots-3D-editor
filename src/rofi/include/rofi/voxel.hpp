@@ -63,8 +63,8 @@ public:
     bool slotCompatible(const enum class side s, const connector_type type) const;
     bool slotCompatible(const glm::vec3 side_direction, const connector_type type) const { return slotCompatible(vec_to_enum(side_direction), type); }
 
-    void restrictSlots(const enum class side s, const connector_type type);
-    void releaseSlots(const enum class side s, const connector_type type);
+    void restrictSlots(const enum class side s, connector_weak_ptr connector);
+    void releaseSlots(const enum class side s, const connector_type type, connector_weak_ptr connector);
 };
 
 }

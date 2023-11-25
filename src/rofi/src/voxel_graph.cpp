@@ -5,29 +5,6 @@
 namespace rofi
 {
 
-connector_ptr VoxelGraph::addConnectorByType(frame_ptr frame, connector_type t)
-{
-    using enum connector_type;
-    switch(t)
-    {
-        case fixed:
-            connections.emplace_back(std::make_shared<FixedConnector>(frame));
-            break;
-        case open:
-            connections.emplace_back(std::make_shared<OpenConnector>(frame));
-            break;
-        case rotation:
-            connections.emplace_back(std::make_shared<RotationConnector>(frame));
-            break;
-        case shared_rotation:
-            connections.emplace_back(std::make_shared<SharedRotationConnector>(frame));
-            break;
-        default:
-            ASSUMPTION(false);
-    }
-    return connections.back();
-}
-
 void VoxelGraph::join(connector_ptr connector, side s, voxel_ptr voxel)
 {
     ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
@@ -55,7 +32,38 @@ voxel_ptr VoxelGraph::addVoxel(frame_ptr frame)
 
 connector_ptr VoxelGraph::addConnector(frame_ptr frame, connector_type t)
 {
-    return addConnectorByType(frame, t);    
+    using enum connector_type;
+    ASSUMPTION(t == fixed || t == open);
+    switch(t)
+    {
+        case fixed:
+            connections.emplace_back(std::make_shared<FixedConnector>(frame));
+            break;
+        case open:
+            connections.emplace_back(std::make_shared<OpenConnector>(frame));
+            break;   
+    }
+    return connections.back();
+}
+
+connector_ptr VoxelGraph::addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis)
+{
+    using enum connector_type;
+    ASSUMPTION(t == shared_rotation);
+
+    connections.emplace_back(std::make_shared<SharedRotationConnector>(frame, rotation_axis));
+
+    return connections.back();
+}
+
+connector_ptr VoxelGraph::addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis, bool is_head)
+{
+    using enum connector_type;
+    ASSUMPTION(t == rotation);
+
+    connections.emplace_back(std::make_shared<RotationConnector>(frame, rotation_axis, is_head));
+
+    return connections.back();
 }
 
 void VoxelGraph::removeVoxel(voxel_ptr voxel)
@@ -76,8 +84,8 @@ void VoxelGraph::join(connector_ptr connector, glm::vec3 local_direction, voxel_
     ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
 
     auto s = vec_to_enum(local_direction);
-    connector->connectVoxel(s, voxel);
     voxel->connectConnection(s, connector);
+    connector->connectVoxel(s, voxel);
 }
 
 // void VoxelGraph::join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel)
@@ -145,7 +153,8 @@ void VoxelGraph::joinImplicit()
         for (auto voxel : voxels)
         {
             if (side s = in_proximity(con, voxel); s != side::undefined
-                && !voxel->getConnections().contains(s))
+                && !voxel->getConnections().contains(s)
+                && voxel->slotCompatible(s, con->getType()))
                 join(con, s, voxel);
         }
     }

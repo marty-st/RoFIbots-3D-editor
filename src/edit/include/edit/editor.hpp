@@ -109,6 +109,10 @@ public:
     voxel_ptr getVoxel(node_ptr selection);
     connector_ptr getConnector(node_ptr selection);
 
+    glm::vec3 generateAxisDirection();
+    void switchRotationAxis(node_ptr selection);
+    void showAxis();
+
     void selectObject(ctrlhub_ptr controls);
     void rotateObject(ctrlhub_ptr controls);
     void moveObject(ctrlhub_ptr controls);

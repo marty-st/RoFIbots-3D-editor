@@ -27,6 +27,8 @@ private:
     glm::vec3 highlight_direction;
     node_ptr pre_add_AABB;
 
+    node_ptr rotation_axis;
+
     node_ptr grid;
 
     std::vector<light_ptr> lights;
@@ -45,6 +47,7 @@ public:
     node_ptr getPreAddAABB() const { return pre_add_AABB; }
     node_ptr getGrid() const { return grid; }
     node_ptr getHighlight() const { return side_higlight; }
+    node_ptr getRotationAxis() const { return rotation_axis; }
 
     glm::vec3 getHighlightDirection() const { return highlight_direction; } 
 
@@ -58,6 +61,7 @@ public:
     void setSelection (node_ptr _selection) { selection = _selection; }
     void setSelectionAABB (node_ptr _selection_AABB) { selection = _selection_AABB; }
     void setPreAddAABB (node_ptr _pre_add_AABB) { pre_add_AABB = _pre_add_AABB; }
+    void setRotationAxis(node_ptr _rotation_axis) { rotation_axis = _rotation_axis; }
 
     node_ptr addNode(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
     node_ptr addNode(Frame frame = Frame());
@@ -95,6 +99,7 @@ public:
     void addSelectionAABB(node_ptr node);
     void addPreAddAABB(node_ptr node, Frame position);
     void addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices);
+    void addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node);
 
     void findLights(const std::vector<node_ptr> &nodes);
     void findCameras(const std::vector<node_ptr> &nodes);
@@ -102,6 +107,7 @@ public:
     void changeDrawMode(node_ptr node, unsigned int mode);
     void manageSelection(node_ptr nearest_node); // Not node tree compatible
     void manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node);
+    void manageAxis(glm::vec3 axis_direction, node_ptr selected_node);
 };
 
 #endif
