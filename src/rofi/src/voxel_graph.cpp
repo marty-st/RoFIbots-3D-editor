@@ -14,14 +14,24 @@ void VoxelGraph::join(connector_ptr connector, side s, voxel_ptr voxel)
     voxel->connectConnection(s, connector);
 }
 
-bool VoxelGraph::cellAvailable(frame_ptr frame)
+bool VoxelGraph::cellAvailable(glm::vec3 position)
 {
-    for (auto voxel : voxels)
+    for (auto &voxel : voxels)
     {
-        if (frame->getPosition() == voxel->getFrame()->getPosition())
+        if (position == voxel->getFrame()->getPosition())
             return false;
     }
     return true;
+}
+
+voxel_ptr VoxelGraph::getVoxelAtPosition(glm::vec3 position)
+{
+    for (auto &voxel : voxels)
+    {
+        if (position == voxel->getFrame()->getPosition())
+        return voxel;
+    }
+    return nullptr;
 }
 
 voxel_ptr VoxelGraph::addVoxel(frame_ptr frame)

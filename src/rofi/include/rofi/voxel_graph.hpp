@@ -32,7 +32,13 @@ public:
     const std::vector<voxel_ptr> &getVoxels() const { return voxels; }
     const std::vector<connector_ptr> &getConnections() const { return connections; }
 
-    bool cellAvailable(frame_ptr frame);
+    bool cellAvailable(frame_ptr frame) { return cellAvailable(frame->getPosition()); }
+    bool cellAvailable(Frame frame) { return cellAvailable(frame.getPosition()); }
+    bool cellAvailable(glm::vec3 position);
+
+    voxel_ptr getVoxelAtPosition(frame_ptr frame) { return getVoxelAtPosition(frame->getPosition()); }
+    voxel_ptr getVoxelAtPosition(Frame frame) { return getVoxelAtPosition(frame.getPosition()); }
+    voxel_ptr getVoxelAtPosition(glm::vec3 position);
 
     voxel_ptr addVoxel(frame_ptr frame);
     connector_ptr addConnector(frame_ptr frame, enum class connector_type t);

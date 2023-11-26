@@ -396,6 +396,14 @@ bool Editor::checkConnectorRequest()
         return false;
     }
 
+    if (chosen_con_type == rofi::connector_type::shared_rotation
+        && !voxel_graph->cellAvailable(voxel->getFrame()->getPosition() + highlight_direction)
+        && !voxel_graph->getVoxelAtPosition(voxel->getFrame()->getPosition() + highlight_direction)->slotCompatible(-highlight_direction, chosen_con_type))
+    {
+        std::cout << "Neigbouring voxel is not compatible with a Shared Connector" << std::endl;
+        return false;
+    }
+
     return true;
 }
 
