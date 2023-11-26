@@ -43,6 +43,12 @@ class Voxel : public ObjectBase
 
     const std::map<enum class side, connector_weak_ptr> &getConnections() { return connections; }
 
+    void restrictSlotsRotation(const enum class side s, connector_weak_ptr connector);
+    void restrictSlotsSharedRotation(const enum class side s);
+
+    void releaseSlotsRotation(const enum class side s, connector_weak_ptr connector);
+    void releaseSlotsSharedRotation(const enum class side s);
+
 public:
     Voxel(frame_ptr _frame) : frame{_frame} {}
     Voxel(Frame _frame) : frame{std::make_shared<Frame>(_frame)} {}

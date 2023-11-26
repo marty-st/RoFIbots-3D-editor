@@ -211,7 +211,7 @@ void Editor::switchRotationAxis(node_ptr selection)
     auto new_axis_direction = glm::cross(scene->getHighlightDirection(), rot_con->getRotationAxis());
     rot_con->setRotationAxis(new_axis_direction);
 
-    showAxis();
+    // showAxis();
 }
 
 void Editor::showAxis()
@@ -245,7 +245,7 @@ void Editor::selectObject(ctrlhub_ptr controls)
 
     scene->manageSelection(nearest_node);
     scene->manageHighlight(hit_coord, nearest_node);
-    showAxis();
+    // showAxis();
 }
 
 void Editor::rotateObject(ctrlhub_ptr controls)
@@ -450,7 +450,7 @@ connector_ptr Editor::createConnector(node_ptr node)
             break;
         case rotation:
             connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type, generateAxisDirection(), true);
-            showAxis();
+            // showAxis();
             break;
         case shared_rotation:
             connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type, scene->getHighlightDirection());
