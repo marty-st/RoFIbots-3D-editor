@@ -20,6 +20,7 @@ using scene_ptr = std::shared_ptr<Scene>;
 
 using connector_ptr = std::shared_ptr<rofi::Connector>;
 using voxel_ptr = std::shared_ptr<rofi::Voxel>;
+using voxel_weak_ptr = std::weak_ptr<rofi::Voxel>;
 using voxel_graph_ptr = std::shared_ptr<rofi::VoxelGraph>;
 
 namespace edit
@@ -123,6 +124,11 @@ public:
     frame_ptr createConnectorFrame();
     void addConnectorMesh(node_ptr node);
     connector_ptr createConnector(node_ptr node);
+
+    void modifyRotationConnector(node_ptr node);
+    void changeConnectorMesh(node_ptr node);
+
+    node_ptr findConnectorNode(connector_ptr connector);
 
     void addVoxel();
     node_ptr addVoxelAtPosition(frame_ptr frame);

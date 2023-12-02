@@ -43,7 +43,7 @@ public:
     voxel_ptr addVoxel(frame_ptr frame);
     connector_ptr addConnector(frame_ptr frame, enum class connector_type t);
     connector_ptr addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis);
-    connector_ptr addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis, bool is_head);
+    connector_ptr addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction);
 
     void removeVoxel(voxel_ptr voxel);
     void removeConnector(connector_ptr connector);

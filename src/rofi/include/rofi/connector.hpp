@@ -62,7 +62,8 @@ public:
     const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
     const std::pair<enum class side, enum class side> &getVoxelSide() { return voxel_side; }
 
-    virtual const connector_type getType() const = 0;
+    virtual const connector_type getType(voxel_weak_ptr) const = 0;
+    virtual const connector_type getType(bool from_fst_voxel) const = 0;
 
     virtual ~Connector() = default;
 };
@@ -71,7 +72,8 @@ class FixedConnector : public Connector
 {
 public:
     using Connector::Connector;
-    const connector_type getType() const override { return connector_type::fixed; }
+    const connector_type getType(voxel_weak_ptr) const override { return connector_type::fixed; }
+    const connector_type getType(bool from_fst_voxel) const override { return connector_type::fixed; }
 };
 
 class OpenConnector : public Connector
@@ -79,7 +81,8 @@ class OpenConnector : public Connector
     bool occupied = false;
 public:
     using Connector::Connector;
-    const connector_type getType() const override { return connector_type::open; }
+    const connector_type getType(voxel_weak_ptr) const override { return connector_type::open; }
+    const connector_type getType(bool from_fst_voxel) const override { return connector_type::open; }
     bool isStranded() const override { return false; }
 };
 
@@ -88,10 +91,13 @@ class RotationConnector : public Connector
     glm::vec3 rotation_axis;
 
     bool is_head;
-    enum class connector_type semantic_type = connector_type::empty;
     std::pair<connector_weak_ptr, connector_weak_ptr> bound_connectors = std::pair(connector_weak_ptr(), connector_weak_ptr());
 
+    enum class connector_type semantic_type = connector_type::empty;
+    // connector_weak_ptr semantic_connector = connector_weak_ptr();
+
     // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
+    // void disconnectVoxel(voxel_weak_ptr voxel) override;
 
 public:
     using Connector::Connector;
@@ -102,8 +108,24 @@ public:
     RotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis, bool _is_head)
     : Connector(position, rotation), rotation_axis{_rotation_axis}, is_head{_is_head} {}
 
-    const connector_type getType() const override { return isEmpty() ? connector_type::rotation : semantic_type; }
+    const enum class connector_type getType(voxel_weak_ptr from_voxel) const override
+    {
+        if (connection.first.expired())
+        return connector_type::rotation;
+
+        if (from_voxel.expired())
+            return semantic_type;
+
+        // This expects, that host Voxel of Rotation connector is always first in pair
+        return from_voxel.lock() == connection.first.lock() ? connector_type::rotation : semantic_type;
+    }
+    const connector_type getType(bool from_fst_voxel) const override { return from_fst_voxel == true ? connector_type::rotation : semantic_type; }
     void setSemanticType(connector_type _semantic_type) { semantic_type = _semantic_type; }
+
+    bool isStranded() const override { return connection.first.expired(); }
+
+    // connector_weak_ptr getSemanticConnector() const { return semantic_connector; }
+    // void setSemanticConnector(connector_weak_ptr _semantic_connector) { semantic_connector = _semantic_connector; }
 
     bool isHead() const { return is_head; }
 
@@ -128,7 +150,8 @@ public:
     SharedRotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis)
     : Connector(position, rotation), rotation_axis{_rotation_axis} {}
 
-    const connector_type getType() const override { return connector_type::shared_rotation; }
+    const connector_type getType(voxel_weak_ptr) const override { return connector_type::shared_rotation; }
+    const connector_type getType(bool from_fst_voxel) const override { return connector_type::shared_rotation; }
     bool isStranded() const override { return !isFull(); }
 
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }

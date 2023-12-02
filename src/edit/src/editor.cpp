@@ -28,23 +28,18 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
             break;
     }
 
-    if (keyboard.just_pressed().contains("Q"))
-        addConnector();
-
-    if (keyboard.just_pressed().contains("E"))
-        addVoxel();
-
-    if (keyboard.just_pressed().contains("T"))
-        switchRotationAxis(scene->getSelection());
-
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
         removeConnector();
-
-    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
+    else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
         removeVoxel();
-
-    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
+    else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
         std::cout << "Breakpoint\n";
+    else if (keyboard.just_pressed().contains("Q"))
+        addConnector();
+    else if (keyboard.just_pressed().contains("E"))
+        addVoxel();
+    else if (keyboard.just_pressed().contains("T"))
+        switchRotationAxis(scene->getSelection());
 }
 
 void Editor::changeOrthoCamAxes(ctrlhub_ptr controls)
@@ -143,9 +138,13 @@ voxel_ptr Editor::getVoxel(node_ptr selection)
 {
     for (auto object : selection->getObjects())
     {
-        auto obj = dynamic_pointer_cast<rofi::Voxel>(object);
-        if (obj)
-            return obj;
+        auto vox_obj = std::dynamic_pointer_cast<rofi::Voxel>(object);
+        if (vox_obj)
+            return vox_obj;
+
+        auto con_obj = std::dynamic_pointer_cast<rofi::Connector>(object);
+        if (con_obj && con_obj->getType(true) == rofi::connector_type::rotation)
+            return con_obj->getOtherConnection().lock();
     }
     ASSUMPTION(false);
     return nullptr;
@@ -155,21 +154,16 @@ connector_ptr Editor::getConnector(node_ptr selection)
 {
     for (auto object : selection->getObjects())
     {
-        auto obj = dynamic_pointer_cast<rofi::Connector>(object);
-        if(!obj)
+        auto con_obj = dynamic_pointer_cast<rofi::Connector>(object);
+        if(con_obj)
+            return con_obj;
+        if (!scene->getHighlight())
             continue;
-        auto fcon = dynamic_pointer_cast<rofi::FixedConnector>(obj);
-        if(fcon)
-            return fcon;
-        auto ocon = dynamic_pointer_cast<rofi::OpenConnector>(obj);
-        if(ocon)
-            return ocon;
-        auto rcon = dynamic_pointer_cast<rofi::RotationConnector>(obj);
-        if(rcon)
-            return rcon;
-        auto scon = dynamic_pointer_cast<rofi::SharedRotationConnector>(obj);
-        if(scon)
-            return scon;
+        auto vox_obj = dynamic_pointer_cast<rofi::Voxel>(object);
+        if (!vox_obj)
+            continue;
+        ASSUMPTION(vox_obj->isConnectedAt(scene->getHighlightDirection()));
+        return vox_obj->getConnectorAt(scene->getHighlightDirection()).lock();
     }
     ASSUMPTION(false);
     return nullptr;
@@ -347,6 +341,17 @@ void Editor::addConnector()
     if (!checkConnectorRequest())
         return;
 
+    auto selection = scene->getSelection();
+
+    if (isConnector(selection) 
+        || (isVoxel(selection)
+            && getVoxel(selection)->isConnectedAt(scene->getHighlightDirection()) 
+            && getConnector(selection)->getType(true) == rofi::connector_type::rotation))
+    {
+        modifyRotationConnector(isConnector(selection) ? selection : findConnectorNode(getConnector(selection)));
+        return;
+    }
+
     auto new_item_frame = createConnectorFrame();
     auto node = scene->addNode(new_item_frame);
 
@@ -355,17 +360,16 @@ void Editor::addConnector()
 
     auto highlight_direction = scene->getHighlightDirection();
 
-    auto voxel = getVoxel(scene->getSelection());
+    auto voxel = getVoxel(selection);
     voxel_graph->join(connector, highlight_direction, voxel);
 
+    // TO DO: this should happen in voxel_graph
     if (chosen_con_type == rofi::connector_type::shared_rotation)
-    {
         /* auto snd_voxel = */addVoxelAtPosition(voxel->getFrame()->getPosition() + highlight_direction);
-    }
 
     voxel_graph->joinImplicit();
 
-    scene->manageSelection(node);
+    scene->manageSelection(chosen_con_type == rofi::connector_type::rotation ? selection : node);
     scene->manageHighlight(glm::vec3(), nullptr);
 }
 
@@ -374,19 +378,23 @@ bool Editor::checkConnectorRequest()
     if (!scene->getHighlight())
         return false;
 
-    if (!isVoxel(scene->getSelection()))
+    auto selection = scene->getSelection();
+    ASSUMPTION(selection);
+
+    if ((!isVoxel(selection) && !isConnector(selection))
+        || (isConnector(selection) && getConnector(selection)->getType(true) != rofi::connector_type::rotation))
     {
-        std::cout << "To add a connector, you must select a voxel to add it to." << std::endl;
+        std::cout << "To add a connector, you must select a voxel or a rotation connector." << std::endl;
         return false;
     }
 
-    auto selection = scene->getSelection();
     auto highlight_direction = scene->getHighlightDirection();
-
     auto voxel = getVoxel(selection);
-    if (voxel->isConnectedAt(highlight_direction))
+
+    if (voxel->isConnectedAt(highlight_direction) 
+        && voxel->getConnectorAt(highlight_direction).lock()->getType(false) != rofi::connector_type::empty)
     {
-        std::cout << "Voxel already contains connector in this direction" << std::endl;
+        std::cout << "Voxel already contains non-empty connector in this direction" << std::endl;
         return false;
     }
 
@@ -402,6 +410,21 @@ bool Editor::checkConnectorRequest()
     {
         std::cout << "Neigbouring voxel is not compatible with a Shared Connector" << std::endl;
         return false;
+    }
+
+    if (chosen_con_type == rofi::connector_type::rotation)
+    {
+        auto axis_direction = generateAxisDirection();
+        auto under_rotation = glm::cross(scene->getHighlightDirection(), axis_direction);
+
+        if (voxel->isConnectedAt(rofi::vec_to_enum(axis_direction)) 
+            || voxel->isConnectedAt(rofi::vec_to_enum(-axis_direction))
+            || voxel->isConnectedAt(rofi::vec_to_enum(under_rotation))
+            || voxel->isConnectedAt(rofi::vec_to_enum(-under_rotation)))
+            {
+                std::cout << "Cannot hook Rotation Connector to Voxel, sides are occupied" << std::endl;
+                return false;
+            }
     }
 
     return true;
@@ -435,6 +458,7 @@ void Editor::addConnectorMesh(node_ptr node)
             break;
         case rotation:
             connector.setColor(glm::vec3(1.0f, 1.0f, 1.0f));
+            node->getFrame()->setScale(glm::vec3(1.5f, 0.5f, 1.5f));
             break;
         case shared_rotation:
             connector.setColor(glm::vec3(0.0f, 0.0f, 0.0f));
@@ -457,7 +481,7 @@ connector_ptr Editor::createConnector(node_ptr node)
             connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type);
             break;
         case rotation:
-            connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type, generateAxisDirection(), true);
+            connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type, generateAxisDirection(), scene->getHighlightDirection());
             // showAxis();
             break;
         case shared_rotation:
@@ -468,6 +492,59 @@ connector_ptr Editor::createConnector(node_ptr node)
     node->addObject(connector);
 
     return connector;
+}
+
+void Editor::modifyRotationConnector(node_ptr node)
+{
+    std::dynamic_pointer_cast<rofi::RotationConnector>(getConnector(node))->setSemanticType(chosen_con_type);
+    changeConnectorMesh(node);
+
+    voxel_graph->joinImplicit();
+
+    scene->manageSelection(node);
+    scene->manageHighlight(scene->getHighlightDirection(), node);
+
+}
+
+void Editor::changeConnectorMesh(node_ptr node)
+{
+    using enum rofi::connector_type;
+
+    mesh_ptr mesh;
+
+    for (auto object : node->getObjects())
+    {
+        mesh = std::dynamic_pointer_cast<Mesh>(object);
+        if (mesh)
+            break;
+    }
+
+    glm::vec3 color;
+    switch(chosen_con_type)
+    {
+        case fixed:
+            color = glm::vec3(1.0f, 0.0f, 0.0f);
+            break;
+        case open: 
+            color = glm::vec3(0.0f, 0.0f, 1.0f);
+            break;
+        default:
+            ASSUMPTION(false);
+            color = glm::vec3(0.0f, 0.0f, 0.0f);
+    }
+    mesh->setColor(color);
+}
+
+node_ptr Editor::findConnectorNode(connector_ptr connector)
+{
+    for (auto &node : scene->getScene())
+    {
+        for (auto &object : node->getObjects())
+        if (std::dynamic_pointer_cast<rofi::Connector>(object) == connector)
+            return node;
+    }
+
+    return nullptr;
 }
 
 void Editor::addVoxel()
@@ -547,23 +624,36 @@ bool Editor::checkVoxelRequest()
         return false;
     }
 
-     /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
-    auto highlight_direction = scene->getHighlightDirection();
-    if (!connector->isEmpty())
+    auto con_type = connector->getType(false);
+    using enum rofi::connector_type;
+    switch(con_type)
     {
-        auto other_voxel = connector->getOtherConnection().lock();
-        if (!other_voxel->isConnectedAt(highlight_direction)
-            || other_voxel->getConnectorAt(highlight_direction).lock() != connector)
-        {
-            std::cout << "Wrong side of the connector selected - not opposite of a voxel" << std::endl;
+        case shared_rotation:
+            std::cout << "Invalid connector selected" << std::endl;
             return false;
+        case empty:
+            std::cout << "Cannot connect Voxel to an empty connector" << std::endl;
+            return false;
+        case rotation:
+            ASSUMPTION(false);
+            break;
+        case open:
+            if (connector->isEmpty())
+                return true;
+        case fixed:
+        {
+            ASSUMPTION(!connector->isEmpty());
+            auto highlight_direction = scene->getHighlightDirection();
+            auto other_voxel = connector->getOtherConnection().lock();
+            /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
+            if (!other_voxel->isConnectedAt(highlight_direction)
+                || other_voxel->getConnectorAt(highlight_direction).lock() != connector)
+            {
+                std::cout << "Wrong side of the connector selected - not opposite of a voxel" << std::endl;
+                return false;
+            }
+            break;
         }
-    }
-
-    if (connector->getType() == rofi::connector_type::empty)
-    {
-        std::cout << "Cannot connect Voxel to an empty connector" << std::endl;
-        return false;
     }
 
     return true;
@@ -641,7 +731,7 @@ void Editor::seekOrphans(std::vector<node_ptr> &to_remove_nodes,
         for (auto object : node->getObjects())
         {
             auto con = std::dynamic_pointer_cast<rofi::Connector>(object);
-            if (con && con->isStranded())                
+            if (con && con->isStranded())
             {
                 to_remove_nodes.emplace_back(node);
                 to_remove_connectors.emplace_back(con);

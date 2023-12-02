@@ -8,9 +8,9 @@ void Voxel::connectConnection(side s, connector_weak_ptr connector)
     ASSUMPTION(!connections.contains(s));
     ASSUMPTION(connections.size() < 6);
 
-    // pro rotation pošle empty, což je problem
-    auto con_type = connector.lock()->getType();
+    auto con_type = connector.lock()->getType(voxel_weak_ptr());
 
+    // pro vedlejší rotation connectory na voxelu se shared connectorem hodí vyjimku
     ASSUMPTION(slotCompatible(s, con_type));
 
     restrictSlots(s, connector);
@@ -21,7 +21,7 @@ void Voxel::disconnectConnection(side s)
 {
     ASSUMPTION(connections.contains(s));
 
-    releaseSlots(s, getConnectorAt(s).lock()->getType(), getConnectorAt(s));
+    releaseSlots(s, getConnectorAt(s));
 
     connections.erase(s);
 }
@@ -36,7 +36,7 @@ void Voxel::disconnectConnection(connector_weak_ptr connector)
     {
         if (it->second.lock() == locked_connector)
         {
-            releaseSlots(it->first, it->second.lock()->getType(), connector);
+            releaseSlots(it->first, connector);
             it = connections.erase(it);
         }
         else
@@ -61,7 +61,9 @@ void Voxel::restrictSlotsRotation(const side s, connector_weak_ptr connector)
     auto rotation_con = std::dynamic_pointer_cast<RotationConnector>(connector.lock());
 
     ASSUMPTION(rotation_con);
-        
+
+    slots[s][rotation] = false;
+
     if (!rotation_con->isHead())
         return;
 
@@ -85,8 +87,8 @@ void Voxel::restrictSlotsRotation(const side s, connector_weak_ptr connector)
 
     for (auto &[side, type_map] : slots)
     {
-        // could be an issue for non-heads?
-        type_map[rotation] = false;
+        if (side != vec_to_enum(rotation_axis) && side != vec_to_enum(-rotation_axis))
+            type_map[rotation] = false;
         if (side != vec_to_enum(-enum_to_vec(s)))
             type_map[shared_rotation] = false;
     }
@@ -98,7 +100,7 @@ void Voxel::releaseSlotsSharedRotation(const side s)
 
     // if shared voxel with Rotation Connector on opposite side
     if(isConnectedAt(-enum_to_vec(s)) 
-        && std::dynamic_pointer_cast<RotationConnector>(getConnectorAt(-enum_to_vec(s)).lock()))
+        && getConnectorAt(-enum_to_vec(s)).lock()->getType(true) == connector_type::rotation)
         return;
 
     for (auto &[side, type_map] : slots)
@@ -136,7 +138,7 @@ void Voxel::releaseSlotsRotation(const side s, connector_weak_ptr connector)
 
     // if shared voxel with Shared Rotation Connector on opposite side
     if(isConnectedAt(-enum_to_vec(s)) 
-       && std::dynamic_pointer_cast<SharedRotationConnector>(getConnectorAt(-enum_to_vec(s)).lock()))
+       && getConnectorAt(-enum_to_vec(s)).lock()->getType(true) == connector_type::shared_rotation)
        return;
     
     for (auto &[side, type_map] : slots)
@@ -185,44 +187,32 @@ bool Voxel::slotCompatible(const side s, const connector_type type) const
 
 void Voxel::restrictSlots(const side s, connector_weak_ptr connector)
 {
-    auto locked_con = connector.lock();
-    if (std::dynamic_pointer_cast<FixedConnector>(locked_con) 
-        || std::dynamic_pointer_cast<OpenConnector>(locked_con) )
+    auto con_type = connector.lock()->getType(voxel_weak_ptr());
+    if (con_type == connector_type::fixed
+        || con_type == connector_type::open)
         return;
 
-    if (std::dynamic_pointer_cast<SharedRotationConnector>(locked_con))
-    {
+    if (con_type == connector_type::shared_rotation)
         restrictSlotsSharedRotation(s);
-        return;
-    }
-    if (std::dynamic_pointer_cast<RotationConnector>(locked_con))
-    {
+    else if (con_type == connector_type::rotation)
         restrictSlotsRotation(s, connector);
-        return;
-    }
-
-    ASSUMPTION(false);
+    else
+        ASSUMPTION(false);
 }
 
-void Voxel::releaseSlots(const side s, connector_type type, connector_weak_ptr connector)
+void Voxel::releaseSlots(const side s, connector_weak_ptr connector)
 {
-    auto locked_con = connector.lock();
-    if (std::dynamic_pointer_cast<FixedConnector>(locked_con) 
-        || std::dynamic_pointer_cast<OpenConnector>(locked_con) )
+    auto con_type = connector.lock()->getType(voxel_weak_ptr());
+    if (con_type == connector_type::fixed
+        || con_type == connector_type::open)
         return;
 
-    if (std::dynamic_pointer_cast<SharedRotationConnector>(locked_con))
-    {
+    if (con_type == connector_type::shared_rotation)
         releaseSlotsSharedRotation(s);
-        return;
-    }
-    if (std::dynamic_pointer_cast<RotationConnector>(locked_con))
-    {
+    else if (con_type == connector_type::rotation)
         releaseSlotsRotation(s, connector);
-        return;
-    }
-
-    ASSUMPTION(false);
+    else
+        ASSUMPTION(false);
 }
 
 }
