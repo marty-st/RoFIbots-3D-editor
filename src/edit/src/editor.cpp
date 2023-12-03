@@ -162,6 +162,7 @@ connector_ptr Editor::getConnector(node_ptr selection)
         auto vox_obj = dynamic_pointer_cast<rofi::Voxel>(object);
         if (!vox_obj)
             continue;
+
         ASSUMPTION(vox_obj->isConnectedAt(scene->getHighlightDirection()));
         return vox_obj->getConnectorAt(scene->getHighlightDirection()).lock();
     }
@@ -348,7 +349,7 @@ void Editor::addConnector()
             && getVoxel(selection)->isConnectedAt(scene->getHighlightDirection()) 
             && getConnector(selection)->getType(true) == rofi::connector_type::rotation))
     {
-        modifyRotationConnector(isConnector(selection) ? selection : findConnectorNode(getConnector(selection)));
+        modifyRotationConnector(getConnector(selection));
         return;
     }
 
@@ -494,20 +495,25 @@ connector_ptr Editor::createConnector(node_ptr node)
     return connector;
 }
 
-void Editor::modifyRotationConnector(node_ptr node)
+void Editor::modifyRotationConnector(connector_ptr connector)
 {
-    std::dynamic_pointer_cast<rofi::RotationConnector>(getConnector(node))->setSemanticType(chosen_con_type);
-    changeConnectorMesh(node);
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+    ASSUMPTION(rot_con);
+
+    rot_con->setSemanticType(chosen_con_type);
+    auto con_node = findConnectorNode(rot_con);
+    changeRotationConnectorMesh(con_node, scene->getHighlightDirection());
 
     voxel_graph->joinImplicit();
 
-    scene->manageSelection(node);
-    scene->manageHighlight(scene->getHighlightDirection(), node);
+    scene->manageSelection(con_node);
+    scene->manageHighlight(scene->getHighlightDirection(), con_node);
 
 }
 
-void Editor::changeConnectorMesh(node_ptr node)
+void Editor::changeRotationConnectorMesh(node_ptr node, glm::vec3 direction)
 {
+    // TO DO: use direction to add connectors on non-head sides
     using enum rofi::connector_type;
 
     mesh_ptr mesh;
@@ -537,6 +543,10 @@ void Editor::changeConnectorMesh(node_ptr node)
 
 node_ptr Editor::findConnectorNode(connector_ptr connector)
 {
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+    if (rot_con && !rot_con->isHead())
+        connector = rot_con->getHead().lock();
+
     for (auto &node : scene->getScene())
     {
         for (auto &object : node->getObjects())

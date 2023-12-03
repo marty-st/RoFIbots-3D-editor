@@ -125,8 +125,8 @@ public:
     void addConnectorMesh(node_ptr node);
     connector_ptr createConnector(node_ptr node);
 
-    void modifyRotationConnector(node_ptr node);
-    void changeConnectorMesh(node_ptr node);
+    void modifyRotationConnector(connector_ptr connector);
+    void changeRotationConnectorMesh(node_ptr node, glm::vec3 direction);
 
     node_ptr findConnectorNode(connector_ptr connector);
 

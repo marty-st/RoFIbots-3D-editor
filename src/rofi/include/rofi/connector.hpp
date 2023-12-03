@@ -134,6 +134,8 @@ public:
 
     const std::pair<connector_weak_ptr, connector_weak_ptr> &getBoundConnectors() const { return bound_connectors; }
     void setBoundConnectors(connector_weak_ptr fst, connector_weak_ptr snd) { bound_connectors.first = fst, bound_connectors.second = snd; }
+
+    const connector_weak_ptr &getHead() const { return bound_connectors.first; }
 };
 
 class SharedRotationConnector : public Connector

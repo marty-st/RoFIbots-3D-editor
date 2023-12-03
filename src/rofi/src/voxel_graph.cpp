@@ -83,8 +83,8 @@ connector_ptr VoxelGraph::addConnector(frame_ptr frame, enum class connector_typ
     auto snd = connections.back();
 
     std::dynamic_pointer_cast<rofi::RotationConnector>(head)->setBoundConnectors(fst, snd);
-    std::dynamic_pointer_cast<rofi::RotationConnector>(fst)->setBoundConnectors(snd, head);
-    std::dynamic_pointer_cast<rofi::RotationConnector>(snd)->setBoundConnectors(fst, head);
+    std::dynamic_pointer_cast<rofi::RotationConnector>(fst)->setBoundConnectors(head, snd);
+    std::dynamic_pointer_cast<rofi::RotationConnector>(snd)->setBoundConnectors(head, fst);
 
     return head;
 }

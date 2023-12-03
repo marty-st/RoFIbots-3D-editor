@@ -10,8 +10,10 @@ void Voxel::connectConnection(side s, connector_weak_ptr connector)
 
     auto con_type = connector.lock()->getType(voxel_weak_ptr());
 
-    // pro vedlejší rotation connectory na voxelu se shared connectorem hodí vyjimku
-    ASSUMPTION(slotCompatible(s, con_type));
+    // NOTE: workaround for non-head rotation connectors
+    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector.lock())
+        ; !rot_con || rot_con->isHead())
+        ASSUMPTION(slotCompatible(s, con_type));
 
     restrictSlots(s, connector);
 
