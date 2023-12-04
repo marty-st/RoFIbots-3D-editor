@@ -331,10 +331,10 @@ void Editor::addConnector()
     }
 
     auto new_item_frame = createConnectorFrame();
-    auto node = scene->addNode(new_item_frame);
 
+    auto connector = createConnector(new_item_frame);
+    auto node = createConnectorNode(connector);
     addConnectorMesh(node);
-    auto connector = createConnector(node);
 
     auto highlight_direction = scene->getHighlightDirection();
 
@@ -446,7 +446,7 @@ void Editor::addConnectorMesh(node_ptr node)
     scene->addMesh(node, connector);
 }
 
-connector_ptr Editor::createConnector(node_ptr node)
+connector_ptr Editor::createConnector(frame_ptr frame)
 {
     using namespace rofi;
     using enum connector_type;
@@ -456,20 +456,26 @@ connector_ptr Editor::createConnector(node_ptr node)
     {
         case fixed:
         case open:
-            connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type);
+            connector = voxel_graph->addConnector(frame, chosen_con_type);
             break;
         case rotation:
-            connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type, generateAxisDirection(), scene->getHighlightDirection());
+            connector = voxel_graph->addConnector(frame, chosen_con_type, generateAxisDirection(), scene->getHighlightDirection());
             // showAxis();
             break;
         case shared_rotation:
-            connector = voxel_graph->addConnector(node->getFrame(), chosen_con_type, scene->getHighlightDirection());
+            connector = voxel_graph->addConnector(frame, chosen_con_type, scene->getHighlightDirection());
             break;
     }
 
+    return connector;
+}
+
+node_ptr Editor::createConnectorNode(connector_ptr connector)
+{
+    auto node = scene->addNode(connector->getFrame());
     node->addObject(connector);
 
-    return connector;
+    return node;
 }
 
 void Editor::modifyRotationConnector(connector_ptr connector)
@@ -556,11 +562,11 @@ void Editor::addVoxel()
         std::cout << "Cannot add voxel there - not grid aligned." << std::endl;
         return;
     }
-    auto node = scene->addNode(new_item_frame);
 
+    auto voxel = createVoxel(new_item_frame);
+    auto node = createVoxelNode(voxel);
     addVoxelMesh(node);
 
-    auto voxel = createVoxel(node);
     // NOTE: The tiny little '-' very important here
     voxel_graph->join(connector, -highlight_direction, voxel);
     voxel_graph->joinImplicit();
@@ -577,9 +583,9 @@ node_ptr Editor::addVoxelAtPosition(frame_ptr frame)
         return nullptr;
     }
 
-    auto node = scene->addNode(frame);
+    auto voxel = createVoxel(frame);
+    auto node = createVoxelNode(voxel);
     addVoxelMesh(node);
-    createVoxel(node);
 
     scene->manageSelection(node);
     scene->manageHighlight(glm::vec3(), nullptr);
@@ -661,13 +667,20 @@ void Editor::addVoxelMesh(node_ptr node)
     scene->addMesh(node, voxel);
 }
 
-voxel_ptr Editor::createVoxel(node_ptr node)
+voxel_ptr Editor::createVoxel(frame_ptr frame)
 {
     using namespace rofi;
-    auto voxel = voxel_graph->addVoxel(node->getFrame());
-    node->addObject(voxel);
+    auto voxel = voxel_graph->addVoxel(frame);
     
     return voxel;
+}
+
+node_ptr Editor::createVoxelNode(voxel_ptr voxel)
+{
+   auto node = scene->addNode(voxel->getFrame());
+   node->addObject(voxel);
+
+   return node;
 }
 
 void Editor::removeConnector()

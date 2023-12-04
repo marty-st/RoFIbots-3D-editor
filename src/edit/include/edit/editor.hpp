@@ -122,7 +122,8 @@ public:
     bool checkConnectorRequest();
     frame_ptr createConnectorFrame();
     void addConnectorMesh(node_ptr node);
-    connector_ptr createConnector(node_ptr node);
+    connector_ptr createConnector(frame_ptr frame);
+    node_ptr createConnectorNode(connector_ptr connector);
 
     void modifyRotationConnector(connector_ptr connector);
     void changeRotationConnectorMesh(node_ptr node, glm::vec3 direction);
@@ -135,7 +136,8 @@ public:
     bool checkVoxelRequest();
     frame_ptr createVoxelFrame(connector_ptr connector);
     void addVoxelMesh(node_ptr node);
-    voxel_ptr createVoxel(node_ptr node);
+    voxel_ptr createVoxel(frame_ptr frame);
+    node_ptr createVoxelNode(voxel_ptr voxel);
 
     void removeConnector();
     void removeVoxel();
