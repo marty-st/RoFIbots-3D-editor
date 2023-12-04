@@ -38,8 +38,6 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
         addConnector();
     else if (keyboard.just_pressed().contains("E"))
         addVoxel();
-    else if (keyboard.just_pressed().contains("T"))
-        switchRotationAxis(scene->getSelection());
 }
 
 void Editor::changeOrthoCamAxes(ctrlhub_ptr controls)
@@ -144,7 +142,7 @@ voxel_ptr Editor::getVoxel(node_ptr selection)
 
         auto con_obj = std::dynamic_pointer_cast<rofi::Connector>(object);
         if (con_obj && con_obj->getType(true) == rofi::connector_type::rotation)
-            return con_obj->getOtherConnection().lock();
+            return con_obj->getOppositeConnection().lock();
     }
     ASSUMPTION(false);
     return nullptr;
@@ -186,27 +184,6 @@ glm::vec3 Editor::generateAxisDirection()
     ASSUMPTION(axis_direction != glm::vec3());
 
     return axis_direction;
-}
-
-void Editor::switchRotationAxis(node_ptr selection)
-{
-    if (!selection || !isConnector(selection) || ! scene->getHighlight())
-        return;
-
-    auto con = getConnector(selection);
-
-    if (con->getVoxelSide().first != rofi::vec_to_enum(scene->getHighlightDirection())
-        && con->getVoxelSide().second != rofi::vec_to_enum(scene->getHighlightDirection()))
-        return;
-    
-    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(con);
-    if (!rot_con)
-        return;
-
-    auto new_axis_direction = glm::cross(scene->getHighlightDirection(), rot_con->getRotationAxis());
-    rot_con->setRotationAxis(new_axis_direction);
-
-    // showAxis();
 }
 
 void Editor::showAxis()
@@ -654,7 +631,7 @@ bool Editor::checkVoxelRequest()
         {
             ASSUMPTION(!connector->isEmpty());
             auto highlight_direction = scene->getHighlightDirection();
-            auto other_voxel = connector->getOtherConnection().lock();
+            auto other_voxel = connector->getOppositeConnection().lock();
             /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
             if (!other_voxel->isConnectedAt(highlight_direction)
                 || other_voxel->getConnectorAt(highlight_direction).lock() != connector)

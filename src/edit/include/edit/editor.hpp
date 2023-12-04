@@ -111,7 +111,6 @@ public:
     connector_ptr getConnector(node_ptr selection);
 
     glm::vec3 generateAxisDirection();
-    void switchRotationAxis(node_ptr selection);
     void showAxis();
 
     void selectObject(ctrlhub_ptr controls);

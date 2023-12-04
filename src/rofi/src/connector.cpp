@@ -49,7 +49,7 @@ void Connector::disconnectVoxel(side s)
     else
         disconnectVoxel(connection.second);
 }
-voxel_weak_ptr Connector::getOtherConnection()
+voxel_weak_ptr Connector::getOppositeConnection()
 {
     ASSUMPTION(!(connection.first.expired() && connection.second.expired()));
     ASSUMPTION(!(!connection.first.expired() && !connection.second.expired()));
@@ -59,7 +59,7 @@ voxel_weak_ptr Connector::getOtherConnection()
 
 /* Argument s: The side from which we are accessing the connector;
    Returns voxel with opposite 's'. */
-voxel_weak_ptr Connector::getOtherConnection(side s)
+voxel_weak_ptr Connector::getOppositeConnection(side s)
 {
     ASSUMPTION(isFull());
     ASSUMPTION(voxel_side.first == s || voxel_side.second == s);

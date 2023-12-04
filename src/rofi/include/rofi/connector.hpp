@@ -57,8 +57,8 @@ public:
     virtual bool isStranded() const { return isEmpty(); }
 
     frame_ptr getFrame() { return frame; }
-    voxel_weak_ptr getOtherConnection();
-    voxel_weak_ptr getOtherConnection(enum class side s);
+    voxel_weak_ptr getOppositeConnection();
+    voxel_weak_ptr getOppositeConnection(enum class side s);
     const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
     const std::pair<enum class side, enum class side> &getVoxelSide() { return voxel_side; }
 

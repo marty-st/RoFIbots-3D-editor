@@ -164,9 +164,9 @@ voxel_weak_ptr Voxel::getVoxelAt(side s) const
     auto con = getConnectorAt(s).lock();
 
     if (!con->isFull())
-        return con->getOtherConnection();
+        return con->getOppositeConnection();
     else
-        return con->getOtherConnection(s);
+        return con->getOppositeConnection(s);
 }
 
 bool Voxel::hasSharedRotation() const
