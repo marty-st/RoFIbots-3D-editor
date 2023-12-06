@@ -6,6 +6,7 @@
 #include <rofi/voxel.hpp>
 
 #include <memory>
+#include <vector>
 
 using frame_ptr = std::shared_ptr<Frame>;
 
@@ -26,11 +27,17 @@ class VoxelGraph
     std::vector<voxel_ptr> voxels;
     std::vector<connector_ptr> connections;
 
-    void join(connector_ptr connector, enum class side s, voxel_ptr voxel);
+    void joinSingular(connector_ptr connector, enum class side s, voxel_ptr voxel);
+    void disjoinSingular(connector_ptr connector, voxel_ptr voxel);
+    void disjoinSingular(glm::vec3 direction, voxel_ptr voxel);
+    void removeConnectorSingular(connector_ptr connector);
 
 public:
     const std::vector<voxel_ptr> &getVoxels() const { return voxels; }
     const std::vector<connector_ptr> &getConnections() const { return connections; }
+
+    bool contains(voxel_ptr voxel);
+    bool contains(connector_ptr connector);
 
     bool cellAvailable(frame_ptr frame) { return cellAvailable(frame->getPosition()); }
     bool cellAvailable(Frame frame) { return cellAvailable(frame.getPosition()); }
@@ -48,11 +55,14 @@ public:
     void removeVoxel(voxel_ptr voxel);
     void removeConnector(connector_ptr connector);
 
+    void removeVoxels(const std::vector<voxel_ptr> &to_remove_voxels);
+    void removeConnectors(const std::vector<connector_ptr> &to_remove_connectors);
+
     void join(connector_ptr connector, glm::vec3 local_direction, voxel_ptr voxel);
     // void join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
 
-    void disjoin(glm::vec3 direction, voxel_ptr voxel); //vec jako const ref
     void disjoin(connector_ptr connector, voxel_ptr voxel);
+    void disjoin(glm::vec3 direction, voxel_ptr voxel); //vec jako const ref
     void disjoinAll(voxel_ptr voxel);
     void disjoinAll(connector_ptr connector);
     // void disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);

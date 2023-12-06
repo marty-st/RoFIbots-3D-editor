@@ -5,7 +5,7 @@
 namespace rofi
 {
 
-void VoxelGraph::join(connector_ptr connector, side s, voxel_ptr voxel)
+void VoxelGraph::joinSingular(connector_ptr connector, side s, voxel_ptr voxel)
 {
     ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
     ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
@@ -15,7 +15,44 @@ void VoxelGraph::join(connector_ptr connector, side s, voxel_ptr voxel)
     connector->connectVoxel(s, voxel);
 }
 
-bool VoxelGraph::cellAvailable(glm::vec3 position)
+void VoxelGraph::disjoinSingular(connector_ptr connector, voxel_ptr voxel)
+{
+    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+
+    connector->disconnectVoxel(voxel);
+    voxel->disconnectConnection(connector);
+}
+
+void VoxelGraph::disjoinSingular(glm::vec3 direction, voxel_ptr voxel)
+{
+    auto s = vec_to_enum(direction);
+
+    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+    ASSUMPTION(voxel->getConnections().contains(s));
+
+    auto connector = voxel->getConnections().find(s)->second.lock();
+
+    disjoinSingular(connector, voxel);
+}
+
+void VoxelGraph::removeConnectorSingular(connector_ptr connector)
+{
+    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+    connections.erase(std::find(connections.begin(), connections.end(), connector));
+}
+
+bool VoxelGraph::contains(voxel_ptr voxel)
+{
+    return std::find(voxels.begin(), voxels.end(), voxel) != voxels.end();
+}
+
+bool VoxelGraph::contains(connector_ptr connector)
+{
+    return std::find(connections.begin(), connections.end(), connector) != connections.end();
+}
+
+bool VoxelGraph::cellAvailable(glm::vec3 position) 
 {
     for (auto &voxel : voxels)
     {
@@ -98,13 +135,40 @@ void VoxelGraph::removeVoxel(voxel_ptr voxel)
 void VoxelGraph::removeConnector(connector_ptr connector)
 {
     ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
-    connections.erase(std::find(connections.begin(), connections.end(), connector));
 
     if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
-        ; rot_con && rot_con->isHead())
+        ; rot_con)
     {
-        removeConnector(rot_con->getBoundConnectors().first.lock());
-        removeConnector(rot_con->getBoundConnectors().second.lock());
+        if (rot_con->isHead())
+        {
+            ASSUMPTION(!rot_con->getBoundConnectors().first.expired() && !rot_con->getBoundConnectors().second.expired());
+            removeConnectorSingular(rot_con->getBoundConnectors().first.lock());
+            removeConnectorSingular(rot_con->getBoundConnectors().second.lock());
+            // NOTE: Cannot ask for .expired() without this due to ownership by 'to_remove_connectors' vector in editor
+        }
+        else 
+        {
+            removeConnector(rot_con->getHead().lock());
+            return;
+        }    
+    }
+
+    connections.erase(std::find(connections.begin(), connections.end(), connector));
+}
+
+void VoxelGraph::removeVoxels(const std::vector<voxel_ptr> &to_remove_voxels)
+{
+    for (auto &voxel : to_remove_voxels)
+        removeVoxel(voxel);
+}
+
+void VoxelGraph::removeConnectors(const std::vector<connector_ptr> &to_remove_connectors)
+{
+    for (auto &connector : to_remove_connectors)
+    {
+        if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
+            ; !rot_con || rot_con->isHead())
+            removeConnector(connector);
     }
 }
 
@@ -113,33 +177,60 @@ void VoxelGraph::join(connector_ptr connector, glm::vec3 local_direction, voxel_
     ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
     ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
 
-    if (voxel->getConnections().contains(vec_to_enum(local_direction))
+    auto s = vec_to_enum(local_direction);
+
+    if (voxel->getConnections().contains(s)
         && voxel->getConnectorAt(local_direction).lock()->getType(false) == connector_type::empty)
     {
         auto rot_con = std::dynamic_pointer_cast<RotationConnector>(voxel->getConnectorAt(local_direction).lock());
         ASSUMPTION(rot_con);
         ASSUMPTION(connector->getType(false) == connector_type::fixed || connector->getType(false) == connector_type::open);
         rot_con->setSemanticType(connector->getType(false));
-        // rot_con->setSemanticConnector(connector);
-        connector->connectVoxel(vec_to_enum(local_direction), voxel);
+        connector->connectVoxel(s, voxel);
         return;
     }
 
-    auto s = vec_to_enum(local_direction);
-    voxel->connectConnection(s, connector);
-    connector->connectVoxel(s, voxel);
+    joinSingular(connector, s, voxel);
 
     if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
         ; rot_con && rot_con->isHead() && rot_con->getType(voxel) == connector_type::rotation)
     {
-        join(rot_con->getBoundConnectors().first.lock(), rot_con->getRotationAxis(), voxel);
-        join(rot_con->getBoundConnectors().second.lock(), -rot_con->getRotationAxis(), voxel);
+        // join(rot_con->getBoundConnectors().first.lock(), rot_con->getRotationAxis(), voxel);
+        // join(rot_con->getBoundConnectors().second.lock(), -rot_con->getRotationAxis(), voxel);
+        joinSingular(rot_con->getBoundConnectors().first.lock(), vec_to_enum(rot_con->getRotationAxis()), voxel);
+        joinSingular(rot_con->getBoundConnectors().second.lock(), vec_to_enum(-rot_con->getRotationAxis()), voxel);
     }
 }
 
 // void VoxelGraph::join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel)
 // {
 // }
+
+void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel) 
+{
+    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+
+    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
+        ; rot_con && rot_con->isParentVoxel(voxel))
+    {
+        if (rot_con->isHead())
+        {
+            if (voxel->isConnectedAt(rot_con->getRotationAxis()))
+                disjoinSingular(rot_con->getRotationAxis(), voxel);
+            if (voxel->isConnectedAt(-rot_con->getRotationAxis()))
+                disjoinSingular(-rot_con->getRotationAxis(), voxel);
+        }
+        else
+        {
+            ASSUMPTION(!rot_con->getHead().expired());
+            disjoin(rot_con->getHead().lock(), voxel);
+            return;
+        }
+    }
+
+    disjoinSingular(connector, voxel);
+}
 
 void VoxelGraph::disjoin(glm::vec3 direction, voxel_ptr voxel)
 {
@@ -150,37 +241,7 @@ void VoxelGraph::disjoin(glm::vec3 direction, voxel_ptr voxel)
 
     auto connector = voxel->getConnections().find(s)->second.lock();
 
-    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
-
-    connector->disconnectVoxel(voxel);
-    voxel->disconnectConnection(s);
-
-    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
-        ; rot_con && rot_con->isHead())
-    {
-        if (voxel->isConnectedAt(rot_con->getRotationAxis()))
-            disjoin(rot_con->getRotationAxis(), voxel);
-        if (voxel->isConnectedAt(-rot_con->getRotationAxis()))
-            disjoin(-rot_con->getRotationAxis(), voxel);
-    }
-}
-
-void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel) 
-{
-    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
-    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
-
-    connector->disconnectVoxel(voxel);
-    voxel->disconnectConnection(connector);
-
-    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
-        ; rot_con && rot_con->isHead())
-    {
-        if (voxel->isConnectedAt(rot_con->getRotationAxis()))
-            disjoin(rot_con->getRotationAxis(), voxel);
-        if (voxel->isConnectedAt(-rot_con->getRotationAxis()))
-            disjoin(-rot_con->getRotationAxis(), voxel);
-    }
+    disjoin(connector, voxel);
 }
 
 void VoxelGraph::disjoinAll(voxel_ptr voxel)
@@ -197,13 +258,24 @@ void VoxelGraph::disjoinAll(voxel_ptr voxel)
 
 void VoxelGraph::disjoinAll(connector_ptr connector)
 {
-    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+    // TO DO: disjoinAll for a vector of connectors with assumption
+    // ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
 
     /* REMOVES THE CONNECTOR ENTRIES IN ASSOCIATED VOXELS*/
     if (!connector->getConnection().first.expired())
         disjoin(connector, connector->getConnection().first.lock());
     if (!connector->getConnection().second.expired())
         disjoin(connector, connector->getConnection().second.lock());
+    
+    // DESC: disjoins other two bound connectors from their secondary voxels (non-parent)
+    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
+             ; rot_con)
+    {
+        if (!rot_con->getBoundConnectors().first.lock()->getConnection().second.expired())
+            disjoinSingular(rot_con->getBoundConnectors().first.lock(), rot_con->getBoundConnectors().first.lock()->getConnection().second.lock());
+        if (!rot_con->getBoundConnectors().second.lock()->getConnection().second.expired())
+            disjoinSingular(rot_con->getBoundConnectors().second.lock(), rot_con->getBoundConnectors().second.lock()->getConnection().second.lock());   
+    }
 }
 
 // void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel)
@@ -228,10 +300,10 @@ void VoxelGraph::joinImplicit()
 
             if (!voxel->isConnectedAt(s)
                 && voxel->slotCompatible(s, con->getType(voxel)))
-                join(con, s, voxel);
+                joinSingular(con, s, voxel);
             else if (voxel->isConnectedAt(s) 
                      && voxel->getConnectorAt(s).lock()->getType(voxel) == connector_type::empty)
-                join(con, s, voxel);      
+                joinSingular(con, s, voxel);      
         }
     }
 }

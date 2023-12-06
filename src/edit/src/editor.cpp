@@ -460,6 +460,7 @@ connector_ptr Editor::createConnector(frame_ptr frame)
             break;
         case rotation:
             connector = voxel_graph->addConnector(frame, chosen_con_type, generateAxisDirection(), scene->getHighlightDirection());
+            addRotationConnectorSides(connector);
             // showAxis();
             break;
         case shared_rotation:
@@ -476,6 +477,16 @@ node_ptr Editor::createConnectorNode(connector_ptr connector)
     node->addObject(connector);
 
     return node;
+}
+
+void Editor::addRotationConnectorSides(connector_ptr connector)
+{
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+    ASSUMPTION(rot_con);
+    auto fst_node = createConnectorNode(rot_con->getBoundConnectors().first.lock());
+    auto snd_node = createConnectorNode(rot_con->getBoundConnectors().second.lock());
+    addConnectorMesh(fst_node);
+    addConnectorMesh(snd_node);
 }
 
 void Editor::modifyRotationConnector(connector_ptr connector)
@@ -526,15 +537,13 @@ void Editor::changeRotationConnectorMesh(node_ptr node, glm::vec3 direction)
 
 node_ptr Editor::findConnectorNode(connector_ptr connector)
 {
-    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
-    if (rot_con && !rot_con->isHead())
-        connector = rot_con->getHead().lock();
-
     for (auto &node : scene->getScene())
     {
         for (auto &object : node->getObjects())
-        if (std::dynamic_pointer_cast<rofi::Connector>(object) == connector)
-            return node;
+        {
+            if (std::dynamic_pointer_cast<rofi::Connector>(object) == connector)
+                return node;
+        }
     }
 
     return nullptr;
@@ -697,6 +706,13 @@ void Editor::removeConnector()
     voxel_graph->disjoinAll(connector);
     voxel_graph->removeConnector(connector);
 
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+    if (rot_con)
+    {
+        scene->removeNode(findConnectorNode(rot_con->getBoundConnectors().first.lock()));
+        scene->removeNode(findConnectorNode(rot_con->getBoundConnectors().second.lock()));
+    }
+
     scene->removeNode(selection);
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(), nullptr);
@@ -731,7 +747,12 @@ void Editor::seekOrphans(std::vector<node_ptr> &to_remove_nodes,
         for (auto object : node->getObjects())
         {
             auto con = std::dynamic_pointer_cast<rofi::Connector>(object);
-            if (con && con->isStranded())
+            if (!con)
+                continue;
+
+            if (!voxel_graph->contains(con))
+                to_remove_nodes.emplace_back(node);
+            else if (con->isStranded())
             {
                 to_remove_nodes.emplace_back(node);
                 to_remove_connectors.emplace_back(con);
@@ -740,18 +761,16 @@ void Editor::seekOrphans(std::vector<node_ptr> &to_remove_nodes,
     }
 }
 
-void Editor::destroyOrphans(const std::vector<node_ptr> &to_remove_nodes, 
+void Editor::destroyOrphans(const std::vector<node_ptr> &to_remove_nodes,
                             const std::vector<connector_ptr> &to_remove_connectors)
 {
-    for (auto node : to_remove_nodes)
-        scene->removeNode(node);
-
-    for (auto con : to_remove_connectors)
-    {
+    for (auto &con : to_remove_connectors)
         voxel_graph->disjoinAll(con);
-        voxel_graph->removeConnector(con);
-    }
-        
+
+    voxel_graph->removeConnectors(to_remove_connectors);
+
+    for (auto &node : to_remove_nodes)
+        scene->removeNode(node);
 }
 
 void Editor::seekAndDestroyOrphans()

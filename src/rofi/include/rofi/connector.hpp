@@ -128,6 +128,7 @@ public:
     // void setSemanticConnector(connector_weak_ptr _semantic_connector) { semantic_connector = _semantic_connector; }
 
     bool isHead() const { return is_head; }
+    bool isParentVoxel(voxel_weak_ptr voxel) const;
 
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }
     void setRotationAxis(glm::vec3 &_rotation_axis) { rotation_axis = _rotation_axis; }

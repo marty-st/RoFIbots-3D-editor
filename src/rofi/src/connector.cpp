@@ -79,6 +79,14 @@ voxel_weak_ptr Connector::getOppositeConnection(side s)
 //     return from_voxel.lock() == connection.first.lock() ? connector_type::rotation : semantic_type;
 // }
 
+bool RotationConnector::isParentVoxel(voxel_weak_ptr voxel) const
+{
+    auto locked_voxel = voxel.lock();
+    ASSUMPTION(locked_voxel);
+
+    return locked_voxel == connection.first.lock();
+}
+
 enum class side vec_to_enum(glm::vec3 local_direction)
 {
     using enum side;
