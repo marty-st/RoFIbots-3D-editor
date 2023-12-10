@@ -81,14 +81,13 @@ public:
            scene_ptr _scene,
            voxel_graph_ptr _voxel_graph)
             : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, 
-              scene{_scene}, voxel_graph{_voxel_graph} {}
+              scene{_scene}, voxel_graph{_voxel_graph} { addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
 
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }
     void setRunning(bool _editor_running) { editor_running = _editor_running; }
 
     state &getControlState() { return control_state; }
-    rofi::connector_type &getConnectorType() { return chosen_con_type; }
     const Level &getLevel() { return build_level; }
 
     bool isObjectMoving() const { return object_moving; }
@@ -104,19 +103,22 @@ public:
     void adjustGridPosition(ctrlhub_ptr controls, glm::vec3 position);
     void adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation);
 
+    void selectObject(ctrlhub_ptr controls);
+    void rotateObject(ctrlhub_ptr controls);
+    void moveObject(ctrlhub_ptr controls);
+    void addObject(ctrlhub_ptr controls);
+
+    /* ROFI MANAGEMENT */
+
     bool isVoxel(node_ptr selection) const;
     bool isConnector(node_ptr selection) const;
 
     voxel_ptr getVoxel(node_ptr selection);
     connector_ptr getConnector(node_ptr selection);
+    rofi::connector_type &getConnectorType() { return chosen_con_type; }
 
     glm::vec3 generateAxisDirection();
     void showAxis();
-
-    void selectObject(ctrlhub_ptr controls);
-    void rotateObject(ctrlhub_ptr controls);
-    void moveObject(ctrlhub_ptr controls);
-    void addObject(ctrlhub_ptr controls);
 
     void addConnector();
     bool checkConnectorRequest();

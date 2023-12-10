@@ -105,104 +105,6 @@ void Editor::adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation)
     controls->bindObject(prev_active_object);
 }
 
-bool Editor::isVoxel(node_ptr selection) const
-{
-    if (!selection)
-        return false;
-        
-    for (auto object : selection->getObjects())
-    {
-        auto obj = dynamic_pointer_cast<rofi::Voxel>(object);
-        if (obj)
-            return true;
-    }
-    return false;
-}
-bool Editor::isConnector(node_ptr selection) const
-{
-    if (!selection)
-        return false;
-    
-    for (auto object : selection->getObjects())
-    {
-        auto obj = dynamic_pointer_cast<rofi::Connector>(object);
-        if (obj)
-            return true;
-    }
-    return false;
-}
-
-voxel_ptr Editor::getVoxel(node_ptr selection)
-{
-    for (auto object : selection->getObjects())
-    {
-        auto vox_obj = std::dynamic_pointer_cast<rofi::Voxel>(object);
-        if (vox_obj)
-            return vox_obj;
-
-        auto con_obj = std::dynamic_pointer_cast<rofi::Connector>(object);
-        if (con_obj && con_obj->getType(true) == rofi::connector_type::rotation)
-            return con_obj->getOppositeConnection().lock();
-    }
-    ASSUMPTION(false);
-    return nullptr;
-}
-
-connector_ptr Editor::getConnector(node_ptr selection)
-{
-    for (auto object : selection->getObjects())
-    {
-        auto con_obj = dynamic_pointer_cast<rofi::Connector>(object);
-        if(con_obj)
-            return con_obj;
-        if (!scene->getHighlight())
-            continue;
-        auto vox_obj = dynamic_pointer_cast<rofi::Voxel>(object);
-        if (!vox_obj)
-            continue;
-
-        ASSUMPTION(vox_obj->isConnectedAt(scene->getHighlightDirection()));
-        return vox_obj->getConnectorAt(scene->getHighlightDirection()).lock();
-    }
-    ASSUMPTION(false);
-    return nullptr;
-}
-
-glm::vec3 Editor::generateAxisDirection()
-{
-    ASSUMPTION(scene->getHighlight());
-
-    auto highlight_direction = glm::abs(scene->getHighlightDirection());
-    glm::vec3 axis_direction = glm::vec3();
-    if (highlight_direction == glm::vec3(1.0f, 0.0f, 0.0f))
-        axis_direction = glm::vec3(0.0f, 0.0f, 1.0f);
-    if (highlight_direction == glm::vec3(0.0f, 1.0f, 0.0f))
-        axis_direction = glm::vec3(1.0f, 0.0f, 0.0f);
-    if (highlight_direction == glm::vec3(0.0f, 0.0f, 1.0f))
-        axis_direction = glm::vec3(1.0f, 0.0f, 0.0f);
-
-    ASSUMPTION(axis_direction != glm::vec3());
-
-    return axis_direction;
-}
-
-void Editor::showAxis()
-{
-    if (!scene->getSelection() || !isConnector(scene->getSelection()))
-    {
-        scene->manageAxis(glm::vec3(), nullptr);
-        return;
-    }
-    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(getConnector(scene->getSelection()));
-    if (!rot_con)
-    {
-        scene->manageAxis(glm::vec3(), nullptr);
-        return;
-    }
-
-    scene->manageAxis(rot_con->getRotationAxis(), scene->getSelection());
-}
-
 void Editor::selectObject(ctrlhub_ptr controls)
 {
     if (!mouse.just_released().contains("MouseLeft"))
@@ -313,6 +215,104 @@ void Editor::addObject(ctrlhub_ptr controls)
 /* ------------ */
 /* ROFI OBJECTS */
 /* ------------ */
+
+bool Editor::isVoxel(node_ptr selection) const
+{
+    if (!selection)
+        return false;
+        
+    for (auto object : selection->getObjects())
+    {
+        auto obj = dynamic_pointer_cast<rofi::Voxel>(object);
+        if (obj)
+            return true;
+    }
+    return false;
+}
+bool Editor::isConnector(node_ptr selection) const
+{
+    if (!selection)
+        return false;
+    
+    for (auto object : selection->getObjects())
+    {
+        auto obj = dynamic_pointer_cast<rofi::Connector>(object);
+        if (obj)
+            return true;
+    }
+    return false;
+}
+
+voxel_ptr Editor::getVoxel(node_ptr selection)
+{
+    for (auto object : selection->getObjects())
+    {
+        auto vox_obj = std::dynamic_pointer_cast<rofi::Voxel>(object);
+        if (vox_obj)
+            return vox_obj;
+
+        auto con_obj = std::dynamic_pointer_cast<rofi::Connector>(object);
+        if (con_obj && con_obj->getType(true) == rofi::connector_type::rotation)
+            return con_obj->getOppositeConnection().lock();
+    }
+    ASSUMPTION(false);
+    return nullptr;
+}
+
+connector_ptr Editor::getConnector(node_ptr selection)
+{
+    for (auto object : selection->getObjects())
+    {
+        auto con_obj = dynamic_pointer_cast<rofi::Connector>(object);
+        if(con_obj)
+            return con_obj;
+        if (!scene->getHighlight())
+            continue;
+        auto vox_obj = dynamic_pointer_cast<rofi::Voxel>(object);
+        if (!vox_obj)
+            continue;
+
+        ASSUMPTION(vox_obj->isConnectedAt(scene->getHighlightDirection()));
+        return vox_obj->getConnectorAt(scene->getHighlightDirection()).lock();
+    }
+    ASSUMPTION(false);
+    return nullptr;
+}
+
+glm::vec3 Editor::generateAxisDirection()
+{
+    ASSUMPTION(scene->getHighlight());
+
+    auto highlight_direction = glm::abs(scene->getHighlightDirection());
+    glm::vec3 axis_direction = glm::vec3();
+    if (highlight_direction == glm::vec3(1.0f, 0.0f, 0.0f))
+        axis_direction = glm::vec3(0.0f, 0.0f, 1.0f);
+    if (highlight_direction == glm::vec3(0.0f, 1.0f, 0.0f))
+        axis_direction = glm::vec3(1.0f, 0.0f, 0.0f);
+    if (highlight_direction == glm::vec3(0.0f, 0.0f, 1.0f))
+        axis_direction = glm::vec3(1.0f, 0.0f, 0.0f);
+
+    ASSUMPTION(axis_direction != glm::vec3());
+
+    return axis_direction;
+}
+
+void Editor::showAxis()
+{
+    if (!scene->getSelection() || !isConnector(scene->getSelection()))
+    {
+        scene->manageAxis(glm::vec3(), nullptr);
+        return;
+    }
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(getConnector(scene->getSelection()));
+    if (!rot_con)
+    {
+        scene->manageAxis(glm::vec3(), nullptr);
+        return;
+    }
+
+    scene->manageAxis(rot_con->getRotationAxis(), scene->getSelection());
+}
 
 void Editor::addConnector()
 {
