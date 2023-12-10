@@ -113,9 +113,10 @@ public:
     bool isVoxel(node_ptr selection) const;
     bool isConnector(node_ptr selection) const;
 
-    voxel_ptr getVoxel(node_ptr selection);
-    connector_ptr getConnector(node_ptr selection);
+    voxel_ptr getVoxel(node_ptr selection) const;
+    connector_ptr getConnector(node_ptr selection) const;
     rofi::connector_type &getConnectorType() { return chosen_con_type; }
+    glm::vec3 getNewItemDirection() const;
 
     glm::vec3 generateAxisDirection();
     void showAxis();

@@ -243,7 +243,7 @@ bool Editor::isConnector(node_ptr selection) const
     return false;
 }
 
-voxel_ptr Editor::getVoxel(node_ptr selection)
+voxel_ptr Editor::getVoxel(node_ptr selection) const
 {
     for (auto object : selection->getObjects())
     {
@@ -259,9 +259,9 @@ voxel_ptr Editor::getVoxel(node_ptr selection)
     return nullptr;
 }
 
-connector_ptr Editor::getConnector(node_ptr selection)
+connector_ptr Editor::getConnector(node_ptr selection) const
 {
-    for (auto object : selection->getObjects())
+    for (auto &object : selection->getObjects())
     {
         auto con_obj = dynamic_pointer_cast<rofi::Connector>(object);
         if(con_obj)
@@ -277,6 +277,17 @@ connector_ptr Editor::getConnector(node_ptr selection)
     }
     ASSUMPTION(false);
     return nullptr;
+}
+
+glm::vec3 Editor::getNewItemDirection() const
+{
+    auto selection = scene->getSelection();
+    ASSUMPTION(selection);
+    ASSUMPTION(isConnector(selection) || isVoxel(selection));
+
+    return isConnector(selection) && (getConnector(selection)->getType(true) == rofi::connector_type::rotation) 
+           ? rofi::enum_to_vec(getConnector(selection)->getVoxelSide().first) 
+           : scene->getHighlightDirection();
 }
 
 glm::vec3 Editor::generateAxisDirection()
@@ -320,10 +331,11 @@ void Editor::addConnector()
         return;
 
     auto selection = scene->getSelection();
+    auto highlight_direction = getNewItemDirection();
 
     if (isConnector(selection) 
         || (isVoxel(selection)
-            && getVoxel(selection)->isConnectedAt(scene->getHighlightDirection()) 
+            && getVoxel(selection)->isConnectedAt(highlight_direction) 
             && getConnector(selection)->getType(true) == rofi::connector_type::rotation))
     {
         modifyRotationConnector(getConnector(selection));
@@ -335,8 +347,6 @@ void Editor::addConnector()
     auto connector = createConnector(new_item_frame);
     auto node = createConnectorNode(connector);
     addConnectorMesh(node);
-
-    auto highlight_direction = scene->getHighlightDirection();
 
     auto voxel = getVoxel(selection);
     voxel_graph->join(connector, highlight_direction, voxel);
@@ -366,7 +376,13 @@ bool Editor::checkConnectorRequest()
         return false;
     }
 
-    auto highlight_direction = scene->getHighlightDirection();
+    if (isConnector(selection) && getConnector(selection)->isFull())
+    {
+        std::cout << "Connector already full, cannot change its type" << std::endl;
+        return false;
+    }
+
+    auto highlight_direction = getNewItemDirection();
     auto voxel = getVoxel(selection);
 
     if (voxel->isConnectedAt(highlight_direction) 
@@ -411,7 +427,7 @@ bool Editor::checkConnectorRequest()
 frame_ptr Editor::createConnectorFrame()
 {
     glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
-                         scene->getHighlightDirection() * (scene->getSelection()->getFrame()->getScale() / 2.0f);
+                         getNewItemDirection() * (scene->getSelection()->getFrame()->getScale() / 2.0f);
 
     position = scene->getSelection()->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
 
@@ -563,7 +579,7 @@ void Editor::addVoxel()
     
     auto connector = getConnector(scene->getSelection());
 
-    auto highlight_direction = scene->getHighlightDirection();  
+    auto highlight_direction = getNewItemDirection();
 
     auto new_item_frame = createVoxelFrame(connector);
     if (connector->isEmpty() & !check_grid_alignment(new_item_frame))
@@ -645,7 +661,7 @@ bool Editor::checkVoxelRequest()
         case fixed:
         {
             ASSUMPTION(!connector->isEmpty());
-            auto highlight_direction = scene->getHighlightDirection();
+            auto highlight_direction = getNewItemDirection();
             auto other_voxel = connector->getOppositeConnection().lock();
             /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
             if (!other_voxel->isConnectedAt(highlight_direction)
@@ -664,7 +680,7 @@ bool Editor::checkVoxelRequest()
 frame_ptr Editor::createVoxelFrame(connector_ptr connector)
 {
     // TO DO: add rotations!
-    glm::vec3 position = connector->getFrame()->getPosition() + scene->getHighlightDirection() / 2.0f;
+    glm::vec3 position = connector->getFrame()->getPosition() + getNewItemDirection() / 2.0f;
     Frame frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
     return std::make_shared<Frame>(frame);
 }
