@@ -98,3 +98,20 @@ void connector_controls(const osi::Window &window, rofi::connector_type &c_type)
 
 ImGui::End();
 }
+void show_edit_error_msg(const osi::Window &window, const std::string &message, const double error_start_second, const double current_second)
+{
+    if (current_second - error_start_second > 2)
+        return;
+
+    auto message_c_str = message.c_str();
+
+    ImGui::SetNextWindowPos(ImVec2(0, window.size().y - ImGui::GetTextLineHeight() - 50), ImGuiCond_Always);
+    auto text_size = ImGui::CalcTextSize(message_c_str);
+    ImGui::SetNextWindowSize(ImVec2(text_size.x + 15, text_size.y), ImGuiCond_Always);
+
+    ImGui::Begin("Error", nullptr, ImGuiWindowFlags_NoTitleBar 
+                                   | ImGuiWindowFlags_NoResize 
+                                   | ImGuiWindowFlags_NoCollapse);
+    ImGui::Text(message_c_str);
+    ImGui::End();
+}

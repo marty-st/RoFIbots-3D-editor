@@ -13,4 +13,6 @@ void show_ui(const osi::Window &window, edit::state &control_state, rofi::connec
 void debug_controls(edit::state &control_state);
 void connector_controls(const osi::Window &window, rofi::connector_type &c_type);
 
+void show_edit_error_msg(const osi::Window &window, const std::string &message, const double error_start_second, const double current_second);
+
 #endif

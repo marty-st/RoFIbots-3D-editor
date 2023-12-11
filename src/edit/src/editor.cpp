@@ -8,7 +8,13 @@
 namespace edit
 {
 
-void Editor::doObjectAction(ctrlhub_ptr controls)
+void Editor::setError(std::string message)
+{
+    error_msg = message;
+    error_start_second = timer.passed_seconds();
+}
+
+void Editor::doObjectAction(ctrlhub_ptr controls) 
 {
     switch (control_state)
     {
@@ -372,13 +378,13 @@ bool Editor::checkConnectorRequest()
     if ((!isVoxel(selection) && !isConnector(selection))
         || (isConnector(selection) && getConnector(selection)->getType(true) != rofi::connector_type::rotation))
     {
-        std::cout << "To add a connector, you must select a voxel or a rotation connector." << std::endl;
+        setError("To add a connector, you must select a voxel or a rotation connector");
         return false;
     }
 
     if (isConnector(selection) && getConnector(selection)->isFull())
     {
-        std::cout << "Connector already full, cannot change its type" << std::endl;
+        setError("Connector already full, cannot change its type");
         return false;
     }
 
@@ -388,13 +394,13 @@ bool Editor::checkConnectorRequest()
     if (voxel->isConnectedAt(highlight_direction) 
         && voxel->getConnectorAt(highlight_direction).lock()->getType(false) != rofi::connector_type::empty)
     {
-        std::cout << "Voxel already contains non-empty connector in this direction" << std::endl;
+        setError("Voxel already contains non-empty connector in this direction");
         return false;
     }
 
     if (!voxel->slotCompatible(highlight_direction, chosen_con_type))
     {
-        std::cout << "Voxel slot not compatible with this connector type" << std::endl;
+        setError("Voxel slot not compatible with this connector type");
         return false;
     }
 
@@ -402,7 +408,7 @@ bool Editor::checkConnectorRequest()
         && !voxel_graph->cellAvailable(voxel->getFrame()->getPosition() + highlight_direction)
         && !voxel_graph->getVoxelAtPosition(voxel->getFrame()->getPosition() + highlight_direction)->slotCompatible(-highlight_direction, chosen_con_type))
     {
-        std::cout << "Neigbouring voxel is not compatible with a Shared Connector" << std::endl;
+        setError("Neigbouring voxel is not compatible with a Shared Connector");
         return false;
     }
 
@@ -416,7 +422,7 @@ bool Editor::checkConnectorRequest()
             || voxel->isConnectedAt(rofi::vec_to_enum(under_rotation))
             || voxel->isConnectedAt(rofi::vec_to_enum(-under_rotation)))
             {
-                std::cout << "Cannot hook Rotation Connector to Voxel, sides are occupied" << std::endl;
+                setError("Cannot hook Rotation Connector to Voxel, sides are occupied");
                 return false;
             }
     }
@@ -584,7 +590,7 @@ void Editor::addVoxel()
     auto new_item_frame = createVoxelFrame(connector);
     if (connector->isEmpty() & !check_grid_alignment(new_item_frame))
     {
-        std::cout << "Cannot add voxel there - not grid aligned." << std::endl;
+        setError("Cannot add voxel there - not grid aligned");
         return;
     }
 
@@ -604,7 +610,7 @@ node_ptr Editor::addVoxelAtPosition(frame_ptr frame)
 {
     if (!voxel_graph->cellAvailable(frame))
     {
-        std::cout << "Cell occupied" << std::endl;
+        setError("Cell occupied");
         return nullptr;
     }
 
@@ -631,14 +637,14 @@ bool Editor::checkVoxelRequest()
 
     if (!isConnector(scene->getSelection()))
     {
-        std::cout << "To add a voxel, you must select a connector to add it to." << std::endl;
+        setError("To add a voxel, you must select a connector to add it to");
         return false;
     }
 
     auto connector = getConnector(scene->getSelection());
     if (connector->isFull())
     {
-        std::cout << "connector already has 2 connections" << std::endl;
+        setError("Connector already has 2 connections");
         return false;
     }
 
@@ -647,10 +653,10 @@ bool Editor::checkVoxelRequest()
     switch(con_type)
     {
         case shared_rotation:
-            std::cout << "Invalid connector selected" << std::endl;
+            setError("Invalid connector selected");
             return false;
         case empty:
-            std::cout << "Cannot connect Voxel to an empty connector" << std::endl;
+            setError("Cannot connect Voxel to an empty connector");
             return false;
         case rotation:
             ASSUMPTION(false);
@@ -667,7 +673,7 @@ bool Editor::checkVoxelRequest()
             if (!other_voxel->isConnectedAt(highlight_direction)
                 || other_voxel->getConnectorAt(highlight_direction).lock() != connector)
             {
-                std::cout << "Wrong side of the connector selected - not opposite of a voxel" << std::endl;
+                setError("Wrong side of the connector selected - not opposite of a voxel");
                 return false;
             }
             break;
@@ -713,7 +719,7 @@ void Editor::removeConnector()
     auto selection = scene->getSelection();
     if (!isConnector(selection))
     {
-        std::cout << "Select a connector to remove" << std::endl;
+        setError("Select a connector to remove");
         return;
     }
 
@@ -739,7 +745,7 @@ void Editor::removeVoxel()
     auto selection = scene->getSelection();
     if (!isVoxel(selection))
     {
-        std::cout << "Select a voxel to remove" << std::endl;
+        setError("Select a voxel to remove");
         return;
     }
 

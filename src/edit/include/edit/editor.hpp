@@ -14,6 +14,7 @@
 
 #include <array>
 #include <memory>
+#include <string>
 
 using ctrlhub_ptr = std::shared_ptr<ControlHub>;
 using scene_ptr = std::shared_ptr<Scene>;
@@ -60,6 +61,8 @@ class Editor
     bool editor_running = false;
     state control_state = state::select;
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
+    std::string error_msg;
+    double error_start_second;
     Level build_level;
 
     bool object_moving = false;
@@ -86,6 +89,10 @@ public:
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }
     void setRunning(bool _editor_running) { editor_running = _editor_running; }
+
+    const std::string &getErrorMsg() const { return error_msg; }
+    const double getErrorStart() const { return error_start_second; }
+    void setError(std::string message);
 
     state &getControlState() { return control_state; }
     const Level &getLevel() { return build_level; }

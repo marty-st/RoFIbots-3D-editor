@@ -57,6 +57,7 @@ void Simulator::present()
      * For now, we just clear screen buffers and show some gui widget. */
 
     show_ui(window(), editor->getControlState(), editor->getConnectorType());
+    show_edit_error_msg(window(), editor->getErrorMsg(), editor->getErrorStart(), timer().passed_seconds());
 
     for (auto &active_cam : scene->getActiveCameras())
     {
