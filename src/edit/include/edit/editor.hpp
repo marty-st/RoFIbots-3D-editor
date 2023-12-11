@@ -59,6 +59,7 @@ public:
 class Editor
 {
     bool editor_running = false;
+    bool show_help = false;
     state control_state = state::select;
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
     std::string error_msg;
@@ -89,6 +90,8 @@ public:
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }
     void setRunning(bool _editor_running) { editor_running = _editor_running; }
+
+    bool &getShowHelp() { return show_help; }
 
     const std::string &getErrorMsg() const { return error_msg; }
     const double getErrorStart() const { return error_start_second; }

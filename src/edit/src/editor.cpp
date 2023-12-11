@@ -44,6 +44,9 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
         addConnector();
     else if (keyboard.just_pressed().contains("E"))
         addVoxel();
+    
+    if (keyboard.just_pressed().contains("F1"))
+        show_help = true;
 }
 
 void Editor::changeOrthoCamAxes(ctrlhub_ptr controls)

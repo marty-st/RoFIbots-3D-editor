@@ -20,10 +20,11 @@ std::string state_to_str(edit::state &control_state)
     }
 }
 
-void show_ui(const osi::Window &window, edit::state &control_state, rofi::connector_type &c_type)
+void show_ui(const osi::Window &window, bool &help_displayed, edit::state &control_state, rofi::connector_type &c_type)
 {
     debug_controls(control_state);
     connector_controls(window, c_type);
+    show_help(window, help_displayed);
 
 	ImGui::End();
 }
@@ -113,5 +114,57 @@ void show_edit_error_msg(const osi::Window &window, const std::string &message, 
                                    | ImGuiWindowFlags_NoResize 
                                    | ImGuiWindowFlags_NoCollapse);
     ImGui::Text(message_c_str);
+    ImGui::End();
+}
+
+void show_help(const osi::Window &window, bool &help_displayed)
+{
+    if (!help_displayed)
+        show_help_minimized(window);
+    else
+        show_help_maximized(window, help_displayed);
+}
+
+void show_help_minimized(const osi::Window &window)
+{
+    const char* message = "Press F1 for help";
+    auto text_size = ImGui::CalcTextSize(message);
+    text_size.x += 15.0f;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x - text_size.x, 
+                                   window.size().y - text_size.y - 50.0f), 
+                            ImGuiCond_Always);
+    ImGui::Begin("Help_Minimized", nullptr, ImGuiWindowFlags_NoTitleBar 
+                                   | ImGuiWindowFlags_NoResize 
+                                   | ImGuiWindowFlags_NoCollapse);
+    ImGui::Text(message);
+    ImGui::End();
+}
+void show_help_maximized(const osi::Window &window, bool &help_displayed)
+{
+    ImGui::SetNextWindowPos(ImVec2(window.size().x / 6.0f, window.size().y / 4.0f), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2(window.size().x / 1.5f, window.size().y / 2.0f), ImGuiCond_Appearing);
+    ImGui::Begin("Help", &help_displayed, ImGuiWindowFlags_NoCollapse);
+
+    ImGui::Text("In the event of encountering a bug, please contact me at 525032@mail.muni.cz");
+    ImGui::Separator();
+    ImGui::Text("Controls:");
+    ImGui::BulletText("Press 'W', 'A', 'S', 'D' to move horizontally.");
+    ImGui::BulletText("Press 'R', 'F' to move vertically.");
+    ImGui::BulletText("Press 'C' to center the camera to a selected object.");
+    ImGui::BulletText("Press 'V' to switch between perspective and orthographic view.");
+    ImGui::BulletText("Press 'I', 'K', 'L' to set camera onto a world axis.");
+    ImGui::Separator();
+    ImGui::BulletText("Press 'E' to add a body.");
+    ImGui::BulletText("Press 'Q' to add a connector.");
+    ImGui::BulletText("Press Shift + 'E' / 'Q' to remove a body / connector.");
+    // Add more help information as needed
+
+    auto button_size = ImGui::CalcTextSize("OK");
+    ImGui::SetCursorPosX((ImGui::GetWindowSize().x - button_size.x) / 2.0f);
+    ImGui::SetCursorPosY((ImGui::GetWindowSize().y - button_size.y - 15.0f));
+    if (ImGui::Button("OK")) {
+        help_displayed = false;
+    }
+
     ImGui::End();
 }

@@ -56,7 +56,7 @@ void Simulator::present()
     /* Present the state to the user (i.e., render objects)
      * For now, we just clear screen buffers and show some gui widget. */
 
-    show_ui(window(), editor->getControlState(), editor->getConnectorType());
+    show_ui(window(), editor->getShowHelp(), editor->getControlState(), editor->getConnectorType());
     show_edit_error_msg(window(), editor->getErrorMsg(), editor->getErrorStart(), timer().passed_seconds());
 
     for (auto &active_cam : scene->getActiveCameras())
