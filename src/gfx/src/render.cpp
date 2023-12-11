@@ -148,6 +148,9 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
+    glViewport(0, 0, static_cast<GLsizei>(camera->getWindowSize().x), static_cast<GLsizei>(camera->getWindowSize().y));
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+
     /* -------------------- Transformation examples --------------------*/
     // glm::mat4 transform = glm::mat4(1.0f);
     // transform = glm::rotate(transform, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
@@ -169,7 +172,6 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
     glEnable(GL_DEPTH_TEST);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     /* DRAW OBJECTS */
