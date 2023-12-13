@@ -55,16 +55,48 @@ public:
     glm::vec3 operator-(const Level &other) { return axes - other.axes; }
 };
 
+class UIData
+{
+public:
+    bool help = false;
+    bool remove_connector = false;
+    bool remove_voxel = false;
+    bool add_connector = false;
+    bool add_voxel = false;
+
+    /* Ref. variables, need to be initialized in constructor */
+    state &control_state;
+    rofi::connector_type &chosen_con_type;
+    bool &voxel_selected;
+    bool &connector_selected;
+
+    std::string &error_msg;
+    double &error_start_second;
+
+    UIData(state &_control_state, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
+           std::string &_error_msg, double &_error_start_second)
+    : 
+    control_state{_control_state},
+    chosen_con_type{_chosen_con_type},
+    connector_selected{_connector_selected},
+    voxel_selected{_voxel_selected},
+    error_msg{_error_msg},
+    error_start_second{_error_start_second}
+    {}
+};
 
 class Editor
 {
     bool editor_running = false;
-    bool show_help = false;
+    bool connector_selected = false;
+    bool voxel_selected = false;
     state control_state = state::select;
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
     std::string error_msg;
     double error_start_second;
     Level build_level;
+    UIData ui = UIData{control_state, chosen_con_type, connector_selected, voxel_selected, 
+                       error_msg, error_start_second};
 
     bool object_moving = false;
     glm::vec3 prev_plane_intersect;
@@ -91,11 +123,14 @@ public:
     bool isRunning() const { return editor_running; }
     void setRunning(bool _editor_running) { editor_running = _editor_running; }
 
-    bool &getShowHelp() { return show_help; }
+    bool isConnectorSelected() const { return connector_selected; }
+    bool isVoxelSelected() const { return voxel_selected; }
 
-    const std::string &getErrorMsg() const { return error_msg; }
-    const double getErrorStart() const { return error_start_second; }
+    UIData &getUIData() { return ui; }
+
     void setError(std::string message);
+
+    void manageUI();
 
     state &getControlState() { return control_state; }
     const Level &getLevel() { return build_level; }

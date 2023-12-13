@@ -20,13 +20,33 @@ std::string state_to_str(edit::state &control_state)
     }
 }
 
-void show_ui(const osi::Window &window, bool &help_displayed, edit::state &control_state, rofi::connector_type &c_type)
+void show_ui(const osi::Window &window, edit::UIData &data)
 {
-    debug_controls(control_state);
-    connector_controls(window, c_type);
-    show_help(window, help_displayed);
+    debug_controls(data.control_state);
+    connector_controls(window, data.chosen_con_type);
+    show_help(window, data.help);
 
 	ImGui::End();
+}
+
+void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second)
+{
+    if (current_second - data.error_start_second > 2)
+        return;
+
+    auto message_c_str = data.error_msg.c_str();
+    auto error_name = "Invalid operation -";
+
+    ImGui::SetNextWindowPos(ImVec2(0, window.size().y - ImGui::GetTextLineHeight() - 50), ImGuiCond_Always);
+    auto text_size = ImGui::CalcTextSize(message_c_str);
+    text_size.x += ImGui::CalcTextSize(error_name).x;
+    ImGui::SetNextWindowSize(ImVec2(text_size.x + 30, text_size.y), ImGuiCond_Always);
+
+    ImGui::Begin("Error", nullptr, ImGuiWindowFlags_NoDecoration);
+    ImGui::Text(error_name);
+    ImGui::SameLine();
+    ImGui::Text(message_c_str);
+    ImGui::End();
 }
 
 void debug_controls(edit::state &control_state)
@@ -98,25 +118,6 @@ void connector_controls(const osi::Window &window, rofi::connector_type &c_type)
         c_type = connector_type::shared_rotation;
 
 ImGui::End();
-}
-void show_edit_error_msg(const osi::Window &window, const std::string &message, const double error_start_second, const double current_second)
-{
-    if (current_second - error_start_second > 2)
-        return;
-
-    auto message_c_str = message.c_str();
-    auto error_name = "Invalid operation -";
-
-    ImGui::SetNextWindowPos(ImVec2(0, window.size().y - ImGui::GetTextLineHeight() - 50), ImGuiCond_Always);
-    auto text_size = ImGui::CalcTextSize(message_c_str);
-    text_size.x += ImGui::CalcTextSize(error_name).x;
-    ImGui::SetNextWindowSize(ImVec2(text_size.x + 30, text_size.y), ImGuiCond_Always);
-
-    ImGui::Begin("Error", nullptr, ImGuiWindowFlags_NoDecoration);
-    ImGui::Text(error_name);
-    ImGui::SameLine();
-    ImGui::Text(message_c_str);
-    ImGui::End();
 }
 
 void show_help(const osi::Window &window, bool &help_displayed)

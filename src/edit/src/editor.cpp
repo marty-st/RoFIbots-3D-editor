@@ -14,8 +14,36 @@ void Editor::setError(std::string message)
     error_start_second = timer.passed_seconds();
 }
 
+void Editor::manageUI()
+{
+    if (keyboard.just_pressed().contains("F1"))
+        ui.help = !ui.help;
+
+    if (ui.remove_connector)
+    {
+        removeConnector();
+        ui.remove_connector = false;
+    }
+    if (ui.remove_voxel)
+    {
+        removeVoxel();
+        ui.remove_voxel = false;
+    }
+    if (ui.add_connector)
+    {
+        addConnector();
+        ui.add_connector = false;
+    }
+    if (ui.add_voxel)
+    {
+        addVoxel();
+        ui.add_voxel = false;
+    }  
+}
+
 void Editor::doObjectAction(ctrlhub_ptr controls) 
 {
+    /* EDIT */
     switch (control_state)
     {
         case state::select:
@@ -34,6 +62,10 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
             break;
     }
 
+    /* ROFI */
+    connector_selected = isConnector(scene->getSelection());
+    voxel_selected = isVoxel(scene->getSelection());
+
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
         removeConnector();
     else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
@@ -44,9 +76,9 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
         addConnector();
     else if (keyboard.just_pressed().contains("E"))
         addVoxel();
-    
-    if (keyboard.just_pressed().contains("F1"))
-        show_help = !show_help;
+
+    /* UI */
+    manageUI();
 }
 
 void Editor::changeOrthoCamAxes(ctrlhub_ptr controls)

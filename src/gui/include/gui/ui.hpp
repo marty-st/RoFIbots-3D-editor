@@ -6,15 +6,22 @@
 #include <edit/editor.hpp>
 #include <osi/keyboard.hpp>
 #include <osi/window.hpp>
+#include <rofi/connector.hpp>
+#include <rofi/voxel.hpp>
 
 #include <string.h>
 
 std::string state_to_str(edit::state &control_state, rofi::connector_type &c_type);
-void show_ui(const osi::Window &window, bool &help_displayed, edit::state &control_state, rofi::connector_type &c_type);
+void show_ui(const osi::Window &window, edit::UIData &data);
+void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second);
+
 void debug_controls(edit::state &control_state);
 void connector_controls(const osi::Window &window, rofi::connector_type &c_type);
-
-void show_edit_error_msg(const osi::Window &window, const std::string &message, const double error_start_second, const double current_second);
+void voxel_controls(const osi::Window &window);
+/* Choose what to connect to a connector */
+void connector_options(const osi::Window &window, connector_ptr connnector, glm::vec3 highlight_direction);
+/* Choose what to connect to a voxel */
+void voxel_options(const osi::Window &window, voxel_ptr voxel, glm::vec3 highlight_direction);
 
 void show_help(const osi::Window &window, bool &help_displayed);
 void show_help_minimized(const osi::Window &window);
