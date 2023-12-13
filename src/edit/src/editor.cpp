@@ -19,6 +19,8 @@ void Editor::manageUI()
     if (keyboard.just_pressed().contains("F1"))
         ui.help = !ui.help;
 
+    ui.face_highlight = scene->getHighlight() != nullptr;
+
     if (ui.remove_connector)
     {
         removeConnector();

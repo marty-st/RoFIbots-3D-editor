@@ -59,6 +59,7 @@ class UIData
 {
 public:
     bool help = false;
+    bool face_highlight = false;
     bool remove_connector = false;
     bool remove_voxel = false;
     bool add_connector = false;

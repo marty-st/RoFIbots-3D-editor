@@ -16,12 +16,12 @@ void show_ui(const osi::Window &window, edit::UIData &data);
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second);
 
 void debug_controls(edit::state &control_state);
-void connector_controls(const osi::Window &window, rofi::connector_type &c_type);
-void voxel_controls(const osi::Window &window);
+void connector_controls(const osi::Window &window, edit::UIData &data);
+void voxel_controls(const osi::Window &window, edit::UIData &data);
 /* Choose what to connect to a connector */
-void connector_options(const osi::Window &window, connector_ptr connnector, glm::vec3 highlight_direction);
+void connector_options(const osi::Window &window, edit::UIData &data, connector_ptr connnector);
 /* Choose what to connect to a voxel */
-void voxel_options(const osi::Window &window, voxel_ptr voxel, glm::vec3 highlight_direction);
+void voxel_options(const osi::Window &window, edit::UIData &data, voxel_ptr voxel);
 
 void show_help(const osi::Window &window, bool &help_displayed);
 void show_help_minimized(const osi::Window &window);

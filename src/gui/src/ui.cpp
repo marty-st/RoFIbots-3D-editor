@@ -23,7 +23,13 @@ std::string state_to_str(edit::state &control_state)
 void show_ui(const osi::Window &window, edit::UIData &data)
 {
     debug_controls(data.control_state);
-    connector_controls(window, data.chosen_con_type);
+
+    connector_controls(window, data);
+    connector_options(window, data, nullptr);
+        
+    voxel_controls(window, data);
+    voxel_options(window, data, nullptr);
+
     show_help(window, data.help);
 
 	ImGui::End();
@@ -91,33 +97,100 @@ void debug_controls(edit::state &control_state)
         }
 }
 
-void connector_controls(const osi::Window &window, rofi::connector_type &c_type)
+void connector_controls(const osi::Window &window, edit::UIData &data)
 {
-	ImGui::SetNextWindowPos(ImVec2(window.size().x - 200.0f, 0.0f), ImGuiCond_Always);
+    if (!data.connector_selected)
+        return;
+    
+	auto min_width = ImGui::CalcTextSize("Connector Controls").x + 15;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, 0.0f), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
+    ImGui::Begin("Connector Controls",  nullptr, ImGuiWindowFlags_NoMove 
+                                                | ImGuiWindowFlags_NoResize 
+                                                | ImGuiWindowFlags_NoCollapse);
 
-    int con_type_count = 4;
-    float window_height = ImGui::GetTextLineHeightWithSpacing() * static_cast<float>(con_type_count) 
-                         + ImGui::GetStyle().ItemSpacing.y * static_cast<float>(con_type_count + 1)
-                         + ImGui::GetTextLineHeightWithSpacing() * 3;
+    if (ImGui::Button("Remove Connector")) {
+        data.remove_connector = true;
+    }
 
-    ImGui::SetNextWindowSize(ImVec2(200.0f, window_height), ImGuiCond_Always);
+    ImGui::End();
+}
+
+void voxel_controls(const osi::Window &window, edit::UIData &data)
+{
+    if (!data.voxel_selected)
+        return;
+
+    auto min_width = ImGui::CalcTextSize("Voxel Controls").x + 15;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, 0.0f), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
+    ImGui::Begin("Voxel Controls",  nullptr, ImGuiWindowFlags_NoMove 
+                                                | ImGuiWindowFlags_NoResize 
+                                                | ImGuiWindowFlags_NoCollapse);
+
+    if (ImGui::Button("Remove Voxel")) {
+        data.remove_voxel = true;
+    }
+
+    ImGui::End();
+}
+
+void connector_options(const osi::Window &window, edit::UIData &data, connector_ptr connector)
+{
+    if (!data.connector_selected || !data.face_highlight)
+        return;
+
+    auto prev_window_dimensions = ImGui::GetWindowSize();
+    auto min_width = ImGui::CalcTextSize("Connector Options").x + 15;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, prev_window_dimensions.y), ImGuiCond_Always);
+
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
     ImGui::Begin("Connector Options",  nullptr, ImGuiWindowFlags_NoMove 
+                                                | ImGuiWindowFlags_NoResize 
+                                                | ImGuiWindowFlags_NoCollapse);
+
+    if (ImGui::Button("Add Voxel")) {
+        data.add_voxel = true;
+    }
+
+    ImGui::End();
+}
+
+void voxel_options(const osi::Window &window, edit::UIData &data, voxel_ptr voxel)
+{
+    if (!data.voxel_selected || !data.face_highlight)
+        return;
+    
+    auto prev_window_dimensions = ImGui::GetWindowSize();
+    auto min_width = ImGui::CalcTextSize("Shared Rotational").x + 45;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, prev_window_dimensions.y), ImGuiCond_Always);
+
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
+    ImGui::Begin("Voxel Options",  nullptr, ImGuiWindowFlags_NoMove 
                                                 | ImGuiWindowFlags_NoResize 
                                                 | ImGuiWindowFlags_NoCollapse);
 
     ImGui::Text("Choose a type:");
 
     using namespace rofi;
-    if(ImGui::RadioButton("Fixed", c_type == connector_type::fixed))
-        c_type = connector_type::fixed;
-    if(ImGui::RadioButton("Open", c_type == connector_type::open))
-        c_type = connector_type::open;
-    if(ImGui::RadioButton("Rotational", c_type == connector_type::rotation))
-        c_type = connector_type::rotation;
-    if(ImGui::RadioButton("Shared Rotational", c_type == connector_type::shared_rotation))
-        c_type = connector_type::shared_rotation;
+    if(ImGui::RadioButton("Fixed", data.chosen_con_type == connector_type::fixed))
+        data.chosen_con_type = connector_type::fixed;
+    if(ImGui::RadioButton("Open", data.chosen_con_type == connector_type::open))
+        data.chosen_con_type = connector_type::open;
+    if(ImGui::RadioButton("Rotational", data.chosen_con_type == connector_type::rotation))
+        data.chosen_con_type = connector_type::rotation;
+    if(ImGui::RadioButton("Shared Rotational", data.chosen_con_type == connector_type::shared_rotation))
+        data.chosen_con_type = connector_type::shared_rotation;
 
-ImGui::End();
+    if (ImGui::Button("Add Connector")) {
+        data.add_connector = true;
+    }
+
+    ImGui::End();
 }
 
 void show_help(const osi::Window &window, bool &help_displayed)
@@ -136,7 +209,7 @@ void show_help_minimized(const osi::Window &window)
     ImGui::SetNextWindowPos(ImVec2(window.size().x - text_size.x, 
                                    window.size().y - text_size.y - 50.0f), 
                             ImGuiCond_Always);
-    ImGui::Begin("Help_Minimized", nullptr, ImGuiWindowFlags_NoDecoration);
+    ImGui::Begin("Help_Minimized", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground);
     ImGui::Text(message);
     ImGui::End();
 }
