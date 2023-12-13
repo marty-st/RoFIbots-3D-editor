@@ -105,14 +105,16 @@ void show_edit_error_msg(const osi::Window &window, const std::string &message, 
         return;
 
     auto message_c_str = message.c_str();
+    auto error_name = "Invalid operation -";
 
     ImGui::SetNextWindowPos(ImVec2(0, window.size().y - ImGui::GetTextLineHeight() - 50), ImGuiCond_Always);
     auto text_size = ImGui::CalcTextSize(message_c_str);
-    ImGui::SetNextWindowSize(ImVec2(text_size.x + 15, text_size.y), ImGuiCond_Always);
+    text_size.x += ImGui::CalcTextSize(error_name).x;
+    ImGui::SetNextWindowSize(ImVec2(text_size.x + 30, text_size.y), ImGuiCond_Always);
 
-    ImGui::Begin("Error", nullptr, ImGuiWindowFlags_NoTitleBar 
-                                   | ImGuiWindowFlags_NoResize 
-                                   | ImGuiWindowFlags_NoCollapse);
+    ImGui::Begin("Error", nullptr, ImGuiWindowFlags_NoDecoration);
+    ImGui::Text(error_name);
+    ImGui::SameLine();
     ImGui::Text(message_c_str);
     ImGui::End();
 }
@@ -133,9 +135,7 @@ void show_help_minimized(const osi::Window &window)
     ImGui::SetNextWindowPos(ImVec2(window.size().x - text_size.x, 
                                    window.size().y - text_size.y - 50.0f), 
                             ImGuiCond_Always);
-    ImGui::Begin("Help_Minimized", nullptr, ImGuiWindowFlags_NoTitleBar 
-                                   | ImGuiWindowFlags_NoResize 
-                                   | ImGuiWindowFlags_NoCollapse);
+    ImGui::Begin("Help_Minimized", nullptr, ImGuiWindowFlags_NoDecoration);
     ImGui::Text(message);
     ImGui::End();
 }
