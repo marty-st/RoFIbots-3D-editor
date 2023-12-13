@@ -403,7 +403,7 @@ void Editor::addConnector()
     voxel_graph->join(connector, highlight_direction, voxel);
 
     // TO DO: this should happen in voxel_graph
-    if (chosen_con_type == rofi::connector_type::shared_rotation)
+    if (chosen_con_type == rofi::connector_type::fixed || chosen_con_type == rofi::connector_type::shared_rotation)
         /* auto snd_voxel = */addVoxelAtPosition(voxel->getFrame()->getPosition() + highlight_direction);
 
     voxel_graph->joinImplicit();
@@ -449,11 +449,11 @@ bool Editor::checkConnectorRequest()
         return false;
     }
 
-    if (chosen_con_type == rofi::connector_type::shared_rotation
+    if ((chosen_con_type == rofi::connector_type::shared_rotation || chosen_con_type == rofi::connector_type::fixed)
         && !voxel_graph->cellAvailable(voxel->getFrame()->getPosition() + highlight_direction)
         && !voxel_graph->getVoxelAtPosition(voxel->getFrame()->getPosition() + highlight_direction)->slotCompatible(-highlight_direction, chosen_con_type))
     {
-        setError("Neigbouring voxel is not compatible with a Shared Connector");
+        setError("Neigbouring voxel is not compatible with Selected Connector");
         return false;
     }
 

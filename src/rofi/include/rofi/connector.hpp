@@ -74,6 +74,7 @@ public:
     using Connector::Connector;
     const connector_type getType(voxel_weak_ptr) const override { return connector_type::fixed; }
     const connector_type getType(bool from_fst_voxel) const override { return connector_type::fixed; }
+    bool isStranded() const override { return !isFull(); }
 };
 
 class OpenConnector : public Connector
