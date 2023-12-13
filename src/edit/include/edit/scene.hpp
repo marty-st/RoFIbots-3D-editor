@@ -101,6 +101,7 @@ public:
     void addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices);
     void addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node);
 
+    mesh_ptr getMesh(node_ptr node);
     void findLights(const std::vector<node_ptr> &nodes);
     void findCameras(const std::vector<node_ptr> &nodes);
 

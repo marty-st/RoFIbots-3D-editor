@@ -478,7 +478,7 @@ bool Editor::checkConnectorRequest()
 frame_ptr Editor::createConnectorFrame()
 {
     glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
-                         getNewItemDirection() * (scene->getSelection()->getFrame()->getScale() / 2.0f);
+                         getNewItemDirection() * 0.5f;
 
     position = scene->getSelection()->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
 
@@ -491,6 +491,9 @@ void Editor::addConnectorMesh(node_ptr node)
 {
     using namespace shapes;
     Mesh connector = Mesh(connector_cube_vertices, lit_cube_indices, lit_cube_normals);
+    // scene->addMesh(node, "./data/models/connector.obj");
+    // auto connector = scene->getMesh(node);
+    // node->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
 
     using enum rofi::connector_type;
     switch(chosen_con_type)
@@ -739,8 +742,10 @@ frame_ptr Editor::createVoxelFrame(connector_ptr connector)
 void Editor::addVoxelMesh(node_ptr node)
 {
     using namespace shapes;
-    Mesh voxel = Mesh(voxel_cube_vertices, lit_cube_indices, lit_cube_normals);
-    scene->addMesh(node, voxel);
+    // Mesh voxel = Mesh(voxel_cube_vertices, lit_cube_indices, lit_cube_normals);
+    // scene->addMesh(node, voxel);
+    scene->addMesh(node, "./data/models/cube.obj");
+    node->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
 }
 
 voxel_ptr Editor::createVoxel(frame_ptr frame)

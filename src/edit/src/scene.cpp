@@ -334,6 +334,16 @@ void Scene::addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node)
     addMesh(rotation_axis, std::move(m));
 }
 
+mesh_ptr Scene::getMesh(node_ptr node)
+{
+    for (auto object : node->getObjects())
+        if (auto mesh = std::dynamic_pointer_cast<Mesh>(object); mesh)
+            return mesh;
+
+    ASSUMPTION(false);
+    return nullptr;
+}
+
 void Scene::findLights(const std::vector<node_ptr> &nodes)
 {
     for (auto &node : nodes)
