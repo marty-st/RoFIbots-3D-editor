@@ -77,6 +77,8 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
     connector_selected = isConnector(scene->getSelection());
     voxel_selected = isVoxel(scene->getSelection());
 
+    manageUI();
+
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
         removeConnector();
     else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
@@ -87,9 +89,6 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
         addConnector();
     else if (keyboard.just_pressed().contains("E"))
         addVoxel();
-
-    /* UI */
-    manageUI();
 }
 
 void Editor::changeOrthoCamAxes(ctrlhub_ptr controls)
