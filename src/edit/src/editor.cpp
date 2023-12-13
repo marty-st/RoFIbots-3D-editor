@@ -348,11 +348,11 @@ glm::vec3 Editor::generateAxisDirection()
     auto highlight_direction = glm::abs(scene->getHighlightDirection());
     glm::vec3 axis_direction = glm::vec3();
     if (highlight_direction == glm::vec3(1.0f, 0.0f, 0.0f))
-        axis_direction = glm::vec3(0.0f, 0.0f, 1.0f);
+        axis_direction = primary_axis ? glm::vec3(0.0f, 0.0f, 1.0f) : glm::vec3(0.0f, 1.0f, 0.0f);
     if (highlight_direction == glm::vec3(0.0f, 1.0f, 0.0f))
-        axis_direction = glm::vec3(1.0f, 0.0f, 0.0f);
+        axis_direction = primary_axis ? glm::vec3(1.0f, 0.0f, 0.0f) : glm::vec3(0.0f, 0.0f, 1.0f);
     if (highlight_direction == glm::vec3(0.0f, 0.0f, 1.0f))
-        axis_direction = glm::vec3(1.0f, 0.0f, 0.0f);
+        axis_direction = primary_axis ? glm::vec3(1.0f, 0.0f, 0.0f) : glm::vec3(0.0f, 1.0f, 0.0f);
 
     ASSUMPTION(axis_direction != glm::vec3());
 

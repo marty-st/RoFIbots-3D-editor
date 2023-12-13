@@ -95,6 +95,8 @@ class RotationConnector : public Connector
     std::pair<connector_weak_ptr, connector_weak_ptr> bound_connectors = std::pair(connector_weak_ptr(), connector_weak_ptr());
 
     enum class connector_type semantic_type = connector_type::empty;
+    float neg_rotation_limit = -90.0f;
+    float pos_rotation_limit = 90.0f;
     // connector_weak_ptr semantic_connector = connector_weak_ptr();
 
     // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
@@ -122,6 +124,9 @@ public:
     }
     const connector_type getType(bool from_fst_voxel) const override { return from_fst_voxel == true ? connector_type::rotation : semantic_type; }
     void setSemanticType(connector_type _semantic_type) { semantic_type = _semantic_type; }
+
+    float &getNegRotationLimit() { return neg_rotation_limit; }
+    float &getPosRotationLimit() { return pos_rotation_limit; }
 
     bool isStranded() const override { return connection.first.expired(); }
 

@@ -1,6 +1,7 @@
 #include <gui/ui.hpp>
 
 #include <iostream>
+#include <utils/math.hpp>
 
 std::string state_to_str(edit::state &control_state)
 {
@@ -29,6 +30,9 @@ void show_ui(const osi::Window &window, edit::UIData &data)
         
     voxel_controls(window, data);
     voxel_options(window, data);
+
+    rotation_settings(window, data);
+    axis_options(window, data);
 
     show_help(window, data.help);
 
@@ -212,6 +216,61 @@ void voxel_options(const osi::Window &window, edit::UIData &data)
     if (ImGui::Button("Add Connector")) {
         data.add_connector = true;
     }
+
+    ImGui::End();
+}
+
+void rotation_settings(const osi::Window &window, edit::UIData &data)
+{
+    if (!data.connector_selected 
+        || !data.face_highlight 
+        || data.connector->getType(true) != rofi::connector_type::rotation)
+        return;
+
+    auto prev_window_dimensions = ImGui::GetWindowSize();
+    auto min_width = ImGui::CalcTextSize("Rotation Settings").x * 2.0f;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, prev_window_dimensions.y + 200), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
+
+    ImGui::Begin("Rotation Settings", nullptr, ImGuiWindowFlags_NoMove 
+                                                | ImGuiWindowFlags_NoResize 
+                                                | ImGuiWindowFlags_NoCollapse);
+
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(data.connector);
+    auto &neg_limit = rot_con->getNegRotationLimit();
+    auto &pos_limit = rot_con->getPosRotationLimit();
+    ImGui::DragFloat("Neg. Limit", &neg_limit, 0.1f, -90.0f, 90.0f);
+    ImGui::DragFloat("Pos. Limit", &pos_limit, 0.1f, -90.0f, 90.0f);
+    ImGui::End();
+
+    neg_limit = glm::clamp(neg_limit, -90.0f, 90.0f);
+    pos_limit = glm::clamp(pos_limit, -90.0f, 90.0f);
+    if (pos_limit < neg_limit)
+        pos_limit = neg_limit;
+}
+
+void axis_options(const osi::Window &window, edit::UIData &data)
+{
+    if (!data.voxel_selected 
+        || !data.face_highlight 
+        || data.chosen_con_type != rofi::connector_type::rotation)
+        return;
+
+    auto prev_window_dimensions = ImGui::GetWindowSize();
+    auto min_width = ImGui::CalcTextSize("Axis Options").x * 2.0f;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, prev_window_dimensions.y + 200), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
+
+    ImGui::Begin("Axis Options", nullptr, ImGuiWindowFlags_NoMove 
+                                                | ImGuiWindowFlags_NoResize 
+                                                | ImGuiWindowFlags_NoCollapse);
+
+    if(ImGui::RadioButton("Primary", data.primary_axis == true))
+        data.primary_axis = true;
+    if(ImGui::RadioButton("Secondary", data.primary_axis == false))
+        data.primary_axis = false;
 
     ImGui::End();
 }

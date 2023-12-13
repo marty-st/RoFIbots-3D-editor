@@ -73,19 +73,21 @@ public:
     rofi::connector_type &chosen_con_type;
     bool &voxel_selected;
     bool &connector_selected;
+    bool &primary_axis;
 
     std::string &error_msg;
     double &error_start_second;
 
     UIData(state &_control_state, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
-           std::string &_error_msg, double &_error_start_second)
+           std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     : 
     control_state{_control_state},
     chosen_con_type{_chosen_con_type},
     connector_selected{_connector_selected},
     voxel_selected{_voxel_selected},
     error_msg{_error_msg},
-    error_start_second{_error_start_second}
+    error_start_second{_error_start_second},
+    primary_axis{_primary_axis}
     {}
 };
 
@@ -94,13 +96,14 @@ class Editor
     bool editor_running = false;
     bool connector_selected = false;
     bool voxel_selected = false;
+    bool primary_axis = true;
     state control_state = state::select;
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
     std::string error_msg;
     double error_start_second;
     Level build_level;
     UIData ui = UIData{control_state, chosen_con_type, connector_selected, voxel_selected, 
-                       error_msg, error_start_second};
+                       error_msg, error_start_second, primary_axis};
 
     bool object_moving = false;
     glm::vec3 prev_plane_intersect;
