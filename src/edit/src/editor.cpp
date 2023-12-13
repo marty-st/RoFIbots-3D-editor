@@ -21,6 +21,15 @@ void Editor::manageUI()
 
     ui.face_highlight = scene->getHighlight() != nullptr;
 
+    if (connector_selected)
+        ui.connector = getConnector(scene->getSelection());
+    else
+        ui.connector = nullptr;
+    if (voxel_selected)
+        ui.voxel = getVoxel(scene->getSelection());
+    else 
+        ui.voxel = nullptr;
+
     if (ui.remove_connector)
     {
         removeConnector();

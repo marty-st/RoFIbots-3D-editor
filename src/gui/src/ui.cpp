@@ -25,10 +25,10 @@ void show_ui(const osi::Window &window, edit::UIData &data)
     debug_controls(data.control_state);
 
     connector_controls(window, data);
-    connector_options(window, data, nullptr);
+    connector_options(window, data);
         
     voxel_controls(window, data);
-    voxel_options(window, data, nullptr);
+    voxel_options(window, data);
 
     show_help(window, data.help);
 
@@ -137,10 +137,12 @@ void voxel_controls(const osi::Window &window, edit::UIData &data)
     ImGui::End();
 }
 
-void connector_options(const osi::Window &window, edit::UIData &data, connector_ptr connector)
+void connector_options(const osi::Window &window, edit::UIData &data)
 {
     if (!data.connector_selected || !data.face_highlight)
         return;
+
+    ASSUMPTION(data.connector);
 
     auto prev_window_dimensions = ImGui::GetWindowSize();
     auto min_width = ImGui::CalcTextSize("Connector Options").x + 15;
@@ -152,17 +154,38 @@ void connector_options(const osi::Window &window, edit::UIData &data, connector_
                                                 | ImGuiWindowFlags_NoResize 
                                                 | ImGuiWindowFlags_NoCollapse);
 
-    if (ImGui::Button("Add Voxel")) {
-        data.add_voxel = true;
+    using namespace rofi;
+    if (data.connector->getType(true) == connector_type::rotation)
+    {
+        if(ImGui::RadioButton("Fixed", data.chosen_con_type == connector_type::fixed))
+            data.chosen_con_type = connector_type::fixed;
+        if(ImGui::RadioButton("Open", data.chosen_con_type == connector_type::open))
+            data.chosen_con_type = connector_type::open;
+        if(ImGui::RadioButton("Rotational", data.chosen_con_type == connector_type::rotation))
+            data.chosen_con_type = connector_type::rotation;
+        if(ImGui::RadioButton("Shared Rotational", data.chosen_con_type == connector_type::shared_rotation))
+            data.chosen_con_type = connector_type::shared_rotation;
+
+        if (ImGui::Button("Set Connector")) {
+            data.add_connector = true;
+        }
     }
+    
+
+    if (!data.connector->isFull())
+        if (ImGui::Button("Add Voxel")) {
+            data.add_voxel = true;
+        }
 
     ImGui::End();
 }
 
-void voxel_options(const osi::Window &window, edit::UIData &data, voxel_ptr voxel)
+void voxel_options(const osi::Window &window, edit::UIData &data)
 {
     if (!data.voxel_selected || !data.face_highlight)
         return;
+
+    ASSUMPTION(data.voxel);
     
     auto prev_window_dimensions = ImGui::GetWindowSize();
     auto min_width = ImGui::CalcTextSize("Shared Rotational").x + 45;

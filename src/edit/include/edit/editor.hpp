@@ -64,6 +64,9 @@ public:
     bool remove_voxel = false;
     bool add_connector = false;
     bool add_voxel = false;
+    
+    connector_ptr connector;
+    voxel_ptr voxel;
 
     /* Ref. variables, need to be initialized in constructor */
     state &control_state;
