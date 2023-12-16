@@ -8,8 +8,12 @@
 #   include <glm/gtc/type_ptr.hpp> 
 
 // Added later
+#ifndef GLM_ENABLE_EXPERIMENTAL
+#define GLM_ENABLE_EXPERIMENTAL
+#endif
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/intersect.hpp>
 #include <glm/gtx/quaternion.hpp>
+#include "glm/gtx/string_cast.hpp"
 
 #endif

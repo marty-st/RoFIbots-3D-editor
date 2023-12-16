@@ -127,11 +127,22 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
 
             glPolygonMode(GL_FRONT_AND_BACK, node_in_active(camera, node->getFrame(), build_level) ? GL_FILL : GL_LINE);
 
-            glDrawElements(obj->getDrawMode() ,
-                        static_cast<GLsizei>(obj->getIndices().size()), 
-                        GL_UNSIGNED_INT, 
-                        0);
-            ASSUMPTION(glGetError() == GL_NO_ERROR);
+            if (!obj->getIndices().empty())
+            {
+                glDrawElements(obj->getDrawMode(),
+                               static_cast<GLsizei>(obj->getIndices().size()), 
+                               GL_UNSIGNED_INT, 
+                               0);
+                ASSUMPTION(glGetError() == GL_NO_ERROR);
+            }
+            else
+            {
+                glDrawArrays(obj->getDrawMode(),
+                             0,
+                             static_cast<GLsizei>(obj->getVertices().size()));
+                ASSUMPTION(glGetError() == GL_NO_ERROR);
+            }
+            
         }
 
         draw_objects(my_shaders, lights, camera, node->getChildren(), view, projection, build_level);

@@ -72,7 +72,8 @@ void VAO::bindIndices()
 void VAO::bindBuffers()
 {    
     bindVertices();
-    bindIndices();
+    if (!indices.empty())
+        bindIndices();
     if (!normals.empty())
         bindNormals();
 }

@@ -171,6 +171,8 @@ void Editor::selectObject(ctrlhub_ptr controls)
     scene->manageSelection(nearest_node);
     scene->manageHighlight(hit_coord, nearest_node);
     // showAxis();
+    auto highlight = scene->getHighlightDirection();
+    std::cout << glm::to_string(highlight) << std::endl;
 }
 
 void Editor::rotateObject(ctrlhub_ptr controls)
@@ -577,7 +579,7 @@ void Editor::modifyRotationConnector(connector_ptr connector)
 
 void Editor::changeRotationConnectorMesh(node_ptr node, glm::vec3 direction)
 {
-    // TO DO: use direction to add connectors on non-head sides
+    // MTO DO: use direction to add connectors on non-head sides
     using enum rofi::connector_type;
 
     mesh_ptr mesh;
@@ -745,7 +747,6 @@ void Editor::addVoxelMesh(node_ptr node)
     // Mesh voxel = Mesh(voxel_cube_vertices, lit_cube_indices, lit_cube_normals);
     // scene->addMesh(node, voxel);
     scene->addMesh(node, "./data/models/cube.obj");
-    node->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
 }
 
 voxel_ptr Editor::createVoxel(frame_ptr frame)

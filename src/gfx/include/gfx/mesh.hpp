@@ -32,7 +32,7 @@ class Mesh : public ObjectBase
 
 public:
     Mesh(std::vector<float> const &_vertices, 
-           std::vector<unsigned int> const &_indices,
+           std::vector<unsigned int> const &_indices = {},
            std::vector<float> const &_normals = {},
            glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),
            std::string _shader_type = "lit");
