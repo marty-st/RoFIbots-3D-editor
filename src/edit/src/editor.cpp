@@ -413,7 +413,8 @@ void Editor::addConnector()
     if (chosen_con_type == rofi::connector_type::fixed || chosen_con_type == rofi::connector_type::shared_rotation)
     {
         glm::vec3 world_direction = voxel->getFrame()->getRotationMat() * glm::vec4(local_direction, 1.0f);
-        /* auto snd_voxel = */addVoxelAtPosition(voxel->getFrame()->getPosition() + world_direction);
+        auto snd_voxel = addVoxelAtPosition(voxel->getFrame()->getPosition() + world_direction);
+        snd_voxel->getFrame()->setRotationQuat(connector->getFrame()->getRotation());
     }
 
     voxel_graph->joinImplicit();
@@ -493,8 +494,9 @@ frame_ptr Editor::createConnectorFrame()
 
     position = scene->getSelection()->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
 
-    // TO DO: add rotations!
-    Frame frame(position,  glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+    auto rotation = scene->getSelection()->getFrame()->getRotation();
+    Frame frame(position,  rotation);
+
     return std::make_shared<Frame>(frame);
 }
 
@@ -744,10 +746,10 @@ bool Editor::checkVoxelRequest()
 
 frame_ptr Editor::createVoxelFrame(connector_ptr connector)
 {
-    // TO DO: add rotations!
     glm::vec3 position = connector->getFrame()->getPosition() + getNewItemLocalDirection() / 2.0f;
     position = connector->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
-    Frame frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+    auto rotation = connector->getFrame()->getRotation();
+    Frame frame(position, rotation);
     return std::make_shared<Frame>(frame);
 }
 
