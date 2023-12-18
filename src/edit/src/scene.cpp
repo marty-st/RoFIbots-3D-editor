@@ -76,17 +76,19 @@ void Scene::createScene()
     grid = scene.back();
 
     /* ADD DEER */
-    // addMeshNode("./data/models/deer.obj", glm::vec3(0, 2, 0));
+    // addMeshNode("./data/models/misc/deer.obj", glm::vec3(0, 2, 0));
     // scene.back()->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
 
     // /* ADD .OBJ CUBE */
-    // addMeshNode("./data/models/cube.obj", glm::vec3(-3, 2, 0));
+    // addMeshNode("./data/models/misc/cube.obj", glm::vec3(-3, 2, 0));
 
     // /* ADD .OBJ VASE */
-    // addMeshNode("./data/models/smooth_vase.obj", glm::vec3(2, 1, -1));
+    // addMeshNode("./data/models/misc/smooth_vase.obj", glm::vec3(2, 1, -1));
 
     // /* ADD .OBJ GIRAFFE */
-    // addMeshNode("./data/models/final_giraffe.obj", glm::vec3(-5, 1, 3));
+    // addMeshNode("./data/models/misc/final_giraffe.obj", glm::vec3(-5, 1, 3));
+
+    addMeshNode("./data/models/connector.obj", glm::vec3(-5, 1, 3));
 
     /* ADD CAMERA */
     addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, -5.0f), glm::vec3(0.0f, 180.0f, 0.0f));

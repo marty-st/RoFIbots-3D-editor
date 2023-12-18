@@ -172,7 +172,12 @@ void Editor::selectObject(ctrlhub_ptr controls)
     scene->manageHighlight(hit_coord, nearest_node);
     // showAxis();
     auto highlight = scene->getHighlightDirection();
-    std::cout << glm::to_string(highlight) << std::endl;
+    std::cout << "local " << glm::to_string(highlight) << std::endl;
+    if (nearest_node)
+    {
+        glm::vec3 world_direction = nearest_node->getFrame()->getRotationMat() * glm::vec4(highlight, 1.0f);
+        std::cout << "world " << glm::to_string(world_direction) << std::endl;
+    }
 }
 
 void Editor::rotateObject(ctrlhub_ptr controls)
@@ -332,7 +337,7 @@ connector_ptr Editor::getConnector(node_ptr selection) const
     return nullptr;
 }
 
-glm::vec3 Editor::getNewItemDirection() const
+glm::vec3 Editor::getNewItemLocalDirection() const
 {
     auto selection = scene->getSelection();
     ASSUMPTION(selection);
@@ -347,13 +352,13 @@ glm::vec3 Editor::generateAxisDirection()
 {
     ASSUMPTION(scene->getHighlight());
 
-    auto highlight_direction = glm::abs(scene->getHighlightDirection());
+    auto local_direction = glm::abs(scene->getHighlightDirection());
     glm::vec3 axis_direction = glm::vec3();
-    if (highlight_direction == glm::vec3(1.0f, 0.0f, 0.0f))
+    if (local_direction == glm::vec3(1.0f, 0.0f, 0.0f))
         axis_direction = primary_axis ? glm::vec3(0.0f, 0.0f, 1.0f) : glm::vec3(0.0f, 1.0f, 0.0f);
-    if (highlight_direction == glm::vec3(0.0f, 1.0f, 0.0f))
+    if (local_direction == glm::vec3(0.0f, 1.0f, 0.0f))
         axis_direction = primary_axis ? glm::vec3(1.0f, 0.0f, 0.0f) : glm::vec3(0.0f, 0.0f, 1.0f);
-    if (highlight_direction == glm::vec3(0.0f, 0.0f, 1.0f))
+    if (local_direction == glm::vec3(0.0f, 0.0f, 1.0f))
         axis_direction = primary_axis ? glm::vec3(1.0f, 0.0f, 0.0f) : glm::vec3(0.0f, 1.0f, 0.0f);
 
     ASSUMPTION(axis_direction != glm::vec3());
@@ -384,11 +389,11 @@ void Editor::addConnector()
         return;
 
     auto selection = scene->getSelection();
-    auto highlight_direction = getNewItemDirection();
+    auto local_direction = getNewItemLocalDirection();
 
     if (isConnector(selection) 
         || (isVoxel(selection)
-            && getVoxel(selection)->isConnectedAt(highlight_direction) 
+            && getVoxel(selection)->isConnectedAt(local_direction) 
             && getConnector(selection)->getType(true) == rofi::connector_type::rotation))
     {
         modifyRotationConnector(getConnector(selection));
@@ -402,11 +407,14 @@ void Editor::addConnector()
     addConnectorMesh(node);
 
     auto voxel = getVoxel(selection);
-    voxel_graph->join(connector, highlight_direction, voxel);
+    voxel_graph->join(connector, local_direction, voxel);
 
     // TO DO: this should happen in voxel_graph
     if (chosen_con_type == rofi::connector_type::fixed || chosen_con_type == rofi::connector_type::shared_rotation)
-        /* auto snd_voxel = */addVoxelAtPosition(voxel->getFrame()->getPosition() + highlight_direction);
+    {
+        glm::vec3 world_direction = voxel->getFrame()->getRotationMat() * glm::vec4(local_direction, 1.0f);
+        /* auto snd_voxel = */addVoxelAtPosition(voxel->getFrame()->getPosition() + world_direction);
+    }
 
     voxel_graph->joinImplicit();
 
@@ -435,25 +443,26 @@ bool Editor::checkConnectorRequest()
         return false;
     }
 
-    auto highlight_direction = getNewItemDirection();
+    auto local_direction = getNewItemLocalDirection();
     auto voxel = getVoxel(selection);
 
-    if (voxel->isConnectedAt(highlight_direction) 
-        && voxel->getConnectorAt(highlight_direction).lock()->getType(false) != rofi::connector_type::empty)
+    if (voxel->isConnectedAt(local_direction) 
+        && voxel->getConnectorAt(local_direction).lock()->getType(false) != rofi::connector_type::empty)
     {
         setError("Voxel already contains non-empty connector in this direction");
         return false;
     }
 
-    if (!voxel->slotCompatible(highlight_direction, chosen_con_type))
+    if (!voxel->slotCompatible(local_direction, chosen_con_type))
     {
         setError("Voxel slot not compatible with this connector type");
         return false;
     }
 
+    glm::vec3 world_direction = voxel->getFrame()->getRotationMat() * glm::vec4(local_direction, 1.0f);
     if ((chosen_con_type == rofi::connector_type::shared_rotation || chosen_con_type == rofi::connector_type::fixed)
-        && !voxel_graph->cellAvailable(voxel->getFrame()->getPosition() + highlight_direction)
-        && !voxel_graph->getVoxelAtPosition(voxel->getFrame()->getPosition() + highlight_direction)->slotCompatible(-highlight_direction, chosen_con_type))
+        && !voxel_graph->cellAvailable(voxel->getFrame()->getPosition() + world_direction)
+        && !voxel_graph->getVoxelAtPosition(voxel->getFrame()->getPosition() + world_direction)->slotCompatible(-local_direction, chosen_con_type))
     {
         setError("Neigbouring voxel is not compatible with Selected Connector");
         return false;
@@ -480,7 +489,7 @@ bool Editor::checkConnectorRequest()
 frame_ptr Editor::createConnectorFrame()
 {
     glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
-                         getNewItemDirection() * 0.5f;
+                         getNewItemLocalDirection() * 0.5f;
 
     position = scene->getSelection()->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
 
@@ -635,7 +644,7 @@ void Editor::addVoxel()
     
     auto connector = getConnector(scene->getSelection());
 
-    auto highlight_direction = getNewItemDirection();
+    auto local_direction = getNewItemLocalDirection();
 
     auto new_item_frame = createVoxelFrame(connector);
     if (connector->isEmpty() & !check_grid_alignment(new_item_frame))
@@ -649,7 +658,7 @@ void Editor::addVoxel()
     addVoxelMesh(node);
 
     // NOTE: The tiny little '-' very important here
-    voxel_graph->join(connector, -highlight_direction, voxel);
+    voxel_graph->join(connector, -local_direction, voxel);
     voxel_graph->joinImplicit();
 
     scene->manageSelection(node);
@@ -717,11 +726,11 @@ bool Editor::checkVoxelRequest()
         case fixed:
         {
             ASSUMPTION(!connector->isEmpty());
-            auto highlight_direction = getNewItemDirection();
+            auto local_direction = getNewItemLocalDirection();
             auto other_voxel = connector->getOppositeConnection().lock();
             /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
-            if (!other_voxel->isConnectedAt(highlight_direction)
-                || other_voxel->getConnectorAt(highlight_direction).lock() != connector)
+            if (!other_voxel->isConnectedAt(local_direction)
+                || other_voxel->getConnectorAt(local_direction).lock() != connector)
             {
                 setError("Wrong side of the connector selected - not opposite of a voxel");
                 return false;
@@ -736,7 +745,8 @@ bool Editor::checkVoxelRequest()
 frame_ptr Editor::createVoxelFrame(connector_ptr connector)
 {
     // TO DO: add rotations!
-    glm::vec3 position = connector->getFrame()->getPosition() + getNewItemDirection() / 2.0f;
+    glm::vec3 position = connector->getFrame()->getPosition() + getNewItemLocalDirection() / 2.0f;
+    position = connector->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
     Frame frame(position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
     return std::make_shared<Frame>(frame);
 }
@@ -746,7 +756,7 @@ void Editor::addVoxelMesh(node_ptr node)
     using namespace shapes;
     // Mesh voxel = Mesh(voxel_cube_vertices, lit_cube_indices, lit_cube_normals);
     // scene->addMesh(node, voxel);
-    scene->addMesh(node, "./data/models/cube.obj");
+    scene->addMesh(node, voxel_mesh);
 }
 
 voxel_ptr Editor::createVoxel(frame_ptr frame)

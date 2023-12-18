@@ -3,6 +3,7 @@
 
 #include <controls/control_hub.hpp>
 #include <edit/scene.hpp>
+#include <filein/obj_loader.hpp>
 #include <osi/keyboard.hpp>
 #include <osi/mouse.hpp>
 #include <osi/timer.hpp>
@@ -116,6 +117,9 @@ class Editor
     scene_ptr scene;
     voxel_graph_ptr voxel_graph;
 
+    mesh_ptr voxel_mesh = load_object("./data/models/cube.obj");
+    mesh_ptr connector_mesh = load_object("./data/models/connector.obj");
+
 public:
     Editor(const osi::Keyboard &_keyboard,
            const osi::Mouse &_mouse,
@@ -168,7 +172,7 @@ public:
     voxel_ptr getVoxel(node_ptr selection) const;
     connector_ptr getConnector(node_ptr selection) const;
     rofi::connector_type &getConnectorType() { return chosen_con_type; }
-    glm::vec3 getNewItemDirection() const;
+    glm::vec3 getNewItemLocalDirection() const;
 
     glm::vec3 generateAxisDirection();
     void showAxis();

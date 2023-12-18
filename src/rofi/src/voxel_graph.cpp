@@ -1,6 +1,7 @@
 #include <rofi/voxel_graph.hpp>
 
 #include <algorithm>
+#include <iostream>
 
 namespace rofi
 {
@@ -319,6 +320,10 @@ enum class side in_proximity(connector_ptr connector, voxel_ptr voxel)
     if (glm::distance(con_position, voxel_position) > 0.5f)
         return undefined;
 
+    // auto world_diff = con_position - voxel_position;
+    // std::cout << "world diff " << glm::to_string(world_diff) << std::endl;
+    // glm::vec3 diff = voxel->getFrame()->getInverseModelMat() * glm::vec4(world_diff, 1.0f);
+    // std::cout << "diff " << glm::to_string(diff) << std::endl;
     auto diff = con_position - voxel_position;
 
     if (diff == glm::vec3(0.5f, 0.0f, 0.0f))
