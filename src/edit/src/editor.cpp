@@ -89,6 +89,10 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
         addConnector();
     else if (keyboard.just_pressed().contains("E"))
         addVoxel();
+
+    int fill_mode = keyboard.down().contains("X") ? GL_LINE : GL_FILL; // TO DO: put elsewhere
+    glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
 void Editor::changeOrthoCamAxes(ctrlhub_ptr controls)
@@ -489,10 +493,12 @@ bool Editor::checkConnectorRequest()
 
 frame_ptr Editor::createConnectorFrame()
 {
-    glm::vec3 position = scene->getSelection()->getFrame()->getPosition() + 
-                         getNewItemLocalDirection() * 0.5f;
-
+    /* Local (in Voxel space) position */
+    auto position = getNewItemLocalDirection() * 0.5f;
+    /*Rotate */
     position = scene->getSelection()->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
+    /* Translate */
+    position += scene->getSelection()->getFrame()->getPosition();
 
     auto rotation = scene->getSelection()->getFrame()->getRotation();
     Frame frame(position,  rotation);
@@ -746,8 +752,13 @@ bool Editor::checkVoxelRequest()
 
 frame_ptr Editor::createVoxelFrame(connector_ptr connector)
 {
-    glm::vec3 position = connector->getFrame()->getPosition() + getNewItemLocalDirection() / 2.0f;
+    /* Local (in connector space) position */
+    auto position = getNewItemLocalDirection() * 0.5f;
+    /* Rotation */
     position = connector->getFrame()->getRotationMat() * glm::vec4(position, 1.0f);
+    /* Translation */
+    position += connector->getFrame()->getPosition();
+
     auto rotation = connector->getFrame()->getRotation();
     Frame frame(position, rotation);
     return std::make_shared<Frame>(frame);

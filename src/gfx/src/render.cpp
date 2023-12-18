@@ -125,7 +125,7 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
 
             obj->getVAO()->bind();
 
-            glPolygonMode(GL_FRONT_AND_BACK, node_in_active(camera, node->getFrame(), build_level) ? GL_FILL : GL_LINE);
+            // glPolygonMode(GL_FRONT_AND_BACK, node_in_active(camera, node->getFrame(), build_level) ? GL_FILL : GL_LINE);
 
             if (!obj->getIndices().empty())
             {
