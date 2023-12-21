@@ -4,10 +4,6 @@
 #include <common/frame.hpp>
 #include <rofi/module.hpp>
 
-#include <memory>
-
-using frame_ptr = std::shared_ptr<Frame>;
-
 namespace rofi
 {
 

@@ -33,7 +33,7 @@ public:
         position_vec = other.position_vec;
         rotation_quat = other.rotation_quat;
         scale_vec = other.scale_vec;
-        model_world = std::make_unique<glm::mat4>(*other.model_world);
+        model_world = other.model_world == nullptr ? nullptr : std::make_unique<glm::mat4>(*other.model_world);
     }
 
     glm::vec3 getPosition() const { return position_vec; }
@@ -66,5 +66,8 @@ public:
 
     void normalizeQuat() { rotation_quat = glm::normalize(rotation_quat); } 
 };
+
+using frame_ptr = std::shared_ptr<Frame>;
+using frame_weak_ptr = std::weak_ptr<Frame>;
 
 #endif

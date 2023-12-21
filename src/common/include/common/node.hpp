@@ -8,7 +8,6 @@
 #include <vector>
 
 using objectbase_ptr = std::shared_ptr<ObjectBase>;
-using frame_ptr = std::shared_ptr<Frame>;
 
 class Node;
 

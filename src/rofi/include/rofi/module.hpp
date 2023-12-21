@@ -6,8 +6,6 @@
 
 #include <memory>
 
-using frame_ptr = std::shared_ptr<Frame>;
-
 namespace rofi
 {
 

@@ -4,11 +4,8 @@
 #include <common/frame.hpp>
 #include <utils/math.hpp>
 
-#include <memory>
 #include <string>
 #include <unordered_set>
-
-using frame_ptr = std::shared_ptr<Frame>;
 
 class Controller
 {

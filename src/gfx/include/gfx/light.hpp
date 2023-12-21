@@ -7,9 +7,6 @@
 
 #include <utils/math.hpp>
 
-using frame_ptr = std::shared_ptr<Frame>;
-using frame_weak_ptr = std::weak_ptr<Frame>;
-
 class Light : public ObjectBase
 {
 protected:

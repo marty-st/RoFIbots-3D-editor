@@ -8,8 +8,6 @@
 #include <memory>
 #include <utility>
 
-using frame_ptr = std::shared_ptr<Frame>;
-
 namespace rofi
 {
 class Connector;
