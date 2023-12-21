@@ -36,6 +36,30 @@ public:
         model_world = other.model_world == nullptr ? nullptr : std::make_unique<glm::mat4>(*other.model_world);
     }
 
+    Frame(const Frame &&other)
+    {
+        position_vec = other.position_vec;
+        rotation_quat = other.rotation_quat;
+        scale_vec = other.scale_vec;
+        model_world = std::move(other.model_world);
+    }
+
+    Frame &operator=(const Frame &other)
+    {
+        position_vec = other.position_vec;
+        rotation_quat = other.rotation_quat;
+        scale_vec = other.scale_vec;
+        model_world = other.model_world == nullptr ? nullptr : std::make_unique<glm::mat4>(*other.model_world);
+    }
+
+    Frame &operator=(const Frame &&other)
+    {
+        position_vec = other.position_vec;
+        rotation_quat = other.rotation_quat;
+        scale_vec = other.scale_vec;
+        model_world = std::move(other.model_world);
+    }
+
     glm::vec3 getPosition() const { return position_vec; }
     glm::quat getRotation() const { return rotation_quat; }
     glm::vec3 getScale() const { return scale_vec; }
