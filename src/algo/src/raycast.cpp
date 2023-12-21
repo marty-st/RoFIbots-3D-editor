@@ -81,7 +81,7 @@ std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &sc
 
 std::map<float, std::vector<glm::vec3>> measure_distances(node_ptr node, std::array<glm::vec3, 8> AABB_local, glm::vec3 hit_coords)
 {
-    glm::vec3 hit_local = node->getFrame()->getInverseModelMat() * glm::vec4(hit_coords, 1);
+    glm::vec3 hit_local = node->getFrame()->getInverseModelMatLocal() * glm::vec4(hit_coords, 1);
     std::map<float, std::vector<glm::vec3>> candidates;
     for (int i = 0; i < 8; ++i)
         candidates[glm::distance(AABB_local[i], hit_local)].emplace_back(AABB_local[i]);

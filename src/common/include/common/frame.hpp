@@ -3,6 +3,7 @@
 
 #include <utils/math.hpp>
 
+#include <memory>
 #include <vector>
 
 class Frame
@@ -10,6 +11,8 @@ class Frame
     glm::vec3 position_vec;
     glm::quat rotation_quat;
     glm::vec3 scale_vec;
+
+    // mutable std::unique_ptr<glm::mat4> model_world = nullptr;
 
 public:
     Frame(glm::vec3 _position_vec = glm::vec3(0, 0, 0), 
@@ -35,11 +38,11 @@ public:
 
     glm::mat4 getTranslationMat() const { return glm::translate(glm::mat4(1.0f), position_vec); }
     glm::mat4 getRotationMat() const { return glm::toMat4(rotation_quat); }
+    glm::mat4 getInverseRotationMat() const { return glm::inverse(getRotationMat()); }
     glm::mat4 getScaleMat() const { return glm::scale(glm::mat4(1.0f), scale_vec); }
 
-    glm::mat4 getModelMat() const { return getTranslationMat() * getRotationMat() * getScaleMat(); }
-    glm::mat4 getInverseModelMat() const { return glm::inverse(getModelMat()); }
-    glm::mat4 getViewMat() const { return glm::inverse(getModelMat()); }
+    glm::mat4 getModelMatLocal() const { return getTranslationMat() * getRotationMat() * getScaleMat(); }
+    glm::mat4 getInverseModelMatLocal() const { return glm::inverse(getModelMatLocal()); }
 
     void setPosVec(glm::vec3 _position_vec) { position_vec = _position_vec; }
     void translatePosVec(glm::vec3 direction) { position_vec += direction; }

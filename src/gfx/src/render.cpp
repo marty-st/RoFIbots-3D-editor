@@ -119,7 +119,7 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
             // if (shader_used == "basic") ...
             
             // FTO DO: children maji relativni frame vuci parentum
-            glm::mat4 model = node->getFrame()->getModelMat();
+            glm::mat4 model = node->getFrame()->getModelMatLocal();
 
             send_matrices_to_shader(*my_shaders[shader_used], model, view, projection);
 
