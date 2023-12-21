@@ -5,11 +5,8 @@
 #include <utils/math.hpp>
 
 #include <array>
-#include <memory>
 #include <utility>
 #include <vector>
-
-using node_ptr = std::shared_ptr<Node>;
 
 class AABB
 {

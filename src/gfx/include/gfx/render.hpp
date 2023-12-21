@@ -15,7 +15,6 @@
 
 using mesh_ptr = std::shared_ptr<Mesh>;
 using camera_ptr = std::shared_ptr<Camera>;
-using node_ptr = std::shared_ptr<Node>;
 using shader_ptr = std::shared_ptr<Shader>;
 using light_ptr = std::shared_ptr<Light>;
 

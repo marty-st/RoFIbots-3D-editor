@@ -15,9 +15,9 @@ class Frame
     mutable std::unique_ptr<glm::mat4> model_world = nullptr;
 
 public:
-    Frame(glm::vec3 _position_vec = glm::vec3(0, 0, 0), 
-          glm::vec3 rotation_vec = glm::vec3(0, 0, 0),
-          glm::vec3 _scale_vec = glm::vec3(1.0f, 1.0f, 1.0f))
+    Frame(glm::vec3 _position_vec = glm::vec3(0.0f), 
+          glm::vec3 rotation_vec = glm::vec3(0.0f),
+          glm::vec3 _scale_vec = glm::vec3(1.0f))
      : position_vec{_position_vec}, scale_vec{_scale_vec}
     {    
         setRotationQuat(rotation_vec);
@@ -25,7 +25,7 @@ public:
 
     Frame(glm::vec3 _position_vec,
           glm::quat _rotation_quat,
-          glm::vec3 _scale_vec = glm::vec3(1.0f, 1.0f, 1.0f))
+          glm::vec3 _scale_vec = glm::vec3(1.0f))
      : position_vec{_position_vec}, rotation_quat{glm::normalize(_rotation_quat)}, scale_vec(_scale_vec) {}
 
     Frame(const Frame &other)
