@@ -12,7 +12,7 @@ class Frame
     glm::quat rotation_quat;
     glm::vec3 scale_vec;
 
-    // mutable std::unique_ptr<glm::mat4> model_world = nullptr;
+    mutable std::unique_ptr<glm::mat4> model_world = nullptr;
 
 public:
     Frame(glm::vec3 _position_vec = glm::vec3(0, 0, 0), 
@@ -27,6 +27,14 @@ public:
           glm::quat _rotation_quat,
           glm::vec3 _scale_vec = glm::vec3(1.0f, 1.0f, 1.0f))
      : position_vec{_position_vec}, rotation_quat{glm::normalize(_rotation_quat)}, scale_vec(_scale_vec) {}
+
+    Frame(const Frame &other)
+    {
+        position_vec = other.position_vec;
+        rotation_quat = other.rotation_quat;
+        scale_vec = other.scale_vec;
+        model_world = std::make_unique<glm::mat4>(*other.model_world);
+    }
 
     glm::vec3 getPosition() const { return position_vec; }
     glm::quat getRotation() const { return rotation_quat; }
@@ -43,6 +51,10 @@ public:
 
     glm::mat4 getModelMatLocal() const { return getTranslationMat() * getRotationMat() * getScaleMat(); }
     glm::mat4 getInverseModelMatLocal() const { return glm::inverse(getModelMatLocal()); }
+
+    glm::mat4 getModelMatWorld() const { return *model_world; }
+    void setModelMatWorld(glm::mat4 _model_world) const { model_world = std::make_unique<glm::mat4>(_model_world); }
+    void invalidateModelMatWorld() const { model_world = nullptr; }
 
     void setPosVec(glm::vec3 _position_vec) { position_vec = _position_vec; }
     void translatePosVec(glm::vec3 direction) { position_vec += direction; }
