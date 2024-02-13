@@ -15,9 +15,9 @@ class VAO
 {
     unsigned int ID;
 
-    std::vector<float> vertices;
-    std::vector<unsigned int> indices;
-    std::vector<float> normals;
+    std::size_t vertices_size;
+    std::size_t indices_size;
+    std::size_t normals_size;
 
     VBO_ptr _VBO_vertex = nullptr;
     VBO_ptr _VBO_normal = nullptr;
@@ -26,26 +26,28 @@ class VAO
 public:
     VAO();
     ~VAO();
-    void bind();
-    void unbind();
+    void bind() const;
+    void unbind() const;
     void deleteArray();
 
     void linkVBO(GLuint vbo_id, unsigned int layout_loc);
 
-    void bindVertices();
-    void bindNormals();
-    void bindIndices();
+    void bindVertices(std::vector<float> const &_vertices);
+    void bindNormals(std::vector<float> const &_normals);
+    void bindIndices(std::vector<unsigned int> const &_indices);
 
-    void bindBuffers();
+    void bindBuffers(std::vector<float> const &vertices, 
+                     std::vector<unsigned int> const &indices, 
+                     std::vector<float> const &normals);
 
-    std::vector<float> const &getVertices() const { return vertices; }
-    void setVertices(std::vector<float> const &_vertices) { vertices = _vertices; }
+    const std::size_t getVerticesSize() const { return vertices_size; }
+    void setVerticesSize(std::vector<float> const &vertices) { vertices_size = vertices.size(); }
 
-    std::vector<unsigned int> const &getIndices() const { return indices; }
-    void setIndices(std::vector<unsigned int> const &_indices) { indices = _indices; }
+    const std::size_t getIndicesSize() const { return indices_size; }
+    void setIndicesSize(std::vector<unsigned int> const &indices) { indices_size = indices.size(); }
 
-    std::vector<float> const &getNormals() const { return normals; }
-    void setNormals(std::vector<float> const &_normals) { normals = _normals; }
+    const std::size_t getNormalsSize() const { return normals_size; }
+    void setNormalsSize(std::vector<float> const &normals) { normals_size = normals.size(); }
 };
 
 #endif

@@ -37,18 +37,20 @@ public:
            glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),
            std::string _shader_type = "lit");
 
-    VAO* getVAO() { return _VAO.get(); }
+    const VAO* getVAO() const { return _VAO.get(); }
 
-    std::vector<float> const &getVertices() const { return _VAO->getVertices(); }
-    void setVertices(std::vector<float> const &_vertices) { _VAO->setVertices(_vertices); }
+    void draw() const;
 
-    std::vector<unsigned int> const &getIndices() const { return _VAO->getIndices(); }
-    void setIndices(std::vector<unsigned int> const &_indices) { _VAO->setIndices(_indices); }
+    const std::size_t getVerticesSize() const { return _VAO->getVerticesSize(); }
+    // void setVertices(std::vector<float> const &_vertices) { _VAO->setVertices(_vertices); }
 
-    std::vector<float> const &getNormals() const { return _VAO->getNormals(); }
-    void setNormals(std::vector<float> const &_normals) { _VAO->setNormals(_normals); }
+    const std::size_t getIndicesSize() const { return _VAO->getIndicesSize(); }
+    // void setIndices(std::vector<unsigned int> const &_indices) { _VAO->setIndices(_indices); }
 
-    std::string getShaderType() const { return shader_type; }
+    const std::size_t getNormalsSize() const { return _VAO->getNormalsSize(); }
+    // void setNormals(std::vector<float> const &_normals) { _VAO->setNormals(_normals); }
+
+    std::string const &getShaderType() const { return shader_type; }
     void setShaderType(std::string _shader_type) { shader_type = _shader_type; }
 
     bool isSelectable() const { return selectable; }
@@ -57,7 +59,7 @@ public:
     glm::vec3 getColor() const { return color; }
     void setColor(glm::vec3 _color) { color = _color; }
 
-    int getDrawMode() const { return draw_mode; }
+    const int getDrawMode() const { return draw_mode; }
     void setDrawMode(int _draw_mode) { draw_mode = _draw_mode; }
 
     const AABB &getAABB() const { return aabb; }

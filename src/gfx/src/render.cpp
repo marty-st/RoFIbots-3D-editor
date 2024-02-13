@@ -120,26 +120,9 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
 
             send_matrices_to_shader(my_shaders[shader_used], model, view, projection);
 
-            mesh->getVAO()->bind();
-
             // glPolygonMode(GL_FRONT_AND_BACK, node_in_active(camera, node->getFrame(), build_level) ? GL_FILL : GL_LINE);
 
-            if (!mesh->getIndices().empty())
-            {
-                glDrawElements(mesh->getDrawMode(),
-                               static_cast<GLsizei>(mesh->getIndices().size()), 
-                               GL_UNSIGNED_INT, 
-                               0);
-                ASSUMPTION(glGetError() == GL_NO_ERROR);
-            }
-            else
-            {
-                glDrawArrays(mesh->getDrawMode(),
-                             0,
-                             static_cast<GLsizei>(mesh->getVertices().size()));
-                ASSUMPTION(glGetError() == GL_NO_ERROR);
-            }
-            
+            mesh->draw();
         }
 
         draw_objects(my_shaders, lights, camera, node->getChildren(), view, projection, build_level);
@@ -159,29 +142,11 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
     glViewport(0, 0, static_cast<GLsizei>(camera->getWindowSize().x), static_cast<GLsizei>(camera->getWindowSize().y));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    /* -------------------- Transformation examples --------------------*/
-    // glm::mat4 transform = glm::mat4(1.0f);
-    // transform = glm::rotate(transform, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
-    // transform = glm::scale(transform, glm::vec3(0.5, 0.5, 0.5));
-    // model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-    //
-    // glm::mat4 view = glm::mat4(1.0f);
-    // note that we’re translating the scene in the reverse direction
-    // view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
-    //
-    // view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f),
-    //                    glm::vec3(0.0f, 0.0f, 0.0f),
-    //                    glm::vec3(0.0f, 1.0f, 0.0f));
-    /* ---------------------------------------------------------------- */
-
     glm::mat4 view = get_view_matrix(camera);
     glm::mat4 projection = get_projection_matrix(camera);
 
     glEnable(GL_DEPTH_TEST);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-
-    /* DRAW OBJECTS */
     draw_objects(my_shaders, lights, camera, scene, view, projection, build_level);
 }

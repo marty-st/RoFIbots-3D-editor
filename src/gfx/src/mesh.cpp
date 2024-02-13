@@ -12,16 +12,38 @@ Mesh::Mesh(std::vector<float> const &_vertices,
 {
     _VAO->bind();
     sendDataToVAO(_vertices, _indices, _normals);
-    _VAO->bindBuffers();
+    _VAO->bindBuffers(_vertices, _indices, _normals);
 }
 
 void Mesh::sendDataToVAO(std::vector<float> const &_vertices, 
                        std::vector<unsigned int> const &_indices,
                        std::vector<float> const &_normals)
 {
-    _VAO->setVertices(_vertices);
-    _VAO->setIndices(_indices);
-    _VAO->setNormals(_normals);
+    _VAO->setVerticesSize(_vertices);
+    _VAO->setNormalsSize(_normals);
+    _VAO->setIndicesSize(_indices);
+}
+
+void Mesh::draw() const
+{
+    _VAO->bind();
+
+    if (getIndicesSize() == 0)
+    {
+        glDrawArrays(getDrawMode(),
+                     0,
+                     static_cast<GLsizei>(getVerticesSize()));
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
+        
+    }
+    else
+    {
+        glDrawElements(getDrawMode(),
+                       static_cast<GLsizei>(getIndicesSize()),
+                       GL_UNSIGNED_INT, 
+                       0);
+        ASSUMPTION(glGetError() == GL_NO_ERROR);
+    }
 }
 
 void Mesh::setCustomAABB(glm::vec3 low, glm::vec3 high)
