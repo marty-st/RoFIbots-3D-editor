@@ -132,7 +132,7 @@ mesh_ptr load_object(std::filesystem::path path) {
         const int elements_per_vertex = 3 + (!normals.empty() ? 3 : 0) + (!tex_coords.empty() ? 2 : 0);
 
         // return std::make_shared<Mesh>(positions, std::vector<unsigned int>{}, normals);
-        auto m = Mesh{positions, std::vector<unsigned int>{}, normals};
+        auto m = Mesh{positions, normals, std::vector<unsigned int>{}};
         return std::make_shared<Mesh>(m);
     }
     std::cerr << "Extension " << extension << " not supported" << std::endl;

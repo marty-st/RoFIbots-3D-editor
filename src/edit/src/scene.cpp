@@ -53,8 +53,8 @@ void Scene::createScene()
 
     /* ADD LIGHT CUBE AND ITS LIGHT */
     Mesh light_cube(lit_cube_vertices, 
-                    lit_cube_indices, 
                     std::vector<float>{},
+                    lit_cube_indices, 
                     glm::vec3(1.0f, 1.0f, 1.0f), 
                     "basic");
     addNode(glm::vec3(-3.0f, 5.0f, -5.0f));
@@ -64,8 +64,8 @@ void Scene::createScene()
 
     /* ADD GRID */
     mesh_ptr grid_mesh = std::make_shared<Mesh>(generate_grid_vertices(100), 
-                                               generate_grid_indices(100), 
                                                std::vector<float>{},
+                                               generate_grid_indices(100), 
                                                glm::vec3(0.5f, 0.5f, 0.5f), 
                                                "basic");
     grid_mesh->setDrawMode(GL_LINES);     
@@ -214,9 +214,9 @@ void Scene::addMesh(node_ptr node, Mesh mesh)
     node->addObject(std::make_shared<Mesh>(mesh));
 }
 
-void Scene::addMesh(node_ptr node, std::vector<float> vertices, std::vector<unsigned int> indices, std::vector<float> normals)
+void Scene::addMesh(node_ptr node, std::vector<float> vertices, std::vector<float> normals, std::vector<unsigned int> indices)
 {
-    node->addObject(std::make_shared<Mesh>(Mesh{vertices, indices, normals}));
+    node->addObject(std::make_shared<Mesh>(Mesh{vertices, normals, indices}));
 }
 
 void Scene::addLight(node_ptr node, light_ptr light)
@@ -251,8 +251,8 @@ void Scene::addCamera(node_ptr node, float FOV)
 void Scene::addRay(glm::vec3 ray_position, glm::vec3 ray_direction)
 {
     mesh_ptr ray = std::make_shared<Mesh>(Mesh{{0, 0, 0, ray_direction.x, ray_direction.y, ray_direction.z},
-                                                     {0, 1}, 
                                                      {}, 
+                                                     {0, 1}, 
                                                      glm::vec3(0.5f, 1, 0.31f), "basic"});
     ray->setDrawMode(GL_LINES);
     ray->setSelectability(false);
@@ -273,8 +273,8 @@ void Scene::addSelectionAABB(node_ptr node)
         if (!obj)
             continue;
         
-        Mesh obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), 
-                        std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
+        Mesh obj_bbox(obj->getAABB().getVertices(), std::vector<float>{}, obj->getAABB().getIndices(), 
+                      glm::vec3(0.5f, 1, 0.31f), "basic");
         obj_bbox.setSelectability(false);
         obj_bbox.setDrawMode(GL_LINES);
         
@@ -292,8 +292,8 @@ void Scene::addPreAddAABB(node_ptr node, Frame position)
         if (!obj)
             continue;
             
-        Mesh obj_bbox(obj->getAABB().getVertices(), obj->getAABB().getIndices(), 
-                        std::vector<float>{}, glm::vec3(0.5f, 1, 0.31f), "basic");
+        Mesh obj_bbox(obj->getAABB().getVertices(), std::vector<float>{}, obj->getAABB().getIndices(), 
+                      glm::vec3(0.5f, 1, 0.31f), "basic");
         obj_bbox.setSelectability(false);
         obj_bbox.setDrawMode(GL_LINES);
 
@@ -316,7 +316,7 @@ void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array
     std::vector<float> normals;
     std::vector<unsigned int> indices = { 0, 1, 2, 1, 2, 3 };
 
-    Mesh m(vertices, indices, std::vector<float>{}, glm::vec3(0.0f, 1.0f, 0.0f), "basic");
+    Mesh m(vertices, std::vector<float>{}, indices, glm::vec3(0.0f, 1.0f, 0.0f), "basic");
     m.setSelectability(false);
 
     addMesh(side_higlight, std::move(m));
@@ -329,7 +329,7 @@ void Scene::addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node)
     auto snd = -axis_direction;
     std::vector<float> vertices = {fst.x, fst.y, fst.z, snd.x, snd.y, snd.z};
     std::vector<unsigned int> indices = { 0, 1 };
-    Mesh m(vertices, indices, std::vector<float>{}, glm::vec3(0.0f, 0.0f, 1.0f), "basic");
+    Mesh m(vertices, std::vector<float>{}, indices, glm::vec3(0.0f, 0.0f, 1.0f), "basic");
     m.setSelectability(false);
     m.setDrawMode(GL_LINES);
 

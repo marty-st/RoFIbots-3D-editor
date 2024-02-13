@@ -16,8 +16,8 @@ class VAO
     unsigned int ID;
 
     std::size_t vertices_size;
-    std::size_t indices_size;
     std::size_t normals_size;
+    std::size_t indices_size;
 
     VBO_ptr _VBO_vertex = nullptr;
     VBO_ptr _VBO_normal = nullptr;
@@ -37,17 +37,17 @@ public:
     void bindIndices(std::vector<unsigned int> const &_indices);
 
     void bindBuffers(std::vector<float> const &vertices, 
-                     std::vector<unsigned int> const &indices, 
-                     std::vector<float> const &normals);
+                     std::vector<float> const &normals,
+                     std::vector<unsigned int> const &indices);
 
     const std::size_t getVerticesSize() const { return vertices_size; }
     void setVerticesSize(std::vector<float> const &vertices) { vertices_size = vertices.size(); }
 
-    const std::size_t getIndicesSize() const { return indices_size; }
-    void setIndicesSize(std::vector<unsigned int> const &indices) { indices_size = indices.size(); }
-
     const std::size_t getNormalsSize() const { return normals_size; }
     void setNormalsSize(std::vector<float> const &normals) { normals_size = normals.size(); }
+
+    const std::size_t getIndicesSize() const { return indices_size; }
+    void setIndicesSize(std::vector<unsigned int> const &indices) { indices_size = indices.size(); }
 };
 
 #endif

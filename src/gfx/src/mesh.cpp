@@ -3,22 +3,22 @@
 #include <vector>
 
 Mesh::Mesh(std::vector<float> const &_vertices, 
-               std::vector<unsigned int> const &_indices, 
                std::vector<float> const &_normals,
+               std::vector<unsigned int> const &_indices, 
                glm::vec3 _color,
                std::string _shader_type)
  : color{_color}, shader_type{_shader_type}, 
    aabb{_vertices}, custom_aabb{glm::vec3(-0.5f, -0.5f, 0.5f), glm::vec3(0.5f, 0.5f, 0.5f)}
 {
     _VAO->bind();
-    sendDataToVAO(_vertices, _indices, _normals);
-    _VAO->bindBuffers(_vertices, _indices, _normals);
+    sendDataToVAO(_vertices, _normals, _indices);
+    _VAO->bindBuffers(_vertices, _normals, _indices);
 }
 
 void Mesh::sendDataToVAO(std::vector<float> const &_vertices, 
-                       std::vector<unsigned int> const &_indices,
-                       std::vector<float> const &_normals)
-{
+                         std::vector<float> const &_normals,
+                         std::vector<unsigned int> const &_indices)
+{  
     _VAO->setVerticesSize(_vertices);
     _VAO->setNormalsSize(_normals);
     _VAO->setIndicesSize(_indices);

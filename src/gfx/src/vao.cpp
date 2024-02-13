@@ -70,12 +70,12 @@ void VAO::bindIndices(std::vector<unsigned int> const &indices)
 }
 
 void VAO::bindBuffers(std::vector<float> const &vertices, 
-                      std::vector<unsigned int> const &indices, 
-                      std::vector<float> const &normals)
+                      std::vector<float> const &normals,
+                      std::vector<unsigned int> const &indices)
 {    
     bindVertices(vertices);
-    if (!indices.empty())
-        bindIndices(indices);
     if (!normals.empty())
         bindNormals(normals);
+    if (!indices.empty())
+        bindIndices(indices);
 }

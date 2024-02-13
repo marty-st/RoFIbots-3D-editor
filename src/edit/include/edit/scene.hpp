@@ -85,7 +85,7 @@ public:
     void addMesh(node_ptr node, const std::string &file_name);
     void addMesh(node_ptr node, mesh_ptr mesh);
     void addMesh(node_ptr node, Mesh mesh);
-    void addMesh(node_ptr node, std::vector<float> vertices, std::vector<unsigned int> indices, std::vector<float> normals);
+    void addMesh(node_ptr node, std::vector<float> vertices, std::vector<float> normals, std::vector<unsigned int> indices);
 
     void addLight(node_ptr node, light_ptr light);
     void addLight(node_ptr node, Light light);

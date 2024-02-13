@@ -509,7 +509,7 @@ frame_ptr Editor::createConnectorFrame()
 void Editor::addConnectorMesh(node_ptr node)
 {
     using namespace shapes;
-    Mesh connector = Mesh(connector_cube_vertices, lit_cube_indices, lit_cube_normals);
+    Mesh connector = Mesh(connector_cube_vertices, lit_cube_normals, lit_cube_indices);
     // scene->addMesh(node, "./data/models/connector.obj");
     // auto connector = scene->getMesh(node);
     // node->getFrame()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
