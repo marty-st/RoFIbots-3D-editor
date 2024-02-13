@@ -6,7 +6,7 @@
 
 VBO::VBO()
 {
-    glGenBuffers(1, &ID);
+    glCreateBuffers(1, &ID);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     ASSUMPTION(ID != 0);
 }
@@ -43,6 +43,6 @@ void VBO::deleteBuffer()
 void VBO::sendData(std::vector<float> const &vertices)
 {
     ASSUMPTION(ID != 0);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), &vertices.front(), GL_STATIC_DRAW);
+    glNamedBufferStorage(ID, sizeof(float) * vertices.size(), vertices.data(), GL_DYNAMIC_STORAGE_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }

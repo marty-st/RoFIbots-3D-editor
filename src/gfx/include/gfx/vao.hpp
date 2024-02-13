@@ -3,6 +3,7 @@
 
 #include <gfx/vbo.hpp>
 #include <gfx/ebo.hpp>
+#include <osi/opengl.hpp>
 #include <utils/assumptions.hpp>
 
 #include <memory>
@@ -29,7 +30,7 @@ public:
     void unbind();
     void deleteArray();
 
-    void linkVBO(unsigned int layout_loc);
+    void linkVBO(GLuint vbo_id, unsigned int layout_loc);
 
     void bindVertices();
     void bindNormals();

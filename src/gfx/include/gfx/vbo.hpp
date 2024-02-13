@@ -7,9 +7,9 @@
 
 class VBO
 {
+public:
     unsigned int ID;
 
-public:
     VBO();
     ~VBO();
     void bind();

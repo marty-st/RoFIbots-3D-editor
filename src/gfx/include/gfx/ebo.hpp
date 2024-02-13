@@ -7,9 +7,9 @@
 
 class EBO
 {
-    unsigned int ID;
-
 public:
+    unsigned int ID;
+    
     EBO();
     ~EBO();
 

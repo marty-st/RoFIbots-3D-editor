@@ -5,7 +5,7 @@
 
 EBO::EBO()
 {
-    glGenBuffers(1, &ID);
+    glCreateBuffers(1, &ID);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
     ASSUMPTION(ID != 0);
 }
@@ -41,6 +41,6 @@ void EBO::deleteBuffer()
 void EBO::sendData(std::vector<unsigned int> const &indices)
 {
     ASSUMPTION(ID != 0);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices.front(), GL_STATIC_DRAW);
+    glNamedBufferStorage(ID, sizeof(unsigned int) * indices.size(), indices.data(), GL_DYNAMIC_STORAGE_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
