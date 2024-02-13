@@ -1,7 +1,7 @@
 #version 450
-layout(location = 0) out vec4 FragColor;
+layout(location = 3) uniform vec3 objectColor;
 
-uniform vec3 objectColor;
+layout(location = 0) out vec4 FragColor;
 
 void main()
 {

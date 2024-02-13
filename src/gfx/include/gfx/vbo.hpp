@@ -12,8 +12,7 @@ public:
 
     VBO();
     ~VBO();
-    void bind();
-    void unbind();
+
     void deleteBuffer();
     void sendData(std::vector<float> const &vertices);
 };

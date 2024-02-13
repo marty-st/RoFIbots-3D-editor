@@ -100,34 +100,34 @@ void Shader::use()
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void Shader::setBool(const std::string &name, bool value) const
+void Shader::setBool(const GLint location, bool value) const
 {
     ASSUMPTION(ID != 0);
-    glUniform1i(glGetUniformLocation(ID, name.c_str()), (int)value);
+    glProgramUniform1i(ID, location, value);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
-void Shader::setInt(const std::string &name, int value) const
+void Shader::setInt(const GLint location, int value) const
 {
     ASSUMPTION(ID != 0);
-    glUniform1i(glGetUniformLocation(ID, name.c_str()), value);
+    glProgramUniform1i(ID, location, value);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
-void Shader::setFloat(const std::string &name, float value) const
+void Shader::setFloat(const GLint location, float value) const
 {
     ASSUMPTION(ID != 0);
-    glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
+    glProgramUniform1f(ID, location, value);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
-void Shader::setVec3(const std::string &name, const glm::vec3 &value) const
+void Shader::setVec3(const GLint location, const glm::vec3 &value) const
 {
     ASSUMPTION(ID != 0);
-    glUniform3fv(glGetUniformLocation(ID, name.c_str()), 1, glm::value_ptr(value)); // FTO DO: glm::value_ptr
+    glProgramUniform3fv(ID, location, 1, glm::value_ptr(value));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
-void Shader::setVec4(const std::string &name, const glm::vec4 &value) const
+void Shader::setVec4(const GLint location, const glm::vec4 &value) const
 {
     ASSUMPTION(ID != 0);
-    glUniform4fv(glGetUniformLocation(ID, name.c_str()), 1, glm::value_ptr(value));
+    glProgramUniform4fv(ID, location, 1, glm::value_ptr(value));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 

@@ -15,19 +15,6 @@ EBO::~EBO()
     deleteBuffer();
 }
 
-void EBO::bind()
-{
-    ASSUMPTION(ID != 0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ID);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-}
-
-void EBO::unbind()
-{
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-}
-
 void EBO::deleteBuffer()
 {
     if (ID != 0)

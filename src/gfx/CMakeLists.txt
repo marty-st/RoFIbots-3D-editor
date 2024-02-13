@@ -27,6 +27,9 @@ add_library(${THIS_TARGET_NAME}
 
     ./include/gfx/shapes.hpp
     #./src/shapes.cpp
+
+    ./include/gfx/constants.hpp
+    ./src/constants.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES

@@ -1,8 +1,9 @@
 #ifndef SHADER_INCLUDED
 #define SHADER_INCLUDED
 
-#include <glad/glad.h>
+#include <osi/opengl.hpp>
 #include <utils/math.hpp>
+
 #include <string>
 #include <iostream>
 #include <filesystem>
@@ -26,13 +27,13 @@ public:
     void use();
 
     // utility uniform functions
-    void setBool(const std::string &name, bool value) const;
-    void setInt(const std::string &name, int value) const;
-    void setFloat(const std::string &name, float value) const;
-    void setVec3(const std::string &name, const glm::vec3 &value) const;
-    void setVec4(const std::string &name, const glm::vec4 &value) const;
+    void setBool(const GLint location, bool value) const;
+    void setInt(const GLint location, int value) const;
+    void setFloat(const GLint location, float value) const;
+    void setVec3(const GLint location, const glm::vec3 &value) const;
+    void setVec4(const GLint location, const glm::vec4 &value) const;
 
-    unsigned int getID() {return ID;} // Why do we need to expose ID???
+    const unsigned int getID() const {return ID;} // Why do we need to expose ID???
 
     ~Shader();
 };

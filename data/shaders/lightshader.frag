@@ -1,13 +1,13 @@
 #version 450
-out vec4 FragColor; // layout(location = 0) out vec4 FragColor;
+layout(location = 3) uniform vec3 objectColor;
+layout(location = 4) uniform vec3 lightColor;
+layout(location = 5) uniform vec4 lightPos;
+layout(location = 6) uniform vec3 viewPos;
 
-in vec3 FragPos;
-in vec3 Normal;
+layout(location = 0) out vec4 FragColor;
 
-uniform vec3 objectColor;
-uniform vec3 lightColor;
-uniform vec4 lightPos;
-uniform vec3 viewPos;
+layout(location = 0) in vec3 FragPos;
+layout(location = 1) in vec3 Normal;
 
 void main()
 {

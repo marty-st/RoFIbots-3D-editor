@@ -16,20 +16,6 @@ VBO::~VBO()
     deleteBuffer();
 }
 
-void VBO::bind()
-{
-    ASSUMPTION(ID != 0);
-    glBindBuffer(GL_ARRAY_BUFFER, ID);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-}
-
-void VBO::unbind()
-{
-    ASSUMPTION(ID != 0);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-}
-
 void VBO::deleteBuffer()
 {
     if (ID != 0)

@@ -2,6 +2,7 @@
 
 #include <common/frame.hpp>
 #include <gfx/camera.hpp>
+#include <gfx/constants.hpp>
 #include <gfx/mesh.hpp>
 #include <gfx/shader.hpp>
 #include <osi/opengl.hpp>
@@ -42,22 +43,18 @@ std::vector<unsigned int> generate_grid_indices(int span)
     return indices;
 }
         
-void send_matrices_to_shader(Shader &my_shader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
+void send_matrices_to_shader(shader_ptr my_shader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection)
 {
-    // glGetUniformLocation CPU usage high?
-    int modelLoc = glGetUniformLocation(my_shader.getID(), "model");
     ASSUMPTION(glGetError() == GL_NO_ERROR);
-    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+    glProgramUniformMatrix4fv(my_shader->getID(), SHD_MODEL_MAT, 1, GL_FALSE, glm::value_ptr(model));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    int viewLoc = glGetUniformLocation(my_shader.getID(), "view");
     ASSUMPTION(glGetError() == GL_NO_ERROR);
-    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+    glProgramUniformMatrix4fv(my_shader->getID(), SHD_VIEW_MAT, 1, GL_FALSE, glm::value_ptr(view));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    int projectionLoc = glGetUniformLocation(my_shader.getID(), "projection");
     ASSUMPTION(glGetError() == GL_NO_ERROR);
-    glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+    glProgramUniformMatrix4fv(my_shader->getID(), SHD_PROJ_MAT, 1, GL_FALSE, glm::value_ptr(projection));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
@@ -99,47 +96,47 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
     {
         for (auto &object : node->getObjects())
         {
-            auto* obj = dynamic_cast<Mesh*>(object.get());
-            if (!obj)
+            auto mesh = std::dynamic_pointer_cast<Mesh>(object);
+            if (!mesh)
                 continue;
 
-            std::string shader_used = obj->getShaderType();
+            std::string shader_used = mesh->getShaderType();
             my_shaders[shader_used]->use();
-            my_shaders[shader_used]->setVec3("objectColor",obj->getColor());
+            my_shaders[shader_used]->setVec3(SHD_OBJECT_COLOR, mesh->getColor());
 
             if (shader_used == "lit")
             {
                 // FTO DO: enum promennych z shaderu
                 // Currently 1 light only
-                my_shaders[shader_used]->setVec3("lightColor", lights[0]->getColor());
-                my_shaders[shader_used]->setVec4("lightPos", lights[0]->getPosition());
+                my_shaders[shader_used]->setVec3(SHD_LIGHT_COLOR, lights[0]->getColor());
+                my_shaders[shader_used]->setVec4(SHD_LIGHT_POS, lights[0]->getPosition());
                 // std::cout << "w: " << glm::value_ptr(lights[0]->getPosition())[3] << std::endl;
-                my_shaders[shader_used]->setVec3("viewPos", camera->getFrame()->getPosition());
+                my_shaders[shader_used]->setVec3(SHD_VIEW_POS, camera->getFrame()->getPosition());
             }
             // if (shader_used == "basic") ...
             
             // FTO DO: children maji relativni frame vuci parentum
             glm::mat4 model = node->getFrame()->getModelMatLocal();
 
-            send_matrices_to_shader(*my_shaders[shader_used], model, view, projection);
+            send_matrices_to_shader(my_shaders[shader_used], model, view, projection);
 
-            obj->getVAO()->bind();
+            mesh->getVAO()->bind();
 
             // glPolygonMode(GL_FRONT_AND_BACK, node_in_active(camera, node->getFrame(), build_level) ? GL_FILL : GL_LINE);
 
-            if (!obj->getIndices().empty())
+            if (!mesh->getIndices().empty())
             {
-                glDrawElements(obj->getDrawMode(),
-                               static_cast<GLsizei>(obj->getIndices().size()), 
+                glDrawElements(mesh->getDrawMode(),
+                               static_cast<GLsizei>(mesh->getIndices().size()), 
                                GL_UNSIGNED_INT, 
                                0);
                 ASSUMPTION(glGetError() == GL_NO_ERROR);
             }
             else
             {
-                glDrawArrays(obj->getDrawMode(),
+                glDrawArrays(mesh->getDrawMode(),
                              0,
-                             static_cast<GLsizei>(obj->getVertices().size()));
+                             static_cast<GLsizei>(mesh->getVertices().size()));
                 ASSUMPTION(glGetError() == GL_NO_ERROR);
             }
             
