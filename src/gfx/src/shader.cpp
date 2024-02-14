@@ -131,6 +131,13 @@ void Shader::setVec4(const GLint location, const glm::vec4 &value) const
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
+void Shader::setUBO(const GLint location, GLuint buffer) const
+{
+    ASSUMPTION(ID != 0);
+    glBindBufferBase(GL_UNIFORM_BUFFER, location, buffer);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+}
+
 Shader::~Shader()
 {
     if (ID != 0)

@@ -3,11 +3,13 @@
 
 #include <common/aabb.hpp>
 #include <common/objectbase.hpp>
+#include <gfx/material.hpp>
 #include <gfx/vao.hpp>
 
 #include <osi/opengl.hpp>
 #include <utils/math.hpp>
 
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -17,13 +19,22 @@ using VAO_ptr = std::shared_ptr<VAO>;
 class Mesh : public ObjectBase
 {
     VAO_ptr _VAO = std::make_shared<VAO>();
-    glm::vec3 color;
-    std::string shader_type = "lit";
-    bool selectable = true;
+    // glm::vec3 color;
 
-    int draw_mode = GL_TRIANGLES;
+    Material material;
+
     AABB aabb;
     AABB custom_aabb;
+
+    GLuint bound_texture = 0;
+
+    std::string shader_type = "lit";
+    GLenum draw_mode = GL_TRIANGLES;
+
+    bool has_texture = false;
+    bool animated = false;
+    bool lightsource = false;
+    bool selectable = true;
 
     void sendDataToVAO(std::vector<float> const &_vertices, 
                        std::vector<float> const &_normals,
@@ -31,11 +42,19 @@ class Mesh : public ObjectBase
     
 
 public:
+    /* LEGACY CONSTRUCTOR */
     Mesh(std::vector<float> const &_vertices,
-           std::vector<float> const &_normals = {},
-           std::vector<unsigned int> const &_indices = {},
-           glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),
-           std::string _shader_type = "lit");
+         std::vector<float> const &_normals = {},
+         std::vector<unsigned int> const &_indices = {},
+         glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),
+         std::string _shader_type = "lit");
+    /*--------------------*/
+
+    // Mesh(std::vector<float> const &_vertices,
+    //      std::vector<float> const &_normals = {},
+    //      std::vector<unsigned int> const &_indices = {},
+    //      Material _material = Material{},
+    //      std::filesystem::path path = "");
 
     const VAO* getVAO() const { return _VAO.get(); }
 
@@ -48,14 +67,26 @@ public:
     std::string const &getShaderType() const { return shader_type; }
     void setShaderType(std::string _shader_type) { shader_type = _shader_type; }
 
+    const GLenum getDrawMode() const { return draw_mode; }
+    void setDrawMode(GLenum _draw_mode) { draw_mode = _draw_mode; }
+
+    bool hasTexture() const { return has_texture; }
+    void setHasTexture(bool _has_texture) { has_texture = _has_texture; }
+
+    bool isAnimated() const { return animated; }
+    void setAnimated(bool _animated) { animated = _animated; }
+
+    bool isLightsource() const { return lightsource; }
+    void setLightsource(bool _lightsource) { lightsource = _lightsource; }
+
     bool isSelectable() const { return selectable; }
     void setSelectability(bool _selectable) { selectable = _selectable; }
 
-    glm::vec3 getColor() const { return color; }
-    void setColor(glm::vec3 _color) { color = _color; }
+    glm::vec3 getColor() const { return material.diffuse_color; }
+    void setColor(glm::vec3 color) { material = Material{color}; }
 
-    const int getDrawMode() const { return draw_mode; }
-    void setDrawMode(int _draw_mode) { draw_mode = _draw_mode; }
+    const Material &getMaterial() const { return material; }
+    void setMaterial(Material _material) { material = _material; }
 
     const AABB &getAABB() const { return aabb; }
     const AABB &getCustomAABB() const { return custom_aabb; }

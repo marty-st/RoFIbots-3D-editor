@@ -7,7 +7,7 @@ Mesh::Mesh(std::vector<float> const &_vertices,
                std::vector<unsigned int> const &_indices, 
                glm::vec3 _color,
                std::string _shader_type)
- : color{_color}, shader_type{_shader_type}, 
+ : material{_color}, shader_type{_shader_type}, 
    aabb{_vertices}, custom_aabb{glm::vec3(-0.5f, -0.5f, 0.5f), glm::vec3(0.5f, 0.5f, 0.5f)}
 {
     _VAO->bind();

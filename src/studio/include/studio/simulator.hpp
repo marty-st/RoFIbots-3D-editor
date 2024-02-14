@@ -6,6 +6,7 @@
 #include <controls/control_hub.hpp>
 #include <edit/editor.hpp>
 #include <edit/scene.hpp>
+#include <gfx/render.hpp>
 #include <gfx/shader.hpp>
 #include <rofi/voxel_graph.hpp>
 
@@ -33,7 +34,9 @@ struct Simulator : public osi::Simulator
     // call controls
     // call scene
 
-private:    
+private:
+    /* GRAPHICS */
+    OpenGLContext gfx_context = OpenGLContext();
     /* SCENE */
     scene_ptr scene = std::make_shared<Scene>();
 

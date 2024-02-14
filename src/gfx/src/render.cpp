@@ -12,6 +12,12 @@
 #include <iostream>
 #include <vector>
 
+OpenGLContext::OpenGLContext()
+{
+    glCreateBuffers(1, &material_buffer);
+    glNamedBufferStorage(material_buffer, sizeof(Material), 0, GL_DYNAMIC_STORAGE_BIT);
+}
+
 std::vector<float> generate_grid_vertices(int span)
 {
     std::vector<float> vertices;
@@ -90,6 +96,7 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
                   camera_ptr camera,
                   const std::vector<node_ptr> &scene,
                   glm::mat4 &view, glm::mat4 &projection,
+                  const OpenGLContext &gfx_context,
                   const edit::Level &build_level)
 {
     for (auto &node : scene)
@@ -102,10 +109,16 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
 
             std::string shader_used = mesh->getShaderType();
             my_shaders[shader_used]->use();
-            my_shaders[shader_used]->setVec3(SHD_OBJECT_COLOR, mesh->getColor());
+
+            if (shader_used == "basic")
+            {
+                my_shaders[shader_used]->setVec3(SHD_OBJECT_COLOR, mesh->getColor());
+            }
 
             if (shader_used == "lit")
             {
+                glNamedBufferSubData(gfx_context.material_buffer, 0, sizeof(Material), &mesh->getMaterial());
+                my_shaders[shader_used]->setUBO(SHD_OBJECT_MATERIAL, gfx_context.material_buffer);
                 // FTO DO: enum promennych z shaderu
                 // Currently 1 light only
                 my_shaders[shader_used]->setVec3(SHD_LIGHT_COLOR, lights[0]->getColor());
@@ -113,7 +126,7 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
                 // std::cout << "w: " << glm::value_ptr(lights[0]->getPosition())[3] << std::endl;
                 my_shaders[shader_used]->setVec3(SHD_VIEW_POS, camera->getFrame()->getPosition());
             }
-            // if (shader_used == "basic") ...
+            //  ...
             
             // FTO DO: children maji relativni frame vuci parentum
             glm::mat4 model = node->getFrame()->getModelMatLocal();
@@ -125,7 +138,7 @@ void draw_objects(std::map<std::string, shader_ptr> &my_shaders, std::vector<lig
             mesh->draw();
         }
 
-        draw_objects(my_shaders, lights, camera, node->getChildren(), view, projection, build_level);
+        draw_objects(my_shaders, lights, camera, node->getChildren(), view, projection, gfx_context, build_level);
     }
 }
 
@@ -133,6 +146,7 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
               std::vector<light_ptr> lights,
               camera_ptr camera,
               const std::vector<node_ptr> &scene,
+              const OpenGLContext &gfx_context,
               const edit::Level &build_level)
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
@@ -148,5 +162,5 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
     glEnable(GL_DEPTH_TEST);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    draw_objects(my_shaders, lights, camera, scene, view, projection, build_level);
+    draw_objects(my_shaders, lights, camera, scene, view, projection, gfx_context, build_level);
 }

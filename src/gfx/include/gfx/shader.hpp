@@ -32,6 +32,7 @@ public:
     void setFloat(const GLint location, float value) const;
     void setVec3(const GLint location, const glm::vec3 &value) const;
     void setVec4(const GLint location, const glm::vec4 &value) const;
+    void setUBO(const GLint location, GLuint buffer) const;
 
     const unsigned int getID() const {return ID;} // Why do we need to expose ID???
 

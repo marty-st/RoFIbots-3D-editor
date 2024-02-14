@@ -30,6 +30,9 @@ add_library(${THIS_TARGET_NAME}
 
     ./include/gfx/constants.hpp
     ./src/constants.cpp
+
+    ./include/gfx/material.hpp
+    #./src/material.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES
