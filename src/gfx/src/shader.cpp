@@ -93,7 +93,7 @@ Shader::Shader(std::filesystem::path const& vertexPath, std::filesystem::path co
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void Shader::use()
+void Shader::use() const
 {
     ASSUMPTION(ID != 0);
     glUseProgram(ID);
@@ -131,9 +131,17 @@ void Shader::setVec4(const GLint location, const glm::vec4 &value) const
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
+void Shader::setMat4(const GLint location, const glm::mat4 &value) const
+{
+    ASSUMPTION(ID != 0);
+    glProgramUniformMatrix4fv(ID, location, 1, GL_FALSE, glm::value_ptr(value));
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+}
+
 void Shader::setUBO(const GLint location, GLuint buffer) const
 {
     ASSUMPTION(ID != 0);
+    // use();
     glBindBufferBase(GL_UNIFORM_BUFFER, location, buffer);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }

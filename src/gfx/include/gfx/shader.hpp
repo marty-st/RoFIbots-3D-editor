@@ -24,7 +24,7 @@ public:
     Shader(std::filesystem::path const& vertexPath, std::filesystem::path const& fragmentPath);
 
     //shader activation
-    void use();
+    void use() const;
 
     // utility uniform functions
     void setBool(const GLint location, bool value) const;
@@ -32,6 +32,7 @@ public:
     void setFloat(const GLint location, float value) const;
     void setVec3(const GLint location, const glm::vec3 &value) const;
     void setVec4(const GLint location, const glm::vec4 &value) const;
+    void setMat4(const GLint location, const glm::mat4 &value) const;
     void setUBO(const GLint location, GLuint buffer) const;
 
     const unsigned int getID() const {return ID;} // Why do we need to expose ID???
