@@ -22,10 +22,10 @@ void main()
     vec3 to_light = normalize(light_vector);
     vec3 normal = normalize(frag_normal);
     vec3 to_eye = normalize(view_position - frag_position);
-    vec3 half = normalize(L + to_eye);
+    vec3 halfway = normalize(to_light + to_eye);
 
     float NdotL = max(dot(normal, to_light), 0.0);
-    float NdotH = max(dot(normal, half), 0.0001);
+    float NdotH = max(dot(normal, halfway), 0.0001);
 
     vec3 ambient = material.ambient_color.rgb * light_color;
     vec3 diffuse = material.diffuse_color.rgb * light_color;
