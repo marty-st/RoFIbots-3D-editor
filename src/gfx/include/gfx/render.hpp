@@ -19,9 +19,19 @@ using camera_ptr = std::shared_ptr<Camera>;
 using shader_ptr = std::shared_ptr<Shader>;
 using light_ptr = std::shared_ptr<Light>;
 
+struct CameraUBO
+{
+    glm::mat4 view;
+    glm::mat4 projection;
+    glm::vec4 position;
+};
+
 struct OpenGLContext
 {
+    GLuint camera_buffer;
     GLuint material_buffer;
+
+    CameraUBO camera_ubo;
 
     OpenGLContext();
 };
@@ -36,7 +46,7 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
               std::vector<light_ptr> lights,
               camera_ptr camera,
               const std::vector<node_ptr> &scene,
-              const OpenGLContext &gfx_context,
+              OpenGLContext &gfx_context,
               const edit::Level &build_level);
 
 #endif

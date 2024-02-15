@@ -1,4 +1,10 @@
 #version 450
+layout(binding = 0, std140) uniform Camera {
+    mat4 view;
+    mat4 projection;
+    vec4 position;
+} camera;
+
 layout(binding = 1, std140) uniform Material {
     vec4 ambient_color;
     vec4 diffuse_color;
@@ -7,7 +13,6 @@ layout(binding = 1, std140) uniform Material {
 
 layout(location = 4) uniform vec3 light_color;
 layout(location = 5) uniform vec4 light_position;
-layout(location = 6) uniform vec3 view_position;
 
 layout(location = 0) in vec3 frag_position;
 layout(location = 1) in vec3 frag_normal;
@@ -21,7 +26,7 @@ void main()
     // Blinn-Phong components
     vec3 to_light = normalize(light_vector);
     vec3 normal = normalize(frag_normal);
-    vec3 to_eye = normalize(view_position - frag_position);
+    vec3 to_eye = normalize(camera.position.xyz - frag_position);
     vec3 halfway = normalize(to_light + to_eye);
 
     float NdotL = max(dot(normal, to_light), 0.0);

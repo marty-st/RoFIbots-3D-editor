@@ -1,7 +1,11 @@
 #version 450
+layout(binding = 0, std140) uniform Camera {
+    mat4 view;
+    mat4 projection;
+    vec4 position;
+} camera;
+
 layout(location = 0) uniform mat4 model;
-layout(location = 1) uniform mat4 view;
-layout(location = 2) uniform mat4 projection;
 
 layout(location = 0) in vec3 position;
 layout(location = 1) in vec3 normal;
@@ -14,5 +18,5 @@ void main()
     frag_normal = vec3(model * vec4(normal, 0.0));
     frag_position = vec3(model * vec4(position, 1.0));
     
-    gl_Position = projection * view * vec4(frag_position, 1.0);
+    gl_Position = camera.projection * camera.view * vec4(frag_position, 1.0);
 }
