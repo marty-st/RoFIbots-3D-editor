@@ -34,6 +34,7 @@ public:
     void setVec4(const GLint location, const glm::vec4 &value) const;
     void setMat4(const GLint location, const glm::mat4 &value) const;
     void setUBO(const GLint location, GLuint buffer) const;
+    void setSSBO(const GLint location, GLuint buffer) const;
 
     const unsigned int getID() const {return ID;} // Why do we need to expose ID???
 

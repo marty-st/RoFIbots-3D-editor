@@ -14,5 +14,6 @@ extern const unsigned int SHD_VIEW_POS;
 
 extern const unsigned int SHD_CAMERA;
 extern const unsigned int SHD_OBJECT_MATERIAL;
+extern const unsigned int SHD_LIGHTS;
 
 #endif

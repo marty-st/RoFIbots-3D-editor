@@ -146,6 +146,13 @@ void Shader::setUBO(const GLint location, GLuint buffer) const
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
+void Shader::setSSBO(const GLint location, GLuint buffer) const
+{
+    ASSUMPTION(ID != 0);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, location, buffer);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+}
+
 Shader::~Shader()
 {
     if (ID != 0)

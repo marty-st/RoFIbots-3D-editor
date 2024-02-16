@@ -11,8 +11,20 @@ layout(binding = 1, std140) uniform Material {
     vec4 specular_color;
 } material;
 
-layout(location = 4) uniform vec3 light_color;
-layout(location = 5) uniform vec4 light_position;
+struct Light {
+	vec4 position;
+	vec4 ambient_color;
+	vec4 diffuse_color;
+	vec4 specular_color;
+    vec4 cone_direction;
+};
+
+layout(binding = 2, std430) buffer Lights {
+	Light lights[];
+};
+
+// layout(location = 4) uniform vec3 light_color;
+// layout(location = 5) uniform vec4 light_position;
 
 layout(location = 0) in vec3 frag_position;
 layout(location = 1) in vec3 frag_normal;
@@ -21,30 +33,36 @@ layout(location = 0) out vec4 final_color;
 
 void main()
 {
-    vec3 light_vector = light_position.xyz - frag_position * light_position.w;
-
-    // Blinn-Phong components
-    vec3 to_light = normalize(light_vector);
-    vec3 normal = normalize(frag_normal);
-    vec3 to_eye = normalize(camera.position.xyz - frag_position);
-    vec3 halfway = normalize(to_light + to_eye);
-
-    float NdotL = max(dot(normal, to_light), 0.0);
-    float NdotH = max(dot(normal, halfway), 0.0001);
-
-    vec3 ambient = material.ambient_color.rgb * light_color;
-    vec3 diffuse = material.diffuse_color.rgb * light_color;
-    vec3 specular = material.specular_color.rgb * light_color;
-
-    // Environment Mapping
-    // if (object.ambient_color.w > 0.0)
-    //     specular = specular * texture(skybox_texture, vec3(skybox_rotation * vec4(H, 1.0))).rgb;
-
-    vec3 color = ambient + NdotL * diffuse + pow(NdotH, material.specular_color.w) * specular;
-
-    // color = color / (color + 1.0);       // tone mapping
-    // color = pow(color, vec3(1.0 / 2.2)); // gamma correction
-
-    final_color = vec4(color, material.diffuse_color.w);
+    vec3 color_sum = vec3(0.0);
     
+    for (int i = 0; i < lights.length(); ++i)
+    {
+        Light light = lights[i];
+        vec3 light_vector = light.position.xyz - frag_position * light.position.w;
+
+        // Blinn-Phong components
+        vec3 to_light = normalize(light_vector);
+        vec3 normal = normalize(frag_normal);
+        vec3 to_eye = normalize(camera.position.xyz - frag_position);
+        vec3 halfway = normalize(to_light + to_eye);
+
+        float NdotL = max(dot(normal, to_light), 0.0);
+        float NdotH = max(dot(normal, halfway), 0.0001);
+
+        vec3 ambient = material.ambient_color.rgb * light.ambient_color.rgb;
+        vec3 diffuse = material.diffuse_color.rgb * light.diffuse_color.rgb;
+        vec3 specular = material.specular_color.rgb * light.specular_color.rgb;
+
+        // Environment Mapping
+        // if (object.ambient_color.w > 0.0)
+        //     specular = specular * texture(skybox_texture, vec3(skybox_rotation * vec4(H, 1.0))).rgb;
+
+        vec3 color = ambient + NdotL * diffuse + pow(NdotH, material.specular_color.w) * specular;
+
+        // color = color / (color + 1.0);       // tone mapping
+        // color = pow(color, vec3(1.0 / 2.2)); // gamma correction
+        color_sum += color;
+    }
+
+    final_color = vec4(color_sum, material.diffuse_color.w);
 }

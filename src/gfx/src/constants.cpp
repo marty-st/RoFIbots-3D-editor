@@ -11,3 +11,4 @@ const unsigned int SHD_VIEW_POS = 6;
 
 const unsigned int SHD_CAMERA = 0;
 const unsigned int SHD_OBJECT_MATERIAL = 1;
+const unsigned int SHD_LIGHTS = 2;

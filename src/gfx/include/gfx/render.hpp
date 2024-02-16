@@ -26,12 +26,27 @@ struct CameraUBO
     glm::vec4 position;
 };
 
+struct LightUBO {
+    LightUBO(glm::vec4 _position, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, glm::vec4 _cone_direction)
+    : position{_position}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color}, cone_direction{_cone_direction} {}
+
+    glm::vec4 position;
+    glm::vec4 ambient_color;
+    glm::vec4 diffuse_color;
+    glm::vec4 specular_color;
+    // If |cone_direction| = 0, then the light isn't considered a cone light
+    glm::vec4 cone_direction;
+};
+
 struct OpenGLContext
 {
-    GLuint camera_buffer;
-    GLuint material_buffer;
+    GLuint camera_buffer = 0;
+    GLuint material_buffer = 0;
+    GLuint lights_buffer = 0;
+    GLsizeiptr lights_buffer_size = 1;
 
     CameraUBO camera_ubo;
+    std::vector<LightUBO> lights_ubos;
 
     OpenGLContext();
 };
@@ -43,7 +58,7 @@ glm::mat4 get_view_matrix(camera_ptr camera);
 glm::mat4 get_projection_matrix(camera_ptr camera);
 
 void gfx_draw(std::map<std::string, shader_ptr> &my_shaders, 
-              std::vector<light_ptr> lights,
+              std::vector<light_ptr> &lights,
               camera_ptr camera,
               const std::vector<node_ptr> &scene,
               OpenGLContext &gfx_context,
