@@ -181,18 +181,10 @@ void send_mesh_data(const std::pair<std::string, shader_ptr> &shader, const Open
         send_mesh_data_lit_shader(shader_program, gfx_context, mesh, lights);
 }
 
-bool node_in_active(camera_ptr camera, frame_ptr frame, const edit::Level &build_level) // will be more complicated in the future
-{
-    if (camera->isPerspective())
-        return true;
-    return frame->getPosition()[build_level.getActiveIndex()] == build_level.getActive();
-}
-
 void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<light_ptr> lights,
                   camera_ptr camera,
                   const std::vector<node_ptr> &scene,
-                  const OpenGLContext &gfx_context,
-                  const edit::Level &build_level)
+                  const OpenGLContext &gfx_context)
 {
     auto &[shader_name, shader_program] = shader;
 
@@ -210,12 +202,10 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
             
             send_mesh_data(shader, gfx_context, mesh, lights);
 
-            // glPolygonMode(GL_FRONT_AND_BACK, node_in_active(camera, node->getFrame(), build_level) ? GL_FILL : GL_LINE);
-
             mesh->draw();
         }
 
-        draw_objects(shader, lights, camera, node->getChildren(), gfx_context, build_level);
+        draw_objects(shader, lights, camera, node->getChildren(), gfx_context);
     }
 }
 
@@ -223,8 +213,7 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
               std::vector<light_ptr> &lights,
               camera_ptr camera,
               const std::vector<node_ptr> &scene,
-              OpenGLContext &gfx_context,
-              const edit::Level &build_level)
+              OpenGLContext &gfx_context)
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
@@ -232,15 +221,15 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
     glViewport(0, 0, static_cast<GLsizei>(camera->getWindowSize().x), static_cast<GLsizei>(camera->getWindowSize().y));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    setup_buffers(gfx_context, camera, lights);
-
     glEnable(GL_DEPTH_TEST);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
+
+    setup_buffers(gfx_context, camera, lights);
 
     for (auto [shader_name, shader_program] : my_shaders)
     {
         shader_program->use();
         setup_shader(my_shaders, shader_name, gfx_context);
-        draw_objects(std::pair(shader_name, shader_program), lights, camera, scene, gfx_context, build_level);
+        draw_objects(std::pair(shader_name, shader_program), lights, camera, scene, gfx_context);
     }
 }

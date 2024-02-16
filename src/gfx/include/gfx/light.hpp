@@ -24,6 +24,7 @@ public:
     Light(glm::vec3 _color, frame_ptr _frame, bool _is_point = true) 
     : ambient_color{glm::vec4(_color, 0.0f)}, diffuse_color{glm::vec4(_color, 0.0f)}, specular_color{glm::vec4(_color, 0.0f)}, cone_direction{glm::vec4(0.0f)}, 
       frame{_frame}, is_point{_is_point} {}
+    /*--------------------*/
 
     Light(frame_ptr _frame, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, bool _is_point = true)
     : frame{_frame}, is_point{_is_point}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color} {}

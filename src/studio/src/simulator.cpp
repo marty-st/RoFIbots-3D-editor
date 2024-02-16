@@ -64,9 +64,8 @@ void Simulator::present()
         {
             active_cam.lock()->setWindowSize(window().size());
         }
-        gfx_draw(my_shaders, scene->getLights(), active_cam.lock(), scene->getScene(), gfx_context, editor->getLevel());
+        gfx_draw(my_shaders, scene->getLights(), active_cam.lock(), scene->getScene(), gfx_context);
     }
-    
 }
 
 }

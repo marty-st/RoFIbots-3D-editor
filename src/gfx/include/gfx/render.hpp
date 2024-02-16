@@ -54,7 +54,6 @@ struct OpenGLContext
 
 std::vector<float> generate_grid_vertices(int span);
 std::vector<unsigned int> generate_grid_indices(int span);
-void send_matrices_to_shader(Shader &my_shader, glm::mat4 &model, glm::mat4 &view, glm::mat4 &projection);
 glm::mat4 get_view_matrix(camera_ptr camera);
 glm::mat4 get_projection_matrix(camera_ptr camera);
 
@@ -62,7 +61,6 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
               std::vector<light_ptr> &lights,
               camera_ptr camera,
               const std::vector<node_ptr> &scene,
-              OpenGLContext &gfx_context,
-              const edit::Level &build_level);
+              OpenGLContext &gfx_context);
 
 #endif
