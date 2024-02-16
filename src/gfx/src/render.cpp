@@ -14,17 +14,26 @@
 
 OpenGLContext::OpenGLContext()
 {
-    glCreateBuffers(1, &material_buffer);
-    glNamedBufferStorage(material_buffer, sizeof(Material), 0, GL_DYNAMIC_STORAGE_BIT);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
+    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 
     glCreateBuffers(1, &camera_buffer);
     glNamedBufferStorage(camera_buffer, sizeof(CameraUBO), 0, GL_DYNAMIC_STORAGE_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
+    glCreateBuffers(1, &material_buffer);
+    glNamedBufferStorage(material_buffer, sizeof(Material), 0, GL_DYNAMIC_STORAGE_BIT);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+
     glCreateBuffers(1, &lights_buffer);
     glNamedBufferStorage(lights_buffer, lights_buffer_size * sizeof(LightUBO), 0, GL_DYNAMIC_STORAGE_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
+}
+
+OpenGLContext::~OpenGLContext()
+{
+    glDeleteBuffers(1, &camera_buffer);
+    glDeleteBuffers(1, &material_buffer);
+    glDeleteBuffers(1, &lights_buffer);
 }
 
 std::vector<float> generate_grid_vertices(int span)
@@ -110,6 +119,8 @@ void setup_lights_buffer(OpenGLContext &gfx_context, std::vector<light_ptr> &lig
         resize_buffer(gfx_context.lights_buffer, static_cast<GLsizei>(gfx_context.lights_buffer_size) * sizeof(LightUBO));
     }
 
+    gfx_context.lights_ubos.clear();
+
     for (auto &light : lights)
         gfx_context.lights_ubos.emplace_back(light->getPosition(), 
                                              light->getAmbientColor(), 
@@ -158,10 +169,6 @@ void send_mesh_data_lit_shader(const shader_ptr &shader_program, const OpenGLCon
 {
     send_buffer_data(gfx_context.material_buffer, sizeof(Material), &mesh->getMaterial());
     shader_program->setUBO(SHD_OBJECT_MATERIAL, gfx_context.material_buffer);
-
-    // Currently 1 light only
-    // shader_program->setVec3(SHD_LIGHT_COLOR, lights[0]->getColor());
-    // shader_program->setVec4(SHD_LIGHT_POS, lights[0]->getPosition());
 }
 
 
@@ -219,7 +226,6 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
               OpenGLContext &gfx_context,
               const edit::Level &build_level)
 {
-    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 

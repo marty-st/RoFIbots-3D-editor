@@ -62,6 +62,11 @@ void Scene::createScene()
     addMesh(scene.back(), light_cube);
     addLight(scene.back(), glm::vec3(1.0f, 1.0f, 1.0f), false);
 
+    addNode(glm::vec3(1.5f, 1.5f, 0.0f));
+    scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
+    addMesh(scene.back(), light_cube);
+    addLight(scene.back(), glm::vec3(0.0f, 2.0f, 0.0f), true);
+
     /* ADD GRID */
     mesh_ptr grid_mesh = std::make_shared<Mesh>(generate_grid_vertices(100), 
                                                std::vector<float>{},

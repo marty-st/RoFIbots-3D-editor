@@ -49,6 +49,7 @@ struct OpenGLContext
     std::vector<LightUBO> lights_ubos;
 
     OpenGLContext();
+    ~OpenGLContext();
 };
 
 std::vector<float> generate_grid_vertices(int span);

@@ -54,10 +54,27 @@ void main()
         vec3 specular = material.specular_color.rgb * light.specular_color.rgb;
 
         // Environment Mapping
-        // if (object.ambient_color.w > 0.0)
+        // if (material.ambient_color.w > 0.0)
         //     specular = specular * texture(skybox_texture, vec3(skybox_rotation * vec4(H, 1.0))).rgb;
 
         vec3 color = ambient + NdotL * diffuse + pow(NdotH, material.specular_color.w) * specular;
+
+        // Attenuation or Cone
+        if (light.position.w == 1.0) 
+        {
+            float attenuation = dot(light_vector, light_vector);
+            
+            if (length(light.cone_direction) > 0.0)
+            {
+                vec3 d = normalize(light.cone_direction.xyz);
+                vec3 v = -to_light;
+                color *= pow(max(dot(d, v), 0.0), attenuation);
+            }
+            else
+            {
+                color /= attenuation;
+            }
+        }
 
         // color = color / (color + 1.0);       // tone mapping
         // color = pow(color, vec3(1.0 / 2.2)); // gamma correction

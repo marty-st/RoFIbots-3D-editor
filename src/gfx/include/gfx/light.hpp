@@ -31,7 +31,7 @@ public:
     Light(frame_ptr _frame, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, glm::vec3 _cone_direction)
     : frame{_frame}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color}, cone_direction{glm::vec4(_cone_direction, 0.0f)} 
     {
-        is_point = false;
+        is_point = true;
     }
 
     virtual glm::vec4 getPosition() const
