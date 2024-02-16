@@ -51,12 +51,6 @@ std::vector<unsigned int> generate_grid_indices(int span)
         indices.emplace_back(i);
     return indices;
 }
-        
-void send_buffer_data(GLuint buffer_name, GLsizei size, const void *data)
-{
-    glNamedBufferSubData(buffer_name, 0, size, data);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
-}
 
 glm::mat4 get_view_matrix(camera_ptr camera)
 {
@@ -79,11 +73,18 @@ glm::mat4 get_projection_matrix(camera_ptr camera)
                        100.0f);
 }
 
-void setup_buffer_data(OpenGLContext &gfx_context, camera_ptr camera)
+void send_buffer_data(GLuint buffer_name, GLsizei size, const void *data);
+
+void setup_camera_buffer(OpenGLContext &gfx_context, camera_ptr camera)
 {
     gfx_context.camera_ubo.view = get_view_matrix(camera);
     gfx_context.camera_ubo.projection = get_projection_matrix(camera);
     gfx_context.camera_ubo.position = glm::vec4(camera->getFrame()->getPosition(), 1.0f);
+}
+
+void setup_buffers(OpenGLContext &gfx_context, camera_ptr camera)
+{
+    setup_camera_buffer(gfx_context, camera);
     send_buffer_data(gfx_context.camera_buffer, sizeof(CameraUBO), &gfx_context.camera_ubo);
 }
 
@@ -106,6 +107,37 @@ void setup_shader(std::map<std::string, shader_ptr> &my_shaders, const std::stri
         setup_shader_basic(my_shaders, gfx_context);
     else if (name == "lit")
         setup_shader_lit(my_shaders, gfx_context);
+}
+
+void send_buffer_data(GLuint buffer_name, GLsizei size, const void *data)
+{
+    glNamedBufferSubData(buffer_name, 0, size, data);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+}
+
+void send_mesh_data_basic_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh, std::vector<light_ptr> lights)
+{
+    shader_program->setVec3(SHD_OBJECT_COLOR, mesh->getColor());
+}
+
+void send_mesh_data_lit_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh, std::vector<light_ptr> lights)
+{
+    send_buffer_data(gfx_context.material_buffer, sizeof(Material), &mesh->getMaterial());
+    shader_program->setUBO(SHD_OBJECT_MATERIAL, gfx_context.material_buffer);
+
+    // Currently 1 light only
+    shader_program->setVec3(SHD_LIGHT_COLOR, lights[0]->getColor());
+    shader_program->setVec4(SHD_LIGHT_POS, lights[0]->getPosition());
+}
+
+
+void send_mesh_data(const std::pair<std::string, shader_ptr> &shader, const OpenGLContext &gfx_context, mesh_ptr mesh, std::vector<light_ptr> lights)
+{
+    const auto &[shader_name, shader_program] = shader;
+    if (shader_name == "basic")
+        send_mesh_data_basic_shader(shader_program, gfx_context, mesh, lights);
+    else if (shader_name == "lit")
+        send_mesh_data_lit_shader(shader_program, gfx_context, mesh, lights);
 }
 
 bool node_in_active(camera_ptr camera, frame_ptr frame, const edit::Level &build_level) // will be more complicated in the future
@@ -131,30 +163,14 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
         for (auto &object : node->getObjects())
         {
             auto mesh = std::dynamic_pointer_cast<Mesh>(object);
-            if (!mesh)
-                continue;
-
-            if (shader_name != mesh->getShaderType())
+            if (!mesh || shader_name != mesh->getShaderType())
                 continue;
 
             // FTO DO: children maji relativni frame vuci parentum
             glm::mat4 model = node->getFrame()->getModelMatLocal();
             shader_program->setMat4(SHD_MODEL_MAT, model);
-
-            if (shader_name == "basic")
-            {
-                shader_program->setVec3(SHD_OBJECT_COLOR, mesh->getColor());
-            }
-
-            else if (shader_name == "lit")
-            {
-                send_buffer_data(material_buffer, sizeof(Material), &mesh->getMaterial());
-                shader_program->setUBO(SHD_OBJECT_MATERIAL, material_buffer);
-
-                // Currently 1 light only
-                shader_program->setVec3(SHD_LIGHT_COLOR, lights[0]->getColor());
-                shader_program->setVec4(SHD_LIGHT_POS, lights[0]->getPosition());
-            }
+            
+            send_mesh_data(shader, gfx_context, mesh, lights);
 
             // glPolygonMode(GL_FRONT_AND_BACK, node_in_active(camera, node->getFrame(), build_level) ? GL_FILL : GL_LINE);
 
@@ -179,7 +195,7 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
     glViewport(0, 0, static_cast<GLsizei>(camera->getWindowSize().x), static_cast<GLsizei>(camera->getWindowSize().y));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    setup_buffer_data(gfx_context, camera);
+    setup_buffers(gfx_context, camera);
 
     glEnable(GL_DEPTH_TEST);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
