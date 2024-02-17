@@ -33,7 +33,7 @@ void Simulator::update()
     /* Update the state (i.e., transform objects, create/destroy objects, ... ) */
     
     // scene->findCameras(scene->getScene());
-    // scene->findLights(scene->getScene());
+    scene->findLights(scene->getScene());
     controls->processInput(scene, keyboard(), timer(), window());
     controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
 

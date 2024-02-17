@@ -103,6 +103,7 @@ public:
 
     mesh_ptr getMesh(node_ptr node);
     void findLights(const std::vector<node_ptr> &nodes);
+    void findLightsRec(const std::vector<node_ptr> &nodes);
     void findCameras(const std::vector<node_ptr> &nodes);
 
     void changeDrawMode(node_ptr node, unsigned int mode);

@@ -364,6 +364,12 @@ mesh_ptr Scene::getMesh(node_ptr node)
 
 void Scene::findLights(const std::vector<node_ptr> &nodes)
 {
+    lights.clear();
+    findLightsRec(nodes);
+}
+
+void Scene::findLightsRec(const std::vector<node_ptr> &nodes)
+{
     for (auto &node : nodes)
     {
         for (auto &object : node->getObjects())
@@ -372,7 +378,7 @@ void Scene::findLights(const std::vector<node_ptr> &nodes)
             if (light)
                 lights.emplace_back(light);
         } 
-        findLights(node->getChildren());
+        findLightsRec(node->getChildren());
     }
 }
 
