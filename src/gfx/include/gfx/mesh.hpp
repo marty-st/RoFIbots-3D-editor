@@ -25,7 +25,7 @@ class Mesh : public ObjectBase
     VAO_ptr _VAO = std::make_shared<VAO>();
 
     Material material;
-    texture_ptr texture;
+    texture_ptr texture = std::make_shared<Texture>();
 
     AABB aabb;
     AABB custom_aabb;
@@ -35,14 +35,14 @@ class Mesh : public ObjectBase
     std::string shader_type = "lit";
     GLenum draw_mode = GL_TRIANGLES;
 
-    bool has_texture = false;
     bool animated = false;
     bool lightsource = false;
     bool selectable = true;
 
     void sendDataToVAO(std::vector<float> const &_vertices, 
                        std::vector<float> const &_normals,
-                       std::vector<unsigned int> const &_indices);
+                       std::vector<unsigned int> const &_indices,
+                       std::vector<float> const &_texture_coordinates);
     
 
 public:
@@ -53,6 +53,12 @@ public:
          glm::vec3 _color = glm::vec3(1.0f, 0.5f, 0.31f),
          std::string _shader_type = "lit");
     /*--------------------*/
+
+    Mesh(std::vector<float> const &_vertices,
+         std::vector<float> const &_normals,
+         std::vector<unsigned int> const &_indices,
+         std::vector<float> const &_texture_coordinates,
+         std::string _shader_type = "lit");
 
     // Mesh(std::vector<float> const &_vertices,
     //      std::vector<float> const &_normals = {},
@@ -74,8 +80,7 @@ public:
     const GLenum getDrawMode() const { return draw_mode; }
     void setDrawMode(GLenum _draw_mode) { draw_mode = _draw_mode; }
 
-    bool hasTexture() const { return has_texture; }
-    void setHasTexture(bool _has_texture) { has_texture = _has_texture; }
+    bool hasTexture() const { return texture->getID() != 0; }
 
     bool isAnimated() const { return animated; }
     void setAnimated(bool _animated) { animated = _animated; }

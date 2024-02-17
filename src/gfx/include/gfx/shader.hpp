@@ -33,8 +33,9 @@ public:
     void setVec3(const GLint location, const glm::vec3 &value) const;
     void setVec4(const GLint location, const glm::vec4 &value) const;
     void setMat4(const GLint location, const glm::mat4 &value) const;
-    void setUBO(const GLint location, GLuint buffer) const;
-    void setSSBO(const GLint location, GLuint buffer) const;
+    void setUBO(const GLint binding, GLuint buffer) const;
+    void setSSBO(const GLint binding, GLuint buffer) const;
+    void setTU(const GLint binding, GLuint texture) const;
 
     const unsigned int getID() const {return ID;} // Why do we need to expose ID???
 

@@ -148,6 +148,7 @@ void setup_shader_lit(shader_ptr shader_program, const OpenGLContext &gfx_contex
 {
     shader_program->setUBO(SHD_CAMERA, gfx_context.camera_buffer);
     shader_program->setSSBO(SHD_LIGHTS, gfx_context.lights_buffer);
+    // shader_program->setTU(SHD_SKYBOX_TEX, gfx_context.);
 }
 
 void setup_shader(std::map<std::string, shader_ptr> &my_shaders, const std::string &name, const OpenGLContext &gfx_context)
@@ -169,6 +170,8 @@ void send_mesh_data_lit_shader(const shader_ptr &shader_program, const OpenGLCon
 {
     send_buffer_data(gfx_context.material_buffer, sizeof(Material), &mesh->getMaterial());
     shader_program->setUBO(SHD_OBJECT_MATERIAL, gfx_context.material_buffer);
+    shader_program->setBool(SHD_TEXTURE_BOOL, mesh->hasTexture());
+    shader_program->setTU(SHD_ALBEDO_TEX, mesh->getTexture()->getID());
 }
 
 

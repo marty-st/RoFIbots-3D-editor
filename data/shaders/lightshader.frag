@@ -23,11 +23,14 @@ layout(binding = 2, std430) buffer Lights {
 	Light lights[];
 };
 
-// layout(location = 4) uniform vec3 light_color;
-// layout(location = 5) uniform vec4 light_position;
+layout(binding = 3) uniform sampler2D albedo_texture;
+// layout(binding = 4) uniform samplerCube skybox_texture;
+
+layout(location = 4) uniform bool has_texture = false;
 
 layout(location = 0) in vec3 frag_position;
 layout(location = 1) in vec3 frag_normal;
+layout(location = 2) in vec2 frag_texture_coordinate;
 
 layout(location = 0) out vec4 final_color;
 
@@ -50,12 +53,13 @@ void main()
         float NdotH = max(dot(normal, halfway), 0.0001);
 
         vec3 ambient = material.ambient_color.rgb * light.ambient_color.rgb;
-        vec3 diffuse = material.diffuse_color.rgb * light.diffuse_color.rgb;
+        vec3 diffuse = material.diffuse_color.rgb * light.diffuse_color.rgb
+                       * (has_texture ? texture(albedo_texture, frag_texture_coordinate).rgb : vec3(1.0));
         vec3 specular = material.specular_color.rgb * light.specular_color.rgb;
 
         // Environment Mapping
         // if (material.ambient_color.w > 0.0)
-        //     specular = specular * texture(skybox_texture, vec3(skybox_rotation * vec4(H, 1.0))).rgb;
+        //     specular = specular * texture(skybox_texture, halfway).rgb;
 
         vec3 color = ambient + NdotL * diffuse + pow(NdotH, material.specular_color.w) * specular;
 

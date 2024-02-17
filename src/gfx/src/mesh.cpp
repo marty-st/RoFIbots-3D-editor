@@ -6,25 +6,40 @@
 #include <vector>
 
 Mesh::Mesh(std::vector<float> const &_vertices, 
-               std::vector<float> const &_normals,
-               std::vector<unsigned int> const &_indices, 
-               glm::vec3 _color,
-               std::string _shader_type)
+           std::vector<float> const &_normals,
+           std::vector<unsigned int> const &_indices, 
+           glm::vec3 _color,
+           std::string _shader_type)
  : material{_color}, shader_type{_shader_type}, 
    aabb{_vertices}, custom_aabb{glm::vec3(-0.5f, -0.5f, 0.5f), glm::vec3(0.5f, 0.5f, 0.5f)}
 {
     _VAO->bind();
-    sendDataToVAO(_vertices, _normals, _indices);
-    _VAO->bindBuffers(_vertices, _normals, _indices);
+    sendDataToVAO(_vertices, _normals, _indices, std::vector<float>{});
+    _VAO->bindBuffers(_vertices, _normals, _indices, std::vector<float>{});
+}
+
+Mesh::Mesh(std::vector<float> const &_vertices, 
+           std::vector<float> const &_normals, 
+           std::vector<unsigned int> const &_indices, 
+           std::vector<float> const &_texture_coordinates, 
+           std::string _shader_type)
+ : material{Material{}}, shader_type{_shader_type},
+   aabb{_vertices}, custom_aabb{glm::vec3(-0.5f, -0.5f, 0.5f), glm::vec3(0.5f, 0.5f, 0.5f)}
+{
+    _VAO->bind();
+    sendDataToVAO(_vertices, _normals, _indices, _texture_coordinates);
+    _VAO->bindBuffers(_vertices, _normals, _indices, _texture_coordinates);
 }
 
 void Mesh::sendDataToVAO(std::vector<float> const &_vertices, 
                          std::vector<float> const &_normals,
-                         std::vector<unsigned int> const &_indices)
+                         std::vector<unsigned int> const &_indices,
+                         std::vector<float> const &_texture_coordinates)
 {  
     _VAO->setVerticesSize(_vertices);
     _VAO->setNormalsSize(_normals);
     _VAO->setIndicesSize(_indices);
+    _VAO->setTextureCoordinatesSize(_texture_coordinates);
 }
 
 void Mesh::draw() const

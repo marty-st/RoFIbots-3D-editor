@@ -16,6 +16,7 @@ class Texture
 
 public:
 
+    Texture() : ID{0} {};
     Texture(GLuint _ID) : ID{_ID} {};
     GLuint getID() const { return ID; }
 

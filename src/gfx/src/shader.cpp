@@ -138,18 +138,25 @@ void Shader::setMat4(const GLint location, const glm::mat4 &value) const
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void Shader::setUBO(const GLint location, GLuint buffer) const
+void Shader::setUBO(const GLint binding, GLuint buffer) const
 {
     ASSUMPTION(ID != 0);
     // use();
-    glBindBufferBase(GL_UNIFORM_BUFFER, location, buffer);
+    glBindBufferBase(GL_UNIFORM_BUFFER, binding, buffer);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void Shader::setSSBO(const GLint location, GLuint buffer) const
+void Shader::setSSBO(const GLint binding, GLuint buffer) const
 {
     ASSUMPTION(ID != 0);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, location, buffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, binding, buffer);
+    ASSUMPTION(glGetError() == GL_NO_ERROR);
+}
+
+void Shader::setTU(const GLint binding, GLuint texture) const
+{
+    ASSUMPTION(ID != 0);
+    glBindTextureUnit(binding, texture);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 

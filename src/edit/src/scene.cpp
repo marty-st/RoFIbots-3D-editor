@@ -100,6 +100,12 @@ void Scene::createScene()
 
     addMeshNode("./data/models/connector.obj", glm::vec3(-5, 1, 3));
 
+    auto node = addNode(glm::vec3(6.0f, 2.0f, 0.0f));
+    addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");
+
+    auto node2 = addNode(glm::vec3(4.0f, 1.0f, 0.0f));
+    addMesh(node2, "./data/models/bunny.obj", "./data/images/bunny.jpg");
+
     /* ADD CAMERA */
     addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, -5.0f), glm::vec3(0.0f, 180.0f, 0.0f));
 }
@@ -211,7 +217,6 @@ node_ptr Scene::addCameraNode(float FOV, glm::vec3 position, glm::vec3 rotation)
 
 void Scene::addMesh(node_ptr node, const std::string &file_name, const std::string &texture_name)
 {
-    node->addObject(std::move(load_object(file_name)));
     node->addObject(std::move(Mesh::loadMesh(file_name, texture_name)));
 }
 
