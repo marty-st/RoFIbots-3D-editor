@@ -1,0 +1,25 @@
+#ifndef TEXTURE_INCLUDED
+#define TEXTURE_INCLUDED
+
+#include <osi/opengl.hpp>
+
+#include <filesystem>
+#include <memory>
+
+class Texture;
+
+using texture_ptr = std::shared_ptr<Texture>;
+
+class Texture
+{
+    GLuint ID;
+
+public:
+
+    Texture(GLuint _ID) : ID{_ID} {};
+    GLuint getID() const { return ID; }
+
+    static texture_ptr loadTexture(const std::filesystem::path texture_file);
+};
+
+#endif

@@ -4,6 +4,7 @@
 #include <common/aabb.hpp>
 #include <common/objectbase.hpp>
 #include <gfx/material.hpp>
+#include <gfx/texture.hpp>
 #include <gfx/vao.hpp>
 
 #include <osi/opengl.hpp>
@@ -16,12 +17,15 @@
 
 using VAO_ptr = std::shared_ptr<VAO>;
 
+class Mesh;
+using mesh_ptr = std::shared_ptr<Mesh>;
+
 class Mesh : public ObjectBase
 {
     VAO_ptr _VAO = std::make_shared<VAO>();
-    // glm::vec3 color;
 
     Material material;
+    texture_ptr texture;
 
     AABB aabb;
     AABB custom_aabb;
@@ -88,9 +92,16 @@ public:
     const Material &getMaterial() const { return material; }
     void setMaterial(Material _material) { material = _material; }
 
+    texture_ptr getTexture() const { return texture; }
+    void setTexture(GLuint id) { texture = std::make_shared<Texture>(id); }
+    void setTexture(texture_ptr _texture) { texture = _texture; }
+    void setTexture(const std::filesystem::path &texture_file) { setTexture(Texture::loadTexture(texture_file)); }
+
     const AABB &getAABB() const { return aabb; }
     const AABB &getCustomAABB() const { return custom_aabb; }
     void setCustomAABB(glm::vec3 low, glm::vec3 high);
+
+    static mesh_ptr loadMesh(const std::filesystem::path &obj_file, const std::filesystem::path texture_file = "");
 };
 
 #endif

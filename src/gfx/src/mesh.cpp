@@ -1,5 +1,8 @@
 #include <gfx/mesh.hpp>
 
+#include <filein/obj_loader.hpp>
+#include <filein/texture_loader.hpp>
+
 #include <vector>
 
 Mesh::Mesh(std::vector<float> const &_vertices, 
@@ -49,4 +52,13 @@ void Mesh::draw() const
 void Mesh::setCustomAABB(glm::vec3 low, glm::vec3 high)
 {
     custom_aabb = AABB(low, high);
+}
+
+mesh_ptr Mesh::loadMesh(const std::filesystem::path &obj_file, const std::filesystem::path texture_file)
+{
+    mesh_ptr mesh = load_object(obj_file);
+    if (texture_file != "")
+        mesh->texture = Texture::loadTexture(texture_file);
+
+    return mesh;
 }

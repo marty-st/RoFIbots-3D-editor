@@ -82,7 +82,7 @@ public:
     node_ptr addCameraNode(float FOV, Frame frame);
     node_ptr addCameraNode(float FOV, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 rotation = glm::vec3(0.0f, 0.0f, 0.0f));
 
-    void addMesh(node_ptr node, const std::string &file_name);
+    void addMesh(node_ptr node, const std::string &file_name, const std::string &texture_name = "");
     void addMesh(node_ptr node, mesh_ptr mesh);
     void addMesh(node_ptr node, Mesh mesh);
     void addMesh(node_ptr node, std::vector<float> vertices, std::vector<float> normals, std::vector<unsigned int> indices);

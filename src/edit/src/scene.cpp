@@ -209,9 +209,10 @@ node_ptr Scene::addCameraNode(float FOV, glm::vec3 position, glm::vec3 rotation)
     return scene.back();
 }
 
-void Scene::addMesh(node_ptr node, const std::string &file_name)
+void Scene::addMesh(node_ptr node, const std::string &file_name, const std::string &texture_name)
 {
     node->addObject(std::move(load_object(file_name)));
+    node->addObject(std::move(Mesh::loadMesh(file_name, texture_name)));
 }
 
 void Scene::addMesh(node_ptr node, mesh_ptr mesh)

@@ -4,6 +4,8 @@ add_library(${THIS_TARGET_NAME}
     ./include/filein/obj_loader.hpp
     ./src/obj_loader.cpp
 
+    ./include/filein/texture_loader.hpp
+    ./src/texture_loader.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES

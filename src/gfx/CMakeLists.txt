@@ -33,6 +33,9 @@ add_library(${THIS_TARGET_NAME}
 
     ./include/gfx/material.hpp
     #./src/material.cpp
+
+    ./include/gfx/texture.hpp
+    ./src/texture.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES
