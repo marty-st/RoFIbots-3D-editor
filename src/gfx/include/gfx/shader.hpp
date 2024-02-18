@@ -11,17 +11,20 @@
 // NOTE: code is largely from https://github.com/JoeyDeVries/LearnOpenGL
 // for now I decided not to apply naming_conventions here.
 
+enum shader_type { skybox, transparent_basic, transparent_lit, opaque_basic, opaque_lit };
+
 class Shader
 {
     //private
     unsigned int ID;
+    shader_type type;
     // utility function for checking shader compilation/linking errors.
     // ------------------------------------------------------------------------
     void checkCompileErrors(unsigned int shader, std::string const& type);
 
 public:
     //constructor
-    Shader(std::filesystem::path const& vertexPath, std::filesystem::path const& fragmentPath);
+    Shader(std::filesystem::path const& vertexPath, std::filesystem::path const& fragmentPath, shader_type _type);
 
     //shader activation
     void use() const;
@@ -38,6 +41,7 @@ public:
     void setTU(const GLint binding, GLuint texture) const;
 
     const unsigned int getID() const {return ID;} // Why do we need to expose ID???
+    const shader_type getType() const { return type; }
 
     ~Shader();
 };

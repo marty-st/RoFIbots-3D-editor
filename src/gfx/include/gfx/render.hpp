@@ -48,12 +48,12 @@ struct OpenGLContext
     CameraUBO camera_ubo;
     std::vector<LightUBO> lights_ubos;
 
+    mutable glm::mat4 model_mat_holder;
+
     OpenGLContext();
     ~OpenGLContext();
 };
 
-std::vector<float> generate_grid_vertices(int span);
-std::vector<unsigned int> generate_grid_indices(int span);
 glm::mat4 get_view_matrix(camera_ptr camera);
 glm::mat4 get_projection_matrix(camera_ptr camera);
 

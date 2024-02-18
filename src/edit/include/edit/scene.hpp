@@ -8,6 +8,7 @@
 #include <gfx/mesh.hpp>
 #include <utils/math.hpp>
 
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -86,6 +87,8 @@ public:
     void addMesh(node_ptr node, mesh_ptr mesh);
     void addMesh(node_ptr node, Mesh mesh);
     void addMesh(node_ptr node, std::vector<float> vertices, std::vector<float> normals, std::vector<unsigned int> indices);
+
+    void addSkyboxNode(const std::string &file_name, const std::vector<std::filesystem::path> &texture_names);
 
     void addLight(node_ptr node, light_ptr light);
     void addLight(node_ptr node, Light light);

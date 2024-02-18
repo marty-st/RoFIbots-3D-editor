@@ -9,9 +9,11 @@ namespace studio {
 Simulator::Simulator()
     : osi::Simulator()
     , my_shaders{{"lit", std::make_shared<Shader>("./data/shaders/lightshader.vert",
-                                                 "./data/shaders/lightshader.frag")},
+                                                 "./data/shaders/lightshader.frag", shader_type::opaque_basic),},
                 {"basic", std::make_shared<Shader>("./data/shaders/basicshader.vert",
-                                                   "./data/shaders/basicshader.frag")}}
+                                                   "./data/shaders/basicshader.frag", shader_type::opaque_lit)},
+                {"skybox", std::make_shared<Shader>("./data/shaders/skybox.vert",
+                                                   "./data/shaders/skybox.frag", shader_type::skybox)}}
 {
     /* ROTATE FIRST OBJECT */
     // controls->bindObject(scene->getScene()[0]->getFrame());

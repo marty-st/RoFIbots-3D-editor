@@ -26,7 +26,7 @@ add_library(${THIS_TARGET_NAME}
     #./src/light.cpp
 
     ./include/gfx/shapes.hpp
-    #./src/shapes.cpp
+    ./src/shapes.cpp
 
     ./include/gfx/constants.hpp
     ./src/constants.cpp

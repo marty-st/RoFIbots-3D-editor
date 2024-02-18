@@ -21,6 +21,7 @@ public:
     GLuint getID() const { return ID; }
 
     static texture_ptr loadTexture(const std::filesystem::path texture_file);
+    static texture_ptr loadTexture(const std::vector<std::filesystem::path> &cube_map_texture_files);
 };
 
 #endif

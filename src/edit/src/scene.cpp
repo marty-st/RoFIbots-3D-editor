@@ -1,8 +1,7 @@
 #include <edit/scene.hpp>
 #include <algo/raycast.hpp>
 #include <gfx/shapes.hpp>
-#include <gfx/render.hpp> // for grid vertices
-#include <filein/obj_loader.hpp>
+// #include <gfx/render.hpp> // for grid vertices
 
 #include <iostream>
 
@@ -72,10 +71,21 @@ void Scene::createScene()
     addMesh(scene.back(), light_cube_green);
     addLight(scene.back(), glm::vec3(0.0f, 2.0f, 0.0f), true);
 
+    const std::vector<std::filesystem::path> skybox_paths = {
+        "./data/images/skybox/right.jpg",        
+        "./data/images/skybox/left.jpg",
+        "./data/images/skybox/top.jpg",
+        "./data/images/skybox/bottom.jpg",
+        "./data/images/skybox/front.jpg",
+        "./data/images/skybox/back.jpg"
+        };
+
+    addSkyboxNode("./data/models/cubemap_cube.obj", skybox_paths);
+
     /* ADD GRID */
-    mesh_ptr grid_mesh = std::make_shared<Mesh>(generate_grid_vertices(100), 
+    mesh_ptr grid_mesh = std::make_shared<Mesh>(shapes::generate_grid_vertices(100), 
                                                std::vector<float>{},
-                                               generate_grid_indices(100), 
+                                               shapes::generate_grid_indices(100), 
                                                glm::vec3(0.5f, 0.5f, 0.5f), 
                                                "basic");
     grid_mesh->setDrawMode(GL_LINES);     
@@ -155,21 +165,21 @@ void Scene::removeNode(node_ptr node)
 node_ptr Scene::addMeshNode(const std::string &file_name, frame_ptr frame)
 {
     scene.emplace_back(std::make_shared<Node>(frame));
-    scene.back()->addObject(load_object(file_name));
+    scene.back()->addObject(Mesh::loadMesh(file_name));
     return scene.back();
 }
 
 node_ptr Scene::addMeshNode(const std::string &file_name, Frame frame)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
-    scene.back()->addObject(load_object(file_name));
+    scene.back()->addObject(Mesh::loadMesh(file_name));
     return scene.back();
 }
 
 node_ptr Scene::addMeshNode(const std::string &file_name, glm::vec3 position)
 {
     scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
-    scene.back()->addObject(load_object(file_name));
+    scene.back()->addObject(Mesh::loadMesh(file_name));
     return scene.back();
 }
 
@@ -233,6 +243,14 @@ void Scene::addMesh(node_ptr node, Mesh mesh)
 void Scene::addMesh(node_ptr node, std::vector<float> vertices, std::vector<float> normals, std::vector<unsigned int> indices)
 {
     node->addObject(std::make_shared<Mesh>(Mesh{vertices, normals, indices}));
+}
+
+void Scene::addSkyboxNode(const std::string &file_name, const std::vector<std::filesystem::path> &texture_names)
+{
+    auto skybox_node = addNode(glm::vec3(0.0f));
+    auto skybox_mesh = Mesh::loadMesh(file_name, texture_names);
+    skybox_mesh->setShaderType("skybox");
+    skybox_node->addObject(std::move(skybox_mesh));
 }
 
 void Scene::addLight(node_ptr node, light_ptr light)

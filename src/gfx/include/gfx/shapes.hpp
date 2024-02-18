@@ -1,7 +1,14 @@
+#ifndef SHAPES_INCLUDED
+#define SHAPES_INCLUDED
+
 #include <vector>
 
 namespace shapes
 {
+
+std::vector<float> generate_grid_vertices(int span);
+std::vector<unsigned int> generate_grid_indices(int span);
+
 static std::vector<float> obj_vertices =
 {
     // positions
@@ -116,3 +123,5 @@ static std::vector<float> axis_obj_normals =
             0, 1,  0,   0, 1,  0,     0, 1,  0
           };
 }
+
+#endif

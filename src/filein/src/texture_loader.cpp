@@ -3,6 +3,8 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
+#include <utils/assumptions.hpp>
+
 #include <filesystem>
 #include <iostream>
 #include <vector>
@@ -36,14 +38,18 @@ texture_ptr load_texture_2d(const std::filesystem::path filename)
     return std::make_shared<Texture>(texture);
 }
 
-texture_ptr load_texture_cube_map(const std::vector<std::filesystem::path> paths, GLsizei resolution)
+texture_ptr load_texture_cube_map(const std::vector<std::filesystem::path> &paths)
 {
     stbi_set_flip_vertically_on_load(false);
+
+    int width, height, channels;
+    unsigned char* data = stbi_load(paths[0].generic_string().data(), &width, &height, &channels, 4);
+    ASSUMPTION(width == height);
 
     GLuint texture;
     glCreateTextures(GL_TEXTURE_CUBE_MAP, 1, &texture);
 
-    glTextureStorage2D(texture, static_cast<GLsizei>(std::log2(resolution)) + 1, GL_RGBA8, resolution, resolution);
+    glTextureStorage2D(texture, static_cast<GLsizei>(std::log2(width)) + 1, GL_RGBA8, width, height);
 
     assert(paths.size() == 6);
     for (unsigned int i = 0; i < paths.size(); ++i)
@@ -55,7 +61,7 @@ texture_ptr load_texture_cube_map(const std::vector<std::filesystem::path> paths
             glTextureSubImage3D(texture,
                                 0, // Mipmap level
                                 0, 0, i, // (x, y, face) offset
-                                resolution, resolution, 1, // (w, h, depth)
+                                width, height, 1, // (w, h, depth)
                                 GL_RGBA,
                                 GL_UNSIGNED_BYTE,
                                 data);

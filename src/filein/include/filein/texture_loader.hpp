@@ -8,6 +8,6 @@
 #include <vector>
 
 texture_ptr load_texture_2d(const std::filesystem::path filename);
-texture_ptr load_texture_cube_map(const std::vector<std::filesystem::path> paths, GLsizei resolution);
+texture_ptr load_texture_cube_map(const std::vector<std::filesystem::path> &paths);
 
 #endif

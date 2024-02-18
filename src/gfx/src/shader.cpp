@@ -11,7 +11,8 @@
 // for now I decided not to apply naming_conventions here.
 
 //constructor
-Shader::Shader(std::filesystem::path const& vertexPath, std::filesystem::path const& fragmentPath)
+Shader::Shader(std::filesystem::path const& vertexPath, std::filesystem::path const& fragmentPath, shader_type _type)
+ : type{_type}
 {
     ASSUMPTION(std::filesystem::is_regular_file(vertexPath));
     ASSUMPTION(std::filesystem::is_regular_file(fragmentPath));

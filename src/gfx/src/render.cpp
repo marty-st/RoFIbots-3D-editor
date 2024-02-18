@@ -36,37 +36,6 @@ OpenGLContext::~OpenGLContext()
     glDeleteBuffers(1, &lights_buffer);
 }
 
-std::vector<float> generate_grid_vertices(int span)
-{
-    std::vector<float> vertices;
-
-    for (int i = -span; i <= span; ++i)
-    {
-        for(int j = 1; j >= -1; j -= 2)
-        {
-            vertices.emplace_back((float)i + 0.5f);
-            vertices.emplace_back(0.0f);
-            vertices.emplace_back((float)(span * j) + 0.5f);
-        }
-        for(int j = 1; j >= -1; j -= 2)
-        {
-            vertices.emplace_back((float)(span * j) + 0.5f);
-            vertices.emplace_back(0.0f);
-            vertices.emplace_back((float)i + 0.5f);
-        }
-    }
-
-    return vertices;
-}
-
-std::vector<unsigned int> generate_grid_indices(int span)
-{
-    std::vector<unsigned int> indices;
-    for (int i = 0; i < 8 * span + 4; ++i)
-        indices.emplace_back(i);
-    return indices;
-}
-
 glm::mat4 get_view_matrix(camera_ptr camera)
 {
     return glm::lookAt(camera->getFrame()->getPosition(), 
@@ -140,15 +109,33 @@ void setup_buffers(OpenGLContext &gfx_context, camera_ptr camera, std::vector<li
 
 void setup_shader_basic(shader_ptr shader_program, const OpenGLContext &gfx_context)
 {
+    glEnable(GL_DEPTH_TEST);
+    // glEnable(GL_CULL_FACE);
+    glDepthMask(GL_TRUE); // OPAQUE
+    glDisable(GL_BLEND); // OPAQUE
+
     shader_program->setMat4(SHD_VIEW_MAT, gfx_context.camera_ubo.view);
     shader_program->setMat4(SHD_PROJ_MAT, gfx_context.camera_ubo.projection);
 }
 
 void setup_shader_lit(shader_ptr shader_program, const OpenGLContext &gfx_context)
 {
+    glEnable(GL_DEPTH_TEST);
+    // glEnable(GL_CULL_FACE);
+    glDepthMask(GL_TRUE); // OPAQUE
+    glDisable(GL_BLEND); // OPAQUE
+
     shader_program->setUBO(SHD_CAMERA, gfx_context.camera_buffer);
     shader_program->setSSBO(SHD_LIGHTS, gfx_context.lights_buffer);
     // shader_program->setTU(SHD_SKYBOX_TEX, gfx_context.);
+}
+
+void setup_shader_skybox(shader_ptr shader_program, const OpenGLContext &gfx_context)
+{
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+
+    shader_program->setUBO(SHD_CAMERA, gfx_context.camera_buffer);
 }
 
 void setup_shader(std::map<std::string, shader_ptr> &my_shaders, const std::string &name, const OpenGLContext &gfx_context)
@@ -159,29 +146,39 @@ void setup_shader(std::map<std::string, shader_ptr> &my_shaders, const std::stri
         setup_shader_basic(my_shaders["basic"], gfx_context);
     else if (name == "lit")
         setup_shader_lit(my_shaders["lit"], gfx_context);
+    else if (name == "skybox")
+        setup_shader_skybox(my_shaders["skybox"], gfx_context);
 }
 
-void send_mesh_data_basic_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh, std::vector<light_ptr> lights)
+void send_mesh_data_basic_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh)
 {
+    shader_program->setMat4(SHD_MODEL_MAT, gfx_context.model_mat_holder);
     shader_program->setVec3(SHD_OBJECT_COLOR, mesh->getColor());
 }
 
-void send_mesh_data_lit_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh, std::vector<light_ptr> lights)
+void send_mesh_data_lit_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh)
 {
+    shader_program->setMat4(SHD_MODEL_MAT, gfx_context.model_mat_holder);
     send_buffer_data(gfx_context.material_buffer, sizeof(Material), &mesh->getMaterial());
     shader_program->setUBO(SHD_OBJECT_MATERIAL, gfx_context.material_buffer);
     shader_program->setBool(SHD_TEXTURE_BOOL, mesh->hasTexture());
     shader_program->setTU(SHD_ALBEDO_TEX, mesh->getTexture()->getID());
 }
 
+void send_mesh_data_skybox_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh)
+{
+    shader_program->setTU(SHD_SKYBOX_TEX, mesh->getTexture()->getID());
+}
 
-void send_mesh_data(const std::pair<std::string, shader_ptr> &shader, const OpenGLContext &gfx_context, mesh_ptr mesh, std::vector<light_ptr> lights)
+void send_mesh_data(const std::pair<std::string, shader_ptr> &shader, const OpenGLContext &gfx_context, mesh_ptr mesh)
 {
     const auto &[shader_name, shader_program] = shader;
     if (shader_name == "basic")
-        send_mesh_data_basic_shader(shader_program, gfx_context, mesh, lights);
+        send_mesh_data_basic_shader(shader_program, gfx_context, mesh);
     else if (shader_name == "lit")
-        send_mesh_data_lit_shader(shader_program, gfx_context, mesh, lights);
+        send_mesh_data_lit_shader(shader_program, gfx_context, mesh);
+    else if (shader_name == "skybox")
+        send_mesh_data_skybox_shader(shader_program, gfx_context, mesh);
 }
 
 void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<light_ptr> lights,
@@ -200,10 +197,9 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
                 continue;
 
             // TO DO: children maji relativni frame vuci parentum
-            glm::mat4 model = node->getFrame()->getModelMatLocal();
-            shader_program->setMat4(SHD_MODEL_MAT, model);
+            gfx_context.model_mat_holder = node->getFrame()->getModelMatLocal();
             
-            send_mesh_data(shader, gfx_context, mesh, lights);
+            send_mesh_data(shader, gfx_context, mesh);
 
             mesh->draw();
         }
@@ -229,7 +225,22 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
 
     setup_buffers(gfx_context, camera, lights);
 
-    for (auto [shader_name, shader_program] : my_shaders)
+    std::vector<shader_ptr> sortedVector;
+    std::vector<std::pair<std::string, shader_ptr>> sorted_shaders;
+    std::transform(
+        my_shaders.begin(), my_shaders.end(),
+        std::back_inserter(sorted_shaders),
+        [](const auto& pair) { return pair; }
+    );
+
+    // Sorting the vector based on 'value'
+    std::sort(sorted_shaders.begin(), sorted_shaders.end(),
+        [](const std::pair<std::string, shader_ptr>& a, const std::pair<std::string, shader_ptr>& b) {
+            return a.second->getType() < b.second->getType();
+        }
+    );
+
+    for (auto [shader_name, shader_program] : sorted_shaders)
     {
         shader_program->use();
         setup_shader(my_shaders, shader_name, gfx_context);
