@@ -9,9 +9,9 @@ namespace studio {
 Simulator::Simulator()
     : osi::Simulator()
     , my_shaders{{"lit", std::make_shared<Shader>("./data/shaders/lightshader.vert",
-                                                 "./data/shaders/lightshader.frag", shader_type::opaque_basic),},
+                                                 "./data/shaders/lightshader.frag", shader_type::basic),},
                 {"basic", std::make_shared<Shader>("./data/shaders/basicshader.vert",
-                                                   "./data/shaders/basicshader.frag", shader_type::opaque_lit)},
+                                                   "./data/shaders/basicshader.frag", shader_type::lit)},
                 {"skybox", std::make_shared<Shader>("./data/shaders/skybox.vert",
                                                    "./data/shaders/skybox.frag", shader_type::skybox)}}
 {
@@ -42,6 +42,9 @@ void Simulator::update()
     editor->doObjectAction(controls);
     editor->changeOrthoCamAxes(controls);
     // editor->changeLevel(scene, controls);
+
+    if (scene->getSkybox())
+        gfx_context.skybox_texture = scene->getMesh(scene->getSkybox())->getTexture()->getID();
 
     // auto cam_frame = scene->getActiveCameras()[0].lock()->getFrame()->getPosition();
     // auto cam_front_vec = controls->getActiveCamCtrl()->getFrontVec();

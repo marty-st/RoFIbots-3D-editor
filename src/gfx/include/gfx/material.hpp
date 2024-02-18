@@ -63,8 +63,12 @@ namespace mat
                                                    glm::vec4(0.7f, 0.7f, 0.7f, 32.0f));
 
     static const Material red_plastic = Material(glm::vec4(0.0f),
-                                                 glm::vec4(1.0f),
+                                                 glm::vec4(1.0f, 0.0f, 0.0f, 1.0f),
                                                  glm::vec4(0.7f, 0.6f, 0.6f, 32.0f));
+
+    static const Material yellow_plastic = Material(glm::vec4(0.0f),
+                                                 glm::vec4(1.0f, 1.0f, 0.0f, 1.0f),
+                                                 glm::vec4(0.7f, 0.7f, 0.6f, 32.0f));
 
     static const Material porcelain = Material(glm::vec4(0.0f),
                                                glm::vec4(1.0f),
@@ -72,6 +76,10 @@ namespace mat
                                                
     static const Material black_rubber = Material(glm::vec4(0.0f),
                                                   glm::vec4(1.0f),
+                                                  glm::vec4(0.0f));
+
+    static const Material green_highlight = Material(glm::vec4(0.0f),
+                                                  glm::vec4(0.0f, 1.0f, 0.0f, 0.1f),
                                                   glm::vec4(0.0f));
 };
 

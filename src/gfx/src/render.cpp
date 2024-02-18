@@ -15,6 +15,7 @@
 OpenGLContext::OpenGLContext()
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
     glCreateBuffers(1, &camera_buffer);
     glNamedBufferStorage(camera_buffer, sizeof(CameraUBO), 0, GL_DYNAMIC_STORAGE_BIT);
@@ -55,6 +56,34 @@ glm::mat4 get_projection_matrix(camera_ptr camera)
                        -camera->getWindowSize().y / 2.0f / 128.0f, camera->getWindowSize().y / 2.0f / 128.0f,
                        0.1f,
                        100.0f);
+}
+
+std::vector<std::pair<std::string, shader_ptr>> sort_shaders(const std::map<std::string, shader_ptr> &my_shaders)
+{
+    std::vector<std::pair<std::string, shader_ptr>> sorted_shaders;
+    std::transform(
+        my_shaders.begin(), my_shaders.end(),
+        std::back_inserter(sorted_shaders),
+        [](const auto& pair) { return pair; }
+    );
+
+    std::sort(sorted_shaders.begin(), sorted_shaders.end(),
+        [](const std::pair<std::string, shader_ptr>& a, const std::pair<std::string, shader_ptr>& b) {
+            return a.second->getType() < b.second->getType();
+        }
+    );
+
+    return sorted_shaders;
+}
+
+bool opaqueness_check(mesh_ptr mesh, bool opaque_render)
+{
+    if (mesh->getMaterial().diffuse_color.w < 1.0f && opaque_render)
+        return false;
+    if (mesh->getMaterial().diffuse_color.w >= 1.0f && !opaque_render)
+        return false;
+
+    return true;
 }
 
 void send_buffer_data(GLuint buffer_name, GLsizei size, const void *data)
@@ -111,8 +140,6 @@ void setup_shader_basic(shader_ptr shader_program, const OpenGLContext &gfx_cont
 {
     glEnable(GL_DEPTH_TEST);
     // glEnable(GL_CULL_FACE);
-    glDepthMask(GL_TRUE); // OPAQUE
-    glDisable(GL_BLEND); // OPAQUE
 
     shader_program->setMat4(SHD_VIEW_MAT, gfx_context.camera_ubo.view);
     shader_program->setMat4(SHD_PROJ_MAT, gfx_context.camera_ubo.projection);
@@ -122,12 +149,10 @@ void setup_shader_lit(shader_ptr shader_program, const OpenGLContext &gfx_contex
 {
     glEnable(GL_DEPTH_TEST);
     // glEnable(GL_CULL_FACE);
-    glDepthMask(GL_TRUE); // OPAQUE
-    glDisable(GL_BLEND); // OPAQUE
 
     shader_program->setUBO(SHD_CAMERA, gfx_context.camera_buffer);
     shader_program->setSSBO(SHD_LIGHTS, gfx_context.lights_buffer);
-    // shader_program->setTU(SHD_SKYBOX_TEX, gfx_context.);
+    shader_program->setTU(SHD_SKYBOX_TEX, gfx_context.skybox_texture);
 }
 
 void setup_shader_skybox(shader_ptr shader_program, const OpenGLContext &gfx_context)
@@ -153,7 +178,7 @@ void setup_shader(std::map<std::string, shader_ptr> &my_shaders, const std::stri
 void send_mesh_data_basic_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh)
 {
     shader_program->setMat4(SHD_MODEL_MAT, gfx_context.model_mat_holder);
-    shader_program->setVec3(SHD_OBJECT_COLOR, mesh->getColor());
+    shader_program->setVec4(SHD_OBJECT_COLOR, mesh->getColor());
 }
 
 void send_mesh_data_lit_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh)
@@ -193,7 +218,7 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
         for (auto &object : node->getObjects())
         {
             auto mesh = std::dynamic_pointer_cast<Mesh>(object);
-            if (!mesh || shader_name != mesh->getShaderType())
+            if (!mesh || shader_name != mesh->getShaderType() || !opaqueness_check(mesh, gfx_context.opaque_render))
                 continue;
 
             // TO DO: children maji relativni frame vuci parentum
@@ -214,31 +239,35 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
               const std::vector<node_ptr> &scene,
               OpenGLContext &gfx_context)
 {
+    glDepthMask(GL_TRUE);
+
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
     glViewport(0, 0, static_cast<GLsizei>(camera->getWindowSize().x), static_cast<GLsizei>(camera->getWindowSize().y));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    glEnable(GL_DEPTH_TEST);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
+    setup_buffers(gfx_context, camera, lights); // skybox texture currently set-up in simulator's update
 
-    setup_buffers(gfx_context, camera, lights);
+    auto sorted_shaders = sort_shaders(my_shaders);
 
-    std::vector<shader_ptr> sortedVector;
-    std::vector<std::pair<std::string, shader_ptr>> sorted_shaders;
-    std::transform(
-        my_shaders.begin(), my_shaders.end(),
-        std::back_inserter(sorted_shaders),
-        [](const auto& pair) { return pair; }
-    );
+    /* OPAQUE RENDER */
+    gfx_context.opaque_render = true;
 
-    // Sorting the vector based on 'value'
-    std::sort(sorted_shaders.begin(), sorted_shaders.end(),
-        [](const std::pair<std::string, shader_ptr>& a, const std::pair<std::string, shader_ptr>& b) {
-            return a.second->getType() < b.second->getType();
-        }
-    );
+    glDisable(GL_BLEND);
+
+    for (auto [shader_name, shader_program] : sorted_shaders)
+    {
+        shader_program->use();
+        setup_shader(my_shaders, shader_name, gfx_context);
+        draw_objects(std::pair(shader_name, shader_program), lights, camera, scene, gfx_context);
+    }
+
+    /* TRANSPARENT RENDER */
+    gfx_context.opaque_render = false;
+
+    glDepthMask(GL_FALSE);
+    glEnable(GL_BLEND);
 
     for (auto [shader_name, shader_program] : sorted_shaders)
     {

@@ -45,10 +45,14 @@ struct OpenGLContext
     GLuint lights_buffer = 0;
     GLsizeiptr lights_buffer_size = 1;
 
+    GLuint skybox_texture;
+
     CameraUBO camera_ubo;
     std::vector<LightUBO> lights_ubos;
 
     mutable glm::mat4 model_mat_holder;
+
+    bool opaque_render;
 
     OpenGLContext();
     ~OpenGLContext();

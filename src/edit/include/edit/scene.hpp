@@ -37,6 +37,8 @@ private:
     std::vector<camera_ptr> cameras;
     std::vector<camera_weak_ptr> active_cameras;
 
+    node_ptr skybox;
+
 public:
     Scene();
 
@@ -55,6 +57,8 @@ public:
     std::vector<light_ptr>& getLights() { return lights; }
     std::vector<camera_ptr>& getCameras() { return cameras; }
     std::vector<camera_weak_ptr>& getActiveCameras() { return active_cameras; }
+
+    node_ptr getSkybox() const { return skybox; }
 
     void addActiveCamera(camera_ptr camera) { active_cameras.emplace_back(camera); }
     void removeActiveCamera(camera_ptr camera);
@@ -83,7 +87,7 @@ public:
     node_ptr addCameraNode(float FOV, Frame frame);
     node_ptr addCameraNode(float FOV, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 rotation = glm::vec3(0.0f, 0.0f, 0.0f));
 
-    void addMesh(node_ptr node, const std::string &file_name, const std::string &texture_name = "");
+    mesh_ptr addMesh(node_ptr node, const std::string &file_name, const std::string &texture_name = "");
     void addMesh(node_ptr node, mesh_ptr mesh);
     void addMesh(node_ptr node, Mesh mesh);
     void addMesh(node_ptr node, std::vector<float> vertices, std::vector<float> normals, std::vector<unsigned int> indices);

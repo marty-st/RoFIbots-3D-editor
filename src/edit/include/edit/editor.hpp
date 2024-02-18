@@ -3,7 +3,7 @@
 
 #include <controls/control_hub.hpp>
 #include <edit/scene.hpp>
-#include <filein/obj_loader.hpp>
+#include <gfx/mesh.hpp>
 #include <osi/keyboard.hpp>
 #include <osi/mouse.hpp>
 #include <osi/timer.hpp>
@@ -117,8 +117,8 @@ class Editor
     scene_ptr scene;
     voxel_graph_ptr voxel_graph;
 
-    mesh_ptr voxel_mesh = load_object("./data/models/cube.obj");
-    mesh_ptr connector_mesh = load_object("./data/models/connector.obj");
+    mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube.obj");
+    mesh_ptr connector_mesh = Mesh::loadMesh("./data/models/connector.obj");
 
 public:
     Editor(const osi::Keyboard &_keyboard,
@@ -128,7 +128,7 @@ public:
            scene_ptr _scene,
            voxel_graph_ptr _voxel_graph)
             : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, 
-              scene{_scene}, voxel_graph{_voxel_graph} { addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
+              scene{_scene}, voxel_graph{_voxel_graph} { voxel_mesh->setMaterial(mat::yellow_plastic); addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
 
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }

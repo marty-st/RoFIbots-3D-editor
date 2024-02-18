@@ -11,7 +11,8 @@
 // NOTE: code is largely from https://github.com/JoeyDeVries/LearnOpenGL
 // for now I decided not to apply naming_conventions here.
 
-enum shader_type { skybox, transparent_basic, transparent_lit, opaque_basic, opaque_lit };
+/* Enum value decides the order in which shader programs are used to render the scene */
+enum shader_type { skybox, basic, lit};
 
 class Shader
 {

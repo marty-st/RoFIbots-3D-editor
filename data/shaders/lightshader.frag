@@ -23,7 +23,7 @@ layout(binding = 2, std430) buffer Lights {
 	Light lights[];
 };
 
-// layout(binding = 3) uniform samplerCube skybox_texture;
+layout(binding = 3) uniform samplerCube skybox_texture;
 layout(binding = 4) uniform sampler2D albedo_texture;
 
 layout(location = 4) uniform bool has_texture = false;
@@ -58,8 +58,8 @@ void main()
         vec3 specular = material.specular_color.rgb * light.specular_color.rgb;
 
         // Environment Mapping
-        // if (material.ambient_color.w > 0.0)
-        //     specular = specular * texture(skybox_texture, halfway).rgb;
+        if (material.ambient_color.w > 0.0)
+            specular = specular * texture(skybox_texture, halfway).rgb;
 
         vec3 color = ambient + NdotL * diffuse + pow(NdotH, material.specular_color.w) * specular;
 

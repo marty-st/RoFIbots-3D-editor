@@ -1,5 +1,6 @@
 #include <edit/scene.hpp>
 #include <algo/raycast.hpp>
+#include <gfx/material.hpp>
 #include <gfx/shapes.hpp>
 // #include <gfx/render.hpp> // for grid vertices
 
@@ -66,11 +67,12 @@ void Scene::createScene()
                     lit_cube_indices, 
                     glm::vec3(0.0f, 1.0f, 0.0f), 
                     "basic");
-    addNode(glm::vec3(1.5f, 1.5f, 0.0f));
+    addNode(glm::vec3(3.0f, 1.5f, 0.0f));
     scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     addMesh(scene.back(), light_cube_green);
     addLight(scene.back(), glm::vec3(0.0f, 2.0f, 0.0f), true);
 
+    /* ADD SKYBOX */
     const std::vector<std::filesystem::path> skybox_paths = {
         "./data/images/skybox/right.jpg",        
         "./data/images/skybox/left.jpg",
@@ -79,6 +81,15 @@ void Scene::createScene()
         "./data/images/skybox/front.jpg",
         "./data/images/skybox/back.jpg"
         };
+
+    // const std::vector<std::filesystem::path> skybox_paths = {
+    // "./data/images/nevada/nevada_ft.tga",
+    // "./data/images/nevada/nevada_bk.tga",
+    // "./data/images/nevada/nevada_up.tga",
+    // "./data/images/nevada/nevada_dn.tga",
+    // "./data/images/nevada/nevada_rt.tga",        
+    // "./data/images/nevada/nevada_lf.tga",
+    // };
 
     addSkyboxNode("./data/models/cubemap_cube.obj", skybox_paths);
 
@@ -111,10 +122,11 @@ void Scene::createScene()
     addMeshNode("./data/models/connector.obj", glm::vec3(-5, 1, 3));
 
     auto node = addNode(glm::vec3(6.0f, 2.0f, 0.0f));
-    addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");
+    auto bucket_mesh = addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");
+    bucket_mesh->setMaterial(mat::gold);
 
-    auto node2 = addNode(glm::vec3(4.0f, 1.0f, 0.0f));
-    addMesh(node2, "./data/models/bunny.obj", "./data/images/bunny.jpg");
+    // auto node2 = addNode(glm::vec3(4.0f, 1.0f, 0.0f));
+    // addMesh(node2, "./data/models/bunny.obj", "./data/images/bunny.jpg");
 
     /* ADD CAMERA */
     addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, -5.0f), glm::vec3(0.0f, 180.0f, 0.0f));
@@ -225,9 +237,11 @@ node_ptr Scene::addCameraNode(float FOV, glm::vec3 position, glm::vec3 rotation)
     return scene.back();
 }
 
-void Scene::addMesh(node_ptr node, const std::string &file_name, const std::string &texture_name)
+mesh_ptr Scene::addMesh(node_ptr node, const std::string &file_name, const std::string &texture_name)
 {
-    node->addObject(std::move(Mesh::loadMesh(file_name, texture_name)));
+    auto mesh = Mesh::loadMesh(file_name, texture_name);
+    node->addObject(mesh);
+    return mesh;
 }
 
 void Scene::addMesh(node_ptr node, mesh_ptr mesh)
@@ -247,10 +261,11 @@ void Scene::addMesh(node_ptr node, std::vector<float> vertices, std::vector<floa
 
 void Scene::addSkyboxNode(const std::string &file_name, const std::vector<std::filesystem::path> &texture_names)
 {
-    auto skybox_node = addNode(glm::vec3(0.0f));
+    skybox = addNode(glm::vec3(0.0f));
     auto skybox_mesh = Mesh::loadMesh(file_name, texture_names);
     skybox_mesh->setShaderType("skybox");
-    skybox_node->addObject(std::move(skybox_mesh));
+    skybox_mesh->setSelectability(false);
+    skybox->addObject(std::move(skybox_mesh));
 }
 
 void Scene::addLight(node_ptr node, light_ptr light)
@@ -352,6 +367,7 @@ void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array
 
     Mesh m(vertices, std::vector<float>{}, indices, glm::vec3(0.0f, 1.0f, 0.0f), "basic");
     m.setSelectability(false);
+    m.setMaterial(mat::green_highlight);
 
     addMesh(side_higlight, std::move(m));
 }
