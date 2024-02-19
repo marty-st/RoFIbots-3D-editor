@@ -125,6 +125,13 @@ void Scene::createScene()
     auto bucket_mesh = addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");
     bucket_mesh->setMaterial(mat::gold);
 
+    auto child_frame_test = std::make_shared<Frame>(glm::vec3(-0.5f, 0.0f, 0.0f));
+    child_frame_test->setParent(node->getFrame());
+    node->getFrame()->addChild(child_frame_test);
+    
+    auto child_frame_node = addNode(child_frame_test);
+    addMesh(child_frame_node, bucket_mesh);
+
     // auto node2 = addNode(glm::vec3(4.0f, 1.0f, 0.0f));
     // addMesh(node2, "./data/models/bunny.obj", "./data/images/bunny.jpg");
 

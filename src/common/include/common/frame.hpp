@@ -12,7 +12,7 @@ class Frame;
 using frame_ptr = std::shared_ptr<Frame>;
 using frame_weak_ptr = std::weak_ptr<Frame>;
 
-class Frame
+class Frame : public std::enable_shared_from_this<Frame>
 {
 protected:
     glm::vec3 position_vec;
@@ -24,6 +24,24 @@ protected:
     std::vector<frame_ptr> children;
     frame_weak_ptr parent = std::weak_ptr<Frame>();
 
+    /* HELPER FUNCTIONS */
+    glm::vec3 getScaleFromMat(glm::mat4 mat) const
+    { 
+        glm::vec3 scale;
+        for (int i = 0; i < 3; ++i)
+            scale[i] = glm::length(glm::vec3(mat[i]));
+        return scale;
+    }
+
+    glm::quat getRotationFromMat(glm::mat4 mat) const
+    {
+        auto scale = getScaleFromMat(mat);
+        const glm::mat3 rotation_mat(
+            glm::vec3(mat[0]) / scale[0],
+            glm::vec3(mat[1]) / scale[1],
+            glm::vec3(mat[2]) / scale[2]);
+        return glm::quat_cast(rotation_mat);
+    }
 public:
     Frame(glm::vec3 _position_vec = glm::vec3(0.0f), 
           glm::vec3 rotation_vec = glm::vec3(0.0f),
@@ -73,7 +91,8 @@ public:
     ~Frame() = default;
 
     /* GETTERS */
-
+        /* LOCAL */
+    // TO DO: rename to Local
     glm::vec3 getPosition() const { return position_vec; }
     glm::quat getRotation() const { return rotation_quat; }
     glm::vec3 getScale() const { return scale_vec; }
@@ -90,19 +109,20 @@ public:
     glm::mat4 getModelMatLocal() const { return getTranslationMat() * getRotationMat() * getScaleMat(); }
     glm::mat4 getInverseModelMatLocal() const { return glm::inverse(getModelMatLocal()); }
 
-    /* SETTERS */
+        /* WORLD */
+    // TO DO!
+    // glm::vec3 getPositionWorld() const { return position_vec; }
+    // glm::quat getRotationWorld() const { return rotation_quat; }
+    // glm::vec3 getScaleWorld() const { return scale_vec; }
 
-    void setPosVec(glm::vec3 _position_vec) { position_vec = _position_vec; invalidateModelMatWorld(); }
-    void translatePosVec(glm::vec3 direction) { position_vec += direction; invalidateModelMatWorld(); }
-    void setRotationQuat(glm::vec3 rotation_vec) { rotation_quat = glm::normalize(glm::tquat(glm::radians(rotation_vec))); invalidateModelMatWorld(); }
-    void setRotationQuat(glm::quat _rotation_quat) { rotation_quat = glm::normalize(_rotation_quat); invalidateModelMatWorld(); }
-    void rotateRotationQuat(glm::vec3 added_rotation) { rotation_quat = glm::normalize(glm::tquat(glm::radians(added_rotation)) * rotation_quat); invalidateModelMatWorld(); }
-    void rotateRotationQuat(glm::quat added_rotation) { rotation_quat = glm::normalize(added_rotation * rotation_quat); invalidateModelMatWorld(); }
-    void setScale(glm::vec3 _scale_vec) { scale_vec = _scale_vec; invalidateModelMatWorld(); }
+    // glm::vec3 getRotationAxisXWorld() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 0)); }
+    // glm::vec3 getRotationAxisYWorld() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 1)); }
+    // glm::vec3 getRotationAxisZWorld() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 2)); }
 
-    void normalizeQuat() { rotation_quat = glm::normalize(rotation_quat); } 
-
-    /* WORLD MODEL MATRIX METHODS */
+    glm::mat4 getTranslationMatWorld() const { return glm::translate(glm::mat4(1.0f), glm::vec3(getModelMatWorld()[3])); }
+    glm::mat4 getRotationMatWorld() const { return glm::toMat4(getRotationFromMat(getModelMatWorld())); }
+    glm::mat4 getInverseRotationMatWorld() const { return glm::inverse(getRotationMatWorld()); }
+    glm::mat4 getScaleMatWorld() const { return glm::scale(glm::mat4(1.0f), getScaleFromMat(getModelMatWorld())); }
 
     glm::mat4 getModelMatWorld() const 
     {
@@ -120,11 +140,27 @@ public:
     }
     glm::mat4 getInverseModelMatWorld() const { return glm::inverse(getModelMatWorld()); }
 
+    glm::mat4 getParentModelMatWorld() const { return !parent.expired() ? parent.lock()->getModelMatWorld() : glm::mat4(1.0f); }
+
+    /* SETTERS */
+
+    void setPosVec(glm::vec3 _position_vec) { position_vec = _position_vec; invalidateModelMatWorld(); }
+    void translatePosVec(glm::vec3 direction) { position_vec += direction; invalidateModelMatWorld(); }
+    void setRotationQuat(glm::vec3 rotation_vec) { rotation_quat = glm::normalize(glm::tquat(glm::radians(rotation_vec))); invalidateModelMatWorld(); }
+    void setRotationQuat(glm::quat _rotation_quat) { rotation_quat = glm::normalize(_rotation_quat); invalidateModelMatWorld(); }
+    void rotateRotationQuat(glm::vec3 added_rotation) { rotation_quat = glm::normalize(glm::tquat(glm::radians(added_rotation)) * rotation_quat); invalidateModelMatWorld(); }
+    void rotateRotationQuat(glm::quat added_rotation) { rotation_quat = glm::normalize(added_rotation * rotation_quat); invalidateModelMatWorld(); }
+    void setScale(glm::vec3 _scale_vec) { scale_vec = _scale_vec; invalidateModelMatWorld(); }
+
+    void normalizeQuat() { rotation_quat = glm::normalize(rotation_quat); } 
+
+    /* WORLD MODEL MATRIX SETTERS */
+
     void setModelMatWorld(glm::mat4 _model_world) const { model_world = std::make_unique<glm::mat4>(_model_world); }
     void invalidateModelMatWorld() const 
     { 
         for (auto &child : children)
-            invalidateModelMatWorld();
+            child->invalidateModelMatWorld();
 
         model_world = nullptr;
     }
@@ -144,8 +180,13 @@ public:
         rotation = glm::quat_cast(rotation_mat);
     }
 
-    void addChild(Frame child) { children.emplace_back(std::make_shared<Frame>(child)); }
-    void addChild(frame_ptr child) { children.emplace_back(child); }
+    void addChild(frame_ptr child) 
+    {
+        children.emplace_back(child); 
+        // child->setParent(shared_from_this());
+    }
+    void addChild(Frame child) { addChild(std::make_shared<Frame>(child)); }
+
     void removeChild(frame_ptr child) 
     {
         child->removeParent();
@@ -153,7 +194,12 @@ public:
     }
     void setChildren(std::vector<frame_ptr> _children) { children = _children; }
 
-    void setParent(frame_weak_ptr _parent) { parent = _parent; invalidateModelMatWorld(); }
+    void setParent(frame_weak_ptr _parent) 
+    {
+        parent = _parent; 
+        // parent.lock()->addChild(shared_from_this());
+        invalidateModelMatWorld();
+    }
     void removeParent() 
     {
         glm::vec3 position;

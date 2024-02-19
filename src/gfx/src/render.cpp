@@ -221,7 +221,6 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
             if (!mesh || shader_name != mesh->getShaderType() || !opaqueness_check(mesh, gfx_context.opaque_render))
                 continue;
 
-            // TO DO: children maji relativni frame vuci parentum
             gfx_context.model_mat_holder = node->getFrame()->getModelMatWorld();
             
             send_mesh_data(shader, gfx_context, mesh);

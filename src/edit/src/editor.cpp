@@ -179,7 +179,8 @@ void Editor::selectObject(ctrlhub_ptr controls)
     std::cout << "local " << glm::to_string(highlight) << std::endl;
     if (nearest_node)
     {
-        glm::vec3 world_direction = nearest_node->getFrame()->getRotationMat() * glm::vec4(highlight, 1.0f);
+        // TO DO: fix, incorrect
+        glm::vec3 world_direction = nearest_node->getFrame()->getRotationMatWorld() * glm::vec4(highlight, 1.0f);
         std::cout << "world " << glm::to_string(world_direction) << std::endl;
     }
 }
