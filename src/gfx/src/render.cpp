@@ -222,7 +222,7 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
                 continue;
 
             // TO DO: children maji relativni frame vuci parentum
-            gfx_context.model_mat_holder = node->getFrame()->getModelMatLocal();
+            gfx_context.model_mat_holder = node->getFrame()->getModelMatWorld();
             
             send_mesh_data(shader, gfx_context, mesh);
 

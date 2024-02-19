@@ -322,7 +322,7 @@ enum class side in_proximity(connector_ptr connector, voxel_ptr voxel)
 
     // auto world_diff = con_position - voxel_position;
     // std::cout << "world diff " << glm::to_string(world_diff) << std::endl;
-    // glm::vec3 diff = voxel->getFrame()->getInverseModelMatLocal() * glm::vec4(world_diff, 1.0f);
+    // glm::vec3 diff = voxel->getFrame()->getInverseModelMatLocal() * glm::vec4(world_diff, 1.0f); // written before matWorld was being used
     // std::cout << "diff " << glm::to_string(diff) << std::endl;
     
     // auto world_diff = con_position - voxel_position;
