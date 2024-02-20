@@ -2,7 +2,7 @@
 
 bool check_grid_alignment(frame_ptr frame)
 {
-    auto pos = frame->getPosition();
+    auto pos = frame->getPositionWorld();
     return floorf(pos.x) == pos.x 
            && floorf(pos.y) == pos.y
            && floorf(pos.z) == pos.z;

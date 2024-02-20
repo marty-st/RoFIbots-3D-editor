@@ -39,8 +39,8 @@ OpenGLContext::~OpenGLContext()
 
 glm::mat4 get_view_matrix(camera_ptr camera)
 {
-    return glm::lookAt(camera->getFrame()->getPosition(), 
-                       camera->getFrame()->getPosition() + -camera->getFrame()->getRotationAxisZ(), 
+    return glm::lookAt(camera->getFrame()->getPositionWorld(), 
+                       camera->getFrame()->getPositionWorld() + -camera->getFrame()->getRotationAxisZWorld(), 
                        glm::vec3(0.0f, 1.0f, 0.0f));
 }
 
@@ -106,7 +106,7 @@ void setup_camera_buffer(OpenGLContext &gfx_context, camera_ptr camera)
 {
     gfx_context.camera_ubo.view = get_view_matrix(camera);
     gfx_context.camera_ubo.projection = get_projection_matrix(camera);
-    gfx_context.camera_ubo.position = glm::vec4(camera->getFrame()->getPosition(), 1.0f);
+    gfx_context.camera_ubo.position = glm::vec4(camera->getFrame()->getPositionWorld(), 1.0f);
 }
 
 void setup_lights_buffer(OpenGLContext &gfx_context, std::vector<light_ptr> &lights)

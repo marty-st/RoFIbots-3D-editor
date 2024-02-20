@@ -38,7 +38,7 @@ public:
     virtual glm::vec4 getPosition() const
     { 
         frame_ptr f = frame.lock();
-        return glm::vec4(f->getPosition(), static_cast<float>(is_point));
+        return glm::vec4(f->getPositionWorld(), static_cast<float>(is_point));
     }
 
     const glm::vec4 &getAmbientColor() const { return ambient_color; }

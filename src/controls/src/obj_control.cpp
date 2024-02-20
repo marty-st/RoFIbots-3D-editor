@@ -44,7 +44,7 @@ void ObjectController::mouseRotate(const osi::Mouse &mouse)
 
 void ObjectController::mouseHorizontalMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, glm::vec3 &prev_plane_intersect, bool &object_moving)
 {
-    auto selection_y_pos = bound_frame->getPosition().y;
+    auto selection_y_pos = bound_frame->getPositionWorld().y;
 
     // NOTE: Worked incorrectly with normal (0, 1, 0)
     if (glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_direction) == 0)
@@ -69,10 +69,10 @@ void ObjectController::mouseHorizontalMove(const glm::vec3 &ray_position, const 
 
 void ObjectController::mouseElevationMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, const glm::quat &camera_rotation, glm::vec3 &prev_plane_intersect, bool &object_moving)
 {
-    Frame at_object_vertical_plane(bound_frame->getPosition(), camera_rotation);
+    Frame at_object_vertical_plane(bound_frame->getPositionWorld(), camera_rotation);
 
-    auto normal = glm::normalize(glm::cross(at_object_vertical_plane.getRotationAxisX(), glm::vec3(0.0f, 1.0f, 0.0f)));
-    auto d = glm::dot(normal, glm::vec3(0, 0, 0) - bound_frame->getPosition()) / glm::length(normal);
+    auto normal = glm::normalize(glm::cross(at_object_vertical_plane.getRotationAxisXWorld(), glm::vec3(0.0f, 1.0f, 0.0f)));
+    auto d = glm::dot(normal, glm::vec3(0, 0, 0) - bound_frame->getPositionWorld()) / glm::length(normal);
 
     float t = -(glm::dot(normal, ray_position) + d) / glm::dot(normal, ray_direction);
 

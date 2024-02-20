@@ -5,11 +5,11 @@ void CameraController::turn(float xoffset, float yoffset)
     if (xoffset == 0 && yoffset == 0)
         return;
 
-    auto vertical_rot = glm::angleAxis(-yoffset, bound_frame->getRotationAxisX());
+    auto vertical_rot = glm::angleAxis(-yoffset, bound_frame->getRotationAxisXWorld());
     auto horizontal_rot = glm::angleAxis(xoffset, glm::vec3(0.0f, 1.0f, 0.0f));
 
-    auto R = glm::toMat3(glm::angleAxis(-yoffset, bound_frame->getRotationAxisX()));
-    glm::vec3 rotated_y = glm::normalize(R * bound_frame->getRotationAxisY());
+    auto R = glm::toMat3(glm::angleAxis(-yoffset, bound_frame->getRotationAxisXWorld()));
+    glm::vec3 rotated_y = glm::normalize(R * bound_frame->getRotationAxisYWorld());
     
     auto dprod = glm::dot(rotated_y, glm::vec3(0.0f, 1.0f, 0.0f));
 
@@ -169,7 +169,7 @@ void OrbitCameraController::mouseMove(const osi::Mouse &mouse, const osi::Window
         turn(-phi, theta);
     }
 
-    auto front_vector = -bound_frame->getRotationAxisZ();
+    auto front_vector = -bound_frame->getRotationAxisZWorld();
     bound_frame->setPosVec(getTarget() - (zoom * front_vector));
 }
 

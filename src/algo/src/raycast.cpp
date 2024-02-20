@@ -171,7 +171,7 @@ std::pair<glm::vec3, glm::vec3> get_pick_ray_perspective(const camera_ptr &camer
                                         world_space_far.y - world_space_near.y, 
                                         world_space_far.z - world_space_near.z);
 
-    ray_direction = camera->getFrame()->getRotation() * ray_direction;
+    ray_direction = camera->getFrame()->getRotationWorld() * ray_direction;
 
     ray_direction = glm::normalize(ray_direction);
 
@@ -193,12 +193,12 @@ std::pair<glm::vec3, glm::vec3> get_pick_ray_ortho(const camera_ptr &camera, con
 
     // Now, you want to calculate the camera's local right and up vectors 
     // (depending on the camera's current view direction):
-    glm::vec3 cameraRight = camera->getFrame()->getRotationAxisX();
-    glm::vec3 cameraUp = camera->getFrame()->getRotationAxisY();
+    glm::vec3 cameraRight = camera->getFrame()->getRotationAxisXWorld();
+    glm::vec3 cameraUp = camera->getFrame()->getRotationAxisYWorld();
 
     // Finally, calculate the ray origin:
-    glm::vec3 ray_position = camera->getFrame()->getPosition() + cameraRight * x + cameraUp * y;
-    glm::vec3 ray_direction = -camera->getFrame()->getRotationAxisZ();;
+    glm::vec3 ray_position = camera->getFrame()->getPositionWorld() + cameraRight * x + cameraUp * y;
+    glm::vec3 ray_direction = -camera->getFrame()->getRotationAxisZWorld();;
 
     ray_direction = glm::normalize(ray_direction);
 

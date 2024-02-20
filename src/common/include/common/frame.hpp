@@ -25,6 +25,7 @@ protected:
     frame_weak_ptr parent = std::weak_ptr<Frame>();
 
     /* HELPER FUNCTIONS */
+    glm::vec3 getPositionFromMat(glm::mat4 mat) const { return mat[3]; }
     glm::vec3 getScaleFromMat(glm::mat4 mat) const
     { 
         glm::vec3 scale;
@@ -93,33 +94,33 @@ public:
     /* GETTERS */
         /* LOCAL */
     // TO DO: rename to Local
-    glm::vec3 getPosition() const { return position_vec; }
-    glm::quat getRotation() const { return rotation_quat; }
-    glm::vec3 getScale() const { return scale_vec; }
+    glm::vec3 getPositionLocal() const { return position_vec; }
+    glm::quat getRotationLocal() const { return rotation_quat; }
+    glm::vec3 getScaleLocal() const { return scale_vec; }
 
-    glm::vec3 getRotationAxisX() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 0)); }
-    glm::vec3 getRotationAxisY() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 1)); }
-    glm::vec3 getRotationAxisZ() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 2)); }
+    glm::vec3 getRotationAxisXLocal() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 0)); }
+    glm::vec3 getRotationAxisYLocal() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 1)); }
+    glm::vec3 getRotationAxisZLocal() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 2)); }
 
-    glm::mat4 getTranslationMat() const { return glm::translate(glm::mat4(1.0f), position_vec); }
-    glm::mat4 getRotationMat() const { return glm::toMat4(rotation_quat); }
-    glm::mat4 getInverseRotationMat() const { return glm::inverse(getRotationMat()); }
-    glm::mat4 getScaleMat() const { return glm::scale(glm::mat4(1.0f), scale_vec); }
+    glm::mat4 getTranslationMatLocal() const { return glm::translate(glm::mat4(1.0f), position_vec); }
+    glm::mat4 getRotationMatLocal() const { return glm::toMat4(rotation_quat); }
+    glm::mat4 getInverseRotationMatLocal() const { return glm::inverse(getRotationMatLocal()); }
+    glm::mat4 getScaleMatLocal() const { return glm::scale(glm::mat4(1.0f), scale_vec); }
 
-    glm::mat4 getModelMatLocal() const { return getTranslationMat() * getRotationMat() * getScaleMat(); }
+    glm::mat4 getModelMatLocal() const { return getTranslationMatLocal() * getRotationMatLocal() * getScaleMatLocal(); }
     glm::mat4 getInverseModelMatLocal() const { return glm::inverse(getModelMatLocal()); }
 
         /* WORLD */
     // TO DO!
-    // glm::vec3 getPositionWorld() const { return position_vec; }
-    // glm::quat getRotationWorld() const { return rotation_quat; }
-    // glm::vec3 getScaleWorld() const { return scale_vec; }
+    glm::vec3 getPositionWorld() const { return getPositionFromMat(getModelMatWorld()); }
+    glm::quat getRotationWorld() const { return getRotationFromMat(getModelMatWorld()); }
+    glm::vec3 getScaleWorld() const { return getScaleFromMat(getModelMatWorld()); }
 
-    // glm::vec3 getRotationAxisXWorld() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 0)); }
-    // glm::vec3 getRotationAxisYWorld() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 1)); }
-    // glm::vec3 getRotationAxisZWorld() const { return glm::normalize(glm::column(glm::toMat3(rotation_quat), 2)); }
+    glm::vec3 getRotationAxisXWorld() const { return glm::normalize(glm::column(glm::toMat3(getRotationWorld()), 0)); }
+    glm::vec3 getRotationAxisYWorld() const { return glm::normalize(glm::column(glm::toMat3(getRotationWorld()), 1)); }
+    glm::vec3 getRotationAxisZWorld() const { return glm::normalize(glm::column(glm::toMat3(getRotationWorld()), 2)); }
 
-    glm::mat4 getTranslationMatWorld() const { return glm::translate(glm::mat4(1.0f), glm::vec3(getModelMatWorld()[3])); }
+    glm::mat4 getTranslationMatWorld() const { return glm::translate(glm::mat4(1.0f), getPositionFromMat(getModelMatWorld())); }
     glm::mat4 getRotationMatWorld() const { return glm::toMat4(getRotationFromMat(getModelMatWorld())); }
     glm::mat4 getInverseRotationMatWorld() const { return glm::inverse(getRotationMatWorld()); }
     glm::mat4 getScaleMatWorld() const { return glm::scale(glm::mat4(1.0f), getScaleFromMat(getModelMatWorld())); }

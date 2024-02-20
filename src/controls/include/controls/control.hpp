@@ -22,8 +22,8 @@ public:
     void setFrame(frame_ptr frame) { bound_frame = frame; }
     void setup(float dt, frame_ptr frame);
 
-    virtual glm::vec3 getFrontVec() const { return -bound_frame->getRotationAxisZ(); }
-    virtual glm::vec3 getUpVec() const { return bound_frame->getRotationAxisY(); }
+    virtual glm::vec3 getFrontVec() const { return -bound_frame->getRotationAxisZWorld(); }
+    virtual glm::vec3 getUpVec() const { return bound_frame->getRotationAxisYWorld(); }
     // virtual void setUpVec();
 
     void setStep(float dt);
@@ -36,9 +36,9 @@ public:
 
     void setPos(glm::vec3 position) { bound_frame->setPosVec(position); }
     void setPos(float x, float y, float z) { bound_frame->setPosVec(glm::vec3(x, y, z)); }
-    void setPosX(float coord) { bound_frame->setPosVec(glm::vec3(coord, bound_frame->getPosition().y, bound_frame->getPosition().z)); }
-    void setPosY(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, coord, bound_frame->getPosition().z)); }
-    void setPosZ(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPosition().x, bound_frame->getPosition().y, coord)); }
+    void setPosX(float coord) { bound_frame->setPosVec(glm::vec3(coord, bound_frame->getPositionWorld().y, bound_frame->getPositionWorld().z)); }
+    void setPosY(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPositionWorld().x, coord, bound_frame->getPositionWorld().z)); }
+    void setPosZ(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPositionWorld().x, bound_frame->getPositionWorld().y, coord)); }
 
     void translate(glm::vec3 direction) { bound_frame->translatePosVec(direction); }
 
