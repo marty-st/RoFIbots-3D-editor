@@ -44,6 +44,9 @@ protected:
         return glm::quat_cast(rotation_mat);
     }
 public:
+    static std::shared_ptr<Frame> create(glm::vec3 _position_vec = glm::vec3(0.0f), 
+                                        glm::vec3 rotation_vec = glm::vec3(0.0f),
+                                        glm::vec3 _scale_vec = glm::vec3(1.0f));
     Frame(glm::vec3 _position_vec = glm::vec3(0.0f), 
           glm::vec3 rotation_vec = glm::vec3(0.0f),
           glm::vec3 _scale_vec = glm::vec3(1.0f))
@@ -93,7 +96,6 @@ public:
 
     /* GETTERS */
         /* LOCAL */
-    // TO DO: rename to Local
     glm::vec3 getPositionLocal() const { return position_vec; }
     glm::quat getRotationLocal() const { return rotation_quat; }
     glm::vec3 getScaleLocal() const { return scale_vec; }
@@ -111,7 +113,6 @@ public:
     glm::mat4 getInverseModelMatLocal() const { return glm::inverse(getModelMatLocal()); }
 
         /* WORLD */
-    // TO DO!
     glm::vec3 getPositionWorld() const { return getPositionFromMat(getModelMatWorld()); }
     glm::quat getRotationWorld() const { return getRotationFromMat(getModelMatWorld()); }
     glm::vec3 getScaleWorld() const { return getScaleFromMat(getModelMatWorld()); }
@@ -152,6 +153,8 @@ public:
     void rotateRotationQuat(glm::vec3 added_rotation) { rotation_quat = glm::normalize(glm::tquat(glm::radians(added_rotation)) * rotation_quat); invalidateModelMatWorld(); }
     void rotateRotationQuat(glm::quat added_rotation) { rotation_quat = glm::normalize(added_rotation * rotation_quat); invalidateModelMatWorld(); }
     void setScale(glm::vec3 _scale_vec) { scale_vec = _scale_vec; invalidateModelMatWorld(); }
+
+    void translatePosVecWorld(glm::vec3 direction) { position_vec += glm::vec3(glm::inverse(getParentModelMatWorld()) * glm::vec4(direction, 0.0f)); invalidateModelMatWorld(); }
 
     void normalizeQuat() { rotation_quat = glm::normalize(rotation_quat); } 
 

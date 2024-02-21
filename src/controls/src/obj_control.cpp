@@ -62,7 +62,7 @@ void ObjectController::mouseHorizontalMove(const glm::vec3 &ray_position, const 
     auto path = make_path(new_pos, prev_plane_intersect, object_moving);
     path.y = 0.0f;
 
-    bound_frame->translatePosVec(path);
+    bound_frame->translatePosVecWorld(path);
 
     prev_plane_intersect = new_pos;
 }
@@ -87,7 +87,7 @@ void ObjectController::mouseElevationMove(const glm::vec3 &ray_position, const g
     path.x = 0.0f;
     path.z = 0.0f;
 
-    bound_frame->translatePosVec(path);
+    bound_frame->translatePosVecWorld(path);
 
     prev_plane_intersect = new_pos;
 }
