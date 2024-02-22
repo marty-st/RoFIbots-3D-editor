@@ -204,8 +204,8 @@ void Frame::invalidateModelMatWorld() const
 /* FRAME HIERARCHY METHODS */
 void Frame::addChild(frame_ptr child) 
 {
+    child->setParent(shared_from_this());
     children.emplace_back(child); 
-    // child->setParent(shared_from_this());
 }
 
 void Frame::removeChild(frame_ptr child) 
@@ -215,10 +215,10 @@ void Frame::removeChild(frame_ptr child)
 }
 void Frame::setChildren(std::vector<frame_ptr> _children) { children = _children; }
 
+/* PROTECTED */
 void Frame::setParent(frame_weak_ptr _parent) 
 {
     parent = _parent; 
-    // parent.lock()->addChild(shared_from_this());
     invalidateModelMatWorld();
 }
 void Frame::removeParent() 

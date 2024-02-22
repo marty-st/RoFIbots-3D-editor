@@ -126,7 +126,6 @@ void Scene::createScene()
     bucket_mesh->setMaterial(mat::gold);
 
     auto child_frame_test = Frame::create(glm::vec3(-0.5f, 0.0f, 0.0f));
-    child_frame_test->setParent(node->getFrame());
     node->getFrame()->addChild(child_frame_test);
     
     auto child_frame_node = addNode(child_frame_test);

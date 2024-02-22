@@ -13,7 +13,7 @@ using frame_weak_ptr = std::weak_ptr<Frame>;
 
 // struct MakeSharedEnabler;
 
-class Frame
+class Frame : public std::enable_shared_from_this<Frame>
 {
 // private:
 //     struct MakeSharedEnabler;
@@ -116,10 +116,10 @@ public:
     /* FRAME HIERARCHY METHODS */
 
     void addChild(frame_ptr child);
-    // void addChild(Frame child);
-
     void removeChild(frame_ptr child);
     void setChildren(std::vector<frame_ptr> _children);
+
+protected:
 
     void setParent(frame_weak_ptr _parent);
     void removeParent();
