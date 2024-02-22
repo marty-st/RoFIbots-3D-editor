@@ -295,6 +295,8 @@ void Scene::addRay(glm::vec3 ray_position, glm::vec3 ray_direction)
 void Scene::addSelectionAABB(node_ptr node)
 {
     addNode(node->getFrame());
+    // NEW CODE LINE
+    // auto selection_AABB = Node::create();
     selection_AABB = scene.back();
     for (auto &object : node->getObjects())
     {
@@ -309,6 +311,8 @@ void Scene::addSelectionAABB(node_ptr node)
         
         addMesh(selection_AABB, std::move(obj_bbox));
     }
+    // NEW CODE LINE
+    // node->addChild(selection_AABB);
 }
 
 void Scene::addPreAddAABB(node_ptr node, frame_ptr position)

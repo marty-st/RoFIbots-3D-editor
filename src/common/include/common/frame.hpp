@@ -11,12 +11,8 @@ class Frame;
 using frame_ptr = std::shared_ptr<Frame>;
 using frame_weak_ptr = std::weak_ptr<Frame>;
 
-// struct MakeSharedEnabler;
-
 class Frame : public std::enable_shared_from_this<Frame>
 {
-// private:
-//     struct MakeSharedEnabler;
 
 protected:
     glm::vec3 position_vec;
@@ -115,6 +111,8 @@ public:
 
     /* FRAME HIERARCHY METHODS */
 
+    virtual frame_weak_ptr getParent() const { return parent; }
+    virtual const std::vector<frame_ptr> &getChildren() const { return children; }
     void addChild(frame_ptr child);
     void removeChild(frame_ptr child);
     void setChildren(std::vector<frame_ptr> _children);
@@ -124,15 +122,5 @@ protected:
     void setParent(frame_weak_ptr _parent);
     void removeParent();
 };
-
-// struct Frame::MakeSharedEnabler : public Frame 
-// {
-//     MakeSharedEnabler(glm::vec3 _position_vec = glm::vec3(0.0f), 
-//                       glm::vec3 rotation_vec = glm::vec3(0.0f),
-//                       glm::vec3 _scale_vec = glm::vec3(1.0f)) : Frame(_position_vec, rotation_vec, _scale_vec) {}
-//     MakeSharedEnabler(glm::vec3 _position_vec = glm::vec3(0.0f), 
-//                       glm::quat _rotation_quat,
-//                       glm::vec3 _scale_vec) : Frame(_position_vec, _rotation_quat, _scale_vec) {}
-// };
 
 #endif
