@@ -5,7 +5,7 @@ add_library(${THIS_TARGET_NAME}
     ./src/aabb.cpp
 
     ./include/common/frame.hpp
-    # ./src/frame.cpp
+    ./src/frame.cpp
 
     ./include/common/node.hpp
     # ./src/node.cpp
