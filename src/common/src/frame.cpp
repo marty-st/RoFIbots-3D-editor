@@ -1,5 +1,7 @@
 #include <common/frame.hpp>
 
+#include <algorithm>
+
 /* PROTECTED */
 Frame::Frame(glm::vec3 _position_vec, glm::vec3 rotation_vec, glm::vec3 _scale_vec)
 : position_vec{_position_vec}, scale_vec{_scale_vec}
@@ -83,12 +85,15 @@ void Frame::decomposeModelMat(const glm::mat4& mat, glm::vec3& position, glm::qu
 }
 
 /* PUBLIC */
-static std::shared_ptr<Frame> create(glm::vec3 _position_vec = glm::vec3(0.0f), 
-                                     glm::vec3 rotation_vec = glm::vec3(0.0f),
-                                     glm::vec3 _scale_vec = glm::vec3(1.0f))
+frame_ptr Frame::create(glm::vec3 _position_vec, glm::vec3 rotation_vec, glm::vec3 _scale_vec)
 {
+    return std::make_shared<Frame>(_position_vec, rotation_vec, _scale_vec);
+}
 
-}                                     
+frame_ptr Frame::create(glm::vec3 _position_vec, glm::quat _rotation_quat, glm::vec3 _scale_vec)
+{
+    return std::make_shared<Frame>(_position_vec, _rotation_quat, _scale_vec);
+}
 
 /* GETTERS */
     /* LOCAL */
@@ -202,7 +207,6 @@ void Frame::addChild(frame_ptr child)
     children.emplace_back(child); 
     // child->setParent(shared_from_this());
 }
-void Frame::addChild(Frame child) { addChild(std::make_shared<Frame>(child)); }
 
 void Frame::removeChild(frame_ptr child) 
 {

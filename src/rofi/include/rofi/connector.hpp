@@ -35,20 +35,17 @@ protected:
 
 public:
     Connector(frame_ptr _frame) : frame{_frame} {}
-    Connector(Frame _frame) : frame{std::make_shared<Frame>(_frame)} {}
-    Connector(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : frame{std::make_shared<Frame>(position, rotation)} {}
+    Connector(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : frame{Frame::create(position, rotation)} {}
 
     // Constructor with initial connection
     // Connector(voxel_ptr voxel, frame_ptr _frame) : frame{_frame}, connection{std::pair(voxel, voxel_weak_ptr())} {}
-    // Connector(voxel_ptr voxel, Frame _frame) : frame{std::make_shared<Frame>(_frame)}, connection{std::pair(voxel, voxel_weak_ptr())} {}
     // Connector(voxel_ptr voxel, glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) 
-    // : frame{std::make_shared<Frame>(position, rotation)}, connection{std::pair(voxel, voxel_weak_ptr())} {}
+    // : frame{Frame::create(position, rotation)}, connection{std::pair(voxel, voxel_weak_ptr())} {}
 
     // Constructor with both connections
     // Connector(voxel_ptr fst, voxel_ptr snd, frame_ptr _frame) : frame{_frame}, connection{std::pair(fst, snd)} {}
-    // Connector(voxel_ptr fst, voxel_ptr snd, Frame _frame) : frame{std::make_shared<Frame>(_frame)}, connection{std::pair(fst, snd)} {}
     // Connector(voxel_ptr fst, voxel_ptr snd, glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) 
-    // : frame{std::make_shared<Frame>(position, rotation)}, connection{std::pair(fst, snd)} {}
+    // : frame{Frame::create(position, rotation)}, connection{std::pair(fst, snd)} {}
 
     bool isFull() const { return !connection.first.expired() && !connection.second.expired(); }
     bool isEmpty() const { return connection.first.expired() && connection.second.expired(); }
@@ -104,8 +101,7 @@ public:
     using Connector::Connector;
     RotationConnector(frame_ptr _frame, glm::vec3 _rotation_axis, bool _is_head) 
     : Connector(_frame), rotation_axis{_rotation_axis}, is_head{_is_head} {}
-    RotationConnector(Frame _frame, glm::vec3 _rotation_axis, bool _is_head) 
-    : Connector(_frame), rotation_axis{_rotation_axis}, is_head{_is_head} {}
+    // : Connector(_frame), rotation_axis{_rotation_axis}, is_head{_is_head} {}
     RotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis, bool _is_head)
     : Connector(position, rotation), rotation_axis{_rotation_axis}, is_head{_is_head} {}
 
@@ -152,8 +148,7 @@ public:
     using Connector::Connector;
     SharedRotationConnector(frame_ptr _frame, glm::vec3 _rotation_axis) 
     : Connector(_frame), rotation_axis{_rotation_axis} {}
-    SharedRotationConnector(Frame _frame, glm::vec3 _rotation_axis) 
-    : Connector(_frame), rotation_axis{_rotation_axis} {}
+    // : Connector(_frame), rotation_axis{_rotation_axis} {}
     SharedRotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis)
     : Connector(position, rotation), rotation_axis{_rotation_axis} {}
 

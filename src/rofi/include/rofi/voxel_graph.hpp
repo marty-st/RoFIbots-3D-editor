@@ -38,11 +38,9 @@ public:
     bool contains(connector_ptr connector);
 
     bool cellAvailable(frame_ptr frame) { return cellAvailable(frame->getPositionWorld()); }
-    bool cellAvailable(Frame frame) { return cellAvailable(frame.getPositionWorld()); }
     bool cellAvailable(glm::vec3 position);
 
     voxel_ptr getVoxelAtPosition(frame_ptr frame) { return getVoxelAtPosition(frame->getPositionWorld()); }
-    voxel_ptr getVoxelAtPosition(Frame frame) { return getVoxelAtPosition(frame.getPositionWorld()); }
     voxel_ptr getVoxelAtPosition(glm::vec3 position);
 
     voxel_ptr addVoxel(frame_ptr frame);

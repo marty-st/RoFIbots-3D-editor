@@ -20,7 +20,7 @@ void Scene::createScene()
     /* ADD DEFAULT CUBE */
     // Mesh cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
 
-    // addNode(Frame{});
+    // addNode(Frame::create());
     // addMesh(scene.back(), cube);
     // scene.back()->getFrame()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
 
@@ -42,7 +42,7 @@ void Scene::createScene()
     /* ADD AXIS OBJECT */
     // Mesh axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);
     // axis.setShaderType("basic");
-    // addNode(Frame{});
+    // addNode(Frame::create());
     // addMesh(scene.back(), axis);
 
     /* ADD TRIANGLE */
@@ -102,7 +102,7 @@ void Scene::createScene()
     grid_mesh->setDrawMode(GL_LINES);     
     grid_mesh->setSelectability(false);   
 
-    addNode(Frame{});
+    addNode(Frame::create());
     addMesh(scene.back(), std::move(grid_mesh));
     grid = scene.back();
 
@@ -125,7 +125,7 @@ void Scene::createScene()
     auto bucket_mesh = addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");
     bucket_mesh->setMaterial(mat::gold);
 
-    auto child_frame_test = std::make_shared<Frame>(glm::vec3(-0.5f, 0.0f, 0.0f));
+    auto child_frame_test = Frame::create(glm::vec3(-0.5f, 0.0f, 0.0f));
     child_frame_test->setParent(node->getFrame());
     node->getFrame()->addChild(child_frame_test);
     
@@ -150,13 +150,7 @@ void Scene::removeActiveCamera(camera_ptr camera) // TO DO: fix
 
 node_ptr Scene::addNode(glm::vec3 position) 
 {
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
-    return scene.back();
-}
-
-node_ptr Scene::addNode(Frame frame)
-{
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
+    scene.emplace_back(std::make_shared<Node>(Frame::create(position)));
     return scene.back();
 }
 
@@ -188,16 +182,9 @@ node_ptr Scene::addMeshNode(const std::string &file_name, frame_ptr frame)
     return scene.back();
 }
 
-node_ptr Scene::addMeshNode(const std::string &file_name, Frame frame)
-{
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
-    scene.back()->addObject(Mesh::loadMesh(file_name));
-    return scene.back();
-}
-
 node_ptr Scene::addMeshNode(const std::string &file_name, glm::vec3 position)
 {
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
+    scene.emplace_back(std::make_shared<Node>(Frame::create(position)));
     scene.back()->addObject(Mesh::loadMesh(file_name));
     return scene.back();
 }
@@ -209,16 +196,9 @@ node_ptr Scene::addLightNode(glm::vec3 color, frame_ptr frame)
     return scene.back();
 }
 
-node_ptr Scene::addLightNode(glm::vec3 color, Frame frame)
-{
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
-    scene.back()->addObject(std::make_shared<Light>(color, scene.back()->getFrame()));
-    return scene.back();
-}
-
 node_ptr Scene::addLightNode(glm::vec3 color, glm::vec3 position)
 {
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position)));
+    scene.emplace_back(std::make_shared<Node>(Frame::create(position)));
     scene.back()->addObject(std::make_shared<Light>(color, scene.back()->getFrame()));
     return scene.back();
 }
@@ -230,16 +210,10 @@ node_ptr Scene::addCameraNode(float FOV, frame_ptr frame)
     return scene.back();
 }
 
-node_ptr Scene::addCameraNode(float FOV, Frame frame)
-{
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(frame)));
-    scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
-    return scene.back();
-}
 
 node_ptr Scene::addCameraNode(float FOV, glm::vec3 position, glm::vec3 rotation)
 {
-    scene.emplace_back(std::make_shared<Node>(std::make_shared<Frame>(position, rotation)));
+    scene.emplace_back(std::make_shared<Node>(Frame::create(position, rotation)));
     scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
     return scene.back();
 }
@@ -338,7 +312,7 @@ void Scene::addSelectionAABB(node_ptr node)
     }
 }
 
-void Scene::addPreAddAABB(node_ptr node, Frame position)
+void Scene::addPreAddAABB(node_ptr node, frame_ptr position)
 {
     addNode(position);
     pre_add_AABB = scene.back();

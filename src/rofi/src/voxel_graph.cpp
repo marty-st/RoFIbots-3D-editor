@@ -110,8 +110,8 @@ connector_ptr VoxelGraph::addConnector(frame_ptr frame, enum class connector_typ
     using enum connector_type;
     ASSUMPTION(t == rotation);
 
-    auto fst_frame = std::make_shared<Frame>(frame->getPositionWorld() - (highlight_direction / 2.0f) + (rotation_axis / 2.0f));
-    auto snd_frame = std::make_shared<Frame>(frame->getPositionWorld() - (highlight_direction / 2.0f) - (rotation_axis / 2.0f));
+    auto fst_frame = Frame::create(frame->getPositionWorld() - (highlight_direction / 2.0f) + (rotation_axis / 2.0f));
+    auto snd_frame = Frame::create(frame->getPositionWorld() - (highlight_direction / 2.0f) - (rotation_axis / 2.0f));
 
     connections.emplace_back(std::make_shared<RotationConnector>(frame, rotation_axis, true));
     auto head = connections.back();

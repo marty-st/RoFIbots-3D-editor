@@ -49,8 +49,7 @@ class Voxel : public ObjectBase
 
 public:
     Voxel(frame_ptr _frame) : frame{_frame} {}
-    Voxel(Frame _frame) : frame{std::make_shared<Frame>(_frame)} {}
-    Voxel(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : frame{std::make_shared<Frame>(position, rotation)} {}
+    Voxel(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : frame{Frame::create(position, rotation)} {}
 
     frame_ptr getFrame() { return frame; }
     bool isConnectedAt(enum class side s) const { return connections.contains(s); }

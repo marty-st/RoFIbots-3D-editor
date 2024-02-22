@@ -69,9 +69,9 @@ void ObjectController::mouseHorizontalMove(const glm::vec3 &ray_position, const 
 
 void ObjectController::mouseElevationMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, const glm::quat &camera_rotation, glm::vec3 &prev_plane_intersect, bool &object_moving)
 {
-    Frame at_object_vertical_plane(bound_frame->getPositionWorld(), camera_rotation);
+    auto at_object_vertical_plane = Frame::create(bound_frame->getPositionWorld(), camera_rotation);
 
-    auto normal = glm::normalize(glm::cross(at_object_vertical_plane.getRotationAxisXWorld(), glm::vec3(0.0f, 1.0f, 0.0f)));
+    auto normal = glm::normalize(glm::cross(at_object_vertical_plane->getRotationAxisXWorld(), glm::vec3(0.0f, 1.0f, 0.0f)));
     auto d = glm::dot(normal, glm::vec3(0, 0, 0) - bound_frame->getPositionWorld()) / glm::length(normal);
 
     float t = -(glm::dot(normal, ray_position) + d) / glm::dot(normal, ray_direction);

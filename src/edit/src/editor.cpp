@@ -248,8 +248,8 @@ void Editor::addObject(ctrlhub_ptr controls)
     if (!cam_is_perspective)
         new_item_pos[build_level.getActiveIndex()] = build_level.getActive();
 
-    Frame new_item_frame(new_item_pos, rotation, scale);
-    Node selection_copy(std::make_shared<Frame>(new_item_frame));
+    frame_ptr new_item_frame = Frame::create(new_item_pos, rotation, scale);
+    Node selection_copy(new_item_frame);
 
     // TO DO: rewrite ifs in this method - ugly
     if ((!scene->getPreAddAABB() && mouse.down().contains("MouseLeft"))
@@ -262,7 +262,7 @@ void Editor::addObject(ctrlhub_ptr controls)
     if (!scene->getPreAddAABB() && mouse.down().contains("MouseLeft"))
         scene->addPreAddAABB(std::make_shared<Node>(std::move(selection_copy)), new_item_frame);
     else if (mouse.down().contains("MouseLeft"))
-        scene->getPreAddAABB()->setFrame(std::make_shared<Frame>(new_item_frame));
+        scene->getPreAddAABB()->setFrame(new_item_frame);
     else if (mouse.just_released().contains("MouseLeft"))
     {
         scene->addNode(std::move(selection_copy));
@@ -501,9 +501,9 @@ frame_ptr Editor::createConnectorFrame()
     position += scene->getSelection()->getFrame()->getPositionWorld();
 
     auto rotation = scene->getSelection()->getFrame()->getRotationWorld();
-    Frame frame(position,  rotation);
 
-    return std::make_shared<Frame>(frame);
+    return Frame::create(position,  rotation);
+
 }
 
 void Editor::addConnectorMesh(node_ptr node)
@@ -693,7 +693,7 @@ node_ptr Editor::addVoxelAtPosition(frame_ptr frame)
 }
 node_ptr Editor::addVoxelAtPosition(glm::vec3 position)
 {
-    return addVoxelAtPosition(std::make_shared<Frame>(position));
+    return addVoxelAtPosition(Frame::create(position));
 }
 
 bool Editor::checkVoxelRequest()
@@ -760,8 +760,8 @@ frame_ptr Editor::createVoxelFrame(connector_ptr connector)
     position += connector->getFrame()->getPositionWorld();
 
     auto rotation = connector->getFrame()->getRotationWorld();
-    Frame frame(position, rotation);
-    return std::make_shared<Frame>(frame);
+
+    return Frame::create(position, rotation);
 }
 
 void Editor::addVoxelMesh(node_ptr node)

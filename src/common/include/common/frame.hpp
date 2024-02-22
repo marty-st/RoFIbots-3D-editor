@@ -3,7 +3,6 @@
 
 #include <utils/math.hpp>
 
-#include <algorithm>
 #include <memory>
 #include <vector>
 
@@ -12,8 +11,13 @@ class Frame;
 using frame_ptr = std::shared_ptr<Frame>;
 using frame_weak_ptr = std::weak_ptr<Frame>;
 
-class Frame : public std::enable_shared_from_this<Frame>
+// struct MakeSharedEnabler;
+
+class Frame
 {
+// private:
+//     struct MakeSharedEnabler;
+
 protected:
     glm::vec3 position_vec;
     glm::quat rotation_quat;
@@ -30,6 +34,12 @@ protected:
     glm::quat getRotationFromMat(glm::mat4 mat) const;
     void decomposeModelMat(const glm::mat4& mat, glm::vec3& position, glm::quat& rotation, glm::vec3& scale);
 
+    Frame(const Frame &other);
+    Frame(const Frame &&other);
+
+    Frame &operator=(const Frame &other);
+    Frame &operator=(const Frame &&other);
+
 public:
     Frame(glm::vec3 _position_vec = glm::vec3(0.0f), 
           glm::vec3 rotation_vec = glm::vec3(0.0f),
@@ -37,16 +47,14 @@ public:
     Frame(glm::vec3 _position_vec,
           glm::quat _rotation_quat,
           glm::vec3 _scale_vec = glm::vec3(1.0f));
-    Frame(const Frame &other);
-    Frame(const Frame &&other);
-
-    Frame &operator=(const Frame &other);
-    Frame &operator=(const Frame &&other);
-
     ~Frame() = default;
-
-    static std::shared_ptr<Frame> create(glm::vec3 _position_vec = glm::vec3(0.0f), 
+    
+    static frame_ptr create(glm::vec3 _position_vec = glm::vec3(0.0f), 
                                          glm::vec3 rotation_vec = glm::vec3(0.0f),
+                                         glm::vec3 _scale_vec = glm::vec3(1.0f));
+
+    static frame_ptr create(glm::vec3 _position_vec,
+                                         glm::quat _rotation_quat,
                                          glm::vec3 _scale_vec = glm::vec3(1.0f));
 
     /* GETTERS */
@@ -108,7 +116,7 @@ public:
     /* FRAME HIERARCHY METHODS */
 
     void addChild(frame_ptr child);
-    void addChild(Frame child);
+    // void addChild(Frame child);
 
     void removeChild(frame_ptr child);
     void setChildren(std::vector<frame_ptr> _children);
@@ -116,5 +124,15 @@ public:
     void setParent(frame_weak_ptr _parent);
     void removeParent();
 };
+
+// struct Frame::MakeSharedEnabler : public Frame 
+// {
+//     MakeSharedEnabler(glm::vec3 _position_vec = glm::vec3(0.0f), 
+//                       glm::vec3 rotation_vec = glm::vec3(0.0f),
+//                       glm::vec3 _scale_vec = glm::vec3(1.0f)) : Frame(_position_vec, rotation_vec, _scale_vec) {}
+//     MakeSharedEnabler(glm::vec3 _position_vec = glm::vec3(0.0f), 
+//                       glm::quat _rotation_quat,
+//                       glm::vec3 _scale_vec) : Frame(_position_vec, _rotation_quat, _scale_vec) {}
+// };
 
 #endif
