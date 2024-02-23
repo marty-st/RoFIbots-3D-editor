@@ -81,7 +81,7 @@ std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &sc
 
 std::map<float, std::vector<glm::vec3>> measure_distances(node_ptr node, std::array<glm::vec3, 8> AABB_local, glm::vec3 hit_coords)
 {
-    glm::vec3 hit_local = node->getFrame()->getInverseModelMatWorld() * glm::vec4(hit_coords, 1);
+    glm::vec3 hit_local = node->getInverseModelMatWorld() * glm::vec4(hit_coords, 1);
     std::map<float, std::vector<glm::vec3>> candidates;
     for (int i = 0; i < 8; ++i)
         candidates[glm::distance(AABB_local[i], hit_local)].emplace_back(AABB_local[i]);
@@ -171,7 +171,7 @@ std::pair<glm::vec3, glm::vec3> get_pick_ray_perspective(const camera_ptr &camer
                                         world_space_far.y - world_space_near.y, 
                                         world_space_far.z - world_space_near.z);
 
-    ray_direction = camera->getFrame()->getRotationWorld() * ray_direction;
+    ray_direction = camera->getNode()->getRotationWorld() * ray_direction;
 
     ray_direction = glm::normalize(ray_direction);
 
@@ -193,12 +193,12 @@ std::pair<glm::vec3, glm::vec3> get_pick_ray_ortho(const camera_ptr &camera, con
 
     // Now, you want to calculate the camera's local right and up vectors 
     // (depending on the camera's current view direction):
-    glm::vec3 cameraRight = camera->getFrame()->getRotationAxisXWorld();
-    glm::vec3 cameraUp = camera->getFrame()->getRotationAxisYWorld();
+    glm::vec3 cameraRight = camera->getNode()->getRotationAxisXWorld();
+    glm::vec3 cameraUp = camera->getNode()->getRotationAxisYWorld();
 
     // Finally, calculate the ray origin:
-    glm::vec3 ray_position = camera->getFrame()->getPositionWorld() + cameraRight * x + cameraUp * y;
-    glm::vec3 ray_direction = -camera->getFrame()->getRotationAxisZWorld();;
+    glm::vec3 ray_position = camera->getNode()->getPositionWorld() + cameraRight * x + cameraUp * y;
+    glm::vec3 ray_direction = -camera->getNode()->getRotationAxisZWorld();;
 
     ray_direction = glm::normalize(ray_direction);
 

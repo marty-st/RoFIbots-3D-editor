@@ -57,7 +57,7 @@ bool VoxelGraph::cellAvailable(glm::vec3 position)
 {
     for (auto &voxel : voxels)
     {
-        if (position == voxel->getFrame()->getPositionWorld())
+        if (position == voxel->getNode()->getPositionWorld())
             return false;
     }
     return true;
@@ -67,57 +67,57 @@ voxel_ptr VoxelGraph::getVoxelAtPosition(glm::vec3 position)
 {
     for (auto &voxel : voxels)
     {
-        if (position == voxel->getFrame()->getPositionWorld())
+        if (position == voxel->getNode()->getPositionWorld())
         return voxel;
     }
     return nullptr;
 }
 
-voxel_ptr VoxelGraph::addVoxel(frame_ptr frame)
+voxel_ptr VoxelGraph::addVoxel(node_ptr node)
 {
-    voxels.emplace_back(std::make_shared<Voxel>(frame));
+    voxels.emplace_back(std::make_shared<Voxel>(node));
     return voxels.back();
 }
 
-connector_ptr VoxelGraph::addConnector(frame_ptr frame, connector_type t)
+connector_ptr VoxelGraph::addConnector(node_ptr node, connector_type t)
 {
     using enum connector_type;
     ASSUMPTION(t == fixed || t == open);
     switch(t)
     {
         case fixed:
-            connections.emplace_back(std::make_shared<FixedConnector>(frame));
+            connections.emplace_back(std::make_shared<FixedConnector>(node));
             break;
         case open:
-            connections.emplace_back(std::make_shared<OpenConnector>(frame));
+            connections.emplace_back(std::make_shared<OpenConnector>(node));
             break;   
     }
     return connections.back();
 }
 
-connector_ptr VoxelGraph::addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis)
+connector_ptr VoxelGraph::addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis)
 {
     using enum connector_type;
     ASSUMPTION(t == shared_rotation);
 
-    connections.emplace_back(std::make_shared<SharedRotationConnector>(frame, rotation_axis));
+    connections.emplace_back(std::make_shared<SharedRotationConnector>(node, rotation_axis));
 
     return connections.back();
 }
 
-connector_ptr VoxelGraph::addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction)
+connector_ptr VoxelGraph::addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction)
 {
     using enum connector_type;
     ASSUMPTION(t == rotation);
 
-    auto fst_frame = Frame::create(frame->getPositionWorld() - (highlight_direction / 2.0f) + (rotation_axis / 2.0f));
-    auto snd_frame = Frame::create(frame->getPositionWorld() - (highlight_direction / 2.0f) - (rotation_axis / 2.0f));
+    auto fst_node = Node::create(node->getPositionWorld() - (highlight_direction / 2.0f) + (rotation_axis / 2.0f));
+    auto snd_node = Node::create(node->getPositionWorld() - (highlight_direction / 2.0f) - (rotation_axis / 2.0f));
 
-    connections.emplace_back(std::make_shared<RotationConnector>(frame, rotation_axis, true));
+    connections.emplace_back(std::make_shared<RotationConnector>(node, rotation_axis, true));
     auto head = connections.back();
-    connections.emplace_back(std::make_shared<RotationConnector>(fst_frame, rotation_axis, false));
+    connections.emplace_back(std::make_shared<RotationConnector>(fst_node, rotation_axis, false));
     auto fst = connections.back();
-    connections.emplace_back(std::make_shared<RotationConnector>(snd_frame, rotation_axis, false));
+    connections.emplace_back(std::make_shared<RotationConnector>(snd_node, rotation_axis, false));
     auto snd = connections.back();
 
     std::dynamic_pointer_cast<rofi::RotationConnector>(head)->setBoundConnectors(fst, snd);
@@ -312,8 +312,8 @@ void VoxelGraph::joinImplicit()
 enum class side in_proximity(connector_ptr connector, voxel_ptr voxel)
 {   
     // TO DO: adjust for rotations
-    auto con_position = connector->getFrame()->getPositionWorld();
-    auto voxel_position = voxel->getFrame()->getPositionWorld();
+    auto con_position = connector->getNode()->getPositionWorld();
+    auto voxel_position = voxel->getNode()->getPositionWorld();
 
     using enum side;
 

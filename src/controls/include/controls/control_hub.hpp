@@ -33,8 +33,8 @@ public:
     void addCamController(cam_control_ptr cam_controller);
     void addObjController(obj_control_ptr obj_controller);
 
-    void bindCamera(frame_ptr frame);
-    void bindObject(frame_ptr frame);
+    void bindCamera(node_ptr node);
+    void bindObject(node_ptr node);
 
     void processInput(const scene_ptr &scene, 
                       const osi::Keyboard &keyboard, 

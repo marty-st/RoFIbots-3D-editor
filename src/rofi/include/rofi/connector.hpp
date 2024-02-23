@@ -1,7 +1,7 @@
 #ifndef CONNECTOR_INCLUDED
 #define CONNECTOR_INCLUDED
 
-#include <common/frame.hpp>
+#include <common/node.hpp>
 #include <common/objectbase.hpp>
 #include <utils/assumptions.hpp>
 
@@ -21,7 +21,7 @@ using connector_weak_ptr = std::weak_ptr<Connector>;
 
 class Connector : public ObjectBase
 {
-    frame_ptr frame;
+    node_ptr node;
 
     // NOTE: friends do not get inherited
     friend class VoxelGraph;
@@ -34,8 +34,8 @@ protected:
     virtual void disconnectVoxel(enum class side s);
 
 public:
-    Connector(frame_ptr _frame) : frame{_frame} {}
-    Connector(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : frame{Frame::create(position, rotation)} {}
+    Connector(node_ptr _node) : node{_node} {}
+    Connector(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : node{Node::create(position, rotation)} {}
 
     // Constructor with initial connection
     // Connector(voxel_ptr voxel, frame_ptr _frame) : frame{_frame}, connection{std::pair(voxel, voxel_weak_ptr())} {}
@@ -51,7 +51,7 @@ public:
     bool isEmpty() const { return connection.first.expired() && connection.second.expired(); }
     virtual bool isStranded() const { return isEmpty(); }
 
-    frame_ptr getFrame() { return frame; }
+    node_ptr getNode() { return node; }
     voxel_weak_ptr getOppositeConnection();
     voxel_weak_ptr getOppositeConnection(enum class side s);
     const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
@@ -99,9 +99,9 @@ class RotationConnector : public Connector
 
 public:
     using Connector::Connector;
-    RotationConnector(frame_ptr _frame, glm::vec3 _rotation_axis, bool _is_head) 
-    : Connector(_frame), rotation_axis{_rotation_axis}, is_head{_is_head} {}
-    // : Connector(_frame), rotation_axis{_rotation_axis}, is_head{_is_head} {}
+    RotationConnector(node_ptr _node, glm::vec3 _rotation_axis, bool _is_head) 
+    : Connector(_node), rotation_axis{_rotation_axis}, is_head{_is_head} {}
+    // : Connector(_node), rotation_axis{_rotation_axis}, is_head{_is_head} {}
     RotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis, bool _is_head)
     : Connector(position, rotation), rotation_axis{_rotation_axis}, is_head{_is_head} {}
 
@@ -146,9 +146,9 @@ class SharedRotationConnector : public Connector
     // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
 public:
     using Connector::Connector;
-    SharedRotationConnector(frame_ptr _frame, glm::vec3 _rotation_axis) 
-    : Connector(_frame), rotation_axis{_rotation_axis} {}
-    // : Connector(_frame), rotation_axis{_rotation_axis} {}
+    SharedRotationConnector(node_ptr _node, glm::vec3 _rotation_axis) 
+    : Connector(_node), rotation_axis{_rotation_axis} {}
+    // : Connector(_node), rotation_axis{_rotation_axis} {}
     SharedRotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis)
     : Connector(position, rotation), rotation_axis{_rotation_axis} {}
 

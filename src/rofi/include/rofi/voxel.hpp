@@ -2,7 +2,7 @@
 #define VOXEL_INCLUDED
 
 
-#include <common/frame.hpp>
+#include <common/node.hpp>
 #include <common/objectbase.hpp>
 #include <rofi/connector.hpp>
 #include <utils/math.hpp>
@@ -19,7 +19,7 @@ using connector_weak_ptr = std::weak_ptr<Connector>;
 
 class Voxel : public ObjectBase
 {
-    frame_ptr frame;
+    node_ptr node;
     std::map<enum class side, connector_weak_ptr> connections;
 
 
@@ -48,10 +48,10 @@ class Voxel : public ObjectBase
     void releaseSlotsSharedRotation(const enum class side s);
 
 public:
-    Voxel(frame_ptr _frame) : frame{_frame} {}
-    Voxel(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : frame{Frame::create(position, rotation)} {}
+    Voxel(node_ptr _node) : node{_node} {}
+    Voxel(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : node{Node::create(position, rotation)} {}
 
-    frame_ptr getFrame() { return frame; }
+    node_ptr getNode() { return node; }
     bool isConnectedAt(enum class side s) const { return connections.contains(s); }
     bool isConnectedAt(glm::vec3 side_direction) const { return isConnectedAt(vec_to_enum(side_direction)); }
 

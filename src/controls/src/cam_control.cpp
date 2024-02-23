@@ -5,18 +5,18 @@ void CameraController::turn(float xoffset, float yoffset)
     if (xoffset == 0 && yoffset == 0)
         return;
 
-    auto vertical_rot = glm::angleAxis(-yoffset, bound_frame->getRotationAxisXWorld());
+    auto vertical_rot = glm::angleAxis(-yoffset, bound_node->getRotationAxisXWorld());
     auto horizontal_rot = glm::angleAxis(xoffset, glm::vec3(0.0f, 1.0f, 0.0f));
 
-    auto R = glm::toMat3(glm::angleAxis(-yoffset, bound_frame->getRotationAxisXWorld()));
-    glm::vec3 rotated_y = glm::normalize(R * bound_frame->getRotationAxisYWorld());
+    auto R = glm::toMat3(glm::angleAxis(-yoffset, bound_node->getRotationAxisXWorld()));
+    glm::vec3 rotated_y = glm::normalize(R * bound_node->getRotationAxisYWorld());
     
     auto dprod = glm::dot(rotated_y, glm::vec3(0.0f, 1.0f, 0.0f));
 
     if (dprod > 0.0f)
     {
-        bound_frame->rotateRotationQuat(vertical_rot);
-        bound_frame->rotateRotationQuat(horizontal_rot);
+        bound_node->rotateRotationQuat(vertical_rot);
+        bound_node->rotateRotationQuat(horizontal_rot);
     }
 }
 
@@ -47,27 +47,27 @@ std::pair<float, float> CameraController::getMouseDelta(const osi::Mouse &mouse,
 
 void FreeFlyCameraController::forward()
 {
-    bound_frame->translatePosVec(step * getFrontVec());
+    bound_node->translatePosVec(step * getFrontVec());
 }
 void FreeFlyCameraController::backward()
 {
-    bound_frame->translatePosVec(-step * getFrontVec());
+    bound_node->translatePosVec(-step * getFrontVec());
 }
 void FreeFlyCameraController::left()
 {
-    bound_frame->translatePosVec(-step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
+    bound_node->translatePosVec(-step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
 }
 void FreeFlyCameraController::right()
 {
-    bound_frame->translatePosVec(step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
+    bound_node->translatePosVec(step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
 }
 void FreeFlyCameraController::up()
 {
-    bound_frame->translatePosVec(step * getUpVec());
+    bound_node->translatePosVec(step * getUpVec());
 }
 void FreeFlyCameraController::down()
 {
-    bound_frame->translatePosVec(-step * getUpVec());
+    bound_node->translatePosVec(-step * getUpVec());
 }
 
 void FreeFlyCameraController::keyboardMove(const std::unordered_set<std::string> &held_keys, const std::unordered_set<std::string> &pressed_keys)
@@ -169,7 +169,7 @@ void OrbitCameraController::mouseMove(const osi::Mouse &mouse, const osi::Window
         turn(-phi, theta);
     }
 
-    auto front_vector = -bound_frame->getRotationAxisZWorld();
-    bound_frame->setPosVec(getTarget() - (zoom * front_vector));
+    auto front_vector = -bound_node->getRotationAxisZWorld();
+    bound_node->setPosVec(getTarget() - (zoom * front_vector));
 }
 

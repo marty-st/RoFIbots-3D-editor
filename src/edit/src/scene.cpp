@@ -58,7 +58,7 @@ void Scene::createScene()
                     glm::vec3(1.0f, 1.0f, 1.0f), 
                     "basic");
     addNode(glm::vec3(-3.0f, 5.0f, -5.0f));
-    scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
+    scene.back()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     addMesh(scene.back(), light_cube);
     addLight(scene.back(), glm::vec3(1.0f, 1.0f, 1.0f), false);
 
@@ -68,7 +68,7 @@ void Scene::createScene()
                     glm::vec3(0.0f, 1.0f, 0.0f), 
                     "basic");
     addNode(glm::vec3(3.0f, 1.5f, 0.0f));
-    scene.back()->getFrame()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
+    scene.back()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     addMesh(scene.back(), light_cube_green);
     addLight(scene.back(), glm::vec3(0.0f, 2.0f, 0.0f), true);
 
@@ -102,7 +102,7 @@ void Scene::createScene()
     grid_mesh->setDrawMode(GL_LINES);     
     grid_mesh->setSelectability(false);   
 
-    addNode(Frame::create());
+    addNode(Node::create());
     addMesh(scene.back(), std::move(grid_mesh));
     grid = scene.back();
 
@@ -125,11 +125,11 @@ void Scene::createScene()
     auto bucket_mesh = addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");
     bucket_mesh->setMaterial(mat::gold);
 
-    auto child_frame_test = Frame::create(glm::vec3(-0.5f, 0.0f, 0.0f));
-    node->getFrame()->addChild(child_frame_test);
+    auto child_node_test = Node::create(glm::vec3(-0.5f, 0.0f, 0.0f));
+    node->addChild(child_node_test);
     
-    auto child_frame_node = addNode(child_frame_test);
-    addMesh(child_frame_node, bucket_mesh);
+    auto child_node_node = addNode(child_node_test);
+    addMesh(child_node_node, bucket_mesh);
 
     // auto node2 = addNode(glm::vec3(4.0f, 1.0f, 0.0f));
     // addMesh(node2, "./data/models/bunny.obj", "./data/images/bunny.jpg");
@@ -149,19 +149,13 @@ void Scene::removeActiveCamera(camera_ptr camera) // TO DO: fix
 
 node_ptr Scene::addNode(glm::vec3 position) 
 {
-    scene.emplace_back(std::make_shared<Node>(Frame::create(position)));
+    scene.emplace_back(Node::create(position));
     return scene.back();
 }
 
-node_ptr Scene::addNode(frame_ptr frame)
+node_ptr Scene::addNode(node_ptr node)
 {
-    scene.emplace_back(std::make_shared<Node>(frame));
-    return scene.back();
-}
-
-node_ptr Scene::addNode(Node node)
-{
-    scene.emplace_back(std::make_shared<Node>(std::move(node)));
+    scene.emplace_back(node);
     return scene.back();
 }
 
@@ -174,46 +168,46 @@ void Scene::removeNode(node_ptr node)
         scene.erase(it);
     node = nullptr;
 }
-node_ptr Scene::addMeshNode(const std::string &file_name, frame_ptr frame)
+node_ptr Scene::addMeshNode(const std::string &file_name, node_ptr node)
 {
-    scene.emplace_back(std::make_shared<Node>(frame));
+    scene.emplace_back(node);
     scene.back()->addObject(Mesh::loadMesh(file_name));
     return scene.back();
 }
 
 node_ptr Scene::addMeshNode(const std::string &file_name, glm::vec3 position)
 {
-    scene.emplace_back(std::make_shared<Node>(Frame::create(position)));
+    scene.emplace_back(Node::create(position));
     scene.back()->addObject(Mesh::loadMesh(file_name));
     return scene.back();
 }
 
-node_ptr Scene::addLightNode(glm::vec3 color, frame_ptr frame)
+node_ptr Scene::addLightNode(glm::vec3 color, node_ptr node)
 {
-    scene.emplace_back(std::make_shared<Node>(frame));
-    scene.back()->addObject(std::make_shared<Light>(color, scene.back()->getFrame()));
+    scene.emplace_back(node);
+    scene.back()->addObject(std::make_shared<Light>(color, scene.back()));
     return scene.back();
 }
 
 node_ptr Scene::addLightNode(glm::vec3 color, glm::vec3 position)
 {
-    scene.emplace_back(std::make_shared<Node>(Frame::create(position)));
-    scene.back()->addObject(std::make_shared<Light>(color, scene.back()->getFrame()));
+    scene.emplace_back(Node::create(position));
+    scene.back()->addObject(std::make_shared<Light>(color, scene.back()));
     return scene.back();
 }
 
-node_ptr Scene::addCameraNode(float FOV, frame_ptr frame)
+node_ptr Scene::addCameraNode(float FOV, node_ptr node)
 {
-    scene.emplace_back(std::make_shared<Node>(frame));
-    scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
+    scene.emplace_back(node);
+    scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()));
     return scene.back();
 }
 
 
 node_ptr Scene::addCameraNode(float FOV, glm::vec3 position, glm::vec3 rotation)
 {
-    scene.emplace_back(std::make_shared<Node>(Frame::create(position, rotation)));
-    scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()->getFrame()));
+    scene.emplace_back(Node::create(position, rotation));
+    scene.back()->addObject(std::make_shared<Camera>(FOV, scene.back()));
     return scene.back();
 }
 
@@ -260,7 +254,7 @@ void Scene::addLight(node_ptr node, Light light)
 
 void Scene::addLight(node_ptr node, glm::vec3 color, bool is_point)
 {
-    node->addObject(std::make_shared<Light>(Light{color, node->getFrame(), is_point}));
+    node->addObject(std::make_shared<Light>(Light{color, node, is_point}));
 }
 
 void Scene::addCamera(node_ptr node, camera_ptr camera)
@@ -275,7 +269,7 @@ void Scene::addCamera(node_ptr node, Camera camera)
 
 void Scene::addCamera(node_ptr node, float FOV)
 {
-    node->addObject(std::make_shared<Camera>(Camera{FOV, node->getFrame()}));
+    node->addObject(std::make_shared<Camera>(Camera{FOV, node}));
 }
 void Scene::addRay(glm::vec3 ray_position, glm::vec3 ray_direction)
 {
@@ -294,7 +288,7 @@ void Scene::addRay(glm::vec3 ray_position, glm::vec3 ray_direction)
 
 void Scene::addSelectionAABB(node_ptr node)
 {
-    addNode(node->getFrame());
+    addNode(node);
     // NEW CODE LINE
     // auto selection_AABB = Node::create();
     selection_AABB = scene.back();
@@ -315,7 +309,7 @@ void Scene::addSelectionAABB(node_ptr node)
     // node->addChild(selection_AABB);
 }
 
-void Scene::addPreAddAABB(node_ptr node, frame_ptr position)
+void Scene::addPreAddAABB(node_ptr node, node_ptr position)
 {
     addNode(position);
     pre_add_AABB = scene.back();
@@ -335,7 +329,7 @@ void Scene::addPreAddAABB(node_ptr node, frame_ptr position)
 }
 void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices)
 {
-    addNode(node->getFrame());
+    addNode(node);
     side_higlight = scene.back();
     std::vector<float> vertices;
     for (auto v : side_vertices)
@@ -358,7 +352,7 @@ void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array
 
 void Scene::addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node)
 {
-    auto rotation_axis = addNode(selected_node->getFrame());
+    auto rotation_axis = addNode(selected_node);
     auto fst = axis_direction;
     auto snd = -axis_direction;
     std::vector<float> vertices = {fst.x, fst.y, fst.z, snd.x, snd.y, snd.z};

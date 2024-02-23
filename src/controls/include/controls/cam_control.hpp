@@ -26,7 +26,7 @@ public:
     void setSensMultiplier(float _sens_multiplier) { sens_multiplier = _sens_multiplier; }
 
     glm::vec3 getTarget() const { return target; }
-    void setTarget(frame_ptr frame) { target = frame->getPositionWorld(); }
+    void setTarget(node_ptr node) { target = node->getPositionWorld(); }
     void translateTarget(glm::vec3 direction) { target += direction; }
 
     std::pair<float, float> getMouseDelta(const osi::Mouse &mouse, 

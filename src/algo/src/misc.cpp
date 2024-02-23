@@ -1,8 +1,8 @@
 #include <algo/misc.hpp>
 
-bool check_grid_alignment(frame_ptr frame)
+bool check_grid_alignment(node_ptr node)
 {
-    auto pos = frame->getPositionWorld();
+    auto pos = node->getPositionWorld();
     return floorf(pos.x) == pos.x 
            && floorf(pos.y) == pos.y
            && floorf(pos.z) == pos.z;

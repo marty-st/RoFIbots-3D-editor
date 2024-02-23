@@ -1,7 +1,7 @@
 #ifndef RENDER_INCLUDED
 #define RENDER_INCLUDED
 
-#include <common/frame.hpp>
+#include <common/node.hpp>
 #include <common/node.hpp>
 #include <edit/editor.hpp>
 #include <gfx/camera.hpp>

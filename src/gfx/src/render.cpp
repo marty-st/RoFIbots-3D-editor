@@ -1,6 +1,6 @@
 #include <gfx/render.hpp>
 
-#include <common/frame.hpp>
+#include <common/node.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/constants.hpp>
 #include <gfx/mesh.hpp>
@@ -39,8 +39,8 @@ OpenGLContext::~OpenGLContext()
 
 glm::mat4 get_view_matrix(camera_ptr camera)
 {
-    return glm::lookAt(camera->getFrame()->getPositionWorld(), 
-                       camera->getFrame()->getPositionWorld() + -camera->getFrame()->getRotationAxisZWorld(), 
+    return glm::lookAt(camera->getNode()->getPositionWorld(), 
+                       camera->getNode()->getPositionWorld() + -camera->getNode()->getRotationAxisZWorld(), 
                        glm::vec3(0.0f, 1.0f, 0.0f));
 }
 
@@ -106,7 +106,7 @@ void setup_camera_buffer(OpenGLContext &gfx_context, camera_ptr camera)
 {
     gfx_context.camera_ubo.view = get_view_matrix(camera);
     gfx_context.camera_ubo.projection = get_projection_matrix(camera);
-    gfx_context.camera_ubo.position = glm::vec4(camera->getFrame()->getPositionWorld(), 1.0f);
+    gfx_context.camera_ubo.position = glm::vec4(camera->getNode()->getPositionWorld(), 1.0f);
 }
 
 void setup_lights_buffer(OpenGLContext &gfx_context, std::vector<light_ptr> &lights)
@@ -221,7 +221,7 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
             if (!mesh || shader_name != mesh->getShaderType() || !opaqueness_check(mesh, gfx_context.opaque_render))
                 continue;
 
-            gfx_context.model_mat_holder = node->getFrame()->getModelMatWorld();
+            gfx_context.model_mat_holder = node->getModelMatWorld();
             
             send_mesh_data(shader, gfx_context, mesh);
 

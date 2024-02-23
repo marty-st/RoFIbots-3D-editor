@@ -22,13 +22,13 @@ void ControlHub::addObjController(obj_control_ptr obj_controller)
 {
     obj_controls.emplace_back(obj_controller);
 }
-void ControlHub::bindCamera(frame_ptr frame)
+void ControlHub::bindCamera(node_ptr node)
 {
-    active_camera_type->setFrame(frame);
+    active_camera_type->setNode(node);
 }
-void ControlHub::bindObject(frame_ptr frame)
+void ControlHub::bindObject(node_ptr node)
 {
-    object_ctrl_type->setFrame(frame);
+    object_ctrl_type->setNode(node);
 }
 /* Object movement now works only for one object */
 void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keyboard, const osi::Timer &timer, const osi::Window &window)
@@ -40,7 +40,7 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
     {
         for (auto &controller : obj_controls)
         {
-            controller->setup(timer.dt(), scene->getSelection()->getFrame());
+            controller->setup(timer.dt(), scene->getSelection());
             controller->keyboardMove(keyboard.down(), keyboard.just_released());
         }
     }
@@ -51,7 +51,7 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
 
         auto selection = scene->getSelection();
         if (selection && keyboard.just_pressed().contains("C"))
-            active_camera_type->setTarget(selection->getFrame());
+            active_camera_type->setTarget(selection);
     }
 
     if (keyboard.just_pressed().contains("V"))

@@ -1,4 +1,4 @@
-class Frame
+class Node
 {
 public:    
     vec3 get_pos();    
@@ -30,11 +30,11 @@ public:   
         to_world = nullptr;     
            
         // rekurzivne pro kazdeho potomka totez.        
-        for (Frame* child : children)            
+        for (Node* child : children)            
             child->invalidate_wolrd_matrices();    
     }    
     
-    Frame* parent;    
-    std::vector<Frame*> children;    
+    Node* parent;    
+    std::vector<Node*> children;    
     glm::mat4* to_world;
 };
