@@ -1,7 +1,6 @@
 #ifndef LIGHT_INCLUDED
 #define LIGHT_INCLUDED
 
-// #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <common/objectbase.hpp>
 

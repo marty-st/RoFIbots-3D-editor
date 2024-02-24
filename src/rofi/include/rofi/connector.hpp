@@ -1,7 +1,6 @@
 #ifndef CONNECTOR_INCLUDED
 #define CONNECTOR_INCLUDED
 
-// #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <common/objectbase.hpp>
 #include <utils/assumptions.hpp>

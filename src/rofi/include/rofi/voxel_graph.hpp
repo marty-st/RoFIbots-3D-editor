@@ -1,7 +1,6 @@
 #ifndef VOXEL_GRAPH_INCLUDED
 #define VOXEL_GRAPH_INCLUDED
 
-// #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <rofi/connector.hpp>
 #include <rofi/voxel.hpp>

@@ -24,33 +24,6 @@ void Scene::createScene()
     // addMesh(scene.back(), cube);
     // scene.back()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
 
-    
-
-    // addNode(glm::vec3(5, 1, -4));
-    // addMesh(scene.back(), cube);
-
-    // addNode(glm::vec3(1, 0, 1));
-    // addMesh(scene.back(), cube);
-    // scene.back()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
-    // addNode(glm::vec3(1, 1, 1));
-    // addMesh(scene.back(), cube);
-    // scene.back()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
-    // addNode(glm::vec3(1, 1, 2));
-    // addMesh(scene.back(), cube);
-    // scene.back()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
-
-    /* ADD AXIS OBJECT */
-    // Mesh axis(axis_obj_vertices, axis_obj_indices, axis_obj_normals);
-    // axis.setShaderType("basic");
-    // addNode(Node::create());
-    // addMesh(scene.back(), axis);
-
-    /* ADD TRIANGLE */
-    // Mesh triangle(triangle_vertices, triangle_indices);
-    // triangle.setShaderType("basic");
-    // addNode(glm::vec3(0, -0.5f, 0));
-    // addMesh(scene.back(), triangle);
-
     /* ADD LIGHT CUBE AND ITS LIGHT */
     Mesh light_cube(lit_cube_vertices, 
                     std::vector<float>{},
@@ -106,19 +79,6 @@ void Scene::createScene()
     addMesh(scene.back(), std::move(grid_mesh));
     grid = scene.back();
 
-    /* ADD DEER */
-    // addMeshNode("./data/models/misc/deer.obj", glm::vec3(0, 2, 0));
-    // scene.back()->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
-
-    // /* ADD .OBJ CUBE */
-    // addMeshNode("./data/models/misc/cube.obj", glm::vec3(-3, 2, 0));
-
-    // /* ADD .OBJ VASE */
-    // addMeshNode("./data/models/misc/smooth_vase.obj", glm::vec3(2, 1, -1));
-
-    // /* ADD .OBJ GIRAFFE */
-    // addMeshNode("./data/models/misc/final_giraffe.obj", glm::vec3(-5, 1, 3));
-
     addMeshNode("./data/models/connector.obj", glm::vec3(-5, 1, 3));
 
     auto node = addNode(glm::vec3(6.0f, 2.0f, 0.0f));
@@ -128,9 +88,6 @@ void Scene::createScene()
     auto child_node_test = Node::create(glm::vec3(-0.5f, 0.0f, 0.0f));
     child_node_test->addObject(bucket_mesh);
     node->addChild(child_node_test);
-
-    // auto node2 = addNode(glm::vec3(4.0f, 1.0f, 0.0f));
-    // addMesh(node2, "./data/models/bunny.obj", "./data/images/bunny.jpg");
 
     /* ADD CAMERA */
     addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, -5.0f), glm::vec3(0.0f, 180.0f, 0.0f));
@@ -295,10 +252,8 @@ void Scene::addRay(glm::vec3 ray_position, glm::vec3 ray_direction)
 
 void Scene::addSelectionAABB(node_ptr node)
 {
-    // addNode(node->getFrame());
-    // NEW CODE LINE
     selection_AABB = Node::create();
-    // selection_AABB = scene.back();
+
     for (auto &object : node->getObjects())
     {
         auto obj = dynamic_pointer_cast<Mesh>(object);
@@ -312,7 +267,7 @@ void Scene::addSelectionAABB(node_ptr node)
         
         addMesh(selection_AABB, std::move(obj_bbox));
     }
-    // NEW CODE LINE
+
     node->addChild(selection_AABB);
 }
 

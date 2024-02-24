@@ -1,7 +1,6 @@
 #ifndef CAMERA_INCLUDED
 #define CAMERA_INCLUDED
 
-// #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <common/objectbase.hpp>
 #include <utils/math.hpp>

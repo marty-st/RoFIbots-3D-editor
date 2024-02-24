@@ -1,7 +1,6 @@
 #ifndef SCENE_INCLUDED
 #define SCENE_INCLUDED
 
-// #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/light.hpp>

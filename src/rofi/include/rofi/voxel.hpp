@@ -1,8 +1,6 @@
 #ifndef VOXEL_INCLUDED
 #define VOXEL_INCLUDED
 
-
-// #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <common/objectbase.hpp>
 #include <rofi/connector.hpp>
