@@ -110,7 +110,7 @@ public:
     void findCameras(const std::vector<node_ptr> &nodes);
 
     void changeDrawMode(node_ptr node, unsigned int mode);
-    void manageSelection(node_ptr nearest_node); // Not node tree compatible
+    void manageSelection(node_ptr nearest_node);
     void manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node);
     void manageAxis(glm::vec3 axis_direction, node_ptr selected_node);
 };

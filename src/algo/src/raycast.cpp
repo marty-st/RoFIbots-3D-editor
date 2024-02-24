@@ -46,11 +46,42 @@ std::pair<float, float> intersect(glm::vec3 ray_position, glm::vec3 ray_directio
     return {t0, t1};
 }
 
-std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_position, glm::vec3 ray_direction)
+// std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &scene, glm::vec3 ray_position, glm::vec3 ray_direction)
+// {
+//     node_ptr nearest_node = nullptr;
+//     float nearest_t = std::numeric_limits<float>::infinity();
+//     for (auto &node : scene)
+//     {
+//         for (auto &object : node->getObjects())
+//         {
+//             auto obj = dynamic_pointer_cast<Mesh>(object);
+//             if (!obj || !obj->isSelectable())
+//                 continue;
+            
+//             auto LH_world = obj->getAABB().getLHWorld(node);
+//             auto [ t0, t1 ] = intersect(ray_position, ray_direction, LH_world);
+
+//             if ( t1 < t0 || t1 < 0)
+//                 continue;
+//             if (t0 < 0 && t1 < nearest_t)
+//             {
+//                 nearest_t = t1;
+//                 nearest_node = node;
+//             }
+//             else if (t0 < nearest_t)
+//             {
+//                 nearest_t = t0;
+//                 nearest_node = node;
+//             }
+//         }
+//     }
+
+//     return { ray_position + (nearest_t * ray_direction), nearest_node };
+// }
+
+std::pair<glm::vec3, node_ptr> find_intersection_rec(const std::vector<node_ptr> &where, glm::vec3 ray_position, glm::vec3 ray_direction, node_ptr &nearest_node, float &nearest_t)
 {
-    node_ptr nearest_node = nullptr;
-    float nearest_t = std::numeric_limits<float>::infinity();
-    for (auto &node : scene)
+    for (auto &node : where)
     {
         for (auto &object : node->getObjects())
         {
@@ -76,7 +107,19 @@ std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &sc
         }
     }
 
+    for (auto &node : where)
+    {
+        find_intersection_rec(node->getChildren(), ray_position, ray_direction, nearest_node, nearest_t);
+    }
+
     return { ray_position + (nearest_t * ray_direction), nearest_node };
+}
+
+std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &where, glm::vec3 ray_position, glm::vec3 ray_direction)
+{
+    node_ptr nearest_node = nullptr;
+    float nearest_t = std::numeric_limits<float>::infinity();
+    return find_intersection_rec(where, ray_position, ray_direction, nearest_node, nearest_t);
 }
 
 std::map<float, std::vector<glm::vec3>> measure_distances(node_ptr node, std::array<glm::vec3, 8> AABB_local, glm::vec3 hit_coords)
