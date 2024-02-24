@@ -1,7 +1,8 @@
 #ifndef VOXEL_GRAPH_INCLUDED
 #define VOXEL_GRAPH_INCLUDED
 
-#include <common/frame.hpp>
+// #include <common/frame.hpp>
+#include <common/node.hpp>
 #include <rofi/connector.hpp>
 #include <rofi/voxel.hpp>
 
@@ -37,16 +38,16 @@ public:
     bool contains(voxel_ptr voxel);
     bool contains(connector_ptr connector);
 
-    bool cellAvailable(frame_ptr frame) { return cellAvailable(frame->getPositionWorld()); }
+    bool cellAvailable(node_ptr node) { return cellAvailable(node->getPositionWorld()); }
     bool cellAvailable(glm::vec3 position);
 
-    voxel_ptr getVoxelAtPosition(frame_ptr frame) { return getVoxelAtPosition(frame->getPositionWorld()); }
+    voxel_ptr getVoxelAtPosition(node_ptr node) { return getVoxelAtPosition(node->getPositionWorld()); }
     voxel_ptr getVoxelAtPosition(glm::vec3 position);
 
-    voxel_ptr addVoxel(frame_ptr frame);
-    connector_ptr addConnector(frame_ptr frame, enum class connector_type t);
-    connector_ptr addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis);
-    connector_ptr addConnector(frame_ptr frame, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction);
+    voxel_ptr addVoxel(node_ptr node);
+    connector_ptr addConnector(node_ptr node, enum class connector_type t);
+    connector_ptr addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis);
+    connector_ptr addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction);
 
     void removeVoxel(voxel_ptr voxel);
     void removeConnector(connector_ptr connector);

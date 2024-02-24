@@ -74,8 +74,8 @@ std::pair<glm::vec3, glm::vec3> AABB::getLHWorld(node_ptr node) const
 {
     std::pair<glm::vec3, glm::vec3> LH_world;
 
-    auto node_trans = node->getFrame()->getTranslationMatWorld();
-    auto node_scale = node->getFrame()->getScaleMatWorld();
+    auto node_trans = node->getTranslationMatWorld();
+    auto node_scale = node->getScaleMatWorld();
 
     LH_world.first = node_trans * node_scale * glm::vec4(LH.first, 1);
     LH_world.second = node_trans * node_scale * glm::vec4(LH.second, 1);
@@ -86,8 +86,8 @@ std::array<glm::vec3, 8> AABB::getAABBWorld(node_ptr node) const
 {
     std::array<glm::vec3, 8> AABB_world;
 
-    auto node_trans = node->getFrame()->getTranslationMatWorld();
-    auto node_scale = node->getFrame()->getScaleMatWorld();
+    auto node_trans = node->getTranslationMatWorld();
+    auto node_scale = node->getScaleMatWorld();
 
     for (int i = 0; i < 8; ++i)
     {

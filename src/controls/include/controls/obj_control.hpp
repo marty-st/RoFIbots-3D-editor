@@ -1,7 +1,8 @@
 #ifndef OBJ_CONTROL_INCLUDED
 #define OBJ_CONTROL_INCLUDED
 
-#include <common/frame.hpp>
+// #include <common/frame.hpp>
+#include <common/node.hpp>
 #include <controls/control.hpp>
 #include <osi/mouse.hpp>
 #include <utils/math.hpp>

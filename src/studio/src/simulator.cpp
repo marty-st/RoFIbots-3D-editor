@@ -16,7 +16,7 @@ Simulator::Simulator()
                                                    "./data/shaders/skybox.frag", shader_type::skybox)}}
 {
     /* ROTATE FIRST OBJECT */
-    // controls->bindObject(scene->getScene()[0]->getFrame());
+    // controls->bindObject(scene->getScene()[0]->getNode());
     // controls->rotate_obj(glm::vec3(0.0f, 50.0f, 0.0f));
     // controls->rotate_obj(glm::vec3(45.0f, 0.0f, 0.0f));
 
@@ -24,7 +24,7 @@ Simulator::Simulator()
      * ADD ACTIVE CAMERAS HERE. */
     scene->addActiveCamera(scene->getCameras()[0]);
     scene->getActiveCameras()[0].lock()->setWindowSize(window().size());
-    controls->bindCamera(scene->getActiveCameras()[0].lock()->getFrame());
+    controls->bindCamera(scene->getActiveCameras()[0].lock()->getNode());
     // editor->initializeEnvironment(scene);
 }
 
@@ -46,9 +46,9 @@ void Simulator::update()
     if (scene->getSkybox())
         gfx_context.skybox_texture = scene->getMesh(scene->getSkybox())->getTexture()->getID();
 
-    // auto cam_frame = scene->getActiveCameras()[0].lock()->getFrame()->getPosition();
+    // auto cam_node = scene->getActiveCameras()[0].lock()->getNode()->getPosition();
     // auto cam_front_vec = controls->getActiveCamCtrl()->getFrontVec();
-    // std::cout << "Camera coords: X " << cam_frame.x << " | Y " << cam_frame.y << " | Z " << cam_frame.z << std::endl;
+    // std::cout << "Camera coords: X " << cam_node.x << " | Y " << cam_node.y << " | Z " << cam_node.z << std::endl;
     // std::cout << "Camera frontVec: X " << cam_front_vec.x << " | Y " << cam_front_vec.y << " | Z " << cam_front_vec.z << std::endl;
     
     /* Rotation around x-axis demo */

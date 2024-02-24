@@ -1,7 +1,8 @@
 #ifndef CONTROL_INCLUDED
 #define CONTROL_INCLUDED
 
-#include <common/frame.hpp>
+// #include <common/frame.hpp>
+#include <common/node.hpp>
 #include <utils/math.hpp>
 
 #include <string>
@@ -13,34 +14,34 @@ protected:
     float speed = 2.5f;
     float step = 0;
 
-    frame_ptr bound_frame;
+    node_ptr bound_node;
 
 public:
     Controller() = default;
 
-    frame_ptr getFrame() { return bound_frame; }
-    void setFrame(frame_ptr frame) { bound_frame = frame; }
-    void setup(float dt, frame_ptr frame);
+    node_ptr getNode() { return bound_node; }
+    void setNode(node_ptr node) { bound_node = node; }
+    void setup(float dt, node_ptr node);
 
-    virtual glm::vec3 getFrontVec() const { return -bound_frame->getRotationAxisZWorld(); }
-    virtual glm::vec3 getUpVec() const { return bound_frame->getRotationAxisYWorld(); }
+    virtual glm::vec3 getFrontVec() const { return -bound_node->getRotationAxisZWorld(); }
+    virtual glm::vec3 getUpVec() const { return bound_node->getRotationAxisYWorld(); }
     // virtual void setUpVec();
 
     void setStep(float dt);
     float getSpeed() const { return speed; }
     void setSpeed(float _speed);
 
-    void teleport(glm::vec3 new_position) { bound_frame->setPosVec(new_position); }
-    void setRotation(glm::vec3 rotation) { bound_frame->setRotationQuat(rotation); }
-    void setRotation(glm::quat rotation) { bound_frame->setRotationQuat(rotation); }
+    void teleport(glm::vec3 new_position) { bound_node->setPosVec(new_position); }
+    void setRotation(glm::vec3 rotation) { bound_node->setRotationQuat(rotation); }
+    void setRotation(glm::quat rotation) { bound_node->setRotationQuat(rotation); }
 
-    void setPos(glm::vec3 position) { bound_frame->setPosVec(position); }
-    void setPos(float x, float y, float z) { bound_frame->setPosVec(glm::vec3(x, y, z)); }
-    void setPosX(float coord) { bound_frame->setPosVec(glm::vec3(coord, bound_frame->getPositionWorld().y, bound_frame->getPositionWorld().z)); }
-    void setPosY(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPositionWorld().x, coord, bound_frame->getPositionWorld().z)); }
-    void setPosZ(float coord) { bound_frame->setPosVec(glm::vec3(bound_frame->getPositionWorld().x, bound_frame->getPositionWorld().y, coord)); }
+    void setPos(glm::vec3 position) { bound_node->setPosVec(position); }
+    void setPos(float x, float y, float z) { bound_node->setPosVec(glm::vec3(x, y, z)); }
+    void setPosX(float coord) { bound_node->setPosVec(glm::vec3(coord, bound_node->getPositionWorld().y, bound_node->getPositionWorld().z)); }
+    void setPosY(float coord) { bound_node->setPosVec(glm::vec3(bound_node->getPositionWorld().x, coord, bound_node->getPositionWorld().z)); }
+    void setPosZ(float coord) { bound_node->setPosVec(glm::vec3(bound_node->getPositionWorld().x, bound_node->getPositionWorld().y, coord)); }
 
-    void translate(glm::vec3 direction) { bound_frame->translatePosVec(direction); }
+    void translate(glm::vec3 direction) { bound_node->translatePosVec(direction); }
 
     virtual void keyboardMove(const std::unordered_set<std::string> &held_keys, 
                               const std::unordered_set<std::string> &pressed_keys);

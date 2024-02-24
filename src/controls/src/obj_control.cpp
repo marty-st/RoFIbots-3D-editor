@@ -2,27 +2,27 @@
 
 void ObjectController::forward()
 {
-    bound_frame->translatePosVec(step * getFrontVec());
+    bound_node->translatePosVec(step * getFrontVec());
 }
 void ObjectController::backward()
 {
-    bound_frame->translatePosVec(-step * getFrontVec());
+    bound_node->translatePosVec(-step * getFrontVec());
 }
 void ObjectController::left()
 {
-    bound_frame->translatePosVec(-step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
+    bound_node->translatePosVec(-step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
 }
 void ObjectController::right()
 {
-    bound_frame->translatePosVec(step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
+    bound_node->translatePosVec(step * glm::normalize(glm::cross(getFrontVec(), getUpVec())));
 }
 void ObjectController::up()
 {
-    bound_frame->translatePosVec(step * getUpVec());
+    bound_node->translatePosVec(step * getUpVec());
 }
 void ObjectController::down()
 {
-    bound_frame->translatePosVec(-step * getUpVec());
+    bound_node->translatePosVec(-step * getUpVec());
 }
 
 void ObjectController::mouseRotate(const osi::Mouse &mouse)
@@ -35,16 +35,16 @@ void ObjectController::mouseRotate(const osi::Mouse &mouse)
     float xoffset = static_cast<float>(offset.x);
 
     /* FUN FACT: This code worked correctly before the camera rotation was fixed */
-    // auto inv_rotation = glm::inverse(bound_frame->getRotationMat());
+    // auto inv_rotation = glm::inverse(bound_node->getRotationMat());
     // glm::vec3 inv_rot_y = glm::column(inv_rotation, 1);
-    // bound_frame->rotateRotationQuat(glm::angleAxis(xoffset * step, inv_rot_y));
+    // bound_node->rotateRotationQuat(glm::angleAxis(xoffset * step, inv_rot_y));
 
-    bound_frame->rotateRotationQuat(glm::angleAxis(xoffset * step, glm::vec3(0.0f, 1.0f, 0.0f)));
+    bound_node->rotateRotationQuat(glm::angleAxis(xoffset * step, glm::vec3(0.0f, 1.0f, 0.0f)));
 }
 
 void ObjectController::mouseHorizontalMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, glm::vec3 &prev_plane_intersect, bool &object_moving)
 {
-    auto selection_y_pos = bound_frame->getPositionWorld().y;
+    auto selection_y_pos = bound_node->getPositionWorld().y;
 
     // NOTE: Worked incorrectly with normal (0, 1, 0)
     if (glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_direction) == 0)
@@ -62,17 +62,17 @@ void ObjectController::mouseHorizontalMove(const glm::vec3 &ray_position, const 
     auto path = make_path(new_pos, prev_plane_intersect, object_moving);
     path.y = 0.0f;
 
-    bound_frame->translatePosVecWorld(path);
+    bound_node->translatePosVecWorld(path);
 
     prev_plane_intersect = new_pos;
 }
 
 void ObjectController::mouseElevationMove(const glm::vec3 &ray_position, const glm::vec3 &ray_direction, const glm::quat &camera_rotation, glm::vec3 &prev_plane_intersect, bool &object_moving)
 {
-    auto at_object_vertical_plane = Frame::create(bound_frame->getPositionWorld(), camera_rotation);
+    auto at_object_vertical_plane = Node::create(bound_node->getPositionWorld(), camera_rotation);
 
     auto normal = glm::normalize(glm::cross(at_object_vertical_plane->getRotationAxisXWorld(), glm::vec3(0.0f, 1.0f, 0.0f)));
-    auto d = glm::dot(normal, glm::vec3(0, 0, 0) - bound_frame->getPositionWorld()) / glm::length(normal);
+    auto d = glm::dot(normal, glm::vec3(0, 0, 0) - bound_node->getPositionWorld()) / glm::length(normal);
 
     float t = -(glm::dot(normal, ray_position) + d) / glm::dot(normal, ray_direction);
 
@@ -87,7 +87,7 @@ void ObjectController::mouseElevationMove(const glm::vec3 &ray_position, const g
     path.x = 0.0f;
     path.z = 0.0f;
 
-    bound_frame->translatePosVecWorld(path);
+    bound_node->translatePosVecWorld(path);
 
     prev_plane_intersect = new_pos;
 }

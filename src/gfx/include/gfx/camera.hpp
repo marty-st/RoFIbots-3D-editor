@@ -1,7 +1,8 @@
 #ifndef CAMERA_INCLUDED
 #define CAMERA_INCLUDED
 
-#include <common/frame.hpp>
+// #include <common/frame.hpp>
+#include <common/node.hpp>
 #include <common/objectbase.hpp>
 #include <utils/math.hpp>
 
@@ -11,10 +12,10 @@ class Camera : public ObjectBase
     glm::u32vec2 window_size = glm::u32vec2{0, 0};
     bool is_perspective = true;
 
-    frame_weak_ptr frame;
+    node_weak_ptr node;
 
 public:
-    Camera(float _FOV, frame_weak_ptr _frame);
+    Camera(float _FOV, node_weak_ptr _node);
 
     float getFOV() const;
     void setFOV(float _FOV);
@@ -25,9 +26,9 @@ public:
     bool isPerspective() const { return is_perspective; }
     void setPerspective(bool _is_perspective) { is_perspective = _is_perspective; }
 
-    frame_ptr getFrame() const
+    node_ptr getNode() const
     {
-        frame_ptr f = frame.lock();
+        node_ptr f = node.lock();
         return f;
     }
 };

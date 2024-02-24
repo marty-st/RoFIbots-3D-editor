@@ -1,8 +1,8 @@
 #ifndef NODE_INCLUDED
 #define NODE_INCLUDED
 
-#include <common/frame.hpp>
 #include <common/objectbase.hpp>
+#include <utils/math.hpp>
 
 #include <memory>
 #include <vector>
@@ -14,49 +14,127 @@ class Node;
 using node_ptr = std::shared_ptr<Node>;
 using node_weak_ptr = std::weak_ptr<Node>;
 
-class Node : public Frame
+class Node : public std::enable_shared_from_this<Node>
 {
-    // frame_ptr frame;
-    // std::vector<node_ptr> children;
-    // node_weak_ptr parent;
+    glm::vec3 position_vec;
+    glm::quat rotation_quat;
+    glm::vec3 scale_vec;
 
+    mutable std::unique_ptr<glm::mat4> model_world = nullptr;
+
+    std::vector<node_ptr> children;
+    node_weak_ptr parent = std::weak_ptr<Node>();
+    
     std::vector<objectbase_ptr> objects;
 
+        /* HELPER FUNCTIONS */
+    glm::vec3 getPositionFromMat(glm::mat4 mat) const;
+    glm::vec3 getScaleFromMat(glm::mat4 mat) const;
+    glm::quat getRotationFromMat(glm::mat4 mat) const;
+    void decomposeModelMat(const glm::mat4& mat, glm::vec3& position, glm::quat& rotation, glm::vec3& scale);
+
+    Node(const Node &other);
+    Node(const Node &&other);
+
+    Node &operator=(const Node &other);
+    Node &operator=(const Node &&other);
+
+    Node(glm::vec3 _position_vec = glm::vec3(0.0f), 
+          glm::vec3 rotation_vec = glm::vec3(0.0f),
+          glm::vec3 _scale_vec = glm::vec3(1.0f));
+    Node(glm::vec3 _position_vec,
+          glm::quat _rotation_quat,
+          glm::vec3 _scale_vec = glm::vec3(1.0f));
+
 public:
-    using Frame::Frame;
-    // Node(frame_ptr _frame, node_weak_ptr _parent = std::weak_ptr<Node>(), std::vector<node_ptr> _children = {})
-    // : parent{_parent}, children{_children} { setFrame(_frame); }
-
-    Node(frame_ptr _frame)
-    : Frame() { setFrame(_frame); }
-
-    static node_ptr create(frame_ptr _frame = Frame::create(), node_weak_ptr _parent = std::weak_ptr<Node>(), std::vector<node_ptr> _children = {})
-    { 
-        return std::make_shared<Node>(_frame, _parent, _children); 
-    }
-
-    frame_ptr getFrame() { return shared_from_this(); }
-    // node_weak_ptr getParent() const { return parent; }
-    // const std::vector<node_ptr> &getChildren() const override { return children; }
-    const std::vector<objectbase_ptr> &getObjects() const { return objects; }
     
-    // void setFrame(frame_ptr _frame) { frame = _frame; }
-    void setFrame(frame_ptr _frame) 
-    { 
-        position_vec = _frame->getPositionLocal();
-        rotation_quat = _frame->getRotationLocal();
-        scale_vec = _frame->getScaleLocal();
-        setModelMatWorld(_frame->getModelMatWorld());
-    }
+    ~Node() = default;
+    
+    static node_ptr create(glm::vec3 _position_vec = glm::vec3(0.0f), 
+                                         glm::vec3 rotation_vec = glm::vec3(0.0f),
+                                         glm::vec3 _scale_vec = glm::vec3(1.0f));
 
-    // void addChild(Node child) { children.emplace_back(std::make_shared<Node>(child)); }
-    // void addChild(node_ptr child) { children.emplace_back(child); }
-    // void setChildren(std::vector<node_ptr> _children) { children = _children; }
-    // void setParent(node_weak_ptr _parent) { parent = _parent; }
+    static node_ptr create(glm::vec3 _position_vec,
+                                         glm::quat _rotation_quat,
+                                         glm::vec3 _scale_vec = glm::vec3(1.0f));
+
+    /* GETTERS */
+        /* LOCAL */
+    glm::vec3 getPositionLocal() const;
+    glm::quat getRotationLocal() const;
+    glm::vec3 getScaleLocal() const;
+
+    glm::vec3 getRotationAxisXLocal() const;
+    glm::vec3 getRotationAxisYLocal() const;
+    glm::vec3 getRotationAxisZLocal() const;
+
+    glm::mat4 getTranslationMatLocal() const;
+    glm::mat4 getRotationMatLocal() const;
+    glm::mat4 getInverseRotationMatLocal() const;
+    glm::mat4 getScaleMatLocal() const;
+
+    glm::mat4 getModelMatLocal() const;
+    glm::mat4 getInverseModelMatLocal() const;
+
+        /* WORLD */
+    glm::vec3 getPositionWorld() const;
+    glm::quat getRotationWorld() const;
+    glm::vec3 getScaleWorld() const;
+
+    glm::vec3 getRotationAxisXWorld() const;
+    glm::vec3 getRotationAxisYWorld() const;
+    glm::vec3 getRotationAxisZWorld() const;
+
+    glm::mat4 getTranslationMatWorld() const;
+    glm::mat4 getRotationMatWorld() const;
+    glm::mat4 getInverseRotationMatWorld() const;
+    glm::mat4 getScaleMatWorld() const;
+
+    glm::mat4 getModelMatWorld() const;
+    glm::mat4 getInverseModelMatWorld() const;
+
+    glm::mat4 getParentModelMatWorld() const;
+
+    /* SETTERS */
+
+    void setPosVec(glm::vec3 _position_vec);
+    void translatePosVec(glm::vec3 direction);
+    void setRotationQuat(glm::vec3 rotation_vec);
+    void setRotationQuat(glm::quat _rotation_quat);
+    void rotateRotationQuat(glm::vec3 added_rotation);
+    void rotateRotationQuat(glm::quat added_rotation);
+    void setScale(glm::vec3 _scale_vec);
+
+    void setFrame(glm::vec3 _position_vec, glm::vec3 rotation_vec, glm::vec3 _scale_vec);
+    void setFrame(glm::vec3 _position_vec, glm::quat _rotation_quat, glm::vec3 _scale_vec);
+
+    void translatePosVecWorld(glm::vec3 direction);
+
+    void normalizeQuat();
+
+    /* WORLD MODEL MATRIX SETTERS */
+
+    void setModelMatWorld(glm::mat4 _model_world) const;
+    void invalidateModelMatWorld() const;
+
+    /* NODE HIERARCHY METHODS */
+
+    virtual node_weak_ptr getParent() const { return parent; }
+    virtual std::vector<node_ptr> &getChildren() { return children; }
+    void addChild(node_ptr child);
+    void removeChild(node_ptr child);
+    void setChildren(std::vector<node_ptr> _children);
+
+
+    const std::vector<objectbase_ptr> &getObjects() const { return objects; }
 
     void addObject(ObjectBase obj) { objects.emplace_back(std::make_shared<ObjectBase>(obj)); }
     void addObject(objectbase_ptr obj) { objects.emplace_back(obj); }
 
+protected:
+
+    void setParent(node_weak_ptr _parent);
+    void removeParent();
 };
 
 #endif

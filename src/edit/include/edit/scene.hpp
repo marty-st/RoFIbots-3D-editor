@@ -1,7 +1,7 @@
 #ifndef SCENE_INCLUDED
 #define SCENE_INCLUDED
 
-#include <common/frame.hpp>
+// #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/light.hpp>
@@ -68,19 +68,19 @@ public:
     void setPreAddAABB (node_ptr _pre_add_AABB) { pre_add_AABB = _pre_add_AABB; }
     void setRotationAxis(node_ptr _rotation_axis) { rotation_axis = _rotation_axis; }
 
-    node_ptr addNode(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
-    node_ptr addNode(frame_ptr frame = Frame::create());
-    node_ptr addNode(Node node);
+    node_ptr addNode(node_ptr node = Node::create());
+    node_ptr addNode(glm::vec3 position, glm::vec3 rotation = glm::vec3(0.0f), glm::vec3 scale = glm::vec3(1.0f));
 
-    void removeNode(node_ptr node);
+    void removeNode(node_ptr to_remove);
+    void removeNodeRec(node_ptr to_remove, std::vector<node_ptr> &where);
 
-    node_ptr addMeshNode(const std::string &file_name, frame_ptr frame);
+    node_ptr addMeshNode(const std::string &file_name, node_ptr node);
     node_ptr addMeshNode(const std::string &file_name, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
 
-    node_ptr addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), frame_ptr frame = Frame::create());
+    node_ptr addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), node_ptr node = Node::create());
     node_ptr addLightNode(glm::vec3 color = glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f));
 
-    node_ptr addCameraNode(float FOV, frame_ptr frame);
+    node_ptr addCameraNode(float FOV, node_ptr node);
     node_ptr addCameraNode(float FOV, glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 rotation = glm::vec3(0.0f, 0.0f, 0.0f));
 
     mesh_ptr addMesh(node_ptr node, const std::string &file_name, const std::string &texture_name = "");
@@ -100,7 +100,7 @@ public:
 
     void addRay(glm::vec3 ray_position, glm::vec3 ray_direction);
     void addSelectionAABB(node_ptr node);
-    void addPreAddAABB(node_ptr node, frame_ptr position);
+    void addPreAddAABB(node_ptr node);
     void addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices);
     void addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node);
 

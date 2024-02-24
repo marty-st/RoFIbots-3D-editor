@@ -1,7 +1,7 @@
 #ifndef LIGHT_INCLUDED
 #define LIGHT_INCLUDED
 
-#include <common/frame.hpp>
+// #include <common/frame.hpp>
 #include <common/node.hpp>
 #include <common/objectbase.hpp>
 
@@ -11,7 +11,7 @@ class Light : public ObjectBase
 {
 protected:
     // glm::vec3 color;
-    frame_weak_ptr frame;
+    node_weak_ptr node;
     bool is_point;
 
     glm::vec4 ambient_color;
@@ -21,23 +21,23 @@ protected:
     
 public:
     /* LEGACY CONSTRUCTOR */
-    Light(glm::vec3 _color, frame_ptr _frame, bool _is_point = true) 
+    Light(glm::vec3 _color, node_ptr _node, bool _is_point = true) 
     : ambient_color{glm::vec4(_color, 0.0f)}, diffuse_color{glm::vec4(_color, 0.0f)}, specular_color{glm::vec4(_color, 0.0f)}, cone_direction{glm::vec4(0.0f)}, 
-      frame{_frame}, is_point{_is_point} {}
+      node{_node}, is_point{_is_point} {}
     /*--------------------*/
 
-    Light(frame_ptr _frame, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, bool _is_point = true)
-    : frame{_frame}, is_point{_is_point}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color} {}
+    Light(node_ptr _node, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, bool _is_point = true)
+    : node{_node}, is_point{_is_point}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color} {}
 
-    Light(frame_ptr _frame, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, glm::vec3 _cone_direction)
-    : frame{_frame}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color}, cone_direction{glm::vec4(_cone_direction, 0.0f)} 
+    Light(node_ptr _node, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, glm::vec3 _cone_direction)
+    : node{_node}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color}, cone_direction{glm::vec4(_cone_direction, 0.0f)} 
     {
         is_point = true;
     }
 
     virtual glm::vec4 getPosition() const
     { 
-        frame_ptr f = frame.lock();
+        node_ptr f = node.lock();
         return glm::vec4(f->getPositionWorld(), static_cast<float>(is_point));
     }
 

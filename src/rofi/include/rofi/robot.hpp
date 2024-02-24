@@ -1,7 +1,8 @@
 #ifndef ROBOT_INCLUDED
 #define ROBOT_INCLUDED
 
-#include <common/frame.hpp>
+// #include <common/frame.hpp>
+#include <common/node.hpp>
 #include <rofi/module.hpp>
 
 namespace rofi
@@ -9,7 +10,7 @@ namespace rofi
 
 class Module
 {
-    frame_ptr frame;
+    node_ptr node;
     std::vector<Module> modules;
 };
 
