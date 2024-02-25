@@ -146,6 +146,7 @@ void Editor::exitSpectate()
 
 void Editor::controlBuild()
 {
+    using namespace rofi;
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
         removeConnector();
     else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
@@ -154,6 +155,35 @@ void Editor::controlBuild()
         addConnector();
     else if (keyboard.just_pressed().contains("E"))
         addVoxel();
+
+    convertComponentToConType();
+
+    switch(chosen_component)
+    {
+        case component::voxel:
+            if (mouse.just_released().contains("MouseLeft"))
+                addVoxel();
+                break;
+        case component::fixed_con:
+            if (mouse.just_released().contains("MouseLeft"))
+                addConnector();
+                break;
+        case component::open_con:
+            if (mouse.just_released().contains("MouseLeft"))
+                addConnector();
+                break;
+        case component::rotation_con:
+            if (mouse.just_released().contains("MouseLeft"))
+                addConnector();
+                break;
+        case component::shared_rotation_con:
+            if (mouse.just_released().contains("MouseLeft"))
+                addConnector();
+                break;
+        default:
+            break;
+    }
+
 }
 
 void Editor::exitBuild()
@@ -283,6 +313,30 @@ void Editor::addObject(ctrlhub_ptr controls)
 /* ------------ */
 /* ROFI OBJECTS */
 /* ------------ */
+
+void Editor::convertComponentToConType()
+{
+    using namespace rofi;
+    switch (chosen_component)
+    {
+        case component::voxel:
+            break;
+        case component::fixed_con:
+            chosen_con_type = connector_type::fixed;
+            break;
+        case component::open_con:
+            chosen_con_type = connector_type::open;
+            break;
+        case component::rotation_con:
+            chosen_con_type = connector_type::rotation;
+            break;
+        case component::shared_rotation_con:
+            chosen_con_type = connector_type::shared_rotation;
+            break;
+        default:
+            break;
+    }
+}
 
 bool Editor::isVoxel(node_ptr selection) const
 {

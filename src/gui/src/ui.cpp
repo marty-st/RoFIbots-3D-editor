@@ -33,7 +33,7 @@ void show_ui(const osi::Window &window, edit::UIData &data)
     if (data.editor_mode == build)
         // build_ui()
     {
-        toolbar_ui(window);
+        toolbar_ui(window, data);
         connector_controls(window, data);
         connector_options(window, data);
             
@@ -111,7 +111,7 @@ void debug_controls(edit::state &control_state)
     ImGui::End();
 }
 
-void toolbar_ui(const osi::Window &window)
+void toolbar_ui(const osi::Window &window, edit::UIData &data)
 {
     const float toolbar_height = 50;
 	// ImGuiViewport* viewport = ImGui::GetMainViewport();
@@ -129,9 +129,61 @@ void toolbar_ui(const osi::Window &window)
 	ImGui::Begin("Toolbar", NULL, window_flags);
 	ImGui::PopStyleVar();
   
-	ImGui::Button("Toolbar goes here", ImVec2(0, 37));
+	toolbar_buttons(data);
   
 	ImGui::End();
+}
+
+void toolbar_buttons(edit::UIData &data)
+{
+    using namespace rofi;
+    auto button_relative_offset = 20.0f;
+    set_toolbar_button_colors(data);
+
+    if (ImGui::Button("Voxel")) {
+        data.chosen_component = component::voxel;
+    }
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
+    ImGui::PopStyleColor();
+
+    if (ImGui::Button("Fixed")) {
+        data.chosen_component = component::fixed_con;
+    }
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
+    ImGui::PopStyleColor();
+
+    if (ImGui::Button("Open")) {
+        data.chosen_component = component::open_con;
+    }
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
+    ImGui::PopStyleColor();
+
+    if (ImGui::Button("Rot")) {
+        data.chosen_component = component::rotation_con;
+    }
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
+    ImGui::PopStyleColor();
+
+    if (ImGui::Button("Shrd Rot")) {
+        data.chosen_component = component::shared_rotation_con;
+    }
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
+    ImGui::PopStyleColor();
+}
+
+void set_toolbar_button_colors(edit::UIData &data)
+{
+    int component_count = 5;
+    for (int i = component_count - 1; i >= 0; --i)
+    {
+        ImVec4 color = i == data.chosen_component ? ImVec4(0.2f, 0.4f, 0.2f, 1.0f) : ImVec4(0.4f, 0.4f, 0.4f, 1.0f);
+        ImGui::PushStyleColor(ImGuiCol_Button, color);
+    }
 }
 
 void connector_controls(const osi::Window &window, edit::UIData &data)

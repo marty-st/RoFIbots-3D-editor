@@ -47,6 +47,8 @@ public:
     mode &editor_mode;
     state &control_state;
     bool &ui_visible;
+
+    rofi::component &chosen_component;
     rofi::connector_type &chosen_con_type;
     bool &voxel_selected;
     bool &connector_selected;
@@ -55,12 +57,14 @@ public:
     std::string &error_msg;
     double &error_start_second;
 
-    UIData(mode &_editor_mode, state &_control_state, bool &_ui_visible, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
+    UIData(mode &_editor_mode, state &_control_state, bool &_ui_visible, 
+           rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
     editor_mode{_editor_mode}, 
     control_state{_control_state},
     ui_visible{_ui_visible},
+    chosen_component{_chosen_component},
     chosen_con_type{_chosen_con_type},
     connector_selected{_connector_selected},
     voxel_selected{_voxel_selected},
@@ -79,11 +83,12 @@ class Editor
     mode editor_mode = mode::build;
     state control_state = state::select;
     bool ui_visible = true;
+    rofi::component chosen_component = rofi::component::voxel; 
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
     std::string error_msg;
     double error_start_second;
 
-    UIData ui = UIData{editor_mode, control_state, ui_visible, chosen_con_type, connector_selected, voxel_selected, 
+    UIData ui = UIData{editor_mode, control_state, ui_visible, chosen_component, chosen_con_type, connector_selected, voxel_selected, 
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;
@@ -134,7 +139,7 @@ public:
 
     void changeMode();
     void selectMode(ctrlhub_ptr controls);
-    
+
     void doSpectateAction();
     void doDebugAction(ctrlhub_ptr controls);
     void doBuildAction();
@@ -152,6 +157,8 @@ public:
     void addObject(ctrlhub_ptr controls);
 
     /* ROFI MANAGEMENT */
+
+    void convertComponentToConType();
 
     bool isVoxel(node_ptr selection) const;
     bool isConnector(node_ptr selection) const;
