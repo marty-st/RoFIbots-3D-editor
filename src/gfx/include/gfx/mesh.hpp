@@ -30,11 +30,10 @@ class Mesh : public ObjectBase
     AABB aabb;
     AABB custom_aabb;
 
-    GLuint bound_texture = 0;
-
     std::string shader_type = "lit";
     GLenum draw_mode = GL_TRIANGLES;
 
+    bool visible = true;
     bool animated = false;
     bool lightsource = false;
     bool selectable = true;
@@ -81,6 +80,9 @@ public:
     void setDrawMode(GLenum _draw_mode) { draw_mode = _draw_mode; }
 
     bool hasTexture() const { return texture->getID() != 0; }
+
+    bool isVisible() const { return visible; }
+    void setVisible(bool _visible) { visible = _visible; }
 
     bool isAnimated() const { return animated; }
     void setAnimated(bool _animated) { animated = _animated; }

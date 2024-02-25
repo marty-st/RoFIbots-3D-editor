@@ -27,34 +27,8 @@ using voxel_graph_ptr = std::shared_ptr<rofi::VoxelGraph>;
 
 namespace edit
 {
-
+    enum class mode { spectate, debug, build };
     enum class state { select, move, rotate, plus };
-
-class Level
-{
-    glm::vec3 axes = {0.0f, 0.0f, 0.0f};
-
-    std::uint8_t active = 2;
-
-public:
-    Level() = default;
-    Level(glm::vec3 _axes, std::uint8_t _active) : axes{_axes}, active{_active} {}
-    std::uint8_t getActiveIndex() const { return active; }
-    float getActive() const { return axes[active]; }
-    float getX() { return axes[0]; }
-    float getY() { return axes[1]; }
-    float getZ() { return axes[2]; }
-    glm::vec3 getAll() const { return axes; }
-
-    void setActiveIndex(std::uint8_t index) { active = index; }
-    void setActiveX() { active = 0; }
-    void setActiveY() { active = 1; }
-    void setActiveZ() { active = 2; }
-
-    Level& operator++() { ++axes[active]; return *this; }
-    Level& operator--() { --axes[active]; return *this; }
-    glm::vec3 operator-(const Level &other) { return axes - other.axes; }
-};
 
 class UIData
 {
@@ -70,7 +44,9 @@ public:
     voxel_ptr voxel;
 
     /* Ref. variables, need to be initialized in constructor */
+    mode &editor_mode;
     state &control_state;
+    bool &ui_visible;
     rofi::connector_type &chosen_con_type;
     bool &voxel_selected;
     bool &connector_selected;
@@ -79,10 +55,12 @@ public:
     std::string &error_msg;
     double &error_start_second;
 
-    UIData(state &_control_state, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
+    UIData(mode &_editor_mode, state &_control_state, bool &_ui_visible, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
-    : 
+    :
+    editor_mode{_editor_mode}, 
     control_state{_control_state},
+    ui_visible{_ui_visible},
     chosen_con_type{_chosen_con_type},
     connector_selected{_connector_selected},
     voxel_selected{_voxel_selected},
@@ -98,14 +76,17 @@ class Editor
     bool connector_selected = false;
     bool voxel_selected = false;
     bool primary_axis = true;
+    mode editor_mode = mode::build;
     state control_state = state::select;
+    bool ui_visible = true;
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
     std::string error_msg;
     double error_start_second;
-    Level build_level;
-    UIData ui = UIData{control_state, chosen_con_type, connector_selected, voxel_selected, 
+
+    UIData ui = UIData{editor_mode, control_state, ui_visible, chosen_con_type, connector_selected, voxel_selected, 
                        error_msg, error_start_second, primary_axis};
 
+    node_ptr hover_nearest_node = nullptr;
     bool object_moving = false;
     glm::vec3 prev_plane_intersect;
 
@@ -144,7 +125,6 @@ public:
     void manageUI();
 
     state &getControlState() { return control_state; }
-    const Level &getLevel() { return build_level; }
 
     bool isObjectMoving() const { return object_moving; }
     void setObjectMoving(bool _object_moving) { object_moving = _object_moving; } 
@@ -152,14 +132,20 @@ public:
     glm::vec3 getPrevPlaneIntersect() const { return prev_plane_intersect; }
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
+    void selectMode();
     void doObjectAction(ctrlhub_ptr controls);
-    void changeOrthoCamAxes(ctrlhub_ptr controls);
-    void changeLevel(ctrlhub_ptr controls);
 
     void adjustGridPosition(ctrlhub_ptr controls, glm::vec3 position);
     void adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation);
 
-    void selectObject(ctrlhub_ptr controls);
+    void controlSpectate();
+    void exitSpectate();
+
+    void controlBuild();
+    void exitBuild();
+
+    void hoverOver();
+    void selectObject();
     void rotateObject(ctrlhub_ptr controls);
     void moveObject(ctrlhub_ptr controls);
     void addObject(ctrlhub_ptr controls);

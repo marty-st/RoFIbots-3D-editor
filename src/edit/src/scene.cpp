@@ -398,7 +398,7 @@ void Scene::manageSelection(node_ptr nearest_node)
 void Scene::manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node)
 {
     removeNode(side_higlight);
-    if (!nearest_node)
+    if (!nearest_node || nearest_node != selection)
     {
         side_higlight = nullptr;
         return;
@@ -420,4 +420,18 @@ void Scene::manageAxis(glm::vec3 axis_direction, node_ptr selected_node)
 
     addRotationAxis(axis_direction, selected_node);
 
+}
+
+void Scene::toggleVisibility(node_ptr node, bool visible)
+{
+    if (!node)
+        return;
+        
+    for (auto &object : node->getObjects())
+    {
+        auto mesh = dynamic_pointer_cast<Mesh>(object);
+        if (!mesh)
+            continue;
+        mesh->setVisible(visible);
+    }
 }

@@ -52,25 +52,56 @@ void Editor::manageUI()
     }  
 }
 
+void Editor::selectMode()
+{
+    auto previous_mode = editor_mode;
+
+    if (keyboard.just_pressed().contains("B"))
+        editor_mode = editor_mode == mode::build ? mode::spectate : mode::build;
+    if (keyboard.just_pressed().contains(";"))
+        editor_mode = editor_mode == mode::debug ? mode::spectate : mode::debug;
+
+    if (previous_mode == mode::spectate && editor_mode != mode::spectate)
+        exitSpectate();
+    if (previous_mode == mode::build && editor_mode != mode::build)
+        exitBuild();
+}
+
 void Editor::doObjectAction(ctrlhub_ptr controls) 
 {
+    selectMode();
     /* EDIT */
-    switch (control_state)
+    switch (editor_mode)
     {
-        case state::select:
-            selectObject(controls);
+        case mode::spectate:
+            controlSpectate();
             break;
-        case state::move:
-            moveObject(controls);
+        case mode::debug:
+            switch (control_state)
+            {
+                case state::select:
+                    selectObject();
+                    break;
+                case state::move:
+                    moveObject(controls);
+                    break;
+                case state::rotate:
+                    rotateObject(controls);
+                    break;
+                case state::plus:
+                    addObject(controls);
+                    break;
+                default:
+                    break;
+            }
             break;
-        case state::rotate:
-            rotateObject(controls);
-            break;
-        case state::plus:
-            addObject(controls);
+        case mode::build:
+            hoverOver();
+            selectObject();
+            controlBuild();
             break;
         default:
-            break;
+            break;     
     }
 
     /* ROFI */
@@ -79,69 +110,9 @@ void Editor::doObjectAction(ctrlhub_ptr controls)
 
     manageUI();
 
-    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
-        removeConnector();
-    else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
-        removeVoxel();
-    else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
-        std::cout << "Breakpoint\n";
-    else if (keyboard.just_pressed().contains("Q"))
-        addConnector();
-    else if (keyboard.just_pressed().contains("E"))
-        addVoxel();
-
     int fill_mode = keyboard.down().contains("X") ? GL_LINE : GL_FILL; // TO DO: put elsewhere
     glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
     ASSUMPTION(glGetError() == GL_NO_ERROR);
-}
-
-void Editor::changeOrthoCamAxes(ctrlhub_ptr controls)
-{
-    if (!keyboard.just_pressed().contains("I") 
-        && !keyboard.just_pressed().contains("K") 
-        && !keyboard.just_pressed().contains("L") )
-        return;
-
-    // glm::vec3 cam_levels = build_level.getAll();
-    glm::vec3 cam_levels = controls->getActiveCamCtrl()->getTarget();
-    std::array<glm::quat, 3> rotations = { glm::angleAxis(glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f)), // L(x-depth)
-                                           glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)), // I (y-depth) // FIX - breaks things
-                                           glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f))  }; // K (z-depth)
-
-    std::array<glm::quat, 3> grid_rotations = {glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)) 
-                                               * glm::angleAxis(glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f)), // L(x-depth)
-                                                glm::quat(), // I (y-depth)
-                                                glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f))  }; // K (z-depth)
-    std::uint8_t new_active = 0;
-
-    if (keyboard.just_pressed().contains("I"))
-        new_active = 1;
-
-    if (keyboard.just_pressed().contains("K"))
-        new_active = 2;
-
-    if (keyboard.just_pressed().contains("L"))
-        new_active = 0;
-
-    // cam_levels[new_active] += new_active == 1 ? 5.0f : -5.0f; // +5 for up-down, else -5 
-    // build_level.setActiveIndex(new_active);
-    controls->getActiveCamCtrl()->setRotation(rotations[new_active]);
-    // controls->getActiveCamCtrl()->setPos(cam_levels[0], cam_levels[1], cam_levels[2]);
-    // controls->getActiveCamCtrl()->setTarget()
-
-    // adjustGridRotation(controls, grid_rotations[new_active]);
-
-}
-void Editor::changeLevel(ctrlhub_ptr controls) // Unused & incorrect
-{
-    auto prev_build_level = build_level;
-    if (keyboard.just_pressed().contains("P"))
-        ++build_level;
-        
-    if (keyboard.just_pressed().contains("O"))
-        --build_level;
-
-    // adjustGridPosition(controls, build_level - prev_build_level);
 }
 
 void Editor::adjustGridPosition(ctrlhub_ptr controls, glm::vec3 position)
@@ -160,28 +131,71 @@ void Editor::adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation)
     controls->bindObject(prev_active_object);
 }
 
-void Editor::selectObject(ctrlhub_ptr controls)
+void Editor::controlSpectate()
 {
-    if (!mouse.just_released().contains("MouseLeft"))
-        return;
+    if (keyboard.just_pressed().contains("H"))
+    {
+        ui_visible = !ui_visible;
+        scene->toggleVisibility(scene->getSelectionAABB(), ui_visible);
+        scene->toggleVisibility(scene->getHighlight(), ui_visible);
+    }
+}
 
+void Editor::exitSpectate()
+{
+    scene->toggleVisibility(scene->getSelectionAABB(), true);
+    scene->toggleVisibility(scene->getHighlight(), true);
+}
+
+void Editor::controlBuild()
+{
+    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
+        removeConnector();
+    else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
+        removeVoxel();
+    else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
+        std::cout << "Breakpoint\n";
+    else if (keyboard.just_pressed().contains("Q"))
+        addConnector();
+    else if (keyboard.just_pressed().contains("E"))
+        addVoxel();
+}
+
+void Editor::exitBuild()
+{
+    scene->manageHighlight(glm::vec3(0.0f), nullptr);
+}
+
+void Editor::hoverOver()
+{
     auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
 
     auto [ hit_coord, nearest_node ] = find_intersection(scene->getScene(), ray_position, ray_direction);
 
-    /* VISUAL REPRESENTATION OF RAY */
-    // scene->addRay(ray_position, hit_coord);
+    hover_nearest_node = nearest_node;
+
+    scene->manageHighlight(hit_coord, nearest_node);
+}
+
+void Editor::selectObject()
+{
+    if (!mouse.just_released().contains("MouseLeft"))
+        return;
+
+    glm::vec3 hit_coord;
+    node_ptr nearest_node;
+
+    if (!hover_nearest_node)
+    {
+        auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
+        std::tie(hit_coord, nearest_node) = find_intersection(scene->getScene(), ray_position, ray_direction);
+        /* VISUAL REPRESENTATION OF RAY */
+        // scene->addRay(ray_position, hit_coord);
+    }
+    else
+        nearest_node = hover_nearest_node;
 
     scene->manageSelection(nearest_node);
-    scene->manageHighlight(hit_coord, nearest_node);
-    // showAxis();
-    auto highlight = scene->getHighlightDirection();
-    std::cout << "local " << glm::to_string(highlight) << std::endl;
-    if (nearest_node)
-    {
-        glm::vec3 world_direction = nearest_node->getRotationMatWorld() * glm::vec4(highlight, 1.0f);
-        std::cout << "world " << glm::to_string(world_direction) << std::endl;
-    }
 }
 
 void Editor::rotateObject(ctrlhub_ptr controls)
@@ -244,9 +258,6 @@ void Editor::addObject(ctrlhub_ptr controls)
                      : 1.0f;
     
     auto new_item_pos = ray_position + distance * ray_direction;
-
-    if (!cam_is_perspective)
-        new_item_pos[build_level.getActiveIndex()] = build_level.getActive();
 
     auto selection_copy = Node::create(new_item_pos, rotation, scale);
 

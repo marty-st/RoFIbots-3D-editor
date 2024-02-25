@@ -40,8 +40,6 @@ void Simulator::update()
     controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
 
     editor->doObjectAction(controls);
-    editor->changeOrthoCamAxes(controls);
-    // editor->changeLevel(scene, controls);
 
     if (scene->getSkybox())
         gfx_context.skybox_texture = scene->getMesh(scene->getSkybox())->getTexture()->getID();

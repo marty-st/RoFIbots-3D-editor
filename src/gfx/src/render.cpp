@@ -217,7 +217,8 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
         for (auto &object : node->getObjects())
         {
             auto mesh = std::dynamic_pointer_cast<Mesh>(object);
-            if (!mesh || shader_name != mesh->getShaderType() || !opaqueness_check(mesh, gfx_context.opaque_render))
+            if (!mesh || shader_name != mesh->getShaderType() || !mesh->isVisible()
+                || !opaqueness_check(mesh, gfx_context.opaque_render))
                 continue;
 
             gfx_context.model_mat_holder = node->getModelMatWorld();

@@ -112,6 +112,8 @@ public:
     void manageSelection(node_ptr nearest_node);
     void manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node);
     void manageAxis(glm::vec3 axis_direction, node_ptr selected_node);
+
+    void toggleVisibility(node_ptr node, bool visible);
 };
 
 #endif

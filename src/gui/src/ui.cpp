@@ -23,20 +23,24 @@ std::string state_to_str(edit::state &control_state)
 
 void show_ui(const osi::Window &window, edit::UIData &data)
 {
-    debug_controls(data.control_state);
+    using enum edit::mode;
+    if (data.editor_mode == debug)
+        debug_controls(data.control_state);
+    if (data.editor_mode == build)
+        // build_ui()
+    {
+        connector_controls(window, data);
+        connector_options(window, data);
+            
+        voxel_controls(window, data);
+        voxel_options(window, data);
 
-    connector_controls(window, data);
-    connector_options(window, data);
-        
-    voxel_controls(window, data);
-    voxel_options(window, data);
+        rotation_settings(window, data);
+        axis_options(window, data);
+    }
 
-    rotation_settings(window, data);
-    axis_options(window, data);
-
-    show_help(window, data.help);
-
-	ImGui::End();
+    if (data.ui_visible)
+        show_help(window, data.help);
 }
 
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second)
@@ -99,6 +103,8 @@ void debug_controls(edit::state &control_state)
             control_state = state::plus;
             std::cout << "mode: +" << std::endl;
         }
+
+    ImGui::End();
 }
 
 void connector_controls(const osi::Window &window, edit::UIData &data)
