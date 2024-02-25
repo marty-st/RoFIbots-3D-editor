@@ -18,7 +18,7 @@ struct Config final
 
     std::string window_title { "RoFIbots" };
     glm::u32vec2 window_pos { 0U, 0U };
-    glm::u32vec2 window_size { 1024U, 768U };
+    glm::u32vec2 window_size { 1200U, 675U };
     bool resizable { true }; // Used only if 'windowed' is true.
     bool windowed { true }; // When set to false, then 'window_size' is ignored and the desktop size is used instead.
     bool v_sync { false };

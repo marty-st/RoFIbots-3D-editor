@@ -16,6 +16,7 @@ void show_ui(const osi::Window &window, edit::UIData &data);
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second);
 
 void debug_controls(edit::state &control_state);
+void toolbar_ui(const osi::Window &window);
 void connector_controls(const osi::Window &window, edit::UIData &data);
 void voxel_controls(const osi::Window &window, edit::UIData &data);
 /* Choose what to connect to a connector */

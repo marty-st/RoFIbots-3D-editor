@@ -24,11 +24,16 @@ std::string state_to_str(edit::state &control_state)
 void show_ui(const osi::Window &window, edit::UIData &data)
 {
     using enum edit::mode;
+
+    if (!data.ui_visible)
+        return;
+
     if (data.editor_mode == debug)
         debug_controls(data.control_state);
     if (data.editor_mode == build)
         // build_ui()
     {
+        toolbar_ui(window);
         connector_controls(window, data);
         connector_options(window, data);
             
@@ -39,8 +44,7 @@ void show_ui(const osi::Window &window, edit::UIData &data)
         axis_options(window, data);
     }
 
-    if (data.ui_visible)
-        show_help(window, data.help);
+    show_help(window, data.help);
 }
 
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second)
@@ -105,6 +109,29 @@ void debug_controls(edit::state &control_state)
         }
 
     ImGui::End();
+}
+
+void toolbar_ui(const osi::Window &window)
+{
+    const float toolbar_height = 50;
+	// ImGuiViewport* viewport = ImGui::GetMainViewport();
+	ImGui::SetNextWindowPos(ImVec2(0, window.size().y - toolbar_height));
+	ImGui::SetNextWindowSize(ImVec2( window.size().x / 2.0f, toolbar_height));
+
+	ImGuiWindowFlags window_flags = 0
+		| ImGuiWindowFlags_NoTitleBar 
+		| ImGuiWindowFlags_NoResize 
+		| ImGuiWindowFlags_NoMove 
+		| ImGuiWindowFlags_NoScrollbar 
+		| ImGuiWindowFlags_NoSavedSettings
+		;
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
+	ImGui::Begin("Toolbar", NULL, window_flags);
+	ImGui::PopStyleVar();
+  
+	ImGui::Button("Toolbar goes here", ImVec2(0, 37));
+  
+	ImGui::End();
 }
 
 void connector_controls(const osi::Window &window, edit::UIData &data)
