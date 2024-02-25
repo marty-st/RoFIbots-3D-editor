@@ -52,7 +52,7 @@ void Editor::manageUI()
     }  
 }
 
-void Editor::selectMode()
+void Editor::changeMode()
 {
     auto previous_mode = editor_mode;
 
@@ -67,68 +67,64 @@ void Editor::selectMode()
         exitBuild();
 }
 
-void Editor::doObjectAction(ctrlhub_ptr controls) 
+void Editor::selectMode(ctrlhub_ptr controls) 
 {
-    selectMode();
     /* EDIT */
     switch (editor_mode)
     {
         case mode::spectate:
-            controlSpectate();
+            doSpectateAction();
             break;
         case mode::debug:
-            switch (control_state)
-            {
-                case state::select:
-                    selectObject();
-                    break;
-                case state::move:
-                    moveObject(controls);
-                    break;
-                case state::rotate:
-                    rotateObject(controls);
-                    break;
-                case state::plus:
-                    addObject(controls);
-                    break;
-                default:
-                    break;
-            }
+            doDebugAction(controls);
             break;
         case mode::build:
-            hoverOver();
-            selectObject();
-            controlBuild();
+            doBuildAction();
             break;
         default:
             break;     
     }
 
+    /* BREAKPOINT DEBUGGING */
+    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
+        std::cout << "Breakpoint\n";
+
     /* ROFI */
     connector_selected = isConnector(scene->getSelection());
     voxel_selected = isVoxel(scene->getSelection());
-
-    manageUI();
-
-    int fill_mode = keyboard.down().contains("X") ? GL_LINE : GL_FILL; // TO DO: put elsewhere
-    glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
-    ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 
-void Editor::adjustGridPosition(ctrlhub_ptr controls, glm::vec3 position)
+void Editor::doSpectateAction()
 {
-    auto prev_active_object = controls->getActiveObjCtrl()->getNode();
-    controls->bindObject(scene->getGrid());
-    controls->getActiveObjCtrl()->translate(position);
-    controls->bindObject(prev_active_object);
+    controlSpectate();
 }
 
-void Editor::adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation)
+void Editor::doDebugAction(ctrlhub_ptr controls)
 {
-    auto prev_active_object = controls->getActiveObjCtrl()->getNode();
-    controls->bindObject(scene->getGrid());
-    controls->getActiveObjCtrl()->setRotation(rotation);
-    controls->bindObject(prev_active_object);
+    switch (control_state)
+    {
+        case state::select:
+            selectObject();
+            break;
+        case state::move:
+            moveObject(controls);
+            break;
+        case state::rotate:
+            rotateObject(controls);
+            break;
+        case state::plus:
+            addObject(controls);
+            break;
+        default:
+            break;
+    }
+}
+
+void Editor::doBuildAction()
+{
+    hoverOver();
+    selectObject();
+    controlBuild();
 }
 
 void Editor::controlSpectate()
@@ -153,8 +149,6 @@ void Editor::controlBuild()
         removeConnector();
     else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
         removeVoxel();
-    else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
-        std::cout << "Breakpoint\n";
     else if (keyboard.just_pressed().contains("Q"))
         addConnector();
     else if (keyboard.just_pressed().contains("E"))

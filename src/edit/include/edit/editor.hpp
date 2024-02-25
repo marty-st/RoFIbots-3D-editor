@@ -132,11 +132,12 @@ public:
     glm::vec3 getPrevPlaneIntersect() const { return prev_plane_intersect; }
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
-    void selectMode();
-    void doObjectAction(ctrlhub_ptr controls);
-
-    void adjustGridPosition(ctrlhub_ptr controls, glm::vec3 position);
-    void adjustGridRotation(ctrlhub_ptr controls, glm::quat rotation);
+    void changeMode();
+    void selectMode(ctrlhub_ptr controls);
+    
+    void doSpectateAction();
+    void doDebugAction(ctrlhub_ptr controls);
+    void doBuildAction();
 
     void controlSpectate();
     void exitSpectate();
