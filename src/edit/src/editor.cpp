@@ -139,6 +139,7 @@ void Editor::controlSpectate()
 
 void Editor::exitSpectate()
 {
+    ui_visible = true;
     scene->toggleVisibility(scene->getSelectionAABB(), true);
     scene->toggleVisibility(scene->getHighlight(), true);
 }
