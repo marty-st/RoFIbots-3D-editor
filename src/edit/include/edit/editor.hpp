@@ -193,6 +193,7 @@ public:
     voxel_ptr createVoxel(node_ptr node);
     node_ptr createVoxelNode(connector_ptr connector);
 
+    void removeComponent();
     void removeConnector();
     void removeVoxel();
 

@@ -147,43 +147,43 @@ void Editor::exitSpectate()
 void Editor::controlBuild()
 {
     using namespace rofi;
-    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("Q"))
-        removeConnector();
-    else if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("E"))
-        removeVoxel();
-    else if (keyboard.just_pressed().contains("Q"))
-        addConnector();
-    else if (keyboard.just_pressed().contains("E"))
-        addVoxel();
 
     convertComponentToConType();
+
+    bool lmb_released = mouse.just_released().contains("MouseLeft");
+    bool shift_held = keyboard.down().contains("LeftShift");
+
+    if (lmb_released && shift_held)
+    {
+        removeComponent();
+        return;
+    }
 
     switch(chosen_component)
     {
         case component::voxel:
-            if (mouse.just_released().contains("MouseLeft"))
+            if (lmb_released)
                 addVoxel();
                 break;
         case component::fixed_con:
-            if (mouse.just_released().contains("MouseLeft"))
+            if (lmb_released)
                 addConnector();
                 break;
         case component::open_con:
-            if (mouse.just_released().contains("MouseLeft"))
+            if (lmb_released)
                 addConnector();
                 break;
         case component::rotation_con:
-            if (mouse.just_released().contains("MouseLeft"))
+            if (lmb_released)
                 addConnector();
                 break;
         case component::shared_rotation_con:
-            if (mouse.just_released().contains("MouseLeft"))
+            if (lmb_released)
                 addConnector();
                 break;
         default:
             break;
     }
-
 }
 
 void Editor::exitBuild()
@@ -479,11 +479,12 @@ void Editor::addConnector()
         glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(local_direction, 1.0f);
         auto snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction);
         snd_voxel_node->setRotationQuat(connector->getNode()->getRotationWorld());
+        selection = snd_voxel_node;
     }
 
     voxel_graph->joinImplicit();
 
-    scene->manageSelection(chosen_con_type == rofi::connector_type::rotation ? selection : node);
+    scene->manageSelection(chosen_con_type == rofi::connector_type::open ? node : selection);
     scene->manageHighlight(glm::vec3(), nullptr);
 }
 
@@ -850,12 +851,23 @@ node_ptr Editor::createVoxelNode(connector_ptr connector)
    return node;
 }
 
+void Editor::removeComponent()
+{
+    auto selection = scene->getSelection();
+    if (isConnector(selection))
+        removeConnector();
+    else if (isVoxel(selection))
+        removeVoxel();
+    else
+        setError("Select a component to remove");
+}
+
 void Editor::removeConnector()
 {
     auto selection = scene->getSelection();
     if (!isConnector(selection))
     {
-        setError("Select a connector to remove");
+        setError("removeConnector called with no connector selected");
         return;
     }
 
@@ -881,7 +893,7 @@ void Editor::removeVoxel()
     auto selection = scene->getSelection();
     if (!isVoxel(selection))
     {
-        setError("Select a voxel to remove");
+        setError("removeVoxel called with no voxel selected");
         return;
     }
 
