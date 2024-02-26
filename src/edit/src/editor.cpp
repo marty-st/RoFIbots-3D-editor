@@ -19,6 +19,12 @@ void Editor::manageUI()
     if (keyboard.just_pressed().contains("F1"))
         ui.help = !ui.help;
 
+    if (timer.passed_seconds() - ui.vocal_error_start_second > 2)
+    {
+        ui.vocal_error = mouse.just_released().contains("MouseLeft");
+        ui.vocal_error_start_second = ui.vocal_error ? timer.passed_seconds() : ui.vocal_error_start_second;
+    }
+
     ui.face_highlight = scene->getHighlight() != nullptr;
 
     if (connector_selected)
@@ -82,6 +88,7 @@ void Editor::selectMode(ctrlhub_ptr controls)
             doBuildAction();
             break;
         default:
+            ASSUMPTION(false);
             break;     
     }
 
@@ -116,6 +123,7 @@ void Editor::doDebugAction(ctrlhub_ptr controls)
             addObject(controls);
             break;
         default:
+            ASSUMPTION(false);
             break;
     }
 }
@@ -124,6 +132,7 @@ void Editor::doBuildAction()
 {
     hoverOver();
     selectObject();
+    updateBuildHint();
     controlBuild();
 }
 
@@ -182,6 +191,7 @@ void Editor::controlBuild()
                 addConnector();
                 break;
         default:
+            ASSUMPTION(false);
             break;
     }
 }
@@ -189,6 +199,26 @@ void Editor::controlBuild()
 void Editor::exitBuild()
 {
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
+}
+
+void Editor::updateBuildHint()
+{
+    if (!scene->getHighlight())
+        return;
+
+    glm::vec3 color = checkBuildValid() ? glm::vec3(0.0f, 1.0f, 0.0f) : glm::vec3(1.0f, 0.0f, 0.0f);
+    auto highlight_mesh = scene->getNodeMesh(scene->getHighlight());
+    
+    for (auto &mesh : highlight_mesh)
+        mesh->setColor(color);
+}
+
+bool Editor::checkBuildValid()
+{
+    if (isConType(chosen_component))
+        return checkConnectorRequest();
+    else
+        return checkVoxelRequest();
 }
 
 void Editor::hoverOver()
@@ -334,8 +364,23 @@ void Editor::convertComponentToConType()
             chosen_con_type = connector_type::shared_rotation;
             break;
         default:
+            ASSUMPTION(false);
             break;
     }
+}
+
+bool Editor::isConType(rofi::component component)
+{
+    if (component == rofi::component::voxel)
+        return false;
+    if (component == rofi::component::fixed_con
+        || component == rofi::component::open_con
+        || component == rofi::component::rotation_con
+        || component == rofi::component::shared_rotation_con)
+        return true;
+
+    ASSUMPTION(false);
+    return false;
 }
 
 bool Editor::isVoxel(node_ptr selection) const

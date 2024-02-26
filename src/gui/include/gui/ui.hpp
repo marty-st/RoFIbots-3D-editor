@@ -12,14 +12,22 @@
 
 #include <string.h>
 
+/* UI Constants */ // TO DO: adjust for font size
+static const float mode_toolbar_width = 275.0f;
+static const float mode_toolbar_height = 40.0f;
+static const float build_toolbar_width = 400.0f;
+static const float build_toolbar_height = 50.0f;
+
 std::string state_to_str(edit::state &control_state, rofi::connector_type &c_type);
 void show_ui(const osi::Window &window, edit::UIData &data);
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second);
 
+void mode_ui(const osi::Window &window, edit::UIData &data);
+void mode_buttons(edit::UIData &data);
 void debug_controls(edit::state &control_state);
-void toolbar_ui(const osi::Window &window, edit::UIData &data);
-void toolbar_buttons(edit::UIData &data);
-void set_toolbar_button_colors(edit::UIData &data);
+void build_toolbar_ui(const osi::Window &window, edit::UIData &data);
+void build_toolbar_buttons(edit::UIData &data);
+void set_build_toolbar_button_colors(edit::UIData &data);
 void connector_controls(const osi::Window &window, edit::UIData &data);
 void voxel_controls(const osi::Window &window, edit::UIData &data);
 /* Choose what to connect to a connector */

@@ -39,6 +39,8 @@ public:
     bool remove_voxel = false;
     bool add_connector = false;
     bool add_voxel = false;
+    bool vocal_error = false;
+    double vocal_error_start_second;
     
     connector_ptr connector;
     voxel_ptr voxel;
@@ -150,6 +152,9 @@ public:
     void controlBuild();
     void exitBuild();
 
+    void updateBuildHint();
+    bool checkBuildValid();
+
     void hoverOver();
     void selectObject();
     void rotateObject(ctrlhub_ptr controls);
@@ -159,6 +164,7 @@ public:
     /* ROFI MANAGEMENT */
 
     void convertComponentToConType();
+    bool isConType(rofi::component component);
 
     bool isVoxel(node_ptr selection) const;
     bool isConnector(node_ptr selection) const;

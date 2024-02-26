@@ -94,7 +94,7 @@ public:
     void setSelectability(bool _selectable) { selectable = _selectable; }
 
     glm::vec4 getColor() const { return material.diffuse_color; }
-    void setColor(glm::vec3 color) { material = Material{color}; }
+    void setColor(glm::vec3 color) { material.diffuse_color = glm::vec4(color, material.diffuse_color.w); }
 
     const Material &getMaterial() const { return material; }
     void setMaterial(Material _material) { material = _material; }

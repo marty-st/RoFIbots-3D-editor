@@ -44,6 +44,7 @@ public:
     void createScene();
 
     /*const*/ std::vector<node_ptr>& getScene() { return scene; }
+    std::vector<mesh_ptr> getNodeMesh(node_ptr node) const;
     node_ptr getSelection() const { return selection; }
     node_ptr getSelectionAABB() const { return selection_AABB; }
     node_ptr getPreAddAABB() const { return pre_add_AABB; }

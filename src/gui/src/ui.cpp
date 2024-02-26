@@ -28,17 +28,19 @@ void show_ui(const osi::Window &window, edit::UIData &data)
     if (!data.ui_visible)
         return;
 
+    mode_ui(window, data);
+
     if (data.editor_mode == debug)
         debug_controls(data.control_state);
     if (data.editor_mode == build)
         // build_ui()
     {
-        toolbar_ui(window, data);
-        connector_controls(window, data);
-        connector_options(window, data);
+        build_toolbar_ui(window, data);
+        // connector_controls(window, data);
+        // connector_options(window, data);
             
-        voxel_controls(window, data);
-        voxel_options(window, data);
+        // voxel_controls(window, data);
+        // voxel_options(window, data);
 
         rotation_settings(window, data);
         axis_options(window, data);
@@ -49,13 +51,13 @@ void show_ui(const osi::Window &window, edit::UIData &data)
 
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second)
 {
-    if (current_second - data.error_start_second > 2)
+    if (!data.vocal_error || current_second - data.error_start_second > 2)
         return;
 
     auto message_c_str = data.error_msg.c_str();
     auto error_name = "Invalid operation -";
 
-    ImGui::SetNextWindowPos(ImVec2(0, window.size().y - ImGui::GetTextLineHeight() - 50), ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImVec2(0, window.size().y - ImGui::GetTextLineHeight() - 80), ImGuiCond_Always);
     auto text_size = ImGui::CalcTextSize(message_c_str);
     text_size.x += ImGui::CalcTextSize(error_name).x;
     ImGui::SetNextWindowSize(ImVec2(text_size.x + 30, text_size.y), ImGuiCond_Always);
@@ -67,10 +69,54 @@ void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const do
     ImGui::End();
 }
 
+void mode_ui(const osi::Window &window, edit::UIData &data)
+{
+	ImGui::SetNextWindowPos(ImVec2(0, 0));
+	ImGui::SetNextWindowSize(ImVec2(mode_toolbar_width, mode_toolbar_height));
+
+	ImGuiWindowFlags window_flags = 0
+		| ImGuiWindowFlags_NoTitleBar 
+		| ImGuiWindowFlags_NoResize 
+		| ImGuiWindowFlags_NoMove 
+		| ImGuiWindowFlags_NoScrollbar 
+		| ImGuiWindowFlags_NoSavedSettings
+		;
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
+	ImGui::Begin("Modes", NULL, window_flags);
+	ImGui::PopStyleVar();
+  
+	mode_buttons(data);
+  
+	ImGui::End();
+}
+
+void mode_buttons(edit::UIData &data)
+{
+    // Use SetNextItemWidth() to set the width of a single upcoming item.
+    // Use PushItemWidth()/PopItemWidth() to set the width of a group of items.
+    // In real code use you'll probably want to choose width values that are proportional to your font size
+    // e.g. Using '20.0f * GetFontSize()' as width instead of '200.0f', etc.
+
+    auto button_size = ImVec2(ImGui::GetFontSize() * 5.0f, 0.0f);
+
+    if (ImGui::Button("Build", button_size)) {
+        data.editor_mode = edit::mode::build;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Photo", button_size)) {
+        data.editor_mode = edit::mode::spectate;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Debug", button_size)) {
+        data.editor_mode = edit::mode::debug;
+    }
+    ImGui::SameLine();
+}
+
 void debug_controls(edit::state &control_state)
 {
     using namespace edit;
-    ImGui::SetNextWindowPos(ImVec2(0, 0));
+    ImGui::SetNextWindowPos(ImVec2(0, mode_toolbar_height + 5.0f));
     ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
     ImGui::Begin("Debug Controls", nullptr, ImGuiWindowFlags_NoMove 
                                       | ImGuiWindowFlags_NoResize 
@@ -111,12 +157,11 @@ void debug_controls(edit::state &control_state)
     ImGui::End();
 }
 
-void toolbar_ui(const osi::Window &window, edit::UIData &data)
+void build_toolbar_ui(const osi::Window &window, edit::UIData &data)
 {
-    const float toolbar_height = 50;
-	// ImGuiViewport* viewport = ImGui::GetMainViewport();
-	ImGui::SetNextWindowPos(ImVec2(0, window.size().y - toolbar_height));
-	ImGui::SetNextWindowSize(ImVec2( window.size().x / 2.0f, toolbar_height));
+    auto window_pos_x =window.size().x * 0.5f - build_toolbar_width * 0.5f;
+	ImGui::SetNextWindowPos(ImVec2(window_pos_x, window.size().y - build_toolbar_height));
+	ImGui::SetNextWindowSize(ImVec2( build_toolbar_width, build_toolbar_height));
 
 	ImGuiWindowFlags window_flags = 0
 		| ImGuiWindowFlags_NoTitleBar 
@@ -129,16 +174,16 @@ void toolbar_ui(const osi::Window &window, edit::UIData &data)
 	ImGui::Begin("Toolbar", NULL, window_flags);
 	ImGui::PopStyleVar();
   
-	toolbar_buttons(data);
+	build_toolbar_buttons(data);
   
 	ImGui::End();
 }
 
-void toolbar_buttons(edit::UIData &data)
+void build_toolbar_buttons(edit::UIData &data)
 {
     using namespace rofi;
     auto button_relative_offset = 20.0f;
-    set_toolbar_button_colors(data);
+    set_build_toolbar_button_colors(data);
 
     if (ImGui::Button("Voxel")) {
         data.chosen_component = component::voxel;
@@ -176,7 +221,7 @@ void toolbar_buttons(edit::UIData &data)
     ImGui::PopStyleColor();
 }
 
-void set_toolbar_button_colors(edit::UIData &data)
+void set_build_toolbar_button_colors(edit::UIData &data)
 {
     int component_count = 5;
     for (int i = component_count - 1; i >= 0; --i)
@@ -308,17 +353,16 @@ void voxel_options(const osi::Window &window, edit::UIData &data)
 void rotation_settings(const osi::Window &window, edit::UIData &data)
 {
     if (!data.connector_selected 
-        || !data.face_highlight 
         || data.connector->getType(true) != rofi::connector_type::rotation)
         return;
 
     auto prev_window_dimensions = ImGui::GetWindowSize();
-    auto min_width = ImGui::CalcTextSize("Rotation Settings").x * 2.0f;
+    auto min_width = ImGui::CalcTextSize("Rotation Limits").x * 2.0f;
     ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, prev_window_dimensions.y + 200), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
     ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
 
-    ImGui::Begin("Rotation Settings", nullptr, ImGuiWindowFlags_NoMove 
+    ImGui::Begin("Rotation Limits", nullptr, ImGuiWindowFlags_NoMove 
                                                 | ImGuiWindowFlags_NoResize 
                                                 | ImGuiWindowFlags_NoCollapse);
 
@@ -338,7 +382,6 @@ void rotation_settings(const osi::Window &window, edit::UIData &data)
 void axis_options(const osi::Window &window, edit::UIData &data)
 {
     if (!data.voxel_selected 
-        || !data.face_highlight 
         || data.chosen_con_type != rofi::connector_type::rotation)
         return;
 
@@ -374,7 +417,7 @@ void show_help_minimized(const osi::Window &window)
     auto text_size = ImGui::CalcTextSize(message);
     text_size.x += 15.0f;
     ImGui::SetNextWindowPos(ImVec2(window.size().x - text_size.x, 
-                                   window.size().y - text_size.y - 50.0f), 
+                                   window.size().y - text_size.y - 15.0f), 
                             ImGuiCond_Always);
     ImGui::Begin("Help_Minimized", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground);
     ImGui::Text(message);
@@ -395,9 +438,9 @@ void show_help_maximized(const osi::Window &window, bool &help_displayed)
     ImGui::BulletText("Press 'V' to switch between perspective and orthographic view.");
     ImGui::BulletText("Press 'I', 'K', 'L' to set camera onto a world axis.");
     ImGui::Separator();
-    ImGui::BulletText("Press 'E' to add a body.");
-    ImGui::BulletText("Press 'Q' to add a connector.");
-    ImGui::BulletText("Press Shift + 'E' / 'Q' to remove a body / connector.");
+    // ImGui::BulletText("Press 'E' to add a body.");
+    // ImGui::BulletText("Press 'Q' to add a connector.");
+    // ImGui::BulletText("Press Shift + 'E' / 'Q' to remove a body / connector.");
     // Add more help information as needed
 
     auto button_size = ImGui::CalcTextSize("OK");

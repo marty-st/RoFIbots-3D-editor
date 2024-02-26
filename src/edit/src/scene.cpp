@@ -93,6 +93,19 @@ void Scene::createScene()
     addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, -5.0f), glm::vec3(0.0f, 180.0f, 0.0f));
 }
 
+std::vector<mesh_ptr> Scene::getNodeMesh(node_ptr node) const
+{
+    std::vector<mesh_ptr> result;
+
+    for (auto &object : node->getObjects())
+    {
+        auto mesh = std::dynamic_pointer_cast<Mesh>(object);
+        if (mesh)
+            result.emplace_back(mesh);
+    }
+    return result;
+}
+
 void Scene::removeActiveCamera(camera_ptr camera) // TO DO: fix
 {
     // if (!camera)
