@@ -99,18 +99,38 @@ void mode_buttons(edit::UIData &data)
 
     auto button_size = ImVec2(ImGui::GetFontSize() * 5.0f, 0.0f);
 
+    
+    set_mode_button_color(data, edit::mode::build);
+
     if (ImGui::Button("Build", button_size)) {
         data.editor_mode = edit::mode::build;
     }
+    ImGui::PopStyleColor();
     ImGui::SameLine();
+
+    set_mode_button_color(data, edit::mode::spectate);
+    
     if (ImGui::Button("Photo", button_size)) {
         data.editor_mode = edit::mode::spectate;
     }
+    ImGui::PopStyleColor();
     ImGui::SameLine();
+
+    set_mode_button_color(data, edit::mode::debug);
+
     if (ImGui::Button("Debug", button_size)) {
         data.editor_mode = edit::mode::debug;
     }
+    ImGui::PopStyleColor();
     ImGui::SameLine();
+}
+
+void set_mode_button_color(edit::UIData &data, edit::mode mode)
+{
+    ImGui::PushStyleColor(ImGuiCol_Button, 
+                          data.editor_mode == mode
+                          ? ImVec4(0.9f, 0.41f, 0.22f, 1.0f) 
+                          : ImVec4(0.1f, 0.1f, 0.1f, 1.0f));
 }
 
 void debug_controls(edit::state &control_state)
@@ -226,7 +246,7 @@ void set_build_toolbar_button_colors(edit::UIData &data)
     int component_count = 5;
     for (int i = component_count - 1; i >= 0; --i)
     {
-        ImVec4 color = i == data.chosen_component ? ImVec4(0.2f, 0.4f, 0.2f, 1.0f) : ImVec4(0.4f, 0.4f, 0.4f, 1.0f);
+        ImVec4 color = i == data.chosen_component ? ImVec4(0.1f, 0.3f, 0.1f, 1.0f) : ImVec4(0.4f, 0.4f, 0.4f, 1.0f);
         ImGui::PushStyleColor(ImGuiCol_Button, color);
     }
 }

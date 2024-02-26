@@ -19,11 +19,12 @@ void Editor::manageUI()
     if (keyboard.just_pressed().contains("F1"))
         ui.help = !ui.help;
 
-    if (timer.passed_seconds() - ui.vocal_error_start_second > 2)
-    {
-        ui.vocal_error = mouse.just_released().contains("MouseLeft");
-        ui.vocal_error_start_second = ui.vocal_error ? timer.passed_seconds() : ui.vocal_error_start_second;
-    }
+    // TO DO: fix - shows err message immediately after correct add operation
+    // if (timer.passed_seconds() - ui.vocal_error_start_second > 2)
+    // {
+    //     ui.vocal_error = mouse.just_released().contains("MouseLeft");
+    //     ui.vocal_error_start_second = ui.vocal_error ? timer.passed_seconds() : ui.vocal_error_start_second;
+    // }
 
     ui.face_highlight = scene->getHighlight() != nullptr;
 

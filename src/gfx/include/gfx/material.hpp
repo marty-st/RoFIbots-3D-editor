@@ -79,7 +79,7 @@ namespace mat
                                                   glm::vec4(0.0f));
 
     static const Material green_highlight = Material(glm::vec4(0.0f),
-                                                  glm::vec4(0.0f, 1.0f, 0.0f, 0.1f),
+                                                  glm::vec4(0.0f, 1.0f, 0.0f, 0.05f),
                                                   glm::vec4(0.0f));
 };
 
