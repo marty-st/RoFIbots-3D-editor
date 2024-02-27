@@ -30,8 +30,6 @@ void show_ui(const osi::Window &window, edit::UIData &data)
 
     mode_ui(window, data);
 
-    if (data.editor_mode == debug)
-        debug_controls(data.control_state);
     if (data.editor_mode == build)
         // build_ui()
     {
@@ -45,6 +43,11 @@ void show_ui(const osi::Window &window, edit::UIData &data)
         rotation_settings(window, data);
         axis_options(window, data);
     }
+    if (data.editor_mode == spectate)
+        spectate_ui(window);
+    
+    if (data.editor_mode == debug)
+        debug_controls(data.control_state);
 
     show_help(window, data.help);
 }
@@ -174,6 +177,19 @@ void debug_controls(edit::state &control_state)
             std::cout << "mode: +" << std::endl;
         }
 
+    ImGui::End();
+}
+
+void spectate_ui(const osi::Window &window)
+{
+    const char* message = "Press H to toggle UI";
+    auto text_size = ImGui::CalcTextSize(message);
+    text_size.x += 15.0f;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x / 2 - text_size.x / 2, 
+                                   window.size().y - text_size.y - 15.0f), 
+                            ImGuiCond_Always);
+    ImGui::Begin("Spectate Hint", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground);
+    ImGui::Text(message);
     ImGui::End();
 }
 

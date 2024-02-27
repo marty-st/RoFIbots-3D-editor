@@ -63,10 +63,22 @@ void Editor::changeMode()
 {
     auto previous_mode = editor_mode;
 
+    /* Contextual change */
     if (keyboard.just_pressed().contains("B"))
         editor_mode = editor_mode == mode::build ? mode::spectate : mode::build;
     if (keyboard.just_pressed().contains(";"))
         editor_mode = editor_mode == mode::debug ? mode::spectate : mode::debug;
+
+    /* Independent change */
+    if (keyboard.down().contains("LeftCtrl"))
+    {
+        if (keyboard.just_pressed().contains("1"))
+            editor_mode = mode::build;
+        else if (keyboard.just_pressed().contains("2"))
+            editor_mode = mode::spectate;
+        else if (keyboard.just_pressed().contains("3"))
+            editor_mode = mode::debug;
+    }
 
     if (previous_mode == mode::spectate && editor_mode != mode::spectate)
         exitSpectate();
@@ -158,6 +170,7 @@ void Editor::controlBuild()
 {
     using namespace rofi;
 
+    controlComponentSelection();
     convertComponentToConType();
 
     bool lmb_released = mouse.just_released().contains("MouseLeft");
@@ -200,6 +213,24 @@ void Editor::controlBuild()
 void Editor::exitBuild()
 {
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
+}
+
+void Editor::controlComponentSelection()
+{
+    if (keyboard.down().contains("LeftCtrl"))
+        return;
+        
+    auto pressed = keyboard.just_pressed();
+    if (pressed.contains("1"))
+        chosen_component = rofi::component::voxel;
+    if (pressed.contains("2"))
+        chosen_component = rofi::component::fixed_con;
+    if (pressed.contains("3"))
+        chosen_component = rofi::component::open_con;
+    if (pressed.contains("4"))
+        chosen_component = rofi::component::rotation_con;
+    if (pressed.contains("5"))
+        chosen_component = rofi::component::shared_rotation_con;
 }
 
 void Editor::updateBuildHint()

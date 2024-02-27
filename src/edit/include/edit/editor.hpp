@@ -150,6 +150,7 @@ public:
     void exitSpectate();
 
     void controlBuild();
+    void controlComponentSelection();
     void exitBuild();
 
     void updateBuildHint();
