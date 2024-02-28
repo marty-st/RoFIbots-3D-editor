@@ -15,6 +15,7 @@ OpenGLContext::OpenGLContext()
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_MULTISAMPLE);
 
     glCreateBuffers(1, &camera_buffer);
     glNamedBufferStorage(camera_buffer, sizeof(CameraUBO), 0, GL_DYNAMIC_STORAGE_BIT);

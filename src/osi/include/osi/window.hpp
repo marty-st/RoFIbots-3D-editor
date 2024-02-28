@@ -11,7 +11,7 @@ void run(Config const&);
 struct Window final
 {
     Window()
-        : m_size { 1200U, 675U }
+        : m_size { 1280U, 720U }
         , m_is_resized { false }
         , m_is_minimized { false }
         , m_has_keyboard_focus { true }

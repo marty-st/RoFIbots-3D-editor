@@ -52,7 +52,7 @@ static void start(Config const& cfg)
     if ((float)cfg.cpu_yield_ms >= 1000.0f * cfg.min_dt)
         throw std::runtime_error("Error: In Simulator::Config: cpu_yield_ms >= 1000.0f * min_dt.");
 
-    if (SDL_Init(SDL_INIT_EVERYTHING))
+    if (SDL_Init(SDL_INIT_VIDEO))
         throw std::runtime_error("Error: Initialisation of the SDL2 library has FAILED.");
 
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
@@ -64,6 +64,8 @@ static void start(Config const& cfg)
     SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
+    SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 8);
 
     window_ptr = SDL_CreateWindow(
         cfg.window_title.c_str(),
@@ -73,6 +75,7 @@ static void start(Config const& cfg)
         (int)cfg.window_size.y,
         SDL_WINDOW_OPENGL
             | SDL_WINDOW_SHOWN
+            | SDL_WINDOW_MAXIMIZED
             | (cfg.windowed ? (cfg.resizable ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_BORDERLESS) :
                                SDL_WINDOW_FULLSCREEN_DESKTOP)
         );
@@ -97,7 +100,12 @@ static void start(Config const& cfg)
     SDL_GL_SetSwapInterval(cfg.v_sync ? 1 : 0);
 
     // TODO: Load window icon from 'cfg.data_root_dir / cfg.font_relative_path', if '!cfg.font_relative_path.empty()'.
-    // SDL_SetWindowGrab(window_ptr, SDL_TRUE); // CUSTOM
+    // if (!cfg.data_root_dir.empty())
+    // {
+    //     // SDL_image needs to be linked
+    //     SDL_Surface* icon = IMG_Load(cfg.data_root_dir / "rofibotstudio_icon.png");
+    //     SDL_SetWindowIcon(window_ptr, icon);
+    // }
 
     
     ImGui::CreateContext();
