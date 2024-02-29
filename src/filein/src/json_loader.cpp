@@ -8,6 +8,7 @@ void export_module(voxel_graph_ptr voxel_graph, const char* filename)
 {
     boost::json::value value;
     auto module_object = value.emplace_object();
+
     auto [components_dict, _ignore] = module_object.emplace("components", boost::json::array{});
 
     for (auto &voxel : voxel_graph->getVoxels())
@@ -19,10 +20,10 @@ void export_module(voxel_graph_ptr voxel_graph, const char* filename)
         module_object.at("components").as_array().emplace_back(boost::json::string("Connector"));
     }
 
-    std::cout << "Module object size: " << module_object.size() << std::endl;
-    std::cout << "Components size: " << module_object.at("components").as_array().size() << std::endl;
-    std::cout << module_object.at("components").as_array()[0] << std::endl;
-
+    // TO DO: User selected ID:
+    module_object.emplace("id", 0);
+    module_object.emplace("joints", boost::json::array{});
+    module_object.emplace("type", nullptr);
 
     save_configuration(module_object, filename);
 }
