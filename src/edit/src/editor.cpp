@@ -2,6 +2,7 @@
 #include <algo/raycast.hpp>
 #include <algo/misc.hpp>
 #include <gfx/shapes.hpp>
+#include <filein/json_loader.hpp>
 
 #include <iostream>
 
@@ -57,6 +58,13 @@ void Editor::manageUI()
         addVoxel();
         ui.add_voxel = false;
     }  
+
+    if (ui.save_file_prompt)
+    {
+        export_module(voxel_graph, ui.file_name_buffer);
+        ui.save_file_prompt = false;
+        ui.file_name_buffer[0] = '\0';
+    }
 }
 
 void Editor::changeMode()

@@ -6,6 +6,9 @@ add_library(${THIS_TARGET_NAME}
 
     ./include/filein/texture_loader.hpp
     ./src/texture_loader.cpp
+
+    ./include/filein/json_loader.hpp
+    ./src/json_loader.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES

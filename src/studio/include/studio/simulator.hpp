@@ -20,7 +20,6 @@ using scene_ptr = std::shared_ptr<Scene>;
 using shader_ptr = std::shared_ptr<Shader>;
 using ctrlhub_ptr = std::shared_ptr<ControlHub>;
 using editor_ptr = std::shared_ptr<edit::Editor>;
-using voxel_graph_ptr = std::shared_ptr<rofi::VoxelGraph>;
 
 struct Simulator : public osi::Simulator
 {

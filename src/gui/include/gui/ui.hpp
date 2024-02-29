@@ -30,6 +30,7 @@ void spectate_ui(const osi::Window &window);
 void build_toolbar_ui(const osi::Window &window, edit::UIData &data);
 void build_toolbar_buttons(edit::UIData &data);
 void set_build_toolbar_button_colors(edit::UIData &data);
+void save_file_ui(const osi::Window &window, edit::UIData &data);
 void connector_controls(const osi::Window &window, edit::UIData &data);
 void voxel_controls(const osi::Window &window, edit::UIData &data);
 /* Choose what to connect to a connector */

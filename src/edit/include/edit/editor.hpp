@@ -23,7 +23,6 @@ using scene_ptr = std::shared_ptr<Scene>;
 using connector_ptr = std::shared_ptr<rofi::Connector>;
 using voxel_ptr = std::shared_ptr<rofi::Voxel>;
 using voxel_weak_ptr = std::weak_ptr<rofi::Voxel>;
-using voxel_graph_ptr = std::shared_ptr<rofi::VoxelGraph>;
 
 namespace edit
 {
@@ -41,6 +40,8 @@ public:
     bool add_voxel = false;
     bool vocal_error = false;
     double vocal_error_start_second;
+    bool save_file_prompt = false;
+    char file_name_buffer[256] = {0};
     
     connector_ptr connector;
     voxel_ptr voxel;

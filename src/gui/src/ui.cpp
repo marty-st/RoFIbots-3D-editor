@@ -34,6 +34,7 @@ void show_ui(const osi::Window &window, edit::UIData &data)
         // build_ui()
     {
         build_toolbar_ui(window, data);
+        save_file_ui(window, data);
         // connector_controls(window, data);
         // connector_options(window, data);
             
@@ -265,6 +266,25 @@ void set_build_toolbar_button_colors(edit::UIData &data)
         ImVec4 color = i == data.chosen_component ? ImVec4(0.1f, 0.3f, 0.1f, 1.0f) : ImVec4(0.4f, 0.4f, 0.4f, 1.0f);
         ImGui::PushStyleColor(ImGuiCol_Button, color);
     }
+}
+
+void save_file_ui(const osi::Window &window, edit::UIData &data)
+{
+    ImGui::Begin("Text Input Window");
+
+    ImGui::Text("Enter Text:");
+    
+    // InputText takes a pointer to a buffer, a maximum buffer size, and optional flags
+    ImGui::InputText("##TextInput", data.file_name_buffer, sizeof(data.file_name_buffer), 
+                     ImGuiInputTextFlags_AutoSelectAll
+                     | ImGuiInputTextFlags_AlwaysOverwrite);
+
+    if (ImGui::Button("Submit")) {
+        data.save_file_prompt = true;
+        std::cout << data.file_name_buffer << std::endl;
+    }
+
+    ImGui::End();
 }
 
 void connector_controls(const osi::Window &window, edit::UIData &data)

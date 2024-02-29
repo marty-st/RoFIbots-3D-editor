@@ -72,4 +72,6 @@ enum class side in_proximity(connector_ptr connector, voxel_ptr voxel);
 
 }
 
+using voxel_graph_ptr = std::shared_ptr<rofi::VoxelGraph>;
+
 #endif
