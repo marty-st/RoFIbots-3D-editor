@@ -42,6 +42,8 @@ public:
     double vocal_error_start_second;
     bool save_file_prompt = false;
     char file_name_buffer[256] = {0};
+    char type_name_buffer[256] = {0};
+    int module_id = 0;
     
     connector_ptr connector;
     voxel_ptr voxel;

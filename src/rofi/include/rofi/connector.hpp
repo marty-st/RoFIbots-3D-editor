@@ -14,7 +14,8 @@ class Connector;
 class Voxel;
 using voxel_ptr = std::shared_ptr<Voxel>;
 using voxel_weak_ptr = std::weak_ptr<Voxel>;
-using connector_weak_ptr = std::weak_ptr<Connector>;
+using connector_ptr = std::shared_ptr<rofi::Connector>;
+using connector_weak_ptr = std::weak_ptr<rofi::Connector>;
 
     enum class side { x_pos, x_neg, y_pos, y_neg, z_pos, z_neg, undefined };
     enum class connector_type {fixed, open, rotation, shared_rotation, empty};
@@ -164,5 +165,7 @@ enum class side vec_to_enum(glm::vec3 local_direction);
 glm::vec3 enum_to_vec(enum class side s);
 
 }
+
+using connector_ptr = std::shared_ptr<rofi::Connector>;
 
 #endif

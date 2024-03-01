@@ -275,13 +275,21 @@ void save_file_ui(const osi::Window &window, edit::UIData &data)
     ImGui::Text("Enter Text:");
     
     // InputText takes a pointer to a buffer, a maximum buffer size, and optional flags
-    ImGui::InputText("##TextInput", data.file_name_buffer, sizeof(data.file_name_buffer), 
+    ImGui::InputText("##ModuleNameInput", data.file_name_buffer, sizeof(data.file_name_buffer), 
+                     ImGuiInputTextFlags_AutoSelectAll
+                     | ImGuiInputTextFlags_AlwaysOverwrite);
+
+    ImGui::InputInt("##ModuleIDInput", &data.module_id, 
+                     ImGuiInputTextFlags_AutoSelectAll
+                     | ImGuiInputTextFlags_AlwaysOverwrite
+                     | ImGuiInputTextFlags_CharsDecimal);
+
+    ImGui::InputText("##ModuleTypeInput", data.type_name_buffer, sizeof(data.type_name_buffer), 
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite);
 
     if (ImGui::Button("Submit")) {
         data.save_file_prompt = true;
-        std::cout << data.file_name_buffer << std::endl;
     }
 
     ImGui::End();

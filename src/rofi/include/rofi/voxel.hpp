@@ -71,4 +71,6 @@ public:
 
 }
 
+using voxel_ptr = std::shared_ptr<rofi::Voxel>;
+
 #endif

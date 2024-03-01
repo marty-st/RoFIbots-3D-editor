@@ -61,9 +61,11 @@ void Editor::manageUI()
 
     if (ui.save_file_prompt)
     {
-        export_module(voxel_graph, ui.file_name_buffer);
+        export_module(voxel_graph, ui.file_name_buffer, ui.module_id, ui.type_name_buffer);
         ui.save_file_prompt = false;
         ui.file_name_buffer[0] = '\0';
+        ui.module_id = 0;
+        ui.type_name_buffer[0] = '\0';
     }
 }
 
