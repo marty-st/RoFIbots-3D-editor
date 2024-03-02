@@ -38,6 +38,7 @@ void export_voxel_component(boost::json::array &components, const voxel_ptr &vox
     boost::json::object component_object;
 
     component_object.emplace("parent", parent_id);
+    
     if (voxel->hasSharedRotation())
         component_object.emplace("type", "UM body");
     else
@@ -52,12 +53,11 @@ void export_connector_component(boost::json::array &components, const connector_
 
     component_object.emplace("parent", parent_id);
     auto connector_true_type = connector->getType(true);
-    // auto connector_false_type = connector->getType(false);
+
     if (connector_true_type == rofi::connector_type::rotation && std::dynamic_pointer_cast<rofi::RotationConnector>(connector)->isHead())
         component_object.emplace("type", "UM shoe");
     else 
         return;
-    // else if (connector_true_type == rofi::connector_type::rotation)
 
 
     components.emplace_back(component_object);
@@ -190,6 +190,7 @@ void export_joint_positions(boost::json::object &joint, const connector_ptr &con
             break;
         case connector_type::shared_rotation:
             positions_array.emplace_back(0.0f);
+            break;
         default:
             ASSUMPTION(false);
             break;
@@ -198,7 +199,7 @@ void export_joint_positions(boost::json::object &joint, const connector_ptr &con
     joint.emplace("positions", positions_array);
 }
 
-void export_joint_type(boost::json::object &joint, connector_ptr &connector)
+void export_joint_type(boost::json::object &joint, const connector_ptr &connector)
 {
     std::string type;
     auto connector_type = connector->getType(true);
@@ -223,6 +224,7 @@ void export_joint_type(boost::json::object &joint, connector_ptr &connector)
             break;
         case connector_type::shared_rotation:
             type = "modRotational";
+            break;
         default:
             ASSUMPTION(false);
             break;
