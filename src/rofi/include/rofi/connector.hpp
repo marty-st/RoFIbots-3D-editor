@@ -143,6 +143,8 @@ public:
 class SharedRotationConnector : public Connector
 {
     glm::vec3 rotation_axis;
+    // TO DO: make user costumizable
+    float modulo = 360.0f;
 
     // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
 public:
@@ -156,6 +158,9 @@ public:
     const connector_type getType(voxel_weak_ptr) const override { return connector_type::shared_rotation; }
     const connector_type getType(bool from_fst_voxel) const override { return connector_type::shared_rotation; }
     bool isStranded() const override { return !isFull(); }
+
+    const float &getModulo() const { return modulo; }
+    void setModulo(float _modulo) { modulo = _modulo; }    
 
     const glm::vec3 &getRotationAxis() const { return rotation_axis; }
     void setRotationAxis(glm::vec3 _rotation_axis) { rotation_axis = _rotation_axis; }

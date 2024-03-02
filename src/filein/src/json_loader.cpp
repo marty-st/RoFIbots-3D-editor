@@ -1,4 +1,5 @@
 #include <filein/json_loader.hpp>
+#include <utils/math.hpp>
 
 #include <filesystem>
 #include <fstream>
@@ -64,7 +65,170 @@ void export_connector_component(boost::json::array &components, const connector_
 
 void export_joints(boost::json::array &joints, voxel_graph_ptr &voxel_graph)
 {
+    for (const auto &connector : voxel_graph->getConnections())
+    {
+        boost::json::object array_element;
+        // TO DO
+        array_element.emplace("from", -1);
 
+        export_joint(array_element, connector);
+
+        // TO DO
+        array_element.emplace("to", -1);
+
+        joints.emplace_back(array_element);
+    }
+}
+
+void export_joint(boost::json::object &array_element, const connector_ptr &connector)
+{
+    boost::json::object joint_object;
+
+    // ROTATION / SHARED ROTATION
+        // axis
+
+    // ROTATION         // SHARED ROTATION
+        // limits           // modulo
+
+    // ALL
+        // positions
+
+    // ROTATION / SHARED ROTATION       // THE REST
+        // postMatrix, preMatrrix           // sourceToDestination
+
+    // ALL
+        //type
+
+    export_joint_axis(joint_object, connector);
+
+    export_joint_limits(joint_object, connector);
+
+    export_joint_modulo(joint_object, connector);
+
+    export_joint_positions(joint_object, connector);
+
+    // export_joint_transform_matrix(joint_object, connector); // TO DO
+
+    export_joint_type(joint_object, connector);
+
+    array_element.emplace("joint", joint_object);
+}
+
+void export_joint_axis(boost::json::object &joint, const connector_ptr &connector)
+{
+    auto connector_type = connector->getType(true);
+
+    using namespace rofi;
+    if (connector_type == connector_type::fixed || connector_type == connector_type::open)
+        return;
+
+    glm::vec3 rotation_axis;
+
+    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector))
+        rotation_axis = rot_con->getRotationAxis();
+    else if (auto shared_con = std::dynamic_pointer_cast<SharedRotationConnector>(connector))
+        rotation_axis = shared_con->getRotationAxis();
+    else
+        ASSUMPTION(false);
+
+    boost::json::array axis_array;
+    axis_array.emplace_back(rotation_axis.x);
+    axis_array.emplace_back(rotation_axis.y);
+    axis_array.emplace_back(rotation_axis.z);
+    axis_array.emplace_back(0.0f);
+
+    joint.emplace("axis", axis_array);
+}
+
+void export_joint_limits(boost::json::object &joint, const connector_ptr &connector)
+{
+    using namespace rofi;
+    auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+
+    if (connector->getType(true) != connector_type::rotation
+        || !rot_con->isHead())
+        return;
+
+    boost::json::object limits_object;
+    
+    limits_object.emplace("max", rot_con->getNegRotationLimit());
+    limits_object.emplace("min", rot_con->getPosRotationLimit());
+
+    joint.emplace("limits", limits_object);
+}
+
+void export_joint_modulo(boost::json::object &joint, const connector_ptr &connector)
+{
+    using namespace rofi;
+    auto shared_con = std::dynamic_pointer_cast<SharedRotationConnector>(connector);
+    if (!shared_con)
+        return;
+
+    joint.emplace("modulo", shared_con->getModulo());
+}
+
+void export_joint_positions(boost::json::object &joint, const connector_ptr &connector)
+{
+    boost::json::array positions_array;
+    auto connector_type = connector->getType(true);
+
+    using namespace rofi;
+    auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+    switch(connector_type)
+    {
+        case connector_type::fixed:
+            break;
+        case connector_type::open:
+            break;
+        case connector_type::rotation:
+            if (!rot_con)
+                ASSUMPTION(false);
+            if (rot_con->isHead())
+                positions_array.emplace_back(0.0f);
+            else
+                return;
+            break;
+        case connector_type::shared_rotation:
+            positions_array.emplace_back(0.0f);
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+
+    joint.emplace("positions", positions_array);
+}
+
+void export_joint_type(boost::json::object &joint, connector_ptr &connector)
+{
+    std::string type;
+    auto connector_type = connector->getType(true);
+
+    using namespace rofi;
+    auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+    switch(connector_type)
+    {
+        case connector_type::fixed:
+            type = "rigid";
+            break;
+        case connector_type::open:
+            type = "rigid";
+            break;
+        case connector_type::rotation:
+            if (!rot_con)
+                ASSUMPTION(false);
+            if (rot_con->isHead())
+                type = "rotational";
+            else
+                return;
+            break;
+        case connector_type::shared_rotation:
+            type = "modRotational";
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+
+    joint.emplace("type", type);
 }
 
 void save_configuration(const boost::json::value &value, const char* file_name)
