@@ -32,19 +32,20 @@ void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, c
 void export_components(boost::json::array &components, voxel_graph_ptr &voxel_graph, int parent_id, 
                        std::map<voxel_ptr, std::size_t> &voxel_index, std::map<connector_ptr, std::size_t> &connector_index)
 {
-    for (auto &connector : voxel_graph->getConnections())
+    for (const auto &connector : voxel_graph->getConnections())
     {
-        export_connector_component(components, connector, parent_id);
+        export_component_connector(components, connector, parent_id);
+        // Indexes also some not-exported connectors - see export_component_connector() function
         connector_index.emplace(connector, components.size() - 1);
     }
-    for (auto &voxel : voxel_graph->getVoxels())
+    for (const auto &voxel : voxel_graph->getVoxels())
     {
-        export_voxel_component(components, voxel, parent_id); 
+        export_component_voxel(components, voxel, parent_id); 
         voxel_index.emplace(voxel, components.size() - 1);
     }
 }
 
-void export_voxel_component(boost::json::array &components, const voxel_ptr &voxel, int parent_id)
+void export_component_voxel(boost::json::array &components, const voxel_ptr &voxel, int parent_id)
 {
     boost::json::object component_object;
 
@@ -58,20 +59,30 @@ void export_voxel_component(boost::json::array &components, const voxel_ptr &vox
     components.emplace_back(component_object);
 }
 
-void export_connector_component(boost::json::array &components, const connector_ptr &connector, int parent_id)
+void export_component_connector(boost::json::array &components, const connector_ptr &connector, int parent_id)
 {
-    boost::json::object component_object;
+    
 
-    component_object.emplace("parent", parent_id);
+    
     auto connector_true_type = connector->getType(true);
+    auto connector_semantic_type = connector->getType(false);
 
-    if (connector_true_type == rofi::connector_type::rotation && std::dynamic_pointer_cast<rofi::RotationConnector>(connector)->isHead())
+    using namespace rofi;
+
+    if (connector_true_type == connector_type::rotation && std::dynamic_pointer_cast<RotationConnector>(connector)->isHead())
+    {
+        boost::json::object component_object;
+        component_object.emplace("parent", parent_id);
         component_object.emplace("type", "UM shoe");
-    else 
-        return;
-
-
-    components.emplace_back(component_object);
+        components.emplace_back(component_object);
+    }
+    if (connector_true_type != connector_type::shared_rotation && connector_semantic_type != connector_type::empty)
+    {
+        boost::json::object component_object;
+        component_object.emplace("parent", parent_id);
+        component_object.emplace("type", "roficom");
+        components.emplace_back(component_object);
+    }    
 }
 
 void export_joints(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
@@ -79,20 +90,7 @@ void export_joints(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
 {
     export_joints_shared_rotation(joints, voxel_graph->getVoxels(), voxel_index);
     export_joints_rotation(joints, voxel_graph->getVoxels(), voxel_index, connector_index);
-
-    // for (const auto &connector : voxel_graph->getConnections())
-    // {
-    //     boost::json::object array_element;
-    //     // TO DO
-    //     array_element.emplace("from", -1);
-
-    //     export_joint(array_element, connector);
-
-    //     // TO DO
-    //     array_element.emplace("to", -1);
-
-    //     joints.emplace_back(array_element);
-    // }
+    export_joints_fixed_open(joints, voxel_graph, voxel_index, connector_index);
 }
 
 void export_joints_shared_rotation(boost::json::array &joints, const std::vector<voxel_ptr> &voxels,
@@ -146,6 +144,40 @@ void export_joints_rotation(boost::json::array &joints, const std::vector<voxel_
 
         joints.emplace_back(array_element);
     }
+}
+
+void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
+                   const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index)
+{
+    /* Joints on Rotation Connector(UM shoe) */
+    for (const auto &connector : voxel_graph->getConnections())
+    {
+        auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+        if (!rot_con || !rot_con->isHead())
+            continue;
+        
+        const auto &bound_connector_pair = rot_con->getBoundConnectors();
+        std::vector<connector_ptr> bound_connectors = {bound_connector_pair.first.lock(), bound_connector_pair.second.lock()};
+
+        for (const auto &bound_connector : bound_connectors)
+        {
+            auto semantic_type = bound_connector->getType(false);
+            if(semantic_type == rofi::connector_type::empty)
+                continue;
+
+            boost::json::object array_element;
+
+            array_element.emplace("from", connector_index.find(connector)->second);
+
+            export_joint(array_element, bound_connector);
+
+            array_element.emplace("to", connector_index.find(bound_connector)->second);
+
+            joints.emplace_back(array_element);
+        }
+    }
+
+    /* Joints on Cube-Voxels */ // ???
 }
 
 void export_joint(boost::json::object &array_element, const connector_ptr &connector)
