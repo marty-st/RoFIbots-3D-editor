@@ -34,9 +34,9 @@ void export_components(boost::json::array &components, voxel_graph_ptr &voxel_gr
 {
     for (const auto &connector : voxel_graph->getConnections())
     {
-        export_component_connector(components, connector, parent_id);
-        // Indexes also some not-exported connectors - see export_component_connector() function
-        connector_index.emplace(connector, components.size() - 1);
+        // TO DO: fix non-empty rotation heads have incorrect index (+1)
+        if (export_component_connector(components, connector, parent_id))
+            connector_index.emplace(connector, components.size() - 1);
     }
     for (const auto &voxel : voxel_graph->getVoxels())
     {
@@ -45,7 +45,7 @@ void export_components(boost::json::array &components, voxel_graph_ptr &voxel_gr
     }
 }
 
-void export_component_voxel(boost::json::array &components, const voxel_ptr &voxel, int parent_id)
+bool export_component_voxel(boost::json::array &components, const voxel_ptr &voxel, int parent_id)
 {
     boost::json::object component_object;
 
@@ -57,15 +57,17 @@ void export_component_voxel(boost::json::array &components, const voxel_ptr &vox
         component_object.emplace("type", "cube"); // TO DO: Nevim jak se to menuje nikde to není
 
     components.emplace_back(component_object);
+
+    return true;
 }
 
-void export_component_connector(boost::json::array &components, const connector_ptr &connector, int parent_id)
+bool export_component_connector(boost::json::array &components, const connector_ptr &connector, int parent_id)
 {
-    
-
-    
     auto connector_true_type = connector->getType(true);
     auto connector_semantic_type = connector->getType(false);
+
+    boost::json::value retval;
+    ASSUMPTION(!retval.is_object());
 
     using namespace rofi;
 
@@ -74,23 +76,47 @@ void export_component_connector(boost::json::array &components, const connector_
         boost::json::object component_object;
         component_object.emplace("parent", parent_id);
         component_object.emplace("type", "UM shoe");
-        components.emplace_back(component_object);
+        retval = components.emplace_back(component_object);
     }
     if (connector_true_type != connector_type::shared_rotation && connector_semantic_type != connector_type::empty)
     {
         boost::json::object component_object;
         component_object.emplace("parent", parent_id);
         component_object.emplace("type", "roficom");
-        components.emplace_back(component_object);
-    }    
+        retval = components.emplace_back(component_object);
+    }
+
+    return retval.is_object();
 }
 
 void export_joints(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
                    const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index)
 {
-    export_joints_shared_rotation(joints, voxel_graph->getVoxels(), voxel_index);
     export_joints_rotation(joints, voxel_graph->getVoxels(), voxel_index, connector_index);
+    export_joints_shared_rotation(joints, voxel_graph->getVoxels(), voxel_index);
     export_joints_fixed_open(joints, voxel_graph, voxel_index, connector_index);
+}
+
+void export_joints_rotation(boost::json::array &joints, const std::vector<voxel_ptr> &voxels,
+                   const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index)
+{
+    for (const auto &voxel : voxels)
+    {
+        if (!voxel->hasRotationConnector())
+            continue;
+        
+        boost::json::object array_element;
+
+        array_element.emplace("from", voxel_index.find(voxel)->second);
+
+        auto rot_con = voxel->getRotationConnector().lock();
+
+        export_joint(array_element, rot_con, rofi::connector_type::rotation);
+
+        array_element.emplace("to", connector_index.find(rot_con)->second);
+
+        joints.emplace_back(array_element);
+    }
 }
 
 void export_joints_shared_rotation(boost::json::array &joints, const std::vector<voxel_ptr> &voxels,
@@ -109,7 +135,7 @@ void export_joints_shared_rotation(boost::json::array &joints, const std::vector
 
         auto shared_con = voxel->getSharedConnector().lock();
 
-        export_joint(array_element, shared_con);
+        export_joint(array_element, shared_con, rofi::connector_type::shared_rotation);
 
         auto connected_voxels = shared_con->getConnection();
         auto second_voxel = connected_voxels.first.lock() == voxel 
@@ -120,28 +146,6 @@ void export_joints_shared_rotation(boost::json::array &joints, const std::vector
 
         seen_voxels.emplace(voxel);
         seen_voxels.emplace(second_voxel);
-        joints.emplace_back(array_element);
-    }
-}
-
-void export_joints_rotation(boost::json::array &joints, const std::vector<voxel_ptr> &voxels,
-                   const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index)
-{
-    for (const auto &voxel : voxels)
-    {
-        if (!voxel->hasRotationConnector())
-            continue;
-        
-        boost::json::object array_element;
-
-        array_element.emplace("from", voxel_index.find(voxel)->second);
-
-        auto rot_con = voxel->getRotationConnector().lock();
-
-        export_joint(array_element, rot_con);
-
-        array_element.emplace("to", connector_index.find(rot_con)->second);
-
         joints.emplace_back(array_element);
     }
 }
@@ -169,7 +173,7 @@ void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel
 
             array_element.emplace("from", connector_index.find(connector)->second);
 
-            export_joint(array_element, bound_connector);
+            export_joint(array_element, bound_connector, bound_connector->getType(false));
 
             array_element.emplace("to", connector_index.find(bound_connector)->second);
 
@@ -180,7 +184,7 @@ void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel
     /* Joints on Cube-Voxels */ // ???
 }
 
-void export_joint(boost::json::object &array_element, const connector_ptr &connector)
+void export_joint(boost::json::object &array_element, const connector_ptr &connector, rofi::connector_type expected_type)
 {
     boost::json::object joint_object;
 
@@ -205,31 +209,28 @@ void export_joint(boost::json::object &array_element, const connector_ptr &conne
 
     export_joint_modulo(joint_object, connector);
 
-    export_joint_positions(joint_object, connector);
+    export_joint_positions(joint_object, connector, expected_type);
 
-    // export_joint_transform_matrix(joint_object, connector); // TO DO
+    // export_joint_transform_matrix(joint_object, connector, expected_type); // TO DO
 
-    export_joint_type(joint_object, connector);
+    export_joint_type(joint_object, connector, expected_type);
 
     array_element.emplace("joint", joint_object);
 }
 
 void export_joint_axis(boost::json::object &joint, const connector_ptr &connector)
 {
-    auto connector_type = connector->getType(true);
-
     using namespace rofi;
-    if (connector_type == connector_type::fixed || connector_type == connector_type::open)
-        return;
 
     glm::vec3 rotation_axis;
 
-    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector))
+    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+        rot_con && rot_con->isHead())
         rotation_axis = rot_con->getRotationAxis();
     else if (auto shared_con = std::dynamic_pointer_cast<SharedRotationConnector>(connector))
         rotation_axis = shared_con->getRotationAxis();
     else
-        ASSUMPTION(false);
+        return;
 
     boost::json::array axis_array;
     axis_array.emplace_back(rotation_axis.x);
@@ -245,8 +246,7 @@ void export_joint_limits(boost::json::object &joint, const connector_ptr &connec
     using namespace rofi;
     auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
 
-    if (connector->getType(true) != connector_type::rotation
-        || !rot_con->isHead())
+    if (!rot_con || !rot_con->isHead())
         return;
 
     boost::json::object limits_object;
@@ -267,14 +267,13 @@ void export_joint_modulo(boost::json::object &joint, const connector_ptr &connec
     joint.emplace("modulo", shared_con->getModulo());
 }
 
-void export_joint_positions(boost::json::object &joint, const connector_ptr &connector)
+void export_joint_positions(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type)
 {
     boost::json::array positions_array;
-    auto connector_type = connector->getType(true);
 
     using namespace rofi;
     auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
-    switch(connector_type)
+    switch(expected_type)
     {
         case connector_type::fixed:
             break;
@@ -299,14 +298,13 @@ void export_joint_positions(boost::json::object &joint, const connector_ptr &con
     joint.emplace("positions", positions_array);
 }
 
-void export_joint_type(boost::json::object &joint, const connector_ptr &connector)
+void export_joint_type(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type)
 {
     std::string type;
-    auto connector_type = connector->getType(true);
 
     using namespace rofi;
     auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
-    switch(connector_type)
+    switch(expected_type)
     {
         case connector_type::fixed:
             type = "rigid";
