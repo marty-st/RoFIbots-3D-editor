@@ -56,11 +56,14 @@ public:
 
     connector_weak_ptr getConnectorAt(enum class side s) const;
     connector_weak_ptr getConnectorAt(glm::vec3 side_direction) const { return getConnectorAt(vec_to_enum(side_direction)); };
+    connector_weak_ptr getSharedConnector() const;
+    connector_weak_ptr getRotationConnector() const;
 
     voxel_weak_ptr getVoxelAt(enum class side s) const;
     voxel_weak_ptr getVoxelAt(glm::vec3 side_direction) const { return getVoxelAt(vec_to_enum(side_direction)); }
 
     bool hasSharedRotation() const;
+    bool hasRotationConnector() const;
 
     bool slotCompatible(const enum class side s, const connector_type type) const;
     bool slotCompatible(const glm::vec3 side_direction, const connector_type type) const { return slotCompatible(vec_to_enum(side_direction), type); }

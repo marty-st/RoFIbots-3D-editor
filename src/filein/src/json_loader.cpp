@@ -4,6 +4,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
+#include <set>
 
 void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, const char* type_name)
 {
@@ -11,13 +13,15 @@ void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, c
     auto module_object = value.emplace_object();
 
     boost::json::array components_array;
-    export_components(components_array, voxel_graph, id);
+    std::map<voxel_ptr, std::size_t> voxel_index;
+    std::map<connector_ptr, std::size_t> connector_index;
+    export_components(components_array, voxel_graph, id, voxel_index, connector_index);
     module_object.emplace("components", components_array);
 
     module_object.emplace("id", id);
 
     boost::json::array joints_array;
-    export_joints(joints_array, voxel_graph);
+    export_joints(joints_array, voxel_graph, voxel_index, connector_index);
     module_object.emplace("joints", joints_array);
 
     module_object.emplace("type", std::string(type_name) == "" ? nullptr : boost::json::string(type_name));
@@ -25,12 +29,19 @@ void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, c
     save_configuration(module_object, file_name);
 }
 
-void export_components(boost::json::array &components, voxel_graph_ptr &voxel_graph, int parent_id)
+void export_components(boost::json::array &components, voxel_graph_ptr &voxel_graph, int parent_id, 
+                       std::map<voxel_ptr, std::size_t> &voxel_index, std::map<connector_ptr, std::size_t> &connector_index)
 {
-    for (auto &voxel : voxel_graph->getVoxels())
-        export_voxel_component(components, voxel, parent_id); 
     for (auto &connector : voxel_graph->getConnections())
+    {
         export_connector_component(components, connector, parent_id);
+        connector_index.emplace(connector, components.size() - 1);
+    }
+    for (auto &voxel : voxel_graph->getVoxels())
+    {
+        export_voxel_component(components, voxel, parent_id); 
+        voxel_index.emplace(voxel, components.size() - 1);
+    }
 }
 
 void export_voxel_component(boost::json::array &components, const voxel_ptr &voxel, int parent_id)
@@ -63,18 +74,75 @@ void export_connector_component(boost::json::array &components, const connector_
     components.emplace_back(component_object);
 }
 
-void export_joints(boost::json::array &joints, voxel_graph_ptr &voxel_graph)
+void export_joints(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
+                   const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index)
 {
-    for (const auto &connector : voxel_graph->getConnections())
+    export_joints_shared_rotation(joints, voxel_graph->getVoxels(), voxel_index);
+    export_joints_rotation(joints, voxel_graph->getVoxels(), voxel_index, connector_index);
+
+    // for (const auto &connector : voxel_graph->getConnections())
+    // {
+    //     boost::json::object array_element;
+    //     // TO DO
+    //     array_element.emplace("from", -1);
+
+    //     export_joint(array_element, connector);
+
+    //     // TO DO
+    //     array_element.emplace("to", -1);
+
+    //     joints.emplace_back(array_element);
+    // }
+}
+
+void export_joints_shared_rotation(boost::json::array &joints, const std::vector<voxel_ptr> &voxels,
+                   const std::map<voxel_ptr, std::size_t> &voxel_index)
+{
+    std::set<voxel_ptr> seen_voxels;
+
+    for (const auto &voxel : voxels)
     {
+        if (seen_voxels.contains(voxel) || !voxel->hasSharedRotation())
+            continue;
+
         boost::json::object array_element;
-        // TO DO
-        array_element.emplace("from", -1);
+       
+        array_element.emplace("from", voxel_index.find(voxel)->second);
 
-        export_joint(array_element, connector);
+        auto shared_con = voxel->getSharedConnector().lock();
 
-        // TO DO
-        array_element.emplace("to", -1);
+        export_joint(array_element, shared_con);
+
+        auto connected_voxels = shared_con->getConnection();
+        auto second_voxel = connected_voxels.first.lock() == voxel 
+                            ? connected_voxels.second.lock() 
+                            : connected_voxels.first.lock();
+
+        array_element.emplace("to", voxel_index.find(second_voxel)->second);
+
+        seen_voxels.emplace(voxel);
+        seen_voxels.emplace(second_voxel);
+        joints.emplace_back(array_element);
+    }
+}
+
+void export_joints_rotation(boost::json::array &joints, const std::vector<voxel_ptr> &voxels,
+                   const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index)
+{
+    for (const auto &voxel : voxels)
+    {
+        if (!voxel->hasRotationConnector())
+            continue;
+        
+        boost::json::object array_element;
+
+        array_element.emplace("from", voxel_index.find(voxel)->second);
+
+        auto rot_con = voxel->getRotationConnector().lock();
+
+        export_joint(array_element, rot_con);
+
+        array_element.emplace("to", connector_index.find(rot_con)->second);
 
         joints.emplace_back(array_element);
     }

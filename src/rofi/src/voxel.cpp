@@ -158,6 +158,34 @@ connector_weak_ptr Voxel::getConnectorAt(side s) const
     return connections.find(s)->second;
 }
 
+connector_weak_ptr Voxel::getSharedConnector() const
+{
+    ASSUMPTION(hasSharedRotation());
+    
+    for (auto &[side, connector_weak] : connections)
+    {
+        if (connector_weak.lock()->getType(true) == connector_type::shared_rotation)
+            return connector_weak;
+    }
+
+    ASSUMPTION(false);
+    return std::weak_ptr<SharedRotationConnector>();
+}
+
+connector_weak_ptr Voxel::getRotationConnector() const
+{
+    ASSUMPTION(hasRotationConnector());
+
+    for (auto &[side, connector_weak] : connections)
+    {
+        if (connector_weak.lock()->getType(true) == connector_type::rotation)
+            return connector_weak;
+    }
+
+    ASSUMPTION(false);
+    return std::weak_ptr<RotationConnector>();
+}
+
 voxel_weak_ptr Voxel::getVoxelAt(side s) const
 {
     ASSUMPTION(isConnectedAt(s));
@@ -174,6 +202,16 @@ bool Voxel::hasSharedRotation() const
     for (auto [key, val] : connections)
     {
         if (std::dynamic_pointer_cast<SharedRotationConnector>(val.lock()))
+            return true;
+    }
+    return false;
+}
+
+bool Voxel::hasRotationConnector() const
+{
+    for (auto [key, val] : connections)
+    {
+        if (std::dynamic_pointer_cast<RotationConnector>(val.lock()))
             return true;
     }
     return false;
