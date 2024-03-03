@@ -178,7 +178,8 @@ connector_weak_ptr Voxel::getRotationConnector() const
 
     for (auto &[side, connector_weak] : connections)
     {
-        if (connector_weak.lock()->getType(true) == connector_type::rotation)
+        if (connector_weak.lock()->getType(true) == connector_type::rotation
+            && std::dynamic_pointer_cast<RotationConnector>(connector_weak.lock())->isHead())
             return connector_weak;
     }
 
