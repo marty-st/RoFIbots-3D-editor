@@ -246,7 +246,7 @@ void save_configuration(const boost::json::value &value, const char* file_name)
     else
     {
         out_file << value.as_object() << std::endl;
-        // write_json_to_file(value, out_file, 8);
+        // save_configuration_pretty(value, out_file, 8);
         if(out_file.fail()) 
             std::cout << "Error writing into export file" << std::endl;
 
@@ -254,7 +254,7 @@ void save_configuration(const boost::json::value &value, const char* file_name)
     }
 }
 
-void write_json_to_file(const boost::json::value& value, std::ostream& out_file, int indent) {
+void save_configuration_pretty(const boost::json::value& value, std::ostream& out_file, int indent) {
     // Indentation for pretty printing
     const std::string indentation(indent, ' ');
 
@@ -265,7 +265,7 @@ void write_json_to_file(const boost::json::value& value, std::ostream& out_file,
         for (const auto &element : value.as_object()) 
         {
             out_file << indentation << "  \"" << element.key() << "\": ";
-            write_json_to_file(element.value(), out_file, indent + 2);
+            save_configuration_pretty(element.value(), out_file, indent + 2);
             out_file << ",\n";
         }
 
@@ -278,7 +278,7 @@ void write_json_to_file(const boost::json::value& value, std::ostream& out_file,
         for (const auto &element : value.as_array()) 
         {
             out_file << indentation << "  ";
-            write_json_to_file(element, out_file, indent + 2);
+            save_configuration_pretty(element, out_file, indent + 2);
             out_file << ",\n";
         }
 

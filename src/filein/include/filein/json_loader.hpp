@@ -20,6 +20,6 @@ void export_joint_positions(boost::json::object &joint, const connector_ptr &con
 void export_joint_type(boost::json::object &joint, const connector_ptr &connector);
 void save_configuration(const boost::json::value &value, const char* file_name);
 
-void write_json_to_file(const boost::json::value& value, std::ostream& out_file, int indent = 0);
+void save_configuration_pretty(const boost::json::value& value, std::ostream& out_file, int indent = 0);
 
 #endif
