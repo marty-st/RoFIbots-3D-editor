@@ -35,7 +35,6 @@ void export_components(boost::json::array &components, voxel_graph_ptr &voxel_gr
 {
     for (const auto &connector : voxel_graph->getConnections())
     {
-        // TO DO: fix non-empty rotation heads have incorrect index (+1)
         if (export_component_connector(components, connector, parent_id))
             connector_index.emplace(connector, components.size() - 1);
     }
@@ -188,6 +187,33 @@ void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel
     }
 
     /* Joints on Cube-Voxels */ // ???
+    for (const auto &connector : voxel_graph->getConnections())
+    {
+        auto connector_true_type = connector->getType(true);
+        if (connector_true_type != rofi::connector_type::fixed && connector_true_type != rofi::connector_type::open)
+            continue;
+        if (connector->isEmpty())
+            continue;
+
+        std::vector<voxel_ptr> connected_voxels;
+        if (!connector->getConnection().first.expired())
+            connected_voxels.emplace_back(connector->getConnection().first.lock());
+        if (!connector->getConnection().second.expired())
+            connected_voxels.emplace_back(connector->getConnection().second.lock());
+
+        for (const auto &voxel : connected_voxels)
+        {
+            boost::json::object array_element;
+
+            array_element.emplace("from", voxel_index.find(voxel)->second);
+
+            export_joint(array_element, connector, connector_true_type);
+
+            array_element.emplace("from", connector_index.find(connector)->second);
+
+            joints.emplace_back(array_element);
+        }
+    }
 }
 
 void export_joint(boost::json::object &array_element, const connector_ptr &connector, rofi::connector_type expected_type)
@@ -277,7 +303,7 @@ void export_joint_modulo(boost::json::object &joint, const connector_ptr &connec
         return;
     auto shared_con = std::dynamic_pointer_cast<SharedRotationConnector>(connector);
     ASSUMPTION(shared_con);
-    
+
     joint.emplace("modulo", shared_con->getModulo());
 }
 
