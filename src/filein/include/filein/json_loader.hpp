@@ -31,6 +31,6 @@ void export_joint_positions(boost::json::object &joint, const connector_ptr &con
 void export_joint_type(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 
 void save_configuration(const boost::json::value &value, const char* file_name);
-void save_configuration_pretty(const boost::json::value& value, std::ostream& out_file, int indent = 0);
+void pretty_print( std::ostream& os, boost::json::value const& jv, std::string* indent = nullptr );
 
 #endif
