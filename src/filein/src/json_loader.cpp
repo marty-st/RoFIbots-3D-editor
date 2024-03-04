@@ -161,22 +161,27 @@ void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel
         if (!rot_con || !rot_con->isHead())
             continue;
         
+        // From here, the 'connector' variable refers to the head connector, which represents a rotation shoe
         const auto &bound_connector_pair = rot_con->getBoundConnectors();
-        std::vector<connector_ptr> bound_connectors = {bound_connector_pair.first.lock(), bound_connector_pair.second.lock()};
+        const std::vector<connector_ptr> semantic_connectors = {connector, bound_connector_pair.first.lock(), bound_connector_pair.second.lock()};
 
-        for (const auto &bound_connector : bound_connectors)
+        for (const auto &semantic_connector : semantic_connectors)
         {
-            auto semantic_type = bound_connector->getType(false);
+            auto semantic_type = semantic_connector->getType(false);
             if(semantic_type == rofi::connector_type::empty)
                 continue;
 
             boost::json::object array_element;
 
-            array_element.emplace("from", connector_index.find(connector)->second);
+            auto from_index = connector_index.find(connector)->first->getType(false) == rofi::connector_type::empty 
+                              ? connector_index.find(connector)->second
+                              : connector_index.find(connector)->second - 1;
 
-            export_joint(array_element, bound_connector, bound_connector->getType(false));
+            array_element.emplace("from", from_index);
 
-            array_element.emplace("to", connector_index.find(bound_connector)->second);
+            export_joint(array_element, semantic_connector, semantic_connector->getType(false));
+
+            array_element.emplace("to", connector_index.find(semantic_connector)->second);
 
             joints.emplace_back(array_element);
         }
@@ -204,11 +209,11 @@ void export_joint(boost::json::object &array_element, const connector_ptr &conne
     // ALL
         //type
 
-    export_joint_axis(joint_object, connector);
+    export_joint_axis(joint_object, connector, expected_type);
 
-    export_joint_limits(joint_object, connector);
+    export_joint_limits(joint_object, connector, expected_type);
 
-    export_joint_modulo(joint_object, connector);
+    export_joint_modulo(joint_object, connector, expected_type);
 
     export_joint_positions(joint_object, connector, expected_type);
 
@@ -219,9 +224,12 @@ void export_joint(boost::json::object &array_element, const connector_ptr &conne
     array_element.emplace("joint", joint_object);
 }
 
-void export_joint_axis(boost::json::object &joint, const connector_ptr &connector)
+void export_joint_axis(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type)
 {
     using namespace rofi;
+
+    if (expected_type != connector_type::rotation && expected_type != connector_type::shared_rotation)
+        return;
 
     glm::vec3 rotation_axis;
 
@@ -231,7 +239,7 @@ void export_joint_axis(boost::json::object &joint, const connector_ptr &connecto
     else if (auto shared_con = std::dynamic_pointer_cast<SharedRotationConnector>(connector))
         rotation_axis = shared_con->getRotationAxis();
     else
-        return;
+        ASSUMPTION(false);
 
     boost::json::array axis_array;
     axis_array.emplace_back(rotation_axis.x);
@@ -242,12 +250,16 @@ void export_joint_axis(boost::json::object &joint, const connector_ptr &connecto
     joint.emplace("axis", axis_array);
 }
 
-void export_joint_limits(boost::json::object &joint, const connector_ptr &connector)
+void export_joint_limits(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type)
 {
     using namespace rofi;
-    auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+    if (expected_type != connector_type::rotation)
+        return;
 
-    if (!rot_con || !rot_con->isHead())
+    auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+    ASSUMPTION(rot_con);
+
+    if (!rot_con->isHead())
         return;
 
     boost::json::object limits_object;
@@ -258,13 +270,14 @@ void export_joint_limits(boost::json::object &joint, const connector_ptr &connec
     joint.emplace("limits", limits_object);
 }
 
-void export_joint_modulo(boost::json::object &joint, const connector_ptr &connector)
+void export_joint_modulo(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type)
 {
     using namespace rofi;
-    auto shared_con = std::dynamic_pointer_cast<SharedRotationConnector>(connector);
-    if (!shared_con)
+    if (expected_type != connector_type::shared_rotation)
         return;
-
+    auto shared_con = std::dynamic_pointer_cast<SharedRotationConnector>(connector);
+    ASSUMPTION(shared_con);
+    
     joint.emplace("modulo", shared_con->getModulo());
 }
 

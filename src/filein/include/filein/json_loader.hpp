@@ -24,9 +24,9 @@ void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel
                    const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index);
 
 void export_joint(boost::json::object &array_element, const connector_ptr &connector, rofi::connector_type expected_type);
-void export_joint_axis(boost::json::object &joint, const connector_ptr &connector);
-void export_joint_limits(boost::json::object &joint, const connector_ptr &connector);
-void export_joint_modulo(boost::json::object &joint, const connector_ptr &connector);
+void export_joint_axis(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
+void export_joint_limits(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
+void export_joint_modulo(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 void export_joint_positions(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 void export_joint_type(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 
