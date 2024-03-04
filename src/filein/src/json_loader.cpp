@@ -25,7 +25,8 @@ void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, c
     export_joints(joints_array, voxel_graph, voxel_index, connector_index);
     module_object.emplace("joints", joints_array);
 
-    module_object.emplace("type", std::string(type_name) == "" ? nullptr : boost::json::string(type_name));
+    // TO DO: fix for null type - wtf
+    module_object.emplace("type", type_name ? boost::json::string(type_name) : nullptr);
 
     save_configuration(module_object, file_name);
 }
