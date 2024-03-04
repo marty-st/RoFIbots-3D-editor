@@ -210,7 +210,7 @@ void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel
 
             export_joint(array_element, connector, connector_true_type);
 
-            array_element.emplace("from", connector_index.find(connector)->second);
+            array_element.emplace("to", connector_index.find(connector)->second);
 
             joints.emplace_back(array_element);
         }
