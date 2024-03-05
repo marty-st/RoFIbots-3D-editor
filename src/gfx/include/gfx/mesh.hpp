@@ -109,6 +109,7 @@ public:
     void setCustomAABB(glm::vec3 low, glm::vec3 high);
 
     static mesh_ptr loadMesh(const std::filesystem::path &obj_file, const std::filesystem::path texture_file = "");
+    static mesh_ptr loadMesh(const std::filesystem::path &obj_file, bool normalize, bool centralize, const std::filesystem::path texture_file = "");
     static mesh_ptr loadMesh(const std::filesystem::path &obj_file, const std::vector<std::filesystem::path> &cubemap_texture_files);
 };
 

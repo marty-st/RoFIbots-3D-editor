@@ -108,8 +108,8 @@ class Editor
     scene_ptr scene;
     voxel_graph_ptr voxel_graph;
 
-    mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube.obj");
-    mesh_ptr connector_mesh = Mesh::loadMesh("./data/models/connector.obj");
+    mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
+    mesh_ptr connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
 
 public:
     Editor(const osi::Keyboard &_keyboard,

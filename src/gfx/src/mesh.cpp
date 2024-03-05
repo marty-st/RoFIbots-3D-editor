@@ -78,6 +78,15 @@ mesh_ptr Mesh::loadMesh(const std::filesystem::path &obj_file, const std::filesy
     return mesh;
 }
 
+mesh_ptr Mesh::loadMesh(const std::filesystem::path &obj_file, bool normalize, bool centralize, const std::filesystem::path texture_file)
+{
+    mesh_ptr mesh = load_object(obj_file, normalize, centralize);
+    if (texture_file != "")
+        mesh->texture = Texture::loadTexture(texture_file);
+
+    return mesh;
+}
+
 mesh_ptr Mesh::loadMesh(const std::filesystem::path &obj_file, const std::vector<std::filesystem::path> &cubemap_texture_files)
 {
     mesh_ptr mesh = load_object(obj_file);

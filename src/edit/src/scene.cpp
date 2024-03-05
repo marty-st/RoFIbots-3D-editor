@@ -79,7 +79,7 @@ void Scene::createScene()
     addMesh(scene.back(), std::move(grid_mesh));
     grid = scene.back();
 
-    addMeshNode("./data/models/connector.obj", glm::vec3(-5, 1, 3));
+    addMeshNode("./data/models/connector_scaledown.obj", glm::vec3(-5, 1, 3));
 
     auto node = addNode(glm::vec3(6.0f, 2.0f, 0.0f));
     auto bucket_mesh = addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");

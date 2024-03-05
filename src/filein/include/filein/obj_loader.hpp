@@ -11,7 +11,6 @@
 
 using mesh_ptr = std::shared_ptr<Mesh>;
 
-// mesh_ptr load_object(std::string const& model_path);
-mesh_ptr load_object(std::filesystem::path path);
+mesh_ptr load_object(std::filesystem::path path, bool normalize = false, bool centralize = true);
 
 #endif
