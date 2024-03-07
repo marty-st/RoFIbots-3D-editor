@@ -272,6 +272,7 @@ void Editor::hoverOver()
     hover_nearest_node = nearest_node;
 
     scene->manageHighlight(hit_coord, nearest_node);
+    std::cout << "Highlight direction: " << glm::to_string(scene->getHighlightDirection()) << std::endl;
 }
 
 void Editor::selectObject()
@@ -612,6 +613,12 @@ bool Editor::checkConnectorRequest()
         return false;
     }
 
+    if (chosen_con_type == rofi::connector_type::shared_rotation && !voxel->hasNoConnections())
+    {
+        setError("Voxel already connected, cannot change to Shoe type");
+        return false;
+    }
+
     glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(local_direction, 1.0f);
     if ((chosen_con_type == rofi::connector_type::shared_rotation || chosen_con_type == rofi::connector_type::fixed)
         && !voxel_graph->cellAvailable(voxel->getNode()->getPositionWorld() + world_direction)
@@ -642,7 +649,8 @@ bool Editor::checkConnectorRequest()
 void Editor::addConnectorMesh(node_ptr node)
 {
     using namespace shapes;
-    Mesh connector = Mesh(connector_cube_vertices, lit_cube_normals, lit_cube_indices);
+    // Mesh connector = Mesh(connector_cube_vertices, lit_cube_normals, lit_cube_indices);
+    auto mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
     // scene->addMesh(node, "./data/models/connector.obj");
     // auto connector = scene->getMesh(node);
     // node->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
@@ -651,21 +659,21 @@ void Editor::addConnectorMesh(node_ptr node)
     switch(chosen_con_type)
     {
         case fixed:
-            connector.setColor(glm::vec3(1.0f, 0.0f, 0.0f));
+            mesh->setColor(glm::vec3(1.0f, 0.0f, 0.0f));
             break;
         case open:
-            connector.setColor(glm::vec3(0.0f, 0.0f, 1.0f));
+            mesh->setColor(glm::vec3(0.0f, 0.0f, 1.0f));
             break;
         case rotation:
-            connector.setColor(glm::vec3(1.0f, 1.0f, 1.0f));
-            node->setScale(glm::vec3(1.5f, 0.5f, 1.5f));
+            mesh->setColor(glm::vec3(1.0f, 1.0f, 1.0f));
+            // node->setScale(glm::vec3(1.5f, 0.5f, 1.5f));
             break;
         case shared_rotation:
-            connector.setColor(glm::vec3(0.0f, 0.0f, 0.0f));
+            mesh->setColor(glm::vec3(0.0f, 0.0f, 0.0f));
             break;
     }
     
-    scene->addMesh(node, connector);
+    scene->addMesh(node, mesh);
 }
 
 connector_ptr Editor::createConnector(node_ptr node)
@@ -702,7 +710,8 @@ node_ptr Editor::createConnectorNode()
     /* Translate */
     position += scene->getSelection()->getPositionWorld();
 
-    auto rotation = scene->getSelection()->getRotationWorld();
+    auto side_rotation = rotateConnectorFace(getNewItemLocalDirection());
+    auto rotation = scene->getSelection()->getRotationWorld() * side_rotation;
 
     auto node = Node::create(position,  rotation);
 
@@ -710,15 +719,31 @@ node_ptr Editor::createConnectorNode()
     return node;
 }
 
-node_ptr Editor::createConnectorNode(connector_ptr connector)
+glm::quat Editor::rotateConnectorFace(glm::vec3 local_direction)
 {
+    if (local_direction == glm::vec3(1.0f, 0.0f, 0.0f))
+        return glm::quat(1.0f, glm::vec3(0.0f));
+    if (local_direction == glm::vec3(-1.0f, 0.0f, 0.0f))
+        return glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    if (local_direction == glm::vec3(0.0f, 1.0f, 0.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+    if (local_direction == glm::vec3(0.0f, -1.0f, 0.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f));
+    if (local_direction == glm::vec3(0.0f, 0.0f, 1.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
+    if (local_direction == glm::vec3(0.0f, 0.0f, -1.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+
+    ASSUMPTION(false);
+    return glm::quat(glm::vec4(0.0f));
+}
+
+node_ptr Editor::createConnectorNode(connector_ptr connector)
 {
     auto node = scene->addNode(connector->getNode());
     node->addObject(connector);
 
     return node;
-}
-
 }
 
 void Editor::addRotationConnectorSides(connector_ptr connector)
@@ -889,11 +914,12 @@ bool Editor::checkVoxelRequest()
         case fixed:
         {
             ASSUMPTION(!connector->isEmpty());
-            auto local_direction = getNewItemLocalDirection();
+            auto connector_local_direction = getNewItemLocalDirection();
+            auto voxel_local_direction = glm::vec3(connector->getNode()->getInverseRotationMatWorld() * glm::vec4(connector_local_direction, 0.0f));
             auto other_voxel = connector->getOppositeConnection().lock();
             /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
-            if (!other_voxel->isConnectedAt(local_direction)
-                || other_voxel->getConnectorAt(local_direction).lock() != connector)
+            if (!other_voxel->isConnectedAt(voxel_local_direction)
+                || other_voxel->getConnectorAt(voxel_local_direction).lock() != connector)
             {
                 setError("Wrong side of the connector selected - not opposite of a voxel");
                 return false;

@@ -332,17 +332,17 @@ enum class side in_proximity(connector_ptr connector, voxel_ptr voxel)
 
     auto diff = con_position - voxel_position;
 
-    if (diff == glm::vec3(0.5f, 0.0f, 0.0f))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.5f, 0.0f, 0.0f), glm::epsilon<float>())))
         return x_pos;
-    if (diff == glm::vec3(-0.5f, 0.0f, 0.0f))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(-0.5f, 0.0f, 0.0f), glm::epsilon<float>())))
         return x_neg;
-    if (diff == glm::vec3(0.0f, 0.5f, 0.0f))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.5f, 0.0f), glm::epsilon<float>())))
         return y_pos;
-    if (diff == glm::vec3(0.0f, -0.5f, 0.0f))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, -0.5f, 0.0f), glm::epsilon<float>())))
         return y_neg;
-    if (diff == glm::vec3(0.0f, 0.0f, 0.5f))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.0f, 0.5f), glm::epsilon<float>())))
         return z_pos;
-    if (diff == glm::vec3(0.0f, 0.0f, -0.5f))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.0f, -0.5f), glm::epsilon<float>())))
         return z_neg;
 
     // ASSUMPTION(false);

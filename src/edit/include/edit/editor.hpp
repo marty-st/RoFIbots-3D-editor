@@ -186,6 +186,8 @@ public:
     void addConnectorMesh(node_ptr node);
     connector_ptr createConnector(node_ptr node);
     node_ptr createConnectorNode();
+    /* Sets the connector's x-axis always facing away from the first connected voxel */
+    glm::quat rotateConnectorFace(glm::vec3 local_direction);
     node_ptr createConnectorNode(connector_ptr connector);
 
     void addRotationConnectorSides(connector_ptr connector);

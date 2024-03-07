@@ -62,6 +62,7 @@ public:
     voxel_weak_ptr getVoxelAt(enum class side s) const;
     voxel_weak_ptr getVoxelAt(glm::vec3 side_direction) const { return getVoxelAt(vec_to_enum(side_direction)); }
 
+    bool hasNoConnections() const { return connections.empty(); }
     bool hasSharedRotation() const;
     bool hasRotationConnector() const;
 
