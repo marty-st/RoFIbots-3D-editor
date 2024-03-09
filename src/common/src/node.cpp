@@ -142,7 +142,11 @@ glm::mat4 Node::getModelMatWorld() const
     return *model_world;
 }
 glm::mat4 Node::getInverseModelMatWorld() const { return glm::inverse(getModelMatWorld()); }
+
 glm::mat4 Node::getParentModelMatWorld() const { return !parent.expired() ? parent.lock()->getModelMatWorld() : glm::mat4(1.0f); }
+glm::mat4 Node::getParentInverseModelMatWorld() const { return !parent.expired() ? parent.lock()->getRotationMatWorld() : glm::mat4(1.0f); }
+glm::mat4 Node::getParentRotationMatWorld() const { return  !parent.expired() ? parent.lock()->getInverseModelMatWorld() : glm::mat4(1.0f); }
+glm::mat4 Node::getParentInverseRotationMatWorld() const { return  !parent.expired() ? parent.lock()->getInverseRotationMatWorld() : glm::mat4(1.0f); }
 
 /* SETTERS */
     /* LOCAL */
@@ -200,7 +204,7 @@ void Node::setFrame(glm::vec3 _position_vec, glm::quat _rotation_quat, glm::vec3
 /* WORLD */
 void Node::translatePosVecWorld(glm::vec3 direction) 
 { 
-    position_vec += glm::vec3(glm::inverse(getParentModelMatWorld()) * glm::vec4(direction, 0.0f)); 
+    position_vec += glm::vec3( getParentInverseModelMatWorld() * glm::vec4(direction, 0.0f)); 
     invalidateModelMatWorld(); 
 }
 

@@ -18,7 +18,8 @@ class VoxelGraph
     std::vector<voxel_ptr> voxels;
     std::vector<connector_ptr> connections;
 
-    void joinSingular(connector_ptr connector, enum class side s, voxel_ptr voxel);
+    void joinSingular(side s, connector_ptr connector, voxel_ptr voxel);
+    void join(glm::vec3 local_direction, connector_ptr connector, voxel_ptr voxel);
     void disjoinSingular(connector_ptr connector, voxel_ptr voxel);
     void disjoinSingular(glm::vec3 direction, voxel_ptr voxel);
     void removeConnectorSingular(connector_ptr connector);
@@ -47,11 +48,12 @@ public:
     void removeVoxels(const std::vector<voxel_ptr> &to_remove_voxels);
     void removeConnectors(const std::vector<connector_ptr> &to_remove_connectors);
 
-    void join(connector_ptr connector, glm::vec3 local_direction, voxel_ptr voxel);
+    void join(connector_ptr connector, glm::vec3 connector_local_direction, voxel_ptr voxel);
+    void join(connector_ptr connector, voxel_ptr voxel, glm::vec3 voxel_local_direction);
     // void join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
 
     void disjoin(connector_ptr connector, voxel_ptr voxel);
-    void disjoin(glm::vec3 direction, voxel_ptr voxel); //vec jako const ref
+    // void disjoin(glm::vec3 direction, voxel_ptr voxel); //vec jako const ref
     void disjoinAll(voxel_ptr voxel);
     void disjoinAll(connector_ptr connector);
     // void disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);

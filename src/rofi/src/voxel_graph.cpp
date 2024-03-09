@@ -6,7 +6,7 @@
 namespace rofi
 {
 
-void VoxelGraph::joinSingular(connector_ptr connector, side s, voxel_ptr voxel)
+void VoxelGraph::joinSingular(side s, connector_ptr connector, voxel_ptr voxel)
 {
     ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
     ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
@@ -14,6 +14,40 @@ void VoxelGraph::joinSingular(connector_ptr connector, side s, voxel_ptr voxel)
     // NOTE: Careful with ordering these two functions
     voxel->connectConnection(s, connector);
     connector->connectVoxel(s, voxel);
+
+    std::cout << "con: " << glm::to_string(connector->getNode()->getPositionWorld())
+              << " voxel: " << glm::to_string(voxel->getNode()->getPositionWorld())
+              << " side: " << glm::to_string(enum_to_vec(s)) << std::endl;
+}
+
+void VoxelGraph::join(glm::vec3 local_direction, connector_ptr connector, voxel_ptr voxel)
+{
+    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
+    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+
+    auto s = vec_to_enum(local_direction);
+
+    if (voxel->getConnections().contains(s)
+        && voxel->getConnectorAt(local_direction).lock()->getType(false) == connector_type::empty)
+    {
+        auto rot_con = std::dynamic_pointer_cast<RotationConnector>(voxel->getConnectorAt(local_direction).lock());
+        ASSUMPTION(rot_con);
+        ASSUMPTION(connector->getType(false) == connector_type::fixed || connector->getType(false) == connector_type::open);
+        rot_con->setSemanticType(connector->getType(false));
+        connector->connectVoxel(s, voxel);
+        return;
+    }
+
+    joinSingular(s, connector, voxel);
+
+    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
+        ; rot_con && rot_con->isHead() && rot_con->getType(voxel) == connector_type::rotation)
+    {
+        // join(rot_con->getBoundConnectors().first.lock(), rot_con->getRotationAxis(), voxel);
+        // join(rot_con->getBoundConnectors().second.lock(), -rot_con->getRotationAxis(), voxel);
+        joinSingular(vec_to_enum(rot_con->getRotationAxis()), rot_con->getBoundConnectors().first.lock(), voxel);
+        joinSingular(vec_to_enum(-rot_con->getRotationAxis()), rot_con->getBoundConnectors().second.lock(), voxel);
+    }
 }
 
 void VoxelGraph::disjoinSingular(connector_ptr connector, voxel_ptr voxel)
@@ -173,39 +207,18 @@ void VoxelGraph::removeConnectors(const std::vector<connector_ptr> &to_remove_co
     }
 }
 
-void VoxelGraph::join(connector_ptr connector, glm::vec3 local_direction, voxel_ptr voxel)
+void VoxelGraph::join(connector_ptr connector, glm::vec3 connector_local_direction, voxel_ptr voxel)
 {
-    ASSUMPTION(std::find(connections.begin(), connections.end(), connector) != connections.end());
-    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+    auto global_direction = connector->getNode()->getInverseRotationMatWorld() * glm::vec4(connector_local_direction, 0.0f);
+    auto voxel_local_direction = voxel->getNode()->getRotationMatWorld() * global_direction;
 
-    auto s = vec_to_enum(local_direction);
-
-    if (voxel->getConnections().contains(s)
-        && voxel->getConnectorAt(local_direction).lock()->getType(false) == connector_type::empty)
-    {
-        auto rot_con = std::dynamic_pointer_cast<RotationConnector>(voxel->getConnectorAt(local_direction).lock());
-        ASSUMPTION(rot_con);
-        ASSUMPTION(connector->getType(false) == connector_type::fixed || connector->getType(false) == connector_type::open);
-        rot_con->setSemanticType(connector->getType(false));
-        connector->connectVoxel(s, voxel);
-        return;
-    }
-
-    joinSingular(connector, s, voxel);
-
-    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
-        ; rot_con && rot_con->isHead() && rot_con->getType(voxel) == connector_type::rotation)
-    {
-        // join(rot_con->getBoundConnectors().first.lock(), rot_con->getRotationAxis(), voxel);
-        // join(rot_con->getBoundConnectors().second.lock(), -rot_con->getRotationAxis(), voxel);
-        joinSingular(rot_con->getBoundConnectors().first.lock(), vec_to_enum(rot_con->getRotationAxis()), voxel);
-        joinSingular(rot_con->getBoundConnectors().second.lock(), vec_to_enum(-rot_con->getRotationAxis()), voxel);
-    }
+    join(glm::vec3(voxel_local_direction), connector, voxel);
 }
 
-// void VoxelGraph::join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel)
-// {
-// }
+void VoxelGraph::join(connector_ptr connector, voxel_ptr voxel, glm::vec3 voxel_local_direction)
+{
+    join(voxel_local_direction, connector, voxel);
+}
 
 void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel) 
 {
@@ -233,17 +246,17 @@ void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel)
     disjoinSingular(connector, voxel);
 }
 
-void VoxelGraph::disjoin(glm::vec3 direction, voxel_ptr voxel)
-{
-    auto s = vec_to_enum(direction);
+// void VoxelGraph::disjoin(glm::vec3 direction, voxel_ptr voxel)
+// {
+//     auto s = vec_to_enum(direction);
 
-    ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
-    ASSUMPTION(voxel->getConnections().contains(s));
+//     ASSUMPTION(std::find(voxels.begin(), voxels.end(), voxel) != voxels.end());
+//     ASSUMPTION(voxel->getConnections().contains(s));
 
-    auto connector = voxel->getConnections().find(s)->second.lock();
+//     auto connector = voxel->getConnections().find(s)->second.lock();
 
-    disjoin(connector, voxel);
-}
+//     disjoin(connector, voxel);
+// }
 
 void VoxelGraph::disjoinAll(voxel_ptr voxel)
 {
@@ -299,12 +312,14 @@ void VoxelGraph::joinImplicit()
             if (s == side::undefined)
                 continue;
 
-            if (!voxel->isConnectedAt(s)
-                && voxel->slotCompatible(s, con->getType(voxel)))
-                joinSingular(con, s, voxel);
-            else if (voxel->isConnectedAt(s) 
-                     && voxel->getConnectorAt(s).lock()->getType(voxel) == connector_type::empty)
-                joinSingular(con, s, voxel);      
+            auto s_voxel = vec_to_enum(voxel->getNode()->getRotationMatWorld() * glm::vec4(enum_to_vec(s), 0.0f));
+
+            if (!voxel->isConnectedAt(s_voxel)
+                && voxel->slotCompatible(s_voxel, con->getType(voxel)))
+                joinSingular(s_voxel, con, voxel);
+            else if (voxel->isConnectedAt(s_voxel) 
+                     && voxel->getConnectorAt(s_voxel).lock()->getType(voxel) == connector_type::empty)
+                joinSingular(s_voxel, con, voxel);      
         }
     }
 }
@@ -332,17 +347,19 @@ enum class side in_proximity(connector_ptr connector, voxel_ptr voxel)
 
     auto diff = con_position - voxel_position;
 
-    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.5f, 0.0f, 0.0f), glm::epsilon<float>())))
+    float epsilon = 0.000001f;
+
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.5f, 0.0f, 0.0f), epsilon)))
         return x_pos;
-    if (glm::all(glm::epsilonEqual(diff, glm::vec3(-0.5f, 0.0f, 0.0f), glm::epsilon<float>())))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(-0.5f, 0.0f, 0.0f), epsilon)))
         return x_neg;
-    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.5f, 0.0f), glm::epsilon<float>())))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.5f, 0.0f), epsilon)))
         return y_pos;
-    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, -0.5f, 0.0f), glm::epsilon<float>())))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, -0.5f, 0.0f), epsilon)))
         return y_neg;
-    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.0f, 0.5f), glm::epsilon<float>())))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.0f, 0.5f), epsilon)))
         return z_pos;
-    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.0f, -0.5f), glm::epsilon<float>())))
+    if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.0f, 0.0f, -0.5f), epsilon)))
         return z_neg;
 
     // ASSUMPTION(false);

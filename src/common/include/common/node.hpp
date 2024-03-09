@@ -94,6 +94,9 @@ public:
     glm::mat4 getInverseModelMatWorld() const;
 
     glm::mat4 getParentModelMatWorld() const;
+    glm::mat4 getParentInverseModelMatWorld() const;
+    glm::mat4 getParentRotationMatWorld() const;
+    glm::mat4 getParentInverseRotationMatWorld() const;
 
     /* SETTERS */
 

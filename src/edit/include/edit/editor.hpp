@@ -199,7 +199,7 @@ public:
 
     void addVoxel();
     node_ptr addVoxelAtPosition(node_ptr node);
-    node_ptr addVoxelAtPosition(glm::vec3 position);
+    node_ptr addVoxelAtPosition(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, glm::vec3(0.0f)));
     bool checkVoxelRequest();
     void addVoxelMesh(node_ptr node);
     voxel_ptr createVoxel(node_ptr node);

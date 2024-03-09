@@ -559,14 +559,14 @@ void Editor::addConnector()
     addConnectorMesh(node);
 
     auto voxel = getVoxel(selection);
-    voxel_graph->join(connector, local_direction, voxel);
+    voxel_graph->join(connector, voxel, local_direction);
 
     // TO DO: this should happen in voxel_graph
     if (chosen_con_type == rofi::connector_type::fixed || chosen_con_type == rofi::connector_type::shared_rotation)
     {
-        glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(local_direction, 1.0f);
-        auto snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction);
-        snd_voxel_node->setRotationQuat(connector->getNode()->getRotationWorld());
+        glm::vec3 world_direction = voxel->getNode()->getParentInverseRotationMatWorld() * glm::vec4(local_direction, 1.0f);
+        auto snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction, connector->getNode()->getRotationWorld());
+        // snd_voxel_node->setRotationQuat(connector->getNode()->getRotationWorld());
         selection = snd_voxel_node;
     }
 
@@ -710,10 +710,11 @@ node_ptr Editor::createConnectorNode()
     /* Translate */
     position += scene->getSelection()->getPositionWorld();
 
-    auto side_rotation = rotateConnectorFace(getNewItemLocalDirection());
-    auto rotation = scene->getSelection()->getRotationWorld() * side_rotation;
+    auto node = Node::create(position);
 
-    auto node = Node::create(position,  rotation);
+    auto side_rotation = rotateConnectorFace(getNewItemLocalDirection());
+    node->setRotationQuat(side_rotation);
+    node->rotateRotationQuat(scene->getSelection()->getRotationWorld());
 
     scene->addNode(node);
     return node;
@@ -830,7 +831,12 @@ void Editor::addVoxel()
     
     auto connector = getConnector(scene->getSelection());
 
+    // TO DO: fix?
     auto local_direction = getNewItemLocalDirection();
+    if (!connector->isEmpty())
+        local_direction = rofi::enum_to_vec(connector->getVoxelSide().first != rofi::side::undefined 
+                          ? connector->getVoxelSide().first 
+                          : connector->getVoxelSide().second); 
 
     auto node = createVoxelNode(connector);
 
@@ -871,9 +877,9 @@ node_ptr Editor::addVoxelAtPosition(node_ptr node)
 
     return node;
 }
-node_ptr Editor::addVoxelAtPosition(glm::vec3 position)
+node_ptr Editor::addVoxelAtPosition(glm::vec3 position, glm::quat rotation)
 {
-    return addVoxelAtPosition(Node::create(position));
+    return addVoxelAtPosition(Node::create(position, rotation));
 }
 
 bool Editor::checkVoxelRequest()
@@ -913,18 +919,22 @@ bool Editor::checkVoxelRequest()
                 return true;
         case fixed:
         {
-            ASSUMPTION(!connector->isEmpty());
-            auto connector_local_direction = getNewItemLocalDirection();
-            auto voxel_local_direction = glm::vec3(connector->getNode()->getInverseRotationMatWorld() * glm::vec4(connector_local_direction, 0.0f));
+            // ASSUMPTION(!connector->isEmpty());
+            // auto connector_local_direction = getNewItemLocalDirection();
+            // auto other_voxel = connector->getOppositeConnection().lock();
+            // auto global_direction = connector->getNode()->getInverseRotationMatWorld() * glm::vec4(connector_local_direction, 0.0f);
+            // auto voxel_local_direction = other_voxel->getNode()->getRotationMatWorld() * global_direction;
+            // /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
+            // if (!other_voxel->isConnectedAt(voxel_local_direction)
+            //     || other_voxel->getConnectorAt(voxel_local_direction).lock() != connector)
+            // {
+            //     setError("Wrong side of the connector selected - not opposite of a voxel");
+            //     return false;
+            // }
             auto other_voxel = connector->getOppositeConnection().lock();
-            /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
-            if (!other_voxel->isConnectedAt(voxel_local_direction)
-                || other_voxel->getConnectorAt(voxel_local_direction).lock() != connector)
-            {
-                setError("Wrong side of the connector selected - not opposite of a voxel");
-                return false;
-            }
-            break;
+            auto other_voxel_side = other_voxel->getSideWithConnector(connector);
+            ASSUMPTION(other_voxel_side != rofi::side::undefined);
+            return true;
         }
     }
 

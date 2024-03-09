@@ -54,6 +54,8 @@ public:
     bool isConnectedAt(enum class side s) const { return connections.contains(s); }
     bool isConnectedAt(glm::vec3 side_direction) const { return isConnectedAt(vec_to_enum(side_direction)); }
 
+    side getSideWithConnector(connector_weak_ptr connector) const;
+
     connector_weak_ptr getConnectorAt(enum class side s) const;
     connector_weak_ptr getConnectorAt(glm::vec3 side_direction) const { return getConnectorAt(vec_to_enum(side_direction)); };
     connector_weak_ptr getSharedConnector() const;

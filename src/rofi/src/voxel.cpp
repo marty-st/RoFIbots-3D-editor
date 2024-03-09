@@ -152,6 +152,22 @@ void Voxel::releaseSlotsRotation(const side s, connector_weak_ptr connector)
 
 /* PUBLIC */
 
+side Voxel::getSideWithConnector(connector_weak_ptr connector) const
+{
+    ASSUMPTION(!connector.expired());
+
+    for (auto &[side, weak_connector] : connections)
+    {
+        if (weak_connector.expired())
+            continue;
+
+        if (!weak_connector.owner_before(connector) && !connector.owner_before(weak_connector))
+            return side;
+    }
+
+    return side::undefined;
+}
+
 connector_weak_ptr Voxel::getConnectorAt(side s) const
 {
     ASSUMPTION(isConnectedAt(s));
