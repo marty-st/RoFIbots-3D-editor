@@ -121,8 +121,8 @@ public:
     bool isRunning() const { return editor_running; }
     void setRunning(bool _editor_running) { editor_running = _editor_running; }
 
-    bool isConnectorSelected() const { return connector_selected; }
-    bool isVoxelSelected() const { return voxel_selected; }
+    // bool isConnectorSelected() const { return connector_selected; }
+    // bool isVoxelSelected() const { return voxel_selected; }
 
     UIData &getUIData() { return ui; }
 
@@ -179,6 +179,8 @@ public:
 
     void addConnector();
     bool checkConnectorRequest();
+    bool checkConnectorRequestOnVoxel(node_ptr selection);
+    bool checkConnectorRequestOnRotationConnector(node_ptr selection);
     void addConnectorMesh(node_ptr node);
     connector_ptr createConnector(node_ptr node);
     node_ptr createConnectorNode();

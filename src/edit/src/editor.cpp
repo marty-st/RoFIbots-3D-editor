@@ -557,69 +557,111 @@ void Editor::addConnector()
 
 bool Editor::checkConnectorRequest()
 {
+    auto selection = scene->getSelection();
+    if (!selection)
+        return false;
+
+    if (isVoxel(selection))
+        return checkConnectorRequestOnVoxel(selection);
+    else if (isConnector(selection))
+        return checkConnectorRequestOnRotationConnector(selection);
+    else 
+    {
+        return false;
+        setError("Add Connector Error: No RoFI object selected");
+    }
+}
+
+bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
+{
     if (!scene->getHighlight())
         return false;
 
-    auto selection = scene->getSelection();
-    ASSUMPTION(selection);
-
-    if ((!isVoxel(selection) && !isConnector(selection))
-        || (isConnector(selection) && getConnector(selection)->getType(true) != rofi::connector_type::rotation))
-    {
-        setError("To add a connector, you must select a voxel or a rotation connector");
-        return false;
-    }
-
-    if (isConnector(selection) && getConnector(selection)->isFull())
-    {
-        setError("Connector already full, cannot change its type");
-        return false;
-    }
-
-    auto local_direction = getNewItemLocalDirection();
+    ASSUMPTION(isVoxel(selection));
     auto voxel = getVoxel(selection);
 
-    if (voxel->isConnectedAt(local_direction) 
-        && voxel->getConnectorAt(local_direction).lock()->getType(false) != rofi::connector_type::empty)
+    auto voxel_local_direction = getNewItemLocalDirection();
+
+    if (voxel->isConnectedAt(voxel_local_direction))
     {
-        setError("Voxel already contains non-empty connector in this direction");
+        setError("Add Connector Error: Voxel already contains a Connector in this direction");
         return false;
     }
 
-    if (!voxel->slotCompatible(local_direction, chosen_con_type))
+    if (!voxel->slotCompatible(voxel_local_direction, chosen_con_type))
     {
-        setError("Voxel slot not compatible with this connector type");
+        setError("Add Connector Error: Voxel slot not compatible with this Connector type");
         return false;
     }
 
-    if (chosen_con_type == rofi::connector_type::shared_rotation && !voxel->hasNoConnections())
-    {
-        setError("Voxel already connected, cannot change to Shoe type");
-        return false;
-    }
+    voxel_ptr neighbor_voxel;
 
-    glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(local_direction, 1.0f);
-    if ((chosen_con_type == rofi::connector_type::shared_rotation || chosen_con_type == rofi::connector_type::fixed)
-        && !voxel_graph->cellAvailable(voxel->getNode()->getPositionWorld() + world_direction)
-        && !voxel_graph->getVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction)->slotCompatible(-local_direction, chosen_con_type))
+    switch(chosen_con_type)
     {
-        setError("Neigbouring voxel is not compatible with Selected Connector");
-        return false;
-    }
+        using enum rofi::connector_type;
+        case open:
+            break;
+        case rotation:
+            auto axis_direction = generateAxisDirection();
+            auto under_rotation = glm::cross(scene->getHighlightDirection(), axis_direction);
 
-    if (chosen_con_type == rofi::connector_type::rotation)
-    {
-        auto axis_direction = generateAxisDirection();
-        auto under_rotation = glm::cross(scene->getHighlightDirection(), axis_direction);
-
-        if (voxel->isConnectedAt(rofi::vec_to_enum(axis_direction)) 
+            if (voxel->isConnectedAt(rofi::vec_to_enum(axis_direction)) 
             || voxel->isConnectedAt(rofi::vec_to_enum(-axis_direction))
             || voxel->isConnectedAt(rofi::vec_to_enum(under_rotation))
             || voxel->isConnectedAt(rofi::vec_to_enum(-under_rotation)))
             {
-                setError("Cannot hook Rotation Connector to Voxel, sides are occupied");
+                setError("Add Connector Error: Cannot hook Rotation Connector to Voxel, sides are occupied");
                 return false;
             }
+
+            break;
+        case shared_rotation:
+            if (!voxel->hasNoConnections())
+            {
+                setError("Add Connector Error: Voxel already connected, cannot add Shared Connector");
+                return false;
+            }
+            // No break here is correct
+        case fixed:
+            auto world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 1.0f);
+            auto neighbor_voxel_position = voxel->getNode()->getPositionWorld() + glm::vec3(world_direction);
+
+            if (voxel_graph->cellAvailable(neighbor_voxel_position))
+                break;
+
+            neighbor_voxel = voxel_graph->getVoxelAtPosition(neighbor_voxel_position);
+            auto neighbor_voxel_local_direction = neighbor_voxel->getNode()->getRotationMatWorld() * world_direction;
+
+            if (!neighbor_voxel->slotCompatible(glm::vec3(-neighbor_voxel_local_direction), chosen_con_type))
+            {
+                setError("Add Connector Error: Neigbouring Voxel is not compatible with selected Connector");
+                return false;
+            }    
+            
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+
+    return true;
+}
+
+bool Editor::checkConnectorRequestOnRotationConnector(node_ptr selection)
+{
+    ASSUMPTION(isConnector(selection));
+    auto connector = getConnector(selection);
+
+    if (connector->getType(true) != rofi::connector_type::rotation)
+    {
+        setError("Add Connector Error: Selected Connector not of Rotation type");
+        return false;
+    }
+
+    if (connector->isFull())
+    {
+        setError("Add Connector Error: Selected Connector's type can't be changed because it is connected");
+        return false;
     }
 
     return true;
