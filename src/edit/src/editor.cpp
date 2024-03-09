@@ -38,27 +38,6 @@ void Editor::manageUI()
     else 
         ui.voxel = nullptr;
 
-    if (ui.remove_connector)
-    {
-        removeConnector();
-        ui.remove_connector = false;
-    }
-    if (ui.remove_voxel)
-    {
-        removeVoxel();
-        ui.remove_voxel = false;
-    }
-    if (ui.add_connector)
-    {
-        addConnector();
-        ui.add_connector = false;
-    }
-    if (ui.add_voxel)
-    {
-        addVoxel();
-        ui.add_voxel = false;
-    }  
-
     if (ui.save_file_prompt)
     {
         export_module(voxel_graph, ui.file_name_buffer, ui.module_id, ui.type_name_buffer);

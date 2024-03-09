@@ -34,10 +34,6 @@ class UIData
 public:
     bool help = false;
     bool face_highlight = false;
-    bool remove_connector = false;
-    bool remove_voxel = false;
-    bool add_connector = false;
-    bool add_voxel = false;
     bool vocal_error = false;
     double vocal_error_start_second;
     bool save_file_prompt = false;
