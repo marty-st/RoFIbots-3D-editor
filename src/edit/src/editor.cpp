@@ -146,6 +146,7 @@ void Editor::controlSpectate()
         ui_visible = !ui_visible;
         scene->toggleVisibility(scene->getSelectionAABB(), ui_visible);
         scene->toggleVisibility(scene->getHighlight(), ui_visible);
+        scene->toggleVisibility(scene->getGrid(), ui_visible);
     }
 }
 
@@ -538,7 +539,7 @@ void Editor::addConnector()
     auto node = createConnectorNode();
     auto connector = createConnector(node);
     node->addObject(connector);
-    addConnectorMesh(node);
+    addConnectorMesh(node, chosen_con_type);
 
     auto voxel = getVoxel(selection);
     voxel_graph->join(connector, voxel, local_direction);
@@ -597,13 +598,9 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
         return false;
     }
 
-    voxel_ptr neighbor_voxel;
-
     switch(chosen_con_type)
     {
         using enum rofi::connector_type;
-        case open:
-            break;
         case rotation:
             auto axis_direction = generateAxisDirection();
             auto under_rotation = glm::cross(scene->getHighlightDirection(), axis_direction);
@@ -626,21 +623,29 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
             }
             // No break here is correct
         case fixed:
+        {
             auto world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 1.0f);
             auto neighbor_voxel_position = voxel->getNode()->getPositionWorld() + glm::vec3(world_direction);
 
-            if (voxel_graph->cellAvailable(neighbor_voxel_position))
-                break;
-
-            neighbor_voxel = voxel_graph->getVoxelAtPosition(neighbor_voxel_position);
-            auto neighbor_voxel_local_direction = neighbor_voxel->getNode()->getRotationMatWorld() * world_direction;
-
-            if (!neighbor_voxel->slotCompatible(glm::vec3(-neighbor_voxel_local_direction), chosen_con_type))
+            if (!voxel_graph->cellAvailable(neighbor_voxel_position))
             {
-                setError("Add Connector Error: Neigbouring Voxel is not compatible with selected Connector");
+                voxel_ptr neighbor_voxel = voxel_graph->getVoxelAtPosition(neighbor_voxel_position);
+                auto neighbor_voxel_local_direction = neighbor_voxel->getNode()->getRotationMatWorld() * world_direction;
+
+                if (!neighbor_voxel->slotCompatible(glm::vec3(-neighbor_voxel_local_direction), chosen_con_type))
+                {
+                    setError("Add Connector Error: Neigbouring Voxel is not compatible with selected Connector");
+                    return false;
+                }
+            }
+        }
+        // No break here is correct
+        case open:
+            if (voxel->hasSharedRotation() && !voxel->hasRotationConnector())
+            {
+                setError("Add Connector Error: Voxel of Body type has no Connector Shoe");
                 return false;
-            }    
-            
+            }
             break;
         default:
             ASSUMPTION(false);
@@ -682,24 +687,35 @@ bool Editor::checkConnectorRequestOnRotationConnector(node_ptr selection)
     return true;
 }
 
-void Editor::addConnectorMesh(node_ptr node)
+void Editor::addConnectorMesh(node_ptr node, rofi::connector_type con_type)
 {
-    auto mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+    mesh_ptr mesh;
 
     using enum rofi::connector_type;
-    switch(chosen_con_type)
+    switch(con_type)
     {
         case fixed:
-            mesh->setColor(glm::vec3(1.0f, 0.0f, 0.0f));
+            mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+            mesh->setMaterial(mat::red_plastic);
             break;
         case open:
-            mesh->setColor(glm::vec3(0.0f, 0.0f, 1.0f));
+            mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+            mesh->setMaterial(mat::blue_plastic);
             break;
         case rotation:
-            mesh->setColor(glm::vec3(1.0f, 1.0f, 1.0f));
+            mesh = Mesh::loadMesh("./data/models/shoe_scaledown.obj");
+            mesh->setMaterial(mat::yellow_plastic);
             break;
         case shared_rotation:
-            mesh->setColor(glm::vec3(0.0f, 0.0f, 0.0f));
+            mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+            mesh->setMaterial(mat::black_plastic);
+            break;
+        case empty:
+            mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+            mesh->setMaterial(mat::white_plastic);
+            break;
+        default:
+            ASSUMPTION(false);
             break;
     }
     
@@ -783,8 +799,8 @@ void Editor::addRotationConnectorSides(connector_ptr connector)
     ASSUMPTION(rot_con);
     auto fst_node = createConnectorNode(rot_con->getBoundConnectors().first.lock());
     auto snd_node = createConnectorNode(rot_con->getBoundConnectors().second.lock());
-    addConnectorMesh(fst_node);
-    addConnectorMesh(snd_node);
+    addConnectorMesh(fst_node, rofi::connector_type::empty);
+    addConnectorMesh(snd_node, rofi::connector_type::empty);
 }
 
 void Editor::modifyRotationConnector(connector_ptr connector)
@@ -1123,16 +1139,7 @@ void Editor::updateRoFIMesh()
         {
             scene->removeAllMesh(voxel->getNode());
             scene->addMesh(voxel->getNode(), voxel_mesh);
-        }
-        
-        if (voxel->hasRotationConnector())
-        {
-            auto rot_con_node = voxel->getRotationConnector().lock()->getNode();
-            scene->removeAllMesh(rot_con_node);
-            scene->addMesh(rot_con_node, shoe_mesh);
-        }
-        
-
+        }     
     }
 }
 

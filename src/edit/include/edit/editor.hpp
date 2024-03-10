@@ -122,7 +122,6 @@ public:
     { 
         voxel_mesh->setMaterial(mat::yellow_plastic); 
         body_mesh->setMaterial(mat::black_plastic);
-        shoe_mesh->setMaterial(mat::yellow_plastic);
         
         addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
 
@@ -190,7 +189,7 @@ public:
     bool checkConnectorRequest();
     bool checkConnectorRequestOnVoxel(node_ptr selection);
     bool checkConnectorRequestOnRotationConnector(node_ptr selection);
-    void addConnectorMesh(node_ptr node);
+    void addConnectorMesh(node_ptr node, rofi::connector_type con_type);
     connector_ptr createConnector(node_ptr node);
     node_ptr createConnectorNode();
     /* Sets the connector's x-axis always facing away from the first connected voxel */
