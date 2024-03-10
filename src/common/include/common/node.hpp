@@ -130,6 +130,7 @@ public:
 
 
     const std::vector<objectbase_ptr> &getObjects() const { return objects; }
+    std::vector<objectbase_ptr> &getObjects() { return objects; }
 
     void addObject(ObjectBase obj) { objects.emplace_back(std::make_shared<ObjectBase>(obj)); }
     void addObject(objectbase_ptr obj) { objects.emplace_back(obj); }

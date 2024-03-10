@@ -210,6 +210,28 @@ void Scene::addMesh(node_ptr node, std::vector<float> vertices, std::vector<floa
     node->addObject(std::make_shared<Mesh>(Mesh{vertices, normals, indices}));
 }
 
+void Scene::removeMesh(node_ptr node, mesh_ptr mesh)
+{
+    // auto result = std::remove_if(node->getObjects().begin(), node->getObjects().end(), 
+    //                              [&mesh](const objectbase_ptr &object) { return std::dynamic_pointer_cast<Mesh>(object) == mesh; });
+
+    // node->getObjects().erase(result, node->getObjects().end());
+
+    std::erase_if(node->getObjects(),
+                                 [&mesh](const objectbase_ptr &object) { return std::dynamic_pointer_cast<Mesh>(object) == mesh; });
+}
+
+void Scene::removeAllMesh(node_ptr node)
+{
+    // auto result = std::remove_if(node->getObjects().begin(), node->getObjects().end(), 
+    //                [](const objectbase_ptr &object) { return std::dynamic_pointer_cast<Mesh>(object); });
+
+    // node->getObjects().erase(result, node->getObjects().end());
+
+    std::erase_if(node->getObjects(),
+                                 [](const objectbase_ptr &object) { return std::dynamic_pointer_cast<Mesh>(object); });
+}
+
 void Scene::addSkyboxNode(const std::string &file_name, const std::vector<std::filesystem::path> &texture_names)
 {
     skybox = addNode(glm::vec3(0.0f));

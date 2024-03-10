@@ -529,15 +529,11 @@ void Editor::addConnector()
     auto selection = scene->getSelection();
     auto local_direction = getNewItemLocalDirection();
 
-    if (isConnector(selection) 
-        || (isVoxel(selection)
-            && getVoxel(selection)->isConnectedAt(local_direction) 
-            && getConnector(selection)->getType(true) == rofi::connector_type::rotation))
+    if (isConnector(selection))
     {
         modifyRotationConnector(getConnector(selection));
         return;
     }
-
 
     auto node = createConnectorNode();
     auto connector = createConnector(node);
@@ -664,6 +660,18 @@ bool Editor::checkConnectorRequestOnRotationConnector(node_ptr selection)
         setError("Add Connector Error: Selected Connector not of Rotation type");
         return false;
     }
+    if (chosen_con_type == rofi::connector_type::empty && connector->isFull())
+    {
+        setError("Add Connector Error: Cannot change to this Connector type - Connector occupied");
+        return false;
+    }
+
+    if (chosen_con_type != rofi::connector_type::fixed && chosen_con_type != rofi::connector_type::open
+        && chosen_con_type != rofi::connector_type::empty)
+    {
+        setError("Add Connector Error: Cannot change to this Connector type");
+        return false;
+    }
 
     if (connector->isFull())
     {
@@ -676,12 +684,7 @@ bool Editor::checkConnectorRequestOnRotationConnector(node_ptr selection)
 
 void Editor::addConnectorMesh(node_ptr node)
 {
-    using namespace shapes;
-    // Mesh connector = Mesh(connector_cube_vertices, lit_cube_normals, lit_cube_indices);
     auto mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-    // scene->addMesh(node, "./data/models/connector.obj");
-    // auto connector = scene->getMesh(node);
-    // node->setScale(glm::vec3(0.01f, 0.01f, 0.01f));
 
     using enum rofi::connector_type;
     switch(chosen_con_type)
@@ -694,7 +697,6 @@ void Editor::addConnectorMesh(node_ptr node)
             break;
         case rotation:
             mesh->setColor(glm::vec3(1.0f, 1.0f, 1.0f));
-            // node->setScale(glm::vec3(1.5f, 0.5f, 1.5f));
             break;
         case shared_rotation:
             mesh->setColor(glm::vec3(0.0f, 0.0f, 0.0f));
@@ -722,7 +724,7 @@ connector_ptr Editor::createConnector(node_ptr node)
             // showAxis();
             break;
         case shared_rotation:
-            connector = voxel_graph->addConnector(node, chosen_con_type, scene->getHighlightDirection());
+            connector = voxel_graph->addConnector(node, chosen_con_type, enum_to_vec(side::x_pos));
             break;
     }
 
@@ -1106,6 +1108,32 @@ void Editor::seekAndDestroyOrphans()
     seekOrphans(to_remove_nodes, to_remove_connectors);
     // MTO DO: saveChildren() if nodes would have children worth saving
     destroyOrphans(to_remove_nodes, to_remove_connectors);
+}
+
+void Editor::updateRoFIMesh()
+{
+    for (auto &voxel : voxel_graph->getVoxels())
+    {
+        if (voxel->hasSharedRotation())
+        {
+            scene->removeAllMesh(voxel->getNode());
+            scene->addMesh(voxel->getNode(), body_mesh);
+        }
+        else
+        {
+            scene->removeAllMesh(voxel->getNode());
+            scene->addMesh(voxel->getNode(), voxel_mesh);
+        }
+        
+        if (voxel->hasRotationConnector())
+        {
+            auto rot_con_node = voxel->getRotationConnector().lock()->getNode();
+            scene->removeAllMesh(rot_con_node);
+            scene->addMesh(rot_con_node, shoe_mesh);
+        }
+        
+
+    }
 }
 
 }

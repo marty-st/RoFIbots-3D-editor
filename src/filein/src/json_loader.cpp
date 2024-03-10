@@ -103,6 +103,7 @@ void export_joints_rotation(boost::json::array &joints, const std::vector<voxel_
 {
     for (const auto &voxel : voxels)
     {
+        // NOTE: This function has changed behaviour afterwards
         if (!voxel->hasRotationConnector())
             continue;
         

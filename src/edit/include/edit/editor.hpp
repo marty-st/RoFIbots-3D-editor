@@ -107,6 +107,8 @@ class Editor
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
     mesh_ptr connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+    mesh_ptr body_mesh = Mesh::loadMesh("./data/models/body_scaledown.obj");
+    mesh_ptr shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown.obj");
 
 public:
     Editor(const osi::Keyboard &_keyboard,
@@ -116,7 +118,13 @@ public:
            scene_ptr _scene,
            voxel_graph_ptr _voxel_graph)
             : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, 
-              scene{_scene}, voxel_graph{_voxel_graph} { voxel_mesh->setMaterial(mat::yellow_plastic); addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
+              scene{_scene}, voxel_graph{_voxel_graph} 
+    { 
+        voxel_mesh->setMaterial(mat::yellow_plastic); 
+        body_mesh->setMaterial(mat::black_plastic);
+        shoe_mesh->setMaterial(mat::yellow_plastic);
+        
+        addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
 
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }
@@ -213,6 +221,8 @@ public:
     void destroyOrphans(const std::vector<node_ptr> &to_remove_nodes, 
                         const std::vector<connector_ptr> &to_remove_connectors);
     void seekAndDestroyOrphans();
+
+    void updateRoFIMesh();
 
 };
 

@@ -228,7 +228,8 @@ bool Voxel::hasRotationConnector() const
 {
     for (auto [key, val] : connections)
     {
-        if (std::dynamic_pointer_cast<RotationConnector>(val.lock()))
+        if (const auto rot_con = std::dynamic_pointer_cast<RotationConnector>(val.lock())
+            ; rot_con && rot_con->getConnection().first.lock().get() == this)
             return true;
     }
     return false;
