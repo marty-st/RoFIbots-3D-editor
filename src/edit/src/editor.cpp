@@ -136,6 +136,7 @@ void Editor::doBuildAction()
     selectObject();
     updateBuildHint();
     controlBuild();
+    selection_previous_frame = scene->getSelection();
 }
 
 void Editor::controlSpectate()
@@ -165,7 +166,7 @@ void Editor::controlBuild()
     bool lmb_released = mouse.just_released().contains("MouseLeft");
     bool shift_held = keyboard.down().contains("LeftShift");
 
-    if (lmb_released && shift_held)
+    if (lmb_released && shift_held && selection_previous_frame && hover_nearest_node == selection_previous_frame)
     {
         removeComponent();
         return;
@@ -474,9 +475,15 @@ glm::vec3 Editor::getNewItemLocalDirection() const
     ASSUMPTION(selection);
     ASSUMPTION(isConnector(selection) || isVoxel(selection));
 
-    return isConnector(selection) && (getConnector(selection)->getType(true) == rofi::connector_type::rotation) 
-           ? rofi::enum_to_vec(getConnector(selection)->getVoxelSide().first) 
-           : scene->getHighlightDirection();
+    if (isConnector(selection))
+    {
+        auto connector = getConnector(selection);
+        if (!connector->isFull() && !connector->isEmpty())
+            return rofi::enum_to_vec(rofi::side::x_pos);
+    }
+
+    return scene->getHighlightDirection();
+
 }
 
 glm::vec3 Editor::generateAxisDirection()
@@ -852,12 +859,9 @@ void Editor::addVoxel()
     
     auto connector = getConnector(scene->getSelection());
 
-    // TO DO: fix?
     auto local_direction = getNewItemLocalDirection();
     if (!connector->isEmpty())
-        local_direction = rofi::enum_to_vec(connector->getVoxelSide().first != rofi::side::undefined 
-                          ? connector->getVoxelSide().first 
-                          : connector->getVoxelSide().second); 
+        local_direction = rofi::enum_to_vec(rofi::side::x_pos); 
 
     auto node = createVoxelNode(connector);
 
@@ -937,7 +941,14 @@ bool Editor::checkVoxelRequest()
             break;
         case open:
             if (connector->isEmpty())
-                return true;
+            {
+                auto local_direction = getNewItemLocalDirection();
+                if (local_direction != rofi::enum_to_vec(rofi::side::x_pos) 
+                    && local_direction != rofi::enum_to_vec(rofi::side::x_neg))
+                    return false;
+
+                break;
+            }    
         case fixed:
         {
             // ASSUMPTION(!connector->isEmpty());

@@ -93,6 +93,7 @@ class Editor
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;
+    node_ptr selection_previous_frame = nullptr;
     bool object_moving = false;
     glm::vec3 prev_plane_intersect;
 

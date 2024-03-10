@@ -30,7 +30,7 @@ void Scene::createScene()
                     lit_cube_indices, 
                     glm::vec3(1.0f, 1.0f, 1.0f), 
                     "basic");
-    addNode(glm::vec3(-3.0f, 5.0f, -5.0f));
+    addNode(glm::vec3(-3.0f, 5.0f, 5.0f));
     scene.back()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     addMesh(scene.back(), light_cube);
     addLight(scene.back(), glm::vec3(1.0f, 1.0f, 1.0f), false);
@@ -90,7 +90,7 @@ void Scene::createScene()
     node->addChild(child_node_test);
 
     /* ADD CAMERA */
-    addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, -5.0f), glm::vec3(0.0f, 180.0f, 0.0f));
+    addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
 std::vector<mesh_ptr> Scene::getNodeMesh(node_ptr node) const

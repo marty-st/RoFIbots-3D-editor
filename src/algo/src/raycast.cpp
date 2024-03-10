@@ -99,34 +99,77 @@ std::map<float, std::vector<glm::vec3>> measure_distances(node_ptr node, std::ar
     return candidates;
 }
 
-std::pair<glm::vec3, std::array<glm::vec3, 4>> find_side(std::map<float, std::vector<glm::vec3>> candidates)
+std::pair<glm::vec3, std::array<glm::vec3, 4>> find_side(std::map<float, std::vector<glm::vec3>> candidates, glm::vec3 hit_coords)
 {
-    std::array<glm::vec3, 5> side;
-    int i = 0;
-    for (auto [dist, vertices] : candidates)
+    // std::array<glm::vec3, 5> side;
+    // int i = 0;
+    // for (auto [dist, vertices] : candidates)
+    // {
+    //     for (auto vertex : vertices)
+    //     {
+    //         if (i >= 5)
+    //             break;
+    //         side[i] = vertex;
+    //         ++i;
+    //     }
+    // }
+
+    // std::pair<float, uint8_t> val_index_pair;
+    // if (side[0].x == side[1].x && side[1].x == side[2].x)
+    //     val_index_pair = {side[0].x, 0};
+    // if (side[0].y == side[1].y && side[1].y == side[2].y)
+    //     val_index_pair = {side[0].y, 1};
+    // if (side[0].z == side[1].z && side[1].z == side[2].z)
+    //     val_index_pair = {side[0].z, 2};
+
+    // if (side[3][val_index_pair.second] != val_index_pair.first)
+    //     std::swap(side[3], side[4]);
+
+    // glm::vec3 side_direction = glm::vec3(0.0f, 0.0f, 0.0f);
+    // side_direction[val_index_pair.second] = val_index_pair.first / std::abs(val_index_pair.first);
+
+    // return { side_direction, {side[0], side[1], side[2], side[3]} };
+
+    auto counter = glm::ivec3(0);
+    float epsilon = 0.000001f;
+    
+    for (auto &[dist, vertices] : candidates)
     {
-        for (auto vertex : vertices)
+        for (auto &vertex : vertices)
         {
-            if (i >= 5)
-                break;
-            side[i] = vertex;
-            ++i;
+            if (glm::epsilonEqual(vertex.x, hit_coords.x, epsilon))
+                counter.x += 1;
+            else if (glm::epsilonEqual(vertex.y, hit_coords.y, epsilon))
+                counter.y += 1;
+            else if (glm::epsilonEqual(vertex.z, hit_coords.z, epsilon))
+                counter.z += 1;  
         }
     }
 
-    std::pair<float, uint8_t> val_index_pair;
-    if (side[0].x == side[1].x && side[1].x == side[2].x)
-        val_index_pair = {side[0].x, 0};
-    if (side[0].y == side[1].y && side[1].y == side[2].y)
-        val_index_pair = {side[0].y, 1};
-    if (side[0].z == side[1].z && side[1].z == side[2].z)
-        val_index_pair = {side[0].z, 2};
+    int max_index;
+    if (counter.x > counter.y && counter.x > counter.z)
+        max_index = 0;
+    else if (counter.y > counter.z)
+        max_index = 1;
+    else
+        max_index = 2;
 
-    if (side[3][val_index_pair.second] != val_index_pair.first)
-        std::swap(side[3], side[4]);
+    std::array<glm::vec3, 8> side;
+    int i = 0;
+    for (auto &[dist, vertices] : candidates)
+    {
+        for (auto &vertex : vertices)
+        {
+            if (glm::epsilonEqual(vertex[max_index], hit_coords[max_index], epsilon))
+            {
+                side[i] = vertex;
+                ++i;
+            }
+        }
+    }
 
-    glm::vec3 side_direction = glm::vec3(0.0f, 0.0f, 0.0f);
-    side_direction[val_index_pair.second] = val_index_pair.first / std::abs(val_index_pair.first);
+    auto side_direction = glm::vec3(0.0f);
+    side_direction[max_index] =hit_coords[max_index] / std::abs(hit_coords[max_index]);
 
     return { side_direction, {side[0], side[1], side[2], side[3]} };
 }
@@ -143,7 +186,8 @@ std::pair<glm::vec3, std::array<glm::vec3, 4>> find_cube_side(node_ptr node, glm
 
             auto AABB_local = obj->getAABB().getFullAABB();
             auto candidates = measure_distances(node, AABB_local, hit_coords);
-            std::tie(side_direction, side_vertices) = find_side(candidates);
+            glm::vec3 hit_local = node->getInverseModelMatWorld() * glm::vec4(hit_coords, 1);
+            std::tie(side_direction, side_vertices) = find_side(candidates, hit_local);
             break; // possibly not needed - should receive selection_AABB node
         }
     return { side_direction, side_vertices };
