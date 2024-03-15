@@ -101,37 +101,8 @@ std::map<float, std::vector<glm::vec3>> measure_distances(node_ptr node, std::ar
 
 std::pair<glm::vec3, std::array<glm::vec3, 4>> find_side(std::map<float, std::vector<glm::vec3>> candidates, glm::vec3 hit_coords)
 {
-    // std::array<glm::vec3, 5> side;
-    // int i = 0;
-    // for (auto [dist, vertices] : candidates)
-    // {
-    //     for (auto vertex : vertices)
-    //     {
-    //         if (i >= 5)
-    //             break;
-    //         side[i] = vertex;
-    //         ++i;
-    //     }
-    // }
-
-    // std::pair<float, uint8_t> val_index_pair;
-    // if (side[0].x == side[1].x && side[1].x == side[2].x)
-    //     val_index_pair = {side[0].x, 0};
-    // if (side[0].y == side[1].y && side[1].y == side[2].y)
-    //     val_index_pair = {side[0].y, 1};
-    // if (side[0].z == side[1].z && side[1].z == side[2].z)
-    //     val_index_pair = {side[0].z, 2};
-
-    // if (side[3][val_index_pair.second] != val_index_pair.first)
-    //     std::swap(side[3], side[4]);
-
-    // glm::vec3 side_direction = glm::vec3(0.0f, 0.0f, 0.0f);
-    // side_direction[val_index_pair.second] = val_index_pair.first / std::abs(val_index_pair.first);
-
-    // return { side_direction, {side[0], side[1], side[2], side[3]} };
-
     auto counter = glm::ivec3(0);
-    float epsilon = 0.000001f;
+    float epsilon = 0.0001f;
     
     for (auto &[dist, vertices] : candidates)
     {
@@ -142,9 +113,11 @@ std::pair<glm::vec3, std::array<glm::vec3, 4>> find_side(std::map<float, std::ve
             else if (glm::epsilonEqual(vertex.y, hit_coords.y, epsilon))
                 counter.y += 1;
             else if (glm::epsilonEqual(vertex.z, hit_coords.z, epsilon))
-                counter.z += 1;  
+                counter.z += 1;
         }
     }
+
+    ASSUMPTION(counter.x >= 4 || counter.y >= 4 || counter.z >= 4);
 
     int max_index;
     if (counter.x > counter.y && counter.x > counter.z)

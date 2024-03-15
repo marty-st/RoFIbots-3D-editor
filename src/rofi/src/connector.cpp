@@ -90,7 +90,7 @@ bool RotationConnector::isParentVoxel(voxel_weak_ptr voxel) const
 enum class side vec_to_enum(glm::vec3 local_direction)
 {
     using enum side;
-    float epsilon = 0.000001f;
+    float epsilon = 0.0001f;
 
     if (glm::all(glm::epsilonEqual(local_direction, glm::vec3(1.0f, 0.0f, 0.0f), epsilon)))
         return x_pos;

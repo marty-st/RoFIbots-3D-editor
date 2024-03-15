@@ -547,7 +547,7 @@ void Editor::addConnector()
     // TO DO: this should happen in voxel_graph
     if (chosen_con_type == rofi::connector_type::fixed || chosen_con_type == rofi::connector_type::shared_rotation)
     {
-        glm::vec3 world_direction = voxel->getNode()->getParentInverseRotationMatWorld() * glm::vec4(local_direction, 1.0f);
+        glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(local_direction, 1.0f);
         auto snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction, connector->getNode()->getRotationWorld());
         // snd_voxel_node->setRotationQuat(connector->getNode()->getRotationWorld());
         selection = snd_voxel_node;
@@ -630,7 +630,7 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
             if (!voxel_graph->cellAvailable(neighbor_voxel_position))
             {
                 voxel_ptr neighbor_voxel = voxel_graph->getVoxelAtPosition(neighbor_voxel_position);
-                auto neighbor_voxel_local_direction = neighbor_voxel->getNode()->getRotationMatWorld() * world_direction;
+                auto neighbor_voxel_local_direction = neighbor_voxel->getNode()->getInverseRotationMatWorld() * world_direction;
 
                 if (!neighbor_voxel->slotCompatible(glm::vec3(-neighbor_voxel_local_direction), chosen_con_type))
                 {

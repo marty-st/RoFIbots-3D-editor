@@ -89,9 +89,10 @@ bool VoxelGraph::contains(connector_ptr connector)
 
 bool VoxelGraph::cellAvailable(glm::vec3 position) 
 {
+    auto epsilon = 0.0001f;
     for (auto &voxel : voxels)
     {
-        if (position == voxel->getNode()->getPositionWorld())
+        if (glm::all(glm::epsilonEqual(position, voxel->getNode()->getPositionWorld(), epsilon)))
             return false;
     }
     return true;
@@ -99,10 +100,11 @@ bool VoxelGraph::cellAvailable(glm::vec3 position)
 
 voxel_ptr VoxelGraph::getVoxelAtPosition(glm::vec3 position)
 {
+    auto epsilon = 0.0001f;
     for (auto &voxel : voxels)
     {
-        if (position == voxel->getNode()->getPositionWorld())
-        return voxel;
+        if (glm::all(glm::epsilonEqual(position, voxel->getNode()->getPositionWorld(), epsilon)))
+            return voxel;
     }
     return nullptr;
 }
@@ -209,8 +211,8 @@ void VoxelGraph::removeConnectors(const std::vector<connector_ptr> &to_remove_co
 
 void VoxelGraph::join(connector_ptr connector, glm::vec3 connector_local_direction, voxel_ptr voxel)
 {
-    auto global_direction = connector->getNode()->getInverseRotationMatWorld() * glm::vec4(connector_local_direction, 0.0f);
-    auto voxel_local_direction = voxel->getNode()->getRotationMatWorld() * global_direction;
+    auto global_direction = connector->getNode()->getRotationMatWorld() * glm::vec4(connector_local_direction, 0.0f);
+    auto voxel_local_direction = voxel->getNode()->getInverseRotationMatWorld() * global_direction;
 
     join(glm::vec3(voxel_local_direction), connector, voxel);
 }
@@ -312,7 +314,7 @@ void VoxelGraph::joinImplicit()
             if (s == side::undefined)
                 continue;
 
-            auto s_voxel = vec_to_enum(voxel->getNode()->getRotationMatWorld() * glm::vec4(enum_to_vec(s), 0.0f));
+            auto s_voxel = vec_to_enum(voxel->getNode()->getInverseRotationMatWorld() * glm::vec4(enum_to_vec(s), 0.0f));
 
             if (!voxel->isConnectedAt(s_voxel)
                 && voxel->slotCompatible(s_voxel, con->getType(voxel)))
@@ -332,22 +334,12 @@ enum class side in_proximity(connector_ptr connector, voxel_ptr voxel)
 
     using enum side;
 
-    if (glm::distance(con_position, voxel_position) > 0.5f)
+    if (glm::distance(con_position, voxel_position) > 0.6f)
         return undefined;
-
-    // auto world_diff = con_position - voxel_position;
-    // std::cout << "world diff " << glm::to_string(world_diff) << std::endl;
-    // glm::vec3 diff = voxel->getNode()->getInverseModelMatLocal() * glm::vec4(world_diff, 1.0f); // written before matWorld was being used
-    // std::cout << "diff " << glm::to_string(diff) << std::endl;
-    
-    // auto world_diff = con_position - voxel_position;
-    // auto inverse_rotation = glm::mat4(glm::mat3(voxel->getNode()->getInverseModelMatLocal()));
-    // glm::vec3 diff = inverse_rotation * glm::vec4(world_diff, 1.0f);
-    // std::cout << "diff " << glm::to_string(diff) << std::endl;
 
     auto diff = con_position - voxel_position;
 
-    float epsilon = 0.000001f;
+    float epsilon = 0.0001f;
 
     if (glm::all(glm::epsilonEqual(diff, glm::vec3(0.5f, 0.0f, 0.0f), epsilon)))
         return x_pos;
