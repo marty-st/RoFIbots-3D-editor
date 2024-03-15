@@ -602,6 +602,9 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
     {
         using enum rofi::connector_type;
         case rotation:
+            if (!voxel->hasSharedRotation())
+                return false;
+
             auto axis_direction = generateAxisDirection();
             auto under_rotation = glm::cross(scene->getHighlightDirection(), axis_direction);
 
@@ -1130,16 +1133,24 @@ void Editor::updateRoFIMesh()
 {
     for (auto &voxel : voxel_graph->getVoxels())
     {
+        bool changed = false;
         if (voxel->hasSharedRotation())
         {
+            changed = true;
             scene->removeAllMesh(voxel->getNode());
             scene->addMesh(voxel->getNode(), body_mesh);
         }
         else
         {
+            changed = true;
             scene->removeAllMesh(voxel->getNode());
             scene->addMesh(voxel->getNode(), voxel_mesh);
-        }     
+        }
+
+        if (changed  && voxel->getNode() == scene->getSelection())
+        {
+            scene->manageSelection(voxel->getNode());
+        }
     }
 }
 
