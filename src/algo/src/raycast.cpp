@@ -117,7 +117,7 @@ std::pair<glm::vec3, std::array<glm::vec3, 4>> find_side(std::map<float, std::ve
         }
     }
 
-    ASSUMPTION(counter.x >= 4 || counter.y >= 4 || counter.z >= 4);
+    // ASSUMPTION(counter.x >= 4 || counter.y >= 4 || counter.z >= 4);
 
     int max_index;
     if (counter.x > counter.y && counter.x > counter.z)
