@@ -741,12 +741,10 @@ void Editor::addConnectorMesh(node_ptr node, rofi::connector_type con_type)
             mesh->setMaterial(mat::blue_plastic);
             break;
         case rotation:
-            mesh = Mesh::loadMesh("./data/models/shoe_scaledown.obj");
-            mesh->setMaterial(mat::yellow_plastic);
+            mesh = shoe_mesh;
             break;
         case shared_rotation:
-            mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-            mesh->setMaterial(mat::black_plastic);
+            mesh = connector_mesh;
             break;
         case empty:
             mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");

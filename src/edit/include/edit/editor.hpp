@@ -108,7 +108,7 @@ class Editor
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
     mesh_ptr connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/body_scaledown.obj");
-    mesh_ptr shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown.obj");
+    mesh_ptr shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
 
 public:
     Editor(const osi::Keyboard &_keyboard,
@@ -120,8 +120,10 @@ public:
             : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, 
               scene{_scene}, voxel_graph{_voxel_graph} 
     { 
-        voxel_mesh->setMaterial(mat::yellow_plastic); 
+        voxel_mesh->setMaterial(mat::yellow_plastic);
+        connector_mesh->setMaterial(mat::black_plastic); 
         body_mesh->setMaterial(mat::black_plastic);
+        shoe_mesh->setMaterial(mat::yellow_plastic);
         
         addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
 
