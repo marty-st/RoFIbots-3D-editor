@@ -557,6 +557,18 @@ void Editor::addConnector()
     ASSUMPTION(isVoxel(selection));
 
     auto voxel_local_direction = getNewItemLocalDirection();
+    auto voxel = getVoxel(selection);
+
+    if (chosen_con_type == rofi::connector_type::shared_rotation)
+    {
+        auto voxel_world_direction = glm::round(voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 0.0f));
+        ASSUMPTION(glm::length(voxel_world_direction) == 1.0f);
+        auto shared_voxel_rotation = getSharedVoxelFaceRotation(voxel_world_direction);
+
+        voxel->getNode()->setRotationQuat(shared_voxel_rotation);
+        voxel_local_direction = rofi::enum_to_vec(rofi::side::x_neg);
+        ASSUMPTION(glm::length(voxel_local_direction) == 1.0f);
+    }
 
     auto node = createConnectorNode(selection, voxel_local_direction);
     scene->addNode(node);
@@ -565,7 +577,6 @@ void Editor::addConnector()
     auto connector = createConnector(node, voxel_local_direction);
     node->addObject(connector);
 
-    auto voxel = getVoxel(selection);
     voxel_graph->join(connector, voxel, voxel_local_direction);
 
     // TO DO: this should happen in voxel_graph
@@ -595,8 +606,8 @@ bool Editor::checkConnectorRequest()
         return checkConnectorRequestOnRotationConnector(selection);
     else 
     {
-        return false;
         setError("Add Connector Error: No RoFI object selected");
+        return false;
     }
 }
 
@@ -633,9 +644,9 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
             auto under_rotation = glm::cross(scene->getHighlightDirection(), axis_direction);
 
             if (voxel->isConnectedAt(rofi::vec_to_enum(axis_direction)) 
-            || voxel->isConnectedAt(rofi::vec_to_enum(-axis_direction))
-            || voxel->isConnectedAt(rofi::vec_to_enum(under_rotation))
-            || voxel->isConnectedAt(rofi::vec_to_enum(-under_rotation)))
+                || voxel->isConnectedAt(rofi::vec_to_enum(-axis_direction))
+                || voxel->isConnectedAt(rofi::vec_to_enum(under_rotation))
+                || voxel->isConnectedAt(rofi::vec_to_enum(-under_rotation)))
             {
                 setError("Add Connector Error: Cannot hook Rotation Connector to Voxel, sides are occupied");
                 return false;
@@ -814,17 +825,17 @@ glm::quat Editor::getConnectorFaceRotation(glm::vec3 local_direction)
 glm::quat Editor::getSharedVoxelFaceRotation(glm::vec3 local_direction)
 {
     if (local_direction == glm::vec3(1.0f, 0.0f, 0.0f))
-        return glm::quat(1.0f, glm::vec3(0.0f));
-    if (local_direction == glm::vec3(-1.0f, 0.0f, 0.0f))
         return glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    if (local_direction == glm::vec3(-1.0f, 0.0f, 0.0f))
+        return glm::quat(1.0f, glm::vec3(0.0f));
     if (local_direction == glm::vec3(0.0f, 1.0f, 0.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-    if (local_direction == glm::vec3(0.0f, -1.0f, 0.0f))
         return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f));
+    if (local_direction == glm::vec3(0.0f, -1.0f, 0.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
     if (local_direction == glm::vec3(0.0f, 0.0f, 1.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
-    if (local_direction == glm::vec3(0.0f, 0.0f, -1.0f))
         return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    if (local_direction == glm::vec3(0.0f, 0.0f, -1.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
 
     ASSUMPTION(false);
     return glm::quat(glm::vec4(0.0f));
