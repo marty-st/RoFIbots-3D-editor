@@ -149,8 +149,10 @@ connector_ptr VoxelGraph::addConnector(node_ptr node, enum class connector_type 
     glm::vec3 highlight_direction_world = node->getRotationMatWorld() * glm::vec4(highlight_direction, 0.0f);
     glm::vec3 rotation_axis_world = node->getRotationMatWorld() * glm::vec4(rotation_axis, 0.0f);
 
-    auto fst_node = Node::create(node->getPositionWorld() - (highlight_direction_world / 2.0f) + (rotation_axis_world / 2.0f));
-    auto snd_node = Node::create(node->getPositionWorld() - (highlight_direction_world / 2.0f) - (rotation_axis_world / 2.0f));
+    ASSUMPTION(glm::length(rotation_axis) == 1.0f);
+
+    auto fst_node = Node::create(node->getPositionWorld() - (highlight_direction_world / 2.0f) + (rotation_axis_world / 2.0f), glm::rotation(enum_to_vec(side::x_pos), rotation_axis));
+    auto snd_node = Node::create(node->getPositionWorld() - (highlight_direction_world / 2.0f) - (rotation_axis_world / 2.0f), glm::rotation(enum_to_vec(side::x_pos), rotation_axis));
 
     connections.emplace_back(std::make_shared<RotationConnector>(node, rotation_axis, true));
     auto head = connections.back();
