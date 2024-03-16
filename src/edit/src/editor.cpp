@@ -734,22 +734,19 @@ void Editor::addConnectorMesh(node_ptr node, rofi::connector_type con_type)
     switch(con_type)
     {
         case fixed:
-            mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-            mesh->setMaterial(mat::red_plastic);
+            mesh = fixed_connector_mesh;
             break;
         case open:
-            mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-            mesh->setMaterial(mat::blue_plastic);
+            mesh = open_connector_mesh;
             break;
         case rotation:
             mesh = shoe_mesh;
             break;
         case shared_rotation:
-            mesh = connector_mesh;
+            mesh = shared_connector_mesh;
             break;
         case empty:
-            mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-            mesh->setMaterial(mat::white_plastic);
+            mesh = empty_connetor_mesh;
             break;
         default:
             ASSUMPTION(false);
@@ -881,27 +878,28 @@ void Editor::changeRotationConnectorMesh(node_ptr node, glm::vec3 direction)
 
     mesh_ptr mesh;
 
-    for (auto object : node->getObjects())
+    for (auto &object : node->getObjects())
     {
         mesh = std::dynamic_pointer_cast<Mesh>(object);
         if (mesh)
             break;
     }
+    ASSUMPTION(mesh);
+    scene->removeMesh(node, mesh);
 
-    glm::vec3 color;
     switch(chosen_con_type)
     {
         case fixed:
-            color = glm::vec3(1.0f, 0.0f, 0.0f);
+            mesh = fixed_connector_mesh;
             break;
         case open: 
-            color = glm::vec3(0.0f, 0.0f, 1.0f);
+            mesh = open_connector_mesh;
             break;
         default:
             ASSUMPTION(false);
-            color = glm::vec3(0.0f, 0.0f, 0.0f);
+            mesh = nullptr;
     }
-    mesh->setColor(color);
+    scene->addMesh(node, mesh);
 }
 
 node_ptr Editor::findConnectorNode(connector_ptr connector)
@@ -1151,6 +1149,14 @@ void Editor::seekOrphans(std::vector<node_ptr> &to_remove_nodes,
             if (!voxel_graph->contains(con))
                 to_remove_nodes.emplace_back(node);
             else if (con->isStranded())
+            {
+                to_remove_nodes.emplace_back(node);
+                to_remove_connectors.emplace_back(con);
+            }
+            else if (auto fst_voxel = con->getConnection().first.lock(); 
+                     fst_voxel 
+                     && fst_voxel->hasRotationConnector() 
+                     && (!fst_voxel->hasSharedRotation() || fst_voxel->getSharedConnector().lock()->isStranded()))
             {
                 to_remove_nodes.emplace_back(node);
                 to_remove_connectors.emplace_back(con);

@@ -106,7 +106,10 @@ class Editor
     voxel_graph_ptr voxel_graph;
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
-    mesh_ptr connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+    mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
+    mesh_ptr empty_connetor_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/body_scaledown.obj");
     mesh_ptr shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
 
@@ -121,7 +124,10 @@ public:
               scene{_scene}, voxel_graph{_voxel_graph} 
     { 
         voxel_mesh->setMaterial(mat::yellow_plastic);
-        connector_mesh->setMaterial(mat::black_plastic); 
+        fixed_connector_mesh->setMaterial(mat::red_plastic);
+        open_connector_mesh->setMaterial(mat::blue_plastic);
+        shared_connector_mesh->setMaterial(mat::black_plastic);
+        empty_connetor_mesh->setMaterial(mat::white_plastic);
         body_mesh->setMaterial(mat::black_plastic);
         shoe_mesh->setMaterial(mat::yellow_plastic);
         
