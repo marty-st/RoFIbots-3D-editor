@@ -271,7 +271,8 @@ void Editor::hoverOver()
     hover_nearest_node = nearest_node;
 
     scene->manageHighlight(hit_coord, nearest_node);
-    std::cout << "Highlight direction: " << glm::to_string(scene->getHighlightDirection()) << std::endl;
+    if (scene->getHighlight())
+        std::cout << "Highlight direction: " << glm::to_string(scene->getHighlightDirection()) << std::endl;
 }
 
 void Editor::selectObject()
