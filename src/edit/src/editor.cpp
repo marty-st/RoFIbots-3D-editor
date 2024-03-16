@@ -110,6 +110,8 @@ void Editor::doSpectateAction()
 
 void Editor::doDebugAction(ctrlhub_ptr controls)
 {
+    controlDebugSelection();
+
     switch (control_state)
     {
         case state::select:
@@ -155,6 +157,22 @@ void Editor::exitSpectate()
     ui_visible = true;
     scene->toggleVisibility(scene->getSelectionAABB(), true);
     scene->toggleVisibility(scene->getHighlight(), true);
+}
+
+void Editor::controlDebugSelection()
+{ 
+    if (keyboard.just_pressed().empty() || keyboard.down().contains("LeftCtrl"))
+        return;
+
+    auto pressed = keyboard.just_pressed();
+    if (pressed.contains("1"))
+        control_state = state::select;
+    if (pressed.contains("2"))
+        control_state = state::move;
+    if (pressed.contains("3"))
+        control_state = state::rotate;
+    if (pressed.contains("4"))
+        control_state = state::plus;
 }
 
 void Editor::controlBuild()
@@ -208,7 +226,7 @@ void Editor::exitBuild()
 
 void Editor::controlComponentSelection()
 {
-    if (keyboard.down().contains("LeftCtrl"))
+    if (keyboard.just_pressed().empty() || keyboard.down().contains("LeftCtrl"))
         return;
         
     auto pressed = keyboard.just_pressed();
@@ -528,7 +546,7 @@ void Editor::addConnector()
         return;
 
     auto selection = scene->getSelection();
-    auto local_direction = getNewItemLocalDirection();
+    
 
     if (isConnector(selection))
     {
@@ -536,18 +554,24 @@ void Editor::addConnector()
         return;
     }
 
-    auto node = createConnectorNode();
-    auto connector = createConnector(node);
-    node->addObject(connector);
+    ASSUMPTION(isVoxel(selection));
+
+    auto voxel_local_direction = getNewItemLocalDirection();
+
+    auto node = createConnectorNode(selection, voxel_local_direction);
+    scene->addNode(node);
     addConnectorMesh(node, chosen_con_type);
 
+    auto connector = createConnector(node, voxel_local_direction);
+    node->addObject(connector);
+
     auto voxel = getVoxel(selection);
-    voxel_graph->join(connector, voxel, local_direction);
+    voxel_graph->join(connector, voxel, voxel_local_direction);
 
     // TO DO: this should happen in voxel_graph
     if (chosen_con_type == rofi::connector_type::fixed || chosen_con_type == rofi::connector_type::shared_rotation)
     {
-        glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(local_direction, 1.0f);
+        glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 1.0f);
         auto snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction, connector->getNode()->getRotationWorld());
         // snd_voxel_node->setRotationQuat(connector->getNode()->getRotationWorld());
         selection = snd_voxel_node;
@@ -725,7 +749,7 @@ void Editor::addConnectorMesh(node_ptr node, rofi::connector_type con_type)
     scene->addMesh(node, mesh);
 }
 
-connector_ptr Editor::createConnector(node_ptr node)
+connector_ptr Editor::createConnector(node_ptr node, glm::vec3 voxel_local_direction)
 {
     using namespace rofi;
     using enum connector_type;
@@ -738,7 +762,7 @@ connector_ptr Editor::createConnector(node_ptr node)
             connector = voxel_graph->addConnector(node, chosen_con_type);
             break;
         case rotation:
-            connector = voxel_graph->addConnector(node, chosen_con_type, generateAxisDirection(), scene->getHighlightDirection());
+            connector = voxel_graph->addConnector(node, chosen_con_type, generateAxisDirection(), voxel_local_direction);
             addRotationConnectorSides(connector);
             // showAxis();
             break;
@@ -750,26 +774,44 @@ connector_ptr Editor::createConnector(node_ptr node)
     return connector;
 }
 
-node_ptr Editor::createConnectorNode()
+node_ptr Editor::createConnectorNode(node_ptr selection, glm::vec3 voxel_local_direction)
 {
         /* Local (in Voxel space) position */
-    auto position = getNewItemLocalDirection() * 0.5f;
+    auto position = voxel_local_direction * 0.5f;
     /*Rotate */
-    position = scene->getSelection()->getRotationMatWorld() * glm::vec4(position, 1.0f);
+    position = selection->getRotationMatWorld() * glm::vec4(position, 1.0f);
     /* Translate */
-    position += scene->getSelection()->getPositionWorld();
+    position += selection->getPositionWorld();
 
     auto node = Node::create(position);
 
-    auto side_rotation = rotateConnectorFace(getNewItemLocalDirection());
-    node->setRotationQuat(side_rotation);
+    auto face_rotation = getConnectorFaceRotation(voxel_local_direction);
+    node->setRotationQuat(face_rotation);
     node->rotateRotationQuat(scene->getSelection()->getRotationWorld());
 
-    scene->addNode(node);
     return node;
 }
 
-glm::quat Editor::rotateConnectorFace(glm::vec3 local_direction)
+glm::quat Editor::getConnectorFaceRotation(glm::vec3 local_direction)
+{
+    if (local_direction == glm::vec3(1.0f, 0.0f, 0.0f))
+        return glm::quat(1.0f, glm::vec3(0.0f));
+    if (local_direction == glm::vec3(-1.0f, 0.0f, 0.0f))
+        return glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    if (local_direction == glm::vec3(0.0f, 1.0f, 0.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+    if (local_direction == glm::vec3(0.0f, -1.0f, 0.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f));
+    if (local_direction == glm::vec3(0.0f, 0.0f, 1.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
+    if (local_direction == glm::vec3(0.0f, 0.0f, -1.0f))
+        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+
+    ASSUMPTION(false);
+    return glm::quat(glm::vec4(0.0f));
+}
+
+glm::quat Editor::getSharedVoxelFaceRotation(glm::vec3 local_direction)
 {
     if (local_direction == glm::vec3(1.0f, 0.0f, 0.0f))
         return glm::quat(1.0f, glm::vec3(0.0f));

@@ -156,6 +156,8 @@ public:
     void controlSpectate();
     void exitSpectate();
 
+    void controlDebugSelection();
+
     void controlBuild();
     void controlComponentSelection();
     void exitBuild();
@@ -190,10 +192,12 @@ public:
     bool checkConnectorRequestOnVoxel(node_ptr selection);
     bool checkConnectorRequestOnRotationConnector(node_ptr selection);
     void addConnectorMesh(node_ptr node, rofi::connector_type con_type);
-    connector_ptr createConnector(node_ptr node);
-    node_ptr createConnectorNode();
-    /* Sets the connector's x-axis always facing away from the first connected voxel */
-    glm::quat rotateConnectorFace(glm::vec3 local_direction);
+    connector_ptr createConnector(node_ptr node, glm::vec3 voxel_local_direction);
+    node_ptr createConnectorNode(node_ptr selection, glm::vec3 voxel_local_direction);
+    /* Returns a quat so that the connector's x-axis always faces away from the first connected voxel */
+    glm::quat getConnectorFaceRotation(glm::vec3 local_direction);
+    /* Returns a quat that rotates a voxel's x-axis away from the shared connector  */
+    glm::quat getSharedVoxelFaceRotation(glm::vec3 local_direction);
     node_ptr createConnectorNode(connector_ptr connector);
 
     void addRotationConnectorSides(connector_ptr connector);
