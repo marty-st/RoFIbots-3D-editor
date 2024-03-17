@@ -585,7 +585,6 @@ void Editor::addConnector()
     {
         glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 1.0f);
         auto snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction, connector->getNode()->getRotationWorld());
-        // snd_voxel_node->setRotationQuat(connector->getNode()->getRotationWorld());
         selection = snd_voxel_node;
     }
 
@@ -801,40 +800,14 @@ node_ptr Editor::createConnectorNode(node_ptr selection, glm::vec3 voxel_local_d
 
 glm::quat Editor::getConnectorFaceRotation(glm::vec3 local_direction)
 {
-    if (local_direction == glm::vec3(1.0f, 0.0f, 0.0f))
-        return glm::quat(1.0f, glm::vec3(0.0f));
-    if (local_direction == glm::vec3(-1.0f, 0.0f, 0.0f))
-        return glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-    if (local_direction == glm::vec3(0.0f, 1.0f, 0.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-    if (local_direction == glm::vec3(0.0f, -1.0f, 0.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f));
-    if (local_direction == glm::vec3(0.0f, 0.0f, 1.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
-    if (local_direction == glm::vec3(0.0f, 0.0f, -1.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-
-    ASSUMPTION(false);
-    return glm::quat(glm::vec4(0.0f));
+    ASSUMPTION(glm::length(local_direction) == 1.0f);
+    return glm::rotation(rofi::enum_to_vec(rofi::side::x_pos), local_direction);
 }
 
 glm::quat Editor::getSharedVoxelFaceRotation(glm::vec3 local_direction)
 {
-    if (local_direction == glm::vec3(1.0f, 0.0f, 0.0f))
-        return glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-    if (local_direction == glm::vec3(-1.0f, 0.0f, 0.0f))
-        return glm::quat(1.0f, glm::vec3(0.0f));
-    if (local_direction == glm::vec3(0.0f, 1.0f, 0.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f));
-    if (local_direction == glm::vec3(0.0f, -1.0f, 0.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-    if (local_direction == glm::vec3(0.0f, 0.0f, 1.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-    if (local_direction == glm::vec3(0.0f, 0.0f, -1.0f))
-        return glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
-
-    ASSUMPTION(false);
-    return glm::quat(glm::vec4(0.0f));
+    ASSUMPTION(glm::length(local_direction) == 1.0f);
+    return glm::rotation(rofi::enum_to_vec(rofi::side::x_pos), -local_direction);
 }
 
 node_ptr Editor::createConnectorNode(connector_ptr connector)
@@ -1022,18 +995,6 @@ bool Editor::checkVoxelRequest()
             }    
         case fixed:
         {
-            // ASSUMPTION(!connector->isEmpty());
-            // auto connector_local_direction = getNewItemLocalDirection();
-            // auto other_voxel = connector->getOppositeConnection().lock();
-            // auto global_direction = connector->getNode()->getInverseRotationMatWorld() * glm::vec4(connector_local_direction, 0.0f);
-            // auto voxel_local_direction = other_voxel->getNode()->getRotationMatWorld() * global_direction;
-            // /* CHECK IF NEW VOXEL IS BEING ADDED OPPOSITE OF THE OTHER ONE */
-            // if (!other_voxel->isConnectedAt(voxel_local_direction)
-            //     || other_voxel->getConnectorAt(voxel_local_direction).lock() != connector)
-            // {
-            //     setError("Wrong side of the connector selected - not opposite of a voxel");
-            //     return false;
-            // }
             auto other_voxel = connector->getOppositeConnection().lock();
             auto other_voxel_side = other_voxel->getSideWithConnector(connector);
             ASSUMPTION(other_voxel_side != rofi::side::undefined);
@@ -1046,9 +1007,6 @@ bool Editor::checkVoxelRequest()
 
 void Editor::addVoxelMesh(node_ptr node)
 {
-    using namespace shapes;
-    // Mesh voxel = Mesh(voxel_cube_vertices, lit_cube_indices, lit_cube_normals);
-    // scene->addMesh(node, voxel);
     scene->addMesh(node, voxel_mesh);
 }
 
