@@ -111,7 +111,10 @@ class Editor
     mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
     mesh_ptr empty_connetor_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/body_scaledown.obj");
-    mesh_ptr shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
+
+    mesh_ptr empty_shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
+    mesh_ptr fixed_shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
+    mesh_ptr open_shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
 
 public:
     Editor(const osi::Keyboard &_keyboard,
@@ -129,7 +132,9 @@ public:
         shared_connector_mesh->setMaterial(mat::black_plastic);
         empty_connetor_mesh->setMaterial(mat::white_plastic);
         body_mesh->setMaterial(mat::black_plastic);
-        shoe_mesh->setMaterial(mat::yellow_plastic);
+        empty_shoe_mesh->setMaterial(mat::yellow_plastic);
+        fixed_shoe_mesh->setMaterial(mat::red_plastic);
+        open_shoe_mesh->setMaterial(mat::blue_plastic);
         
         addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
 
@@ -211,7 +216,7 @@ public:
     void addRotationConnectorSides(connector_ptr connector);
 
     void modifyRotationConnector(connector_ptr connector);
-    void changeRotationConnectorMesh(node_ptr node, glm::vec3 direction);
+    void changeRotationConnectorMesh(node_ptr node, connector_ptr connector, glm::vec3 direction);
 
     node_ptr findConnectorNode(connector_ptr connector);
 

@@ -221,6 +221,7 @@ void Editor::controlBuild()
 
 void Editor::exitBuild()
 {
+    hover_nearest_node = nullptr;
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
 }
 
@@ -716,12 +717,6 @@ bool Editor::checkConnectorRequestOnRotationConnector(node_ptr selection)
         return false;
     }
 
-    if (connector->isFull())
-    {
-        setError("Add Connector Error: Selected Connector's type can't be changed because it is connected");
-        return false;
-    }
-
     return true;
 }
 
@@ -739,7 +734,7 @@ void Editor::addConnectorMesh(node_ptr node, rofi::connector_type con_type)
             mesh = open_connector_mesh;
             break;
         case rotation:
-            mesh = shoe_mesh;
+            mesh = empty_shoe_mesh;
             break;
         case shared_rotation:
             mesh = shared_connector_mesh;
@@ -835,7 +830,7 @@ void Editor::modifyRotationConnector(connector_ptr connector)
 
     rot_con->setSemanticType(chosen_con_type);
     auto con_node = findConnectorNode(rot_con);
-    changeRotationConnectorMesh(con_node, scene->getHighlightDirection());
+    changeRotationConnectorMesh(con_node, connector, scene->getHighlightDirection());
 
     voxel_graph->joinImplicit();
 
@@ -844,10 +839,13 @@ void Editor::modifyRotationConnector(connector_ptr connector)
 
 }
 
-void Editor::changeRotationConnectorMesh(node_ptr node, glm::vec3 direction)
+void Editor::changeRotationConnectorMesh(node_ptr node, connector_ptr connector, glm::vec3 direction)
 {
     // MTO DO: use direction to add connectors on non-head sides
-    using enum rofi::connector_type;
+
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+    ASSUMPTION(rot_con);
+    bool is_head = rot_con->isHead();
 
     mesh_ptr mesh;
 
@@ -860,13 +858,18 @@ void Editor::changeRotationConnectorMesh(node_ptr node, glm::vec3 direction)
     ASSUMPTION(mesh);
     scene->removeMesh(node, mesh);
 
+    // TO DO: add different mesh for the shoe
     switch(chosen_con_type)
     {
+        using enum rofi::connector_type;
         case fixed:
-            mesh = fixed_connector_mesh;
+            mesh = is_head ? fixed_shoe_mesh : fixed_connector_mesh;
             break;
         case open: 
-            mesh = open_connector_mesh;
+            mesh = is_head ? open_shoe_mesh : open_connector_mesh;
+            break;
+        case empty:
+            mesh = is_head ? empty_shoe_mesh : empty_connetor_mesh;
             break;
         default:
             ASSUMPTION(false);
@@ -1055,12 +1058,22 @@ void Editor::removeConnector()
         return;
     }
 
-    /* REMOVE CONNECTOR FROM VOXEL_GRAPH */
     auto connector = getConnector(selection);
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+
+    /* Change Rotation Connector type back to empty instead of delete */
+    if (rot_con && rot_con->getType(false) != rofi::connector_type::empty)
+    {
+        chosen_con_type = rofi::connector_type::empty;
+
+        addConnector();
+        return;
+    }
+
+    /* REMOVE CONNECTOR FROM VOXEL_GRAPH */
     voxel_graph->disjoinAll(connector);
     voxel_graph->removeConnector(connector);
 
-    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
     if (rot_con)
     {
         scene->removeNode(findConnectorNode(rot_con->getBoundConnectors().first.lock()));
@@ -1070,6 +1083,8 @@ void Editor::removeConnector()
     scene->removeNode(selection);
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(), nullptr);
+
+    seekAndDestroyOrphans();
 }
 
 void Editor::removeVoxel()
