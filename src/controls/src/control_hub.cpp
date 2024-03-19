@@ -56,10 +56,6 @@ void ControlHub::processInput(const scene_ptr &scene, const osi::Keyboard &keybo
 
     if (keyboard.just_pressed().contains("V"))
         scene->getActiveCameras()[0].lock()->setPerspective(!scene->getActiveCameras()[0].lock()->isPerspective());
-
-    // int fill_mode = keyboard.down().contains("X") ? GL_LINE : GL_FILL; // TO DO: put elsewhere
-    // glPolygonMode(GL_FRONT_AND_BACK, fill_mode);
-    // ASSUMPTION(glGetError() == GL_NO_ERROR);
 }
 void ControlHub::processMouse(const osi::Mouse &mouse, const osi::Window &window, bool &editor_running)
 {

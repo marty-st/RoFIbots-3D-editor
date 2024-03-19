@@ -55,7 +55,7 @@ bool export_component_voxel(boost::json::array &components, const voxel_ptr &vox
     if (voxel->hasSharedRotation())
         component_object.emplace("type", "UM body");
     else
-        component_object.emplace("type", "cube"); // TO DO: Nevim jak se to menuje nikde to není
+        component_object.emplace("type", "Passive cube");
 
     components.emplace_back(component_object);
 
