@@ -2,7 +2,6 @@
 #include <algo/raycast.hpp>
 #include <gfx/material.hpp>
 #include <gfx/shapes.hpp>
-// #include <gfx/render.hpp> // for grid vertices
 
 #include <iostream>
 
@@ -16,13 +15,6 @@ Scene::Scene()
 void Scene::createScene()
 {
     using namespace shapes;
-
-    /* ADD DEFAULT CUBE */
-    // Mesh cube(lit_cube_vertices, lit_cube_indices, lit_cube_normals);
-
-    // addNode(Node::create());
-    // addMesh(scene.back(), cube);
-    // scene.back()->setScale(glm::vec3(0.5f, 0.5f, 0.5f));
 
     /* ADD LIGHT CUBE AND ITS LIGHT */
     Mesh light_cube(lit_cube_vertices, 
@@ -46,23 +38,32 @@ void Scene::createScene()
     addLight(scene.back(), glm::vec3(0.0f, 2.0f, 0.0f), true);
 
     /* ADD SKYBOX */
+    // const std::vector<std::filesystem::path> skybox_paths = {
+    //     "./data/images/skybox/right.jpg",        
+    //     "./data/images/skybox/left.jpg",
+    //     "./data/images/skybox/top.jpg",
+    //     "./data/images/skybox/bottom.jpg",
+    //     "./data/images/skybox/front.jpg",
+    //     "./data/images/skybox/back.jpg"
+    //     };
+
     const std::vector<std::filesystem::path> skybox_paths = {
-        "./data/images/skybox/right.jpg",        
-        "./data/images/skybox/left.jpg",
-        "./data/images/skybox/top.jpg",
-        "./data/images/skybox/bottom.jpg",
-        "./data/images/skybox/front.jpg",
-        "./data/images/skybox/back.jpg"
+        "./data/images/kloofendal_cloudy/right.png",        
+        "./data/images/kloofendal_cloudy/left.png",
+        "./data/images/kloofendal_cloudy/top.png",
+        "./data/images/kloofendal_cloudy/bottom.png",
+        "./data/images/kloofendal_cloudy/front.png",
+        "./data/images/kloofendal_cloudy/back.png"
         };
 
     // const std::vector<std::filesystem::path> skybox_paths = {
-    // "./data/images/nevada/nevada_ft.tga",
-    // "./data/images/nevada/nevada_bk.tga",
-    // "./data/images/nevada/nevada_up.tga",
-    // "./data/images/nevada/nevada_dn.tga",
-    // "./data/images/nevada/nevada_rt.tga",        
-    // "./data/images/nevada/nevada_lf.tga",
-    // };
+    //     "./data/images/tron_skybox/front.png",
+    //     "./data/images/tron_skybox/back.png",
+    //     "./data/images/tron_skybox/top.png",
+    //     "./data/images/tron_skybox/bottom.png",
+    //     "./data/images/tron_skybox/right.png",        
+    //     "./data/images/tron_skybox/left.png"
+    //     };
 
     addSkyboxNode("./data/models/cubemap_cube.obj", skybox_paths);
 
@@ -78,8 +79,6 @@ void Scene::createScene()
     addNode(Node::create());
     addMesh(scene.back(), std::move(grid_mesh));
     grid = scene.back();
-
-    addMeshNode("./data/models/connector_scaledown.obj", glm::vec3(-5, 1, 3));
 
     auto node = addNode(glm::vec3(6.0f, 2.0f, 0.0f));
     auto bucket_mesh = addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");
@@ -106,13 +105,10 @@ std::vector<mesh_ptr> Scene::getNodeMesh(node_ptr node) const
     return result;
 }
 
-void Scene::removeActiveCamera(camera_ptr camera) // TO DO: fix
+void Scene::removeActiveCamera(camera_ptr camera)
 {
-    // if (!camera)
-    //     return;
-    // auto it = std::find(active_cameras.begin(), active_cameras.end(),camera);
-    // if (it != active_cameras.end())
-    //     active_cameras.erase(it);
+    std::erase_if(active_cameras,
+                  [&camera](const camera_weak_ptr &cam) { return cam.lock() == camera; });
 }
 
 node_ptr Scene::addNode(node_ptr node) 
@@ -323,7 +319,7 @@ void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array
     std::vector<float> vertices;
     for (auto v : side_vertices)
     {
-        v += 0.01f * side_direction; // moves higlight little bit infront
+        v += 0.01f * side_direction; // moves highlight little bit infront
         vertices.emplace_back(v.x);
         vertices.emplace_back(v.y);
         vertices.emplace_back(v.z);
