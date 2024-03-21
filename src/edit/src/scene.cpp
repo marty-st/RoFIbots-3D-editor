@@ -25,17 +25,22 @@ void Scene::createScene()
     addNode(glm::vec3(-3.0f, 5.0f, 5.0f));
     scene.back()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     addMesh(scene.back(), light_cube);
-    addLight(scene.back(), glm::vec3(1.0f, 1.0f, 1.0f), false);
+    addLight(scene.back(), glm::vec3(0.7f, 0.7f, 0.7f), false);
 
-    Mesh light_cube_green(lit_cube_vertices, 
-                    std::vector<float>{},
-                    lit_cube_indices, 
-                    glm::vec3(0.0f, 1.0f, 0.0f), 
-                    "basic");
-    addNode(glm::vec3(3.0f, 1.5f, 0.0f));
-    scene.back()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
-    addMesh(scene.back(), light_cube_green);
-    addLight(scene.back(), glm::vec3(0.0f, 2.0f, 0.0f), true);
+    auto camera_light_node = Node::create(glm::vec3(1.0f, 1.0f, 1.0f));
+    camera_light_node->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
+    addMesh(camera_light_node, light_cube);
+    addLight(camera_light_node, glm::vec4(0.5f), glm::vec4(0.5f), glm::vec4(0.0f), false);
+
+    // Mesh light_cube_green(lit_cube_vertices, 
+    //                 std::vector<float>{},
+    //                 lit_cube_indices, 
+    //                 glm::vec3(0.0f, 1.0f, 0.0f), 
+    //                 "basic");
+    // addNode(glm::vec3(3.0f, 1.5f, 0.0f));
+    // scene.back()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
+    // addMesh(scene.back(), light_cube_green);
+    // addLight(scene.back(), glm::vec3(0.0f, 2.0f, 0.0f), true);
 
     /* ADD SKYBOX */
     // const std::vector<std::filesystem::path> skybox_paths = {
@@ -89,7 +94,8 @@ void Scene::createScene()
     node->addChild(child_node_test);
 
     /* ADD CAMERA */
-    addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+    auto camera_node = addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+    camera_node->addChild(camera_light_node);
 }
 
 std::vector<mesh_ptr> Scene::getNodeMesh(node_ptr node) const
@@ -240,6 +246,16 @@ void Scene::addLight(node_ptr node, Light light)
 void Scene::addLight(node_ptr node, glm::vec3 color, bool is_point)
 {
     node->addObject(std::make_shared<Light>(Light{color, node, is_point}));
+}
+
+void Scene::addLight(node_ptr node, glm::vec4 ambient_color, glm::vec4 diffuse_color, glm::vec4 specular_color, bool is_point)
+{
+    node->addObject(std::make_shared<Light>(Light{node, ambient_color, diffuse_color, specular_color, is_point}));
+}
+
+void Scene::addLight(node_ptr node, glm::vec4 ambient_color, glm::vec4 diffuse_color, glm::vec4 specular_color, glm::vec3 cone_direction)
+{
+    node->addObject(std::make_shared<Light>(Light{node, ambient_color, diffuse_color, specular_color, cone_direction}));
 }
 
 void Scene::addCamera(node_ptr node, camera_ptr camera)
