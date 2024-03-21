@@ -29,6 +29,8 @@ private:
 
     node_ptr rotation_axis;
 
+    node_ptr object_axes;
+
     node_ptr grid;
 
     std::vector<light_ptr> lights;
@@ -108,6 +110,7 @@ public:
     void addPreAddAABB(node_ptr node);
     void addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices);
     void addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node);
+    void addObjectAxes(node_ptr node);
 
     mesh_ptr getMesh(node_ptr node);
     void findLights(const std::vector<node_ptr> &nodes);
@@ -118,6 +121,7 @@ public:
     void manageSelection(node_ptr nearest_node);
     void manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node);
     void manageAxis(glm::vec3 axis_direction, node_ptr selected_node);
+    void manageObjectAxes(node_ptr selected_node);
 
     void toggleVisibility(node_ptr node, bool visible);
 };

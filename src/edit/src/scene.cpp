@@ -365,6 +365,33 @@ void Scene::addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node)
     addMesh(rotation_axis, std::move(m));
 }
 
+void Scene::addObjectAxes(node_ptr node)
+{
+    object_axes = Node::create();
+    node->addChild(object_axes);
+
+    // FTO DO: add scaling given the object's AABB(LH)
+    mesh_ptr debug_x_axis = std::make_shared<Mesh>(shapes::axis_x_vertices, std::vector<float>{}, shapes::axis_indices);
+    mesh_ptr debug_y_axis = std::make_shared<Mesh>(shapes::axis_y_vertices, std::vector<float>{}, shapes::axis_indices);
+    mesh_ptr debug_z_axis = std::make_shared<Mesh>(shapes::axis_z_vertices, std::vector<float>{}, shapes::axis_indices);
+
+    debug_x_axis->setMaterial(Material(color::red));
+    debug_y_axis->setMaterial(Material(color::green));
+    debug_z_axis->setMaterial(Material(color::blue));
+
+    debug_x_axis->setShaderType("basic");
+    debug_y_axis->setShaderType("basic");
+    debug_z_axis->setShaderType("basic");
+
+    debug_x_axis->setDrawMode(GL_LINES);
+    debug_y_axis->setDrawMode(GL_LINES);
+    debug_z_axis->setDrawMode(GL_LINES);
+
+    object_axes->addObject(debug_x_axis);
+    object_axes->addObject(debug_y_axis);
+    object_axes->addObject(debug_z_axis);
+}
+
 mesh_ptr Scene::getMesh(node_ptr node)
 {
     for (auto object : node->getObjects())
@@ -425,11 +452,13 @@ void Scene::manageSelection(node_ptr nearest_node)
 
     if (!nearest_node)
     {
+        manageObjectAxes(nullptr); // REMOVE AFTER SHOWCASE
         selection = nullptr;
         return;
     }
     selection = nearest_node;
     addSelectionAABB(nearest_node);
+    manageObjectAxes(selection); // REMOVE AFTER SHOWCASE
 }
 
 void Scene::manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node)
@@ -457,6 +486,17 @@ void Scene::manageAxis(glm::vec3 axis_direction, node_ptr selected_node)
 
     addRotationAxis(axis_direction, selected_node);
 
+}
+
+void Scene::manageObjectAxes(node_ptr selected_node)
+{
+    removeNode(object_axes);
+    object_axes = nullptr;
+
+    if(!selected_node)
+        return;
+
+    addObjectAxes(selected_node);
 }
 
 void Scene::toggleVisibility(node_ptr node, bool visible)
