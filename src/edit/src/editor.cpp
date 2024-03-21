@@ -585,7 +585,15 @@ void Editor::addConnector()
     if (chosen_con_type == rofi::connector_type::fixed || chosen_con_type == rofi::connector_type::shared_rotation)
     {
         glm::vec3 world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 1.0f);
-        auto snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction, connector->getNode()->getRotationWorld());
+        auto snd_voxel_node = Node::create(voxel->getNode()->getPositionWorld() + world_direction, connector->getNode()->getRotationWorld());
+        if (voxel_graph->cellAvailable(snd_voxel_node))
+            snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction, connector->getNode()->getRotationWorld());
+        else
+        {
+            voxel_graph->getVoxelAtPosition(snd_voxel_node)->getNode()->setRotationQuat(snd_voxel_node->getRotationWorld());
+            snd_voxel_node = nullptr;
+        }
+            
         selection = snd_voxel_node;
     }
 
@@ -660,6 +668,19 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
                 setError("Add Connector Error: Voxel already connected, cannot add Shared Connector");
                 return false;
             }
+
+            auto world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 1.0f);
+            auto neighbor_voxel_position = voxel->getNode()->getPositionWorld() + glm::vec3(world_direction);
+
+            if (!voxel_graph->cellAvailable(neighbor_voxel_position))
+            {
+                voxel_ptr neighbor_voxel = voxel_graph->getVoxelAtPosition(neighbor_voxel_position);
+                if (!neighbor_voxel->hasNoConnections())
+                {
+                    setError("Add Connector Error: Neighboring Voxel already connected, cannot add Shared Connector");
+                    return false;
+                }
+            }
             // No break here is correct
         case fixed:
         {
@@ -671,7 +692,8 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
                 voxel_ptr neighbor_voxel = voxel_graph->getVoxelAtPosition(neighbor_voxel_position);
                 auto neighbor_voxel_local_direction = neighbor_voxel->getNode()->getInverseRotationMatWorld() * world_direction;
 
-                if (!neighbor_voxel->slotCompatible(glm::vec3(-neighbor_voxel_local_direction), chosen_con_type))
+                if (!neighbor_voxel->slotCompatible(glm::vec3(-neighbor_voxel_local_direction), chosen_con_type)
+                    || neighbor_voxel->hasSharedRotation() && !neighbor_voxel->hasRotationConnector())
                 {
                     setError("Add Connector Error: Neigbouring Voxel is not compatible with selected Connector");
                     return false;
