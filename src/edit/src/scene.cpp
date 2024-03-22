@@ -22,15 +22,14 @@ void Scene::createScene()
                     lit_cube_indices, 
                     glm::vec3(1.0f, 1.0f, 1.0f), 
                     "basic");
-    addNode(glm::vec3(-3.0f, 5.0f, 5.0f));
-    scene.back()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
-    addMesh(scene.back(), light_cube);
-    addLight(scene.back(), glm::vec3(0.7f, 0.7f, 0.7f), false);
+    auto sun_node = addNode(glm::vec3(-3.0f, 5.0f, 5.0f));
+    sun_node->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
+    addMesh(sun_node, light_cube);
+    addLight(sun_node, glm::vec4(1.0f), glm::vec4(0.7f), glm::vec4(0.7f), false);
 
     auto camera_light_node = Node::create(glm::vec3(1.0f, 1.0f, 1.0f));
     camera_light_node->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
-    addMesh(camera_light_node, light_cube);
-    addLight(camera_light_node, glm::vec4(0.5f), glm::vec4(0.5f), glm::vec4(0.0f), false);
+    addLight(camera_light_node, glm::vec4(0.0f), glm::vec4(0.5f), glm::vec4(0.0f), false);
 
     // Mesh light_cube_green(lit_cube_vertices, 
     //                 std::vector<float>{},
@@ -81,17 +80,8 @@ void Scene::createScene()
     grid_mesh->setDrawMode(GL_LINES);     
     grid_mesh->setSelectability(false);   
 
-    addNode(Node::create());
+    grid = addNode(Node::create());
     addMesh(scene.back(), std::move(grid_mesh));
-    grid = scene.back();
-
-    auto node = addNode(glm::vec3(6.0f, 2.0f, 0.0f));
-    auto bucket_mesh = addMesh(node, "./data/models/SM_Bucket1.obj", "./data/images/SM_Buckets_and_Tray_Base.png");
-    bucket_mesh->setMaterial(mat::gold);
-
-    auto child_node_test = Node::create(glm::vec3(-0.5f, 0.0f, 0.0f));
-    child_node_test->addObject(bucket_mesh);
-    node->addChild(child_node_test);
 
     /* ADD CAMERA */
     auto camera_node = addCameraNode(60.0f, glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, 0.0f));
