@@ -125,18 +125,26 @@ std::array<glm::vec3, 4> filter_vertices_on_plane(std::array<glm::vec3, 8> &AABB
     return side_vertices;
 }
 
-std::pair<glm::vec3, std::array<glm::vec3, 4>> find_side(std::array<glm::vec3, 8> &AABB_local, glm::vec3 hit_coords)
+glm::vec3 find_side_direction(glm::vec3 &hit_coords, std::pair<glm::vec3, glm::vec3> &LH_local, int plane_axis_index)
+{
+    auto side_direction = glm::vec3(0.0f);
+    float epsilon = 0.0001f;
+    side_direction[plane_axis_index] = glm::epsilonEqual(hit_coords[plane_axis_index], LH_local.first[plane_axis_index], epsilon) ? -1.0f : 1.0f;
+
+    return side_direction;
+}
+
+std::pair<glm::vec3, std::array<glm::vec3, 4>> find_side(std::array<glm::vec3, 8> &AABB_local, std::pair<glm::vec3, glm::vec3> &LH_local, glm::vec3 hit_coords)
 {
     auto counter = find_hit_plane(AABB_local, hit_coords);
 
     int plane_axis_index = counter.x > counter.y && counter.x > counter.z
-                    ? 0 
-                    : (counter.y > counter.z) ? 1 : 2;
+                           ? 0 
+                           : (counter.y > counter.z) ? 1 : 2;
 
     std::array<glm::vec3, 4> side_vertices = filter_vertices_on_plane(AABB_local, hit_coords, plane_axis_index);
 
-    auto side_direction = glm::vec3(0.0f);
-    side_direction[plane_axis_index] = hit_coords[plane_axis_index] / std::abs(hit_coords[plane_axis_index]);
+    auto side_direction = find_side_direction(hit_coords, LH_local, plane_axis_index);
 
     return { side_direction, side_vertices };
 }
@@ -152,8 +160,9 @@ std::pair<glm::vec3, std::array<glm::vec3, 4>> find_cube_side(node_ptr node, glm
                 continue;
 
             auto AABB_local = obj->getAABB().getFullAABB();
+            auto LH_local = obj->getAABB().getLH();
             glm::vec3 hit_local = node->getInverseModelMatWorld() * glm::vec4(hit_coords, 1);
-            std::tie(side_direction, side_vertices) = find_side(AABB_local, hit_local);
+            std::tie(side_direction, side_vertices) = find_side(AABB_local, LH_local, hit_local);
             break; // possibly not needed - should receive selection_AABB node
         }
     return { side_direction, side_vertices };

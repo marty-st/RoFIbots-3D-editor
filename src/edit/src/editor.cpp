@@ -929,8 +929,8 @@ void Editor::addVoxel()
     auto connector = getConnector(scene->getSelection());
 
     auto local_direction = getNewItemLocalDirection();
-    if (!connector->isEmpty())
-        local_direction = rofi::enum_to_vec(rofi::side::x_pos); 
+    // if (!connector->isEmpty())
+    //     local_direction = rofi::enum_to_vec(rofi::side::x_pos); 
 
     auto node = createVoxelNode(connector);
 
