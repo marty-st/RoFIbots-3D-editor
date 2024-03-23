@@ -39,8 +39,9 @@ void Simulator::update()
     controls->processInput(scene, keyboard(), timer(), window());
     controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
 
+    editor->changePhase();
+    editor->selectPhase(controls);
     editor->changeMode();
-    editor->selectMode(controls);
     editor->manageUI();
     editor->updateRoFIMesh();
 

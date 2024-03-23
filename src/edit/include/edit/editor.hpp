@@ -26,7 +26,8 @@ using voxel_weak_ptr = std::weak_ptr<rofi::Voxel>;
 
 namespace edit
 {
-    enum class mode { spectate, debug, build };
+    enum class phase { one, two };
+    enum class mode { build, spectate, debug };
     enum class state { select, move, rotate, plus };
 
 class UIData
@@ -46,6 +47,7 @@ public:
     voxel_ptr voxel;
 
     /* Ref. variables, need to be initialized in constructor */
+    phase &editor_phase;
     mode &editor_mode;
     state &control_state;
     bool &ui_visible;
@@ -59,10 +61,11 @@ public:
     std::string &error_msg;
     double &error_start_second;
 
-    UIData(mode &_editor_mode, state &_control_state, bool &_ui_visible, 
+    UIData(phase &_editor_phase, mode &_editor_mode, state &_control_state, bool &_ui_visible, 
            rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
+    editor_phase{_editor_phase},
     editor_mode{_editor_mode}, 
     control_state{_control_state},
     ui_visible{_ui_visible},
@@ -82,6 +85,7 @@ class Editor
     bool connector_selected = false;
     bool voxel_selected = false;
     bool primary_axis = true;
+    phase editor_phase = phase::one;
     mode editor_mode = mode::build;
     state control_state = state::select;
     bool ui_visible = true;
@@ -90,7 +94,7 @@ class Editor
     std::string error_msg;
     double error_start_second;
 
-    UIData ui = UIData{editor_mode, control_state, ui_visible, chosen_component, chosen_con_type, connector_selected, voxel_selected, 
+    UIData ui = UIData{editor_phase, editor_mode, control_state, ui_visible, chosen_component, chosen_con_type, connector_selected, voxel_selected, 
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;
@@ -160,8 +164,12 @@ public:
     glm::vec3 getPrevPlaneIntersect() const { return prev_plane_intersect; }
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
+    void changePhase();
+    void selectPhase(ctrlhub_ptr controls);
+
     void changeMode();
-    void selectMode(ctrlhub_ptr controls);
+    void selectModePhaseOne(ctrlhub_ptr controls);
+    void selectModePhaseTwo(ctrlhub_ptr controls);
 
     void doSpectateAction();
     void doDebugAction(ctrlhub_ptr controls);

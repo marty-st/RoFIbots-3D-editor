@@ -48,6 +48,39 @@ void Editor::manageUI()
     }
 }
 
+void Editor::changePhase()
+{
+
+    // auto previous_phase = editor_phase;
+
+    if (keyboard.down().contains("LeftAlt"))
+    {
+        if (keyboard.just_pressed().contains("1"))
+            editor_phase = phase::one;
+        else if (keyboard.just_pressed().contains("2"))
+            editor_phase = phase::two;
+    }
+
+    // if (previous_phase == phase::one && editor_phase == phase::two)
+    // if (previous_phase == phase::two && editor_phase == phase::one)
+}
+
+void Editor::selectPhase(ctrlhub_ptr controls)
+{
+    switch(editor_phase)
+    {
+        case phase::one:
+            selectModePhaseOne(controls);
+            break;
+        case phase::two:
+            selectModePhaseTwo(controls);
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+}
+
 void Editor::changeMode()
 {
     auto previous_mode = editor_mode;
@@ -75,23 +108,23 @@ void Editor::changeMode()
         exitBuild();
 }
 
-void Editor::selectMode(ctrlhub_ptr controls) 
+void Editor::selectModePhaseOne(ctrlhub_ptr controls) 
 {
     /* EDIT */
     switch (editor_mode)
     {
+        case mode::build:
+            doBuildAction();
+            break;
         case mode::spectate:
             doSpectateAction();
             break;
         case mode::debug:
             doDebugAction(controls);
             break;
-        case mode::build:
-            doBuildAction();
-            break;
         default:
             ASSUMPTION(false);
-            break;     
+            break;
     }
 
     /* BREAKPOINT DEBUGGING */
@@ -101,6 +134,29 @@ void Editor::selectMode(ctrlhub_ptr controls)
     /* ROFI */
     connector_selected = isConnector(scene->getSelection());
     voxel_selected = isVoxel(scene->getSelection());
+}
+
+void Editor::selectModePhaseTwo(ctrlhub_ptr controls) 
+{
+    switch (editor_mode)
+    {
+        case mode::build:
+            std::cout << "Not Implemented" << std::endl;
+            break;
+        case mode::spectate:
+            doSpectateAction();
+            break;
+        case mode::debug:
+            doDebugAction(controls);
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+
+    /* BREAKPOINT DEBUGGING */
+    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
+        std::cout << "Breakpoint\n";
 }
 
 void Editor::doSpectateAction()
@@ -590,7 +646,8 @@ void Editor::addConnector()
             snd_voxel_node = addVoxelAtPosition(voxel->getNode()->getPositionWorld() + world_direction, connector->getNode()->getRotationWorld());
         else
         {
-            voxel_graph->getVoxelAtPosition(snd_voxel_node)->getNode()->setRotationQuat(snd_voxel_node->getRotationWorld());
+            if (chosen_con_type == rofi::connector_type::shared_rotation)
+                voxel_graph->getVoxelAtPosition(snd_voxel_node)->getNode()->setRotationQuat(snd_voxel_node->getRotationWorld());
             snd_voxel_node = nullptr;
         }
             

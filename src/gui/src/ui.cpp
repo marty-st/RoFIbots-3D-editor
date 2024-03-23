@@ -23,6 +23,7 @@ std::string state_to_str(edit::state &control_state)
 
 void show_ui(const osi::Window &window, edit::UIData &data)
 {
+    using enum edit::phase;
     using enum edit::mode;
 
     if (!data.ui_visible)
@@ -30,8 +31,7 @@ void show_ui(const osi::Window &window, edit::UIData &data)
 
     menu_bar_ui(window, data);
     // mode_ui(window, data);
-
-    if (data.editor_mode == build)
+    if (data.editor_phase == one && data.editor_mode == build)
         // build_ui()
     {
         build_toolbar_ui(window, data);
@@ -73,6 +73,11 @@ void menu_bar_ui(const osi::Window &window, edit::UIData &data)
 {
     if (ImGui::BeginMainMenuBar())
     {
+        if (ImGui::BeginMenu("Phase"))
+        {
+            phase_menu_ui(window, data);
+            ImGui::EndMenu();
+        }
         if (ImGui::BeginMenu("Mode"))
         {
             mode_menu_ui(window, data);
@@ -83,23 +88,42 @@ void menu_bar_ui(const osi::Window &window, edit::UIData &data)
             file_menu_ui(window, data);
             ImGui::EndMenu();
         }
+        if (ImGui::BeginMenu("Help"))
+        {
+            help_menu_ui(window, data);
+            ImGui::EndMenu();
+        }
 
         ImGui::EndMainMenuBar();
+    }
+}
+
+void phase_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    using enum edit::phase;
+    if (ImGui::MenuItem("Module Phase", "Alt + 1", data.editor_phase == one)) 
+    {
+        data.editor_phase = one;
+    }
+
+    if (ImGui::MenuItem("Robot Phase", "Alt + 2", data.editor_phase == two)) 
+    {
+        data.editor_phase = two;
     }
 }
 
 void mode_menu_ui(const osi::Window &window, edit::UIData &data)
 {
     using enum edit::mode;
-    if (ImGui::MenuItem("Module Build", "Ctrl + 1", data.editor_mode == build)) 
+    if (ImGui::MenuItem("Build", "Ctrl + 1", data.editor_mode == build)) 
     {
         data.editor_mode = build;
     }
-    if (ImGui::MenuItem("Photo Mode", "Ctrl + 2", data.editor_mode == spectate)) 
+    if (ImGui::MenuItem("Photo", "Ctrl + 2", data.editor_mode == spectate)) 
     {
         data.editor_mode = spectate;
     }
-    if (ImGui::MenuItem("Debug Mode", "Ctrl + 3", data.editor_mode == debug)) 
+    if (ImGui::MenuItem("Debug", "Ctrl + 3", data.editor_mode == debug)) 
     {
         data.editor_mode = debug;
     }
@@ -114,6 +138,14 @@ void file_menu_ui(const osi::Window &window, edit::UIData &data)
     if (ImGui::MenuItem("Load Configuration")) 
     {
         // TO DO
+    }
+}
+
+void help_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (ImGui::MenuItem("Controls")) 
+    {
+        data.help = true;
     }
 }
 
@@ -314,7 +346,10 @@ void set_build_toolbar_button_colors(edit::UIData &data)
 
 void save_file_ui(const osi::Window &window, edit::UIData &data)
 {
-    if (!ImGui::Begin("Save Module Configuration", &data.save_file_visible)) // TO DO: fix
+    if (!data.save_file_visible)
+        return;
+
+    if (!ImGui::Begin("Save Module Configuration", &data.save_file_visible, ImGuiWindowFlags_NoCollapse))
     {
         ImGui::End();
         return;
