@@ -496,12 +496,12 @@ glm::vec3 Editor::getNewItemLocalDirection() const
     ASSUMPTION(selection);
     ASSUMPTION(isConnector(selection) || isVoxel(selection));
 
-    if (isConnector(selection))
-    {
-        auto connector = getConnector(selection);
-        if (!connector->isFull() && !connector->isEmpty())
-            return rofi::enum_to_vec(rofi::side::x_pos);
-    }
+    // if (isConnector(selection))
+    // {
+    //     auto connector = getConnector(selection);
+    //     if (!connector->isFull() && !connector->isEmpty())
+    //         return rofi::enum_to_vec(rofi::side::x_pos);
+    // }
 
     return scene->getHighlightDirection();
 
@@ -929,12 +929,10 @@ void Editor::addVoxel()
     auto connector = getConnector(scene->getSelection());
 
     auto local_direction = getNewItemLocalDirection();
-    // if (!connector->isEmpty())
-    //     local_direction = rofi::enum_to_vec(rofi::side::x_pos); 
 
     auto node = createVoxelNode(connector);
 
-    if (connector->isEmpty() & !check_grid_alignment(node))
+    if (!check_grid_alignment(node))
     {
         setError("Cannot add voxel there - not grid aligned");
         return;
