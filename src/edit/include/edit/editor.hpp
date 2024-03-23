@@ -37,6 +37,7 @@ public:
     bool vocal_error = false;
     double vocal_error_start_second;
     bool save_file_prompt = false;
+    bool save_file_visible = false;
     char file_name_buffer[256] = {0};
     char type_name_buffer[256] = {0};
     int module_id = 0;

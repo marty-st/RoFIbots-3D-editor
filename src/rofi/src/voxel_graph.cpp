@@ -324,9 +324,21 @@ void VoxelGraph::joinImplicit()
             if (!voxel->isConnectedAt(s_voxel)
                 && voxel->slotCompatible(s_voxel, con->getType(voxel)))
                 joinSingular(s_voxel, con, voxel);
-            else if (voxel->isConnectedAt(s_voxel) 
-                     && voxel->getConnectorAt(s_voxel).lock()->getType(voxel) == connector_type::empty)
-                joinSingular(s_voxel, con, voxel);      
+            else if (voxel->isConnectedAt(s_voxel)
+                     && con->getType(true) == connector_type::rotation
+                     && con->getType(voxel) != connector_type::rotation
+                     && con->getType(voxel) != connector_type::empty)
+            {
+                auto connector_at_voxel = voxel->getConnectorAt(s_voxel).lock();
+                if (connector_at_voxel->getType(voxel) == connector_type::rotation
+                    && connector_at_voxel->getType(false) != connector_type::empty)
+                {
+                    ASSUMPTION(!connector_at_voxel->isFull());
+                    // TO DO: !!! FIX
+                    // connector_at_voxel->connectVoxel(s_voxel, con->getOppositeConnection().lock());
+                    // con->connectVoxel(s_voxel, voxel);
+                }
+            }
         }
     }
 }

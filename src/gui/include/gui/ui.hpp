@@ -22,6 +22,9 @@ std::string state_to_str(edit::state &control_state, rofi::connector_type &c_typ
 void show_ui(const osi::Window &window, edit::UIData &data);
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second);
 
+void menu_bar_ui(const osi::Window &window, edit::UIData &data);
+void mode_menu_ui(const osi::Window &window, edit::UIData &data);
+void file_menu_ui(const osi::Window &window, edit::UIData &data);
 void mode_ui(const osi::Window &window, edit::UIData &data);
 void mode_buttons(edit::UIData &data);
 void set_mode_button_color(edit::UIData &data, edit::mode mode);

@@ -28,7 +28,8 @@ void show_ui(const osi::Window &window, edit::UIData &data)
     if (!data.ui_visible)
         return;
 
-    mode_ui(window, data);
+    menu_bar_ui(window, data);
+    // mode_ui(window, data);
 
     if (data.editor_mode == build)
         // build_ui()
@@ -66,6 +67,54 @@ void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const do
     ImGui::SameLine();
     ImGui::Text(message_c_str);
     ImGui::End();
+}
+
+void menu_bar_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (ImGui::BeginMainMenuBar())
+    {
+        if (ImGui::BeginMenu("Mode"))
+        {
+            mode_menu_ui(window, data);
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("File"))
+        {
+            file_menu_ui(window, data);
+            ImGui::EndMenu();
+        }
+
+        ImGui::EndMainMenuBar();
+    }
+}
+
+void mode_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    using enum edit::mode;
+    if (ImGui::MenuItem("Module Build", "Ctrl + 1", data.editor_mode == build)) 
+    {
+        data.editor_mode = build;
+    }
+    if (ImGui::MenuItem("Photo Mode", "Ctrl + 2", data.editor_mode == spectate)) 
+    {
+        data.editor_mode = spectate;
+    }
+    if (ImGui::MenuItem("Debug Mode", "Ctrl + 3", data.editor_mode == debug)) 
+    {
+        data.editor_mode = debug;
+    }
+}
+
+void file_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (ImGui::MenuItem("Save Configuration")) 
+    {
+        data.save_file_visible = true;
+    }
+    if (ImGui::MenuItem("Load Configuration")) 
+    {
+        // TO DO
+    }
 }
 
 void mode_ui(const osi::Window &window, edit::UIData &data)
@@ -265,7 +314,11 @@ void set_build_toolbar_button_colors(edit::UIData &data)
 
 void save_file_ui(const osi::Window &window, edit::UIData &data)
 {
-    ImGui::Begin("Text Input Window");
+    if (!ImGui::Begin("Save Module Configuration", &data.save_file_visible)) // TO DO: fix
+    {
+        ImGui::End();
+        return;
+    }
 
     ImGui::Text("Enter Text:");
     
@@ -285,6 +338,7 @@ void save_file_ui(const osi::Window &window, edit::UIData &data)
 
     if (ImGui::Button("Submit")) {
         data.save_file_prompt = true;
+        data.save_file_visible = false;
     }
 
     ImGui::End();
