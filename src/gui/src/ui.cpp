@@ -358,16 +358,16 @@ void save_file_ui(const osi::Window &window, edit::UIData &data)
     ImGui::Text("Enter Text:");
     
     // InputText takes a pointer to a buffer, a maximum buffer size, and optional flags
-    ImGui::InputText("##ModuleNameInput", data.file_name_buffer, sizeof(data.file_name_buffer), 
+    ImGui::InputText("File Name##ModuleNameInput", data.file_name_buffer, sizeof(data.file_name_buffer), 
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite);
 
-    ImGui::InputInt("##ModuleIDInput", &data.module_id, 
+    ImGui::InputInt("Module ID##ModuleIDInput", &data.module_id, 
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite
                      | ImGuiInputTextFlags_CharsDecimal);
 
-    ImGui::InputText("##ModuleTypeInput", data.type_name_buffer, sizeof(data.type_name_buffer), 
+    ImGui::InputText("Module Type##ModuleTypeInput", data.type_name_buffer, sizeof(data.type_name_buffer), 
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite);
 
@@ -385,27 +385,36 @@ void rotation_settings(const osi::Window &window, edit::UIData &data)
         || data.connector->getType(true) != rofi::connector_type::rotation)
         return;
 
+    /* RoFI */
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(data.connector);
+
+    auto &neg_ref = rot_con->getNegRotationLimit();
+    auto &pos_ref = rot_con->getPosRotationLimit();
+    auto neg_val_rad = glm::radians(rot_con->getNegRotationLimit());
+    auto pos_val_rad = glm::radians(rot_con->getPosRotationLimit());
+
+    /* ImGui Window set-up */
     auto prev_window_dimensions = ImGui::GetWindowSize();
-    auto min_width = ImGui::CalcTextSize("Rotation Limits").x * 2.0f;
+    auto min_width = ImGui::CalcTextSize("Rotation Limits").x * 1.8f;
     ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, prev_window_dimensions.y + 200), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
     ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
+
+    // ImGui::PushStyleVar(ImGuiStyleVar_WindowTitleAlign, ImVec2(0.5f, 0.5f));
 
     ImGui::Begin("Rotation Limits", nullptr, ImGuiWindowFlags_NoMove 
                                                 | ImGuiWindowFlags_NoResize 
                                                 | ImGuiWindowFlags_NoCollapse);
 
-    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(data.connector);
-    auto &neg_limit = rot_con->getNegRotationLimit();
-    auto &pos_limit = rot_con->getPosRotationLimit();
-    ImGui::DragFloat("Neg. Limit", &neg_limit, 0.1f, -90.0f, 90.0f);
-    ImGui::DragFloat("Pos. Limit", &pos_limit, 0.1f, -90.0f, 90.0f);
+    ImGui::SliderAngle("Min##Neg. Limit", &neg_val_rad, -90.0f, pos_ref, "%.3f°", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::SliderAngle("Max##Pos. Limit", &pos_val_rad, neg_ref, 90.0f, "%.3f°", ImGuiSliderFlags_AlwaysClamp);
+
+    // ImGui::PopStyleVar(ImGuiStyleVar_WindowTitleAlign);
+
     ImGui::End();
 
-    neg_limit = glm::clamp(neg_limit, -90.0f, 90.0f);
-    pos_limit = glm::clamp(pos_limit, -90.0f, 90.0f);
-    if (pos_limit < neg_limit)
-        pos_limit = neg_limit;
+    neg_ref = glm::degrees(neg_val_rad);
+    pos_ref = glm::degrees(pos_val_rad);
 }
 
 void axis_options(const osi::Window &window, edit::UIData &data)

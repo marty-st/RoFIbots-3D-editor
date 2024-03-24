@@ -16,7 +16,7 @@
 static const float mode_toolbar_width = 275.0f;
 static const float mode_toolbar_height = 40.0f;
 static const float build_toolbar_width = 400.0f;
-static const float build_toolbar_height = 50.0f;
+static const float build_toolbar_height = 40.0f;
 
 std::string state_to_str(edit::state &control_state, rofi::connector_type &c_type);
 void show_ui(const osi::Window &window, edit::UIData &data);
