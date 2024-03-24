@@ -52,6 +52,7 @@ public:
     node_ptr getPreAddAABB() const { return pre_add_AABB; }
     node_ptr getGrid() const { return grid; }
     node_ptr getHighlight() const { return side_higlight; }
+    node_ptr getObjectAxes() const { return object_axes; }
     node_ptr getRotationAxis() const { return rotation_axis; }
 
     glm::vec3 getHighlightDirection() const { return highlight_direction; } 
@@ -68,6 +69,7 @@ public:
     void setSelection (node_ptr _selection) { selection = _selection; }
     void setSelectionAABB (node_ptr _selection_AABB) { selection = _selection_AABB; }
     void setPreAddAABB (node_ptr _pre_add_AABB) { pre_add_AABB = _pre_add_AABB; }
+    void setObjectAxes (node_ptr _object_axes) { object_axes = _object_axes; }
     void setRotationAxis(node_ptr _rotation_axis) { rotation_axis = _rotation_axis; }
 
     node_ptr addNode(node_ptr node = Node::create());
@@ -112,6 +114,7 @@ public:
     void addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node);
     void addObjectAxes(node_ptr node);
 
+    bool containsMesh(node_ptr node, mesh_ptr mesh);
     mesh_ptr getMesh(node_ptr node);
     void findLights(const std::vector<node_ptr> &nodes);
     void findLightsRec(const std::vector<node_ptr> &nodes);

@@ -382,6 +382,12 @@ void Scene::addObjectAxes(node_ptr node)
     object_axes->addObject(debug_z_axis);
 }
 
+bool Scene::containsMesh(node_ptr node, mesh_ptr mesh)
+{
+    auto node_mesh = getNodeMesh(node);
+    return std::ranges::find(node_mesh, mesh) != node_mesh.end();
+}
+
 mesh_ptr Scene::getMesh(node_ptr node)
 {
     for (auto object : node->getObjects())

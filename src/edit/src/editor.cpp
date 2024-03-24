@@ -205,6 +205,7 @@ void Editor::controlSpectate()
         scene->toggleVisibility(scene->getSelectionAABB(), ui_visible);
         scene->toggleVisibility(scene->getHighlight(), ui_visible);
         scene->toggleVisibility(scene->getGrid(), ui_visible);
+        scene->toggleVisibility(scene->getObjectAxes(), ui_visible);
     }
 }
 
@@ -1242,13 +1243,13 @@ void Editor::updateRoFIMesh()
     for (auto &voxel : voxel_graph->getVoxels())
     {
         bool changed = false;
-        if (voxel->hasSharedRotation())
+        if (voxel->hasSharedRotation() && !scene->containsMesh(voxel->getNode(), body_mesh))
         {
             changed = true;
             scene->removeAllMesh(voxel->getNode());
             scene->addMesh(voxel->getNode(), body_mesh);
         }
-        else
+        else if (!voxel->hasSharedRotation() && !scene->containsMesh(voxel->getNode(), voxel_mesh))
         {
             changed = true;
             scene->removeAllMesh(voxel->getNode());
