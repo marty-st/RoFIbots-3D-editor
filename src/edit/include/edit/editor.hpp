@@ -33,7 +33,7 @@ namespace edit
 class UIData
 {
 public:
-    bool help = false;
+    bool help_controls = false;
     bool face_highlight = false;
     bool vocal_error = false;
     double vocal_error_start_second;

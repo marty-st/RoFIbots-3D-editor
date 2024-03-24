@@ -46,7 +46,7 @@ void show_ui(const osi::Window &window, edit::UIData &data)
     if (data.editor_mode == debug)
         debug_controls(data.control_state);
 
-    show_help(window, data.help);
+    show_help(window, data.help_controls);
 }
 
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second)
@@ -131,11 +131,11 @@ void mode_menu_ui(const osi::Window &window, edit::UIData &data)
 
 void file_menu_ui(const osi::Window &window, edit::UIData &data)
 {
-    if (ImGui::MenuItem("Save Configuration")) 
+    if (ImGui::MenuItem("Save Configuration", NULL, false, data.editor_mode == edit::mode::build)) 
     {
         data.save_file_visible = true;
     }
-    if (ImGui::MenuItem("Load Configuration")) 
+    if (ImGui::MenuItem("Load Configuration", NULL, false, data.editor_mode == edit::mode::build)) 
     {
         // TO DO
     }
@@ -145,7 +145,7 @@ void help_menu_ui(const osi::Window &window, edit::UIData &data)
 {
     if (ImGui::MenuItem("Controls")) 
     {
-        data.help = true;
+        data.help_controls = true;
     }
 }
 
@@ -432,12 +432,12 @@ void axis_options(const osi::Window &window, edit::UIData &data)
     ImGui::End();
 }
 
-void show_help(const osi::Window &window, bool &help_displayed)
+void show_help(const osi::Window &window, bool &help_controls_displayed)
 {
-    if (!help_displayed)
+    if (!help_controls_displayed)
         show_help_minimized(window);
     else
-        show_help_maximized(window, help_displayed);
+        show_help_controls(window, help_controls_displayed);
 }
 
 void show_help_minimized(const osi::Window &window)
@@ -452,31 +452,46 @@ void show_help_minimized(const osi::Window &window)
     ImGui::Text(message);
     ImGui::End();
 }
-void show_help_maximized(const osi::Window &window, bool &help_displayed)
+void show_help_controls(const osi::Window &window, bool &help_controls_displayed)
 {
-    ImGui::SetNextWindowPos(ImVec2(window.size().x / 6.0f, window.size().y / 4.0f), ImGuiCond_Appearing);
-    ImGui::SetNextWindowSize(ImVec2(window.size().x / 1.5f, window.size().y / 2.0f), ImGuiCond_Appearing);
-    ImGui::Begin("Help", &help_displayed, ImGuiWindowFlags_NoCollapse);
+    ImGui::SetNextWindowPos(ImVec2(window.size().x * 0.5f, window.size().y * 0.5f), ImGuiCond_Appearing, ImVec2(0.5f,0.5f));
+    ImGui::SetNextWindowSize(ImVec2(window.size().x * 0.75f, window.size().y * 0.75f), ImGuiCond_Appearing);
+    ImGui::Begin("Controls", &help_controls_displayed, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize);
 
     ImGui::Text("In the event of encountering a bug, please contact me at 525032@mail.muni.cz");
     ImGui::Separator();
-    ImGui::Text("Controls:");
+    ImGui::Spacing();
+    
+    ImGui::SeparatorText("Editor Controls:");
+    ImGui::BulletText("Hold 'Left Alt' and press '1' or '2' to select editor phase.");
+    ImGui::BulletText("Hold 'Left Ctrl' and press '1' - '3' to select editor mode.");
+    ImGui::Spacing();
+
+    ImGui::SeparatorText("Camera Controls:");
+    ImGui::BulletText("Hold 'RMB' to look around.");
+    ImGui::BulletText("Use 'Mouse Scroll Wheel' to zoom in and out.");
     ImGui::BulletText("Press 'W', 'A', 'S', 'D' to move horizontally.");
     ImGui::BulletText("Press 'R', 'F' to move vertically.");
     ImGui::BulletText("Press 'C' to center the camera to a selected object.");
     ImGui::BulletText("Press 'V' to switch between perspective and orthographic view.");
-    ImGui::BulletText("Press 'I', 'K', 'L' to set camera onto a world axis.");
-    ImGui::Separator();
-    // ImGui::BulletText("Press 'E' to add a body.");
-    // ImGui::BulletText("Press 'Q' to add a connector.");
-    // ImGui::BulletText("Press Shift + 'E' / 'Q' to remove a body / connector.");
-    // Add more help information as needed
+    ImGui::Spacing();
 
+    ImGui::SeparatorText("Build Controls:");
+    ImGui::BulletText("Press '1' - '5' to select component.");
+    ImGui::BulletText("Press 'LMB' to select an object.");
+    ImGui::BulletText("Press 'LMB' to add component into the scene.");
+    ImGui::BulletText("Hold 'Left Shift' and press 'LMB' to remove component from the scene.");
+    ImGui::Spacing();
+    ImGui::NewLine();
+    ImGui::NewLine();
+    ImGui::NewLine();
+    ImGui::NewLine();
+    ImGui::NewLine();
+    ImGui::NewLine();
     auto button_size = ImGui::CalcTextSize("OK");
     ImGui::SetCursorPosX((ImGui::GetWindowSize().x - button_size.x) / 2.0f);
-    ImGui::SetCursorPosY((ImGui::GetWindowSize().y - button_size.y - 15.0f));
     if (ImGui::Button("OK")) {
-        help_displayed = false;
+        help_controls_displayed = false;
     }
 
     ImGui::End();

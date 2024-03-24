@@ -18,7 +18,7 @@ void Editor::setError(std::string message)
 void Editor::manageUI()
 {
     if (keyboard.just_pressed().contains("F1"))
-        ui.help = !ui.help;
+        ui.help_controls = !ui.help_controls;
 
     // TO DO: fix - shows err message immediately after correct add operation
     // if (timer.passed_seconds() - ui.vocal_error_start_second > 2)
