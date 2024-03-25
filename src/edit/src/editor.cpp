@@ -214,6 +214,8 @@ void Editor::exitSpectate()
     ui_visible = true;
     scene->toggleVisibility(scene->getSelectionAABB(), true);
     scene->toggleVisibility(scene->getHighlight(), true);
+    scene->toggleVisibility(scene->getGrid(), true);
+    scene->toggleVisibility(scene->getObjectAxes(), true);
 }
 
 void Editor::controlDebugSelection()
