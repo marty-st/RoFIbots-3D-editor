@@ -34,6 +34,7 @@ void help_menu_ui(const osi::Window &window, edit::UIData &data);
 void phase_one_ui(const osi::Window &window, edit::UIData &data);
 void phase_two_ui(const osi::Window &window, edit::UIData &data);
 void mode_I_build_ui(const osi::Window &window, edit::UIData &data);
+void mode_I_build_selection_ui(const osi::Window &window, edit::UIData &data);
 void build_toolbar_ui(const osi::Window &window, edit::UIData &data);
 void build_toolbar_buttons(edit::UIData &data);
 void set_build_toolbar_button_colors(edit::UIData &data);

@@ -193,11 +193,38 @@ void phase_two_ui(const osi::Window &window, edit::UIData &data)
 
 void mode_I_build_ui(const osi::Window &window, edit::UIData &data)
 {
+    mode_I_build_selection_ui(window, data);
     build_toolbar_ui(window, data);
     save_file_ui(window, data);
 
     rotation_settings(window, data);
     axis_options(window, data);
+}
+
+void mode_I_build_selection_ui(const osi::Window &window, edit::UIData &data)
+{
+    const char* items[] = { "Cube", "Universal", "Pad", "Unknown" };
+    static int item_current_idx = 0; // Here we store our selection data as an index.
+    const auto preview = std::string("Build Mode: ") + std::string(items[item_current_idx]);
+    const char* combo_preview_value = preview.c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
+    
+    ImGui::Begin("##BuildSelectionCombo", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground);
+    if (ImGui::BeginCombo("##ModeIBuildSelection", combo_preview_value, ImGuiComboFlags_HeightSmall | ImGuiComboFlags_NoArrowButton))
+    {
+        for (int n = 0; n < IM_ARRAYSIZE(items); n++)
+        {
+            const bool is_selected = (item_current_idx == n);
+            if (ImGui::Selectable(items[n], is_selected))
+                item_current_idx = n;
+
+            // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+            if (is_selected)
+                ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+
+    ImGui::End();
 }
 
 void build_toolbar_ui(const osi::Window &window, edit::UIData &data)
