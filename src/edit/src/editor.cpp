@@ -48,6 +48,20 @@ void Editor::manageUI()
     }
 }
 
+void Editor::update(ctrlhub_ptr controls)
+{
+    /* User Input */
+    changePhase();
+    changeMode();
+
+    /* Editor Functionality */
+    selectPhase(controls);
+
+    manageUI();
+
+    updateRoFIMesh();
+}
+
 void Editor::changePhase()
 {
 
@@ -83,43 +97,81 @@ void Editor::selectPhase(ctrlhub_ptr controls)
 
 void Editor::changeMode()
 {
-    auto previous_mode = editor_mode;
+    switch(editor_phase)
+    {
+        case phase::one:
+            changeModeI();
+            break;
+        case phase::two:
+            changeModeII();
+            break;
+        default:
+            ASSUMPTION(false);
+    }
+}
+
+void Editor::changeModeI()
+{
+    using enum mode_I;
+    auto previous_mode = editor_mode_I;
 
     /* Contextual change */
     if (keyboard.just_pressed().contains("B"))
-        editor_mode = editor_mode == mode::build ? mode::spectate : mode::build;
+        editor_mode_I = editor_mode_I == build ? spectate : build;
     if (keyboard.just_pressed().contains(";"))
-        editor_mode = editor_mode == mode::debug ? mode::spectate : mode::debug;
+        editor_mode_I = editor_mode_I == debug ? spectate : debug;
 
     /* Independent change */
     if (keyboard.down().contains("LeftCtrl"))
     {
         if (keyboard.just_pressed().contains("1"))
-            editor_mode = mode::build;
+            editor_mode_I = build;
         else if (keyboard.just_pressed().contains("2"))
-            editor_mode = mode::spectate;
+            editor_mode_I = spectate;
         else if (keyboard.just_pressed().contains("3"))
-            editor_mode = mode::debug;
+            editor_mode_I = debug;
     }
 
-    if (previous_mode == mode::spectate && editor_mode != mode::spectate)
+    if (previous_mode == spectate && editor_mode_I != spectate)
         exitSpectate();
-    if (previous_mode == mode::build && editor_mode != mode::build)
+    if (previous_mode == build && editor_mode_I != build)
+        exitBuild();
+}
+
+void Editor::changeModeII()
+{
+    using enum mode_II;
+    auto previous_mode = editor_mode_II;
+
+    if (keyboard.down().contains("LeftCtrl"))
+    {
+        if (keyboard.just_pressed().contains("1"))
+            editor_mode_II = build;
+        else if (keyboard.just_pressed().contains("2"))
+            editor_mode_II = spectate;
+        else if (keyboard.just_pressed().contains("3"))
+            editor_mode_II = debug;
+    }
+
+    if (previous_mode == spectate && editor_mode_II != spectate)
+        exitSpectate();
+    if (previous_mode == build && editor_mode_II != build)
         exitBuild();
 }
 
 void Editor::selectModePhaseOne(ctrlhub_ptr controls) 
 {
     /* EDIT */
-    switch (editor_mode)
+    switch (editor_mode_I)
     {
-        case mode::build:
+        case mode_I::build:
+            //selectModuleType
             doBuildAction();
             break;
-        case mode::spectate:
+        case mode_I::spectate:
             doSpectateAction();
             break;
-        case mode::debug:
+        case mode_I::debug:
             doDebugAction(controls);
             break;
         default:
@@ -138,15 +190,15 @@ void Editor::selectModePhaseOne(ctrlhub_ptr controls)
 
 void Editor::selectModePhaseTwo(ctrlhub_ptr controls) 
 {
-    switch (editor_mode)
+    switch (editor_mode_II)
     {
-        case mode::build:
+        case mode_II::build:
             std::cout << "Not Implemented" << std::endl;
             break;
-        case mode::spectate:
+        case mode_II::spectate:
             doSpectateAction();
             break;
-        case mode::debug:
+        case mode_II::debug:
             doDebugAction(controls);
             break;
         default:
@@ -157,6 +209,43 @@ void Editor::selectModePhaseTwo(ctrlhub_ptr controls)
     /* BREAKPOINT DEBUGGING */
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
         std::cout << "Breakpoint\n";
+}
+
+void Editor::changeBuildModeI()
+{
+    if (keyboard.down().contains("LeftShift")) // TO DO: change
+    {
+        if (keyboard.just_pressed().contains("1"))
+            editor_build_mode_I = build_mode_I::cube;
+        else if (keyboard.just_pressed().contains("2"))
+            editor_build_mode_I = build_mode_I::universal;
+        else if (keyboard.just_pressed().contains("3"))
+            editor_build_mode_I = build_mode_I::pad;
+        else if (keyboard.just_pressed().contains("4"))
+            editor_build_mode_I = build_mode_I::unknown;
+    }
+}
+
+void Editor::selectBuildModeI()
+{
+    switch (editor_build_mode_I)
+    {
+        case build_mode_I::cube:
+            std::cout << "Not Implemented" << std::endl;
+            break;
+        case build_mode_I::universal:
+            std::cout << "Not Implemented" << std::endl;
+            break;
+        case build_mode_I::pad:
+            std::cout << "Not Implemented" << std::endl;
+            break;
+        case build_mode_I::unknown:
+            std::cout << "Not Implemented" << std::endl;
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
 }
 
 void Editor::doSpectateAction()

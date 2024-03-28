@@ -3,49 +3,26 @@
 #include <iostream>
 #include <utils/math.hpp>
 
-std::string state_to_str(edit::state &control_state)
-{
-    using enum edit::state;
-    switch(control_state)
-    {
-        case select:
-            return "Select";
-        case move:
-            return "Move";
-        case rotate:
-            return "Rotate";
-        case plus:
-            return "+";
-        default:
-            return "Enum Error";
-    }
-}
-
 void show_ui(const osi::Window &window, edit::UIData &data)
 {
-    using enum edit::phase;
-    using enum edit::mode;
+    using namespace edit;
+    using enum phase;
 
     if (!data.ui_visible)
         return;
 
     menu_bar_ui(window, data);
-    // mode_ui(window, data);
-    if (data.editor_phase == one && data.editor_mode == build)
-        // build_ui()
+
+    switch(data.editor_phase)
     {
-        build_toolbar_ui(window, data);
-        save_file_ui(window, data);
-
-        rotation_settings(window, data);
-        axis_options(window, data);
+        case one:
+            phase_one_ui(window, data);
+            break;
+        case two:
+            phase_two_ui(window, data);
+            break;
     }
-    if (data.editor_mode == spectate)
-        spectate_ui(window);
     
-    if (data.editor_mode == debug)
-        debug_controls(data.control_state);
-
     show_help(window, data.help_controls);
 }
 
@@ -114,28 +91,59 @@ void phase_menu_ui(const osi::Window &window, edit::UIData &data)
 
 void mode_menu_ui(const osi::Window &window, edit::UIData &data)
 {
-    using enum edit::mode;
-    if (ImGui::MenuItem("Build", "Ctrl + 1", data.editor_mode == build)) 
+    using enum edit::phase;
+    if (data.editor_phase == one)
+        mode_I_menu_ui(window, data);
+    else if (data.editor_phase == two)
+        mode_II_menu_ui(window, data);
+    else
+        ASSUMPTION(false);
+    
+}
+
+void mode_I_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    using enum edit::mode_I;
+    auto &mode = data.editor_mode_I;
+    if (ImGui::MenuItem("Build", "Ctrl + 1", mode == build)) 
     {
-        data.editor_mode = build;
+        mode = build;
     }
-    if (ImGui::MenuItem("Photo", "Ctrl + 2", data.editor_mode == spectate)) 
+    if (ImGui::MenuItem("Photo", "Ctrl + 2", mode == spectate)) 
     {
-        data.editor_mode = spectate;
+        mode = spectate;
     }
-    if (ImGui::MenuItem("Debug", "Ctrl + 3", data.editor_mode == debug)) 
+    if (ImGui::MenuItem("Debug", "Ctrl + 3", mode == debug)) 
     {
-        data.editor_mode = debug;
+        mode = debug;
+    }
+}
+
+void mode_II_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    using enum edit::mode_II;
+    auto &mode = data.editor_mode_II;
+    if (ImGui::MenuItem("Build", "Ctrl + 1", mode == build)) 
+    {
+        mode = build;
+    }
+    if (ImGui::MenuItem("Photo", "Ctrl + 2", mode == spectate)) 
+    {
+        mode = spectate;
+    }
+    if (ImGui::MenuItem("Debug", "Ctrl + 3", mode == debug)) 
+    {
+        mode = debug;
     }
 }
 
 void file_menu_ui(const osi::Window &window, edit::UIData &data)
 {
-    if (ImGui::MenuItem("Save Configuration", NULL, false, data.editor_mode == edit::mode::build)) 
+    if (ImGui::MenuItem("Save Configuration", NULL, false, data.editor_mode_I == edit::mode_I::build)) 
     {
         data.save_file_visible = true;
     }
-    if (ImGui::MenuItem("Load Configuration", NULL, false, data.editor_mode == edit::mode::build)) 
+    if (ImGui::MenuItem("Load Configuration", NULL, false, data.editor_mode_I == edit::mode_I::build)) 
     {
         // TO DO
     }
@@ -149,125 +157,47 @@ void help_menu_ui(const osi::Window &window, edit::UIData &data)
     }
 }
 
-void mode_ui(const osi::Window &window, edit::UIData &data)
+void phase_one_ui(const osi::Window &window, edit::UIData &data)
 {
-	ImGui::SetNextWindowPos(ImVec2(0, 0));
-	ImGui::SetNextWindowSize(ImVec2(mode_toolbar_width, mode_toolbar_height));
-
-	ImGuiWindowFlags window_flags = 0
-		| ImGuiWindowFlags_NoTitleBar 
-		| ImGuiWindowFlags_NoResize 
-		| ImGuiWindowFlags_NoMove 
-		| ImGuiWindowFlags_NoScrollbar 
-		| ImGuiWindowFlags_NoSavedSettings
-		;
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
-	ImGui::Begin("Modes", NULL, window_flags);
-	ImGui::PopStyleVar();
-  
-	mode_buttons(data);
-  
-	ImGui::End();
-}
-
-void mode_buttons(edit::UIData &data)
-{
-    // Use SetNextItemWidth() to set the width of a single upcoming item.
-    // Use PushItemWidth()/PopItemWidth() to set the width of a group of items.
-    // In real code use you'll probably want to choose width values that are proportional to your font size
-    // e.g. Using '20.0f * GetFontSize()' as width instead of '200.0f', etc.
-
-    auto button_size = ImVec2(ImGui::GetFontSize() * 5.0f, 0.0f);
-
-    
-    set_mode_button_color(data, edit::mode::build);
-
-    if (ImGui::Button("Build", button_size)) {
-        data.editor_mode = edit::mode::build;
+    using enum edit::mode_I;
+    switch(data.editor_mode_I)
+    {
+        case build:
+            mode_I_build_ui(window, data);
+            break;
+        case spectate:
+            spectate_ui(window);
+            break;
+        case debug:
+            debug_controls(data.control_state);
+            break;
     }
-    ImGui::PopStyleColor();
-    ImGui::SameLine();
+}
 
-    set_mode_button_color(data, edit::mode::spectate);
-    
-    if (ImGui::Button("Photo", button_size)) {
-        data.editor_mode = edit::mode::spectate;
+void phase_two_ui(const osi::Window &window, edit::UIData &data)
+{
+    using enum edit::mode_II;
+    switch(data.editor_mode_II)
+    {
+        case build:
+            // TO DO
+            break;
+        case spectate:
+            spectate_ui(window);
+            break;
+        case debug:
+            debug_controls(data.control_state);
+            break;
     }
-    ImGui::PopStyleColor();
-    ImGui::SameLine();
-
-    set_mode_button_color(data, edit::mode::debug);
-
-    if (ImGui::Button("Debug", button_size)) {
-        data.editor_mode = edit::mode::debug;
-    }
-    ImGui::PopStyleColor();
-    ImGui::SameLine();
 }
 
-void set_mode_button_color(edit::UIData &data, edit::mode mode)
+void mode_I_build_ui(const osi::Window &window, edit::UIData &data)
 {
-    ImGui::PushStyleColor(ImGuiCol_Button, 
-                          data.editor_mode == mode
-                          ? ImVec4(0.9f, 0.41f, 0.22f, 1.0f) 
-                          : ImVec4(0.1f, 0.1f, 0.1f, 1.0f));
-}
+    build_toolbar_ui(window, data);
+    save_file_ui(window, data);
 
-void debug_controls(edit::state &control_state)
-{
-    using namespace edit;
-    ImGui::SetNextWindowPos(ImVec2(0, mode_toolbar_height + 5.0f));
-    ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
-    ImGui::Begin("Debug Controls", nullptr, ImGuiWindowFlags_NoMove 
-                                      | ImGuiWindowFlags_NoResize 
-                                      | ImGuiWindowFlags_NoCollapse);
-	    ImGui::Text("Operation: %s", state_to_str(control_state).c_str());
-
-        if (ImGui::Button("Select"))
-        {
-            control_state = state::select;
-            std::cout << "mode: SELECT" << std::endl;
-        } 
-        ImGui::SameLine();
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
-
-        if (ImGui::Button("Move"))
-        {
-            control_state = state::move;
-            std::cout << "mode: MOVE" << std::endl;
-        }
-        ImGui::SameLine();
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
-
-        if (ImGui::Button("Rotate"))
-        {
-            control_state = state::rotate;
-            std::cout << "mode: ROTATE" << std::endl;
-        }
-
-        ImGui::SameLine();
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
-
-        if (ImGui::Button("+"))
-        {
-            control_state = state::plus;
-            std::cout << "mode: +" << std::endl;
-        }
-
-    ImGui::End();
-}
-
-void spectate_ui(const osi::Window &window)
-{
-    const char* message = "Press H to toggle UI";
-    auto text_size = ImGui::CalcTextSize(message);
-    text_size.x += 15.0f;
-    ImGui::SetNextWindowPos(ImVec2(window.size().x / 2 - text_size.x / 2, 
-                                   window.size().y - text_size.y - 15.0f), 
-                            ImGuiCond_Always);
-    ImGui::Begin("Spectate Hint", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground);
-    ImGui::Text(message);
-    ImGui::End();
+    rotation_settings(window, data);
+    axis_options(window, data);
 }
 
 void build_toolbar_ui(const osi::Window &window, edit::UIData &data)
@@ -439,6 +369,81 @@ void axis_options(const osi::Window &window, edit::UIData &data)
         data.primary_axis = false;
 
     ImGui::End();
+}
+
+void spectate_ui(const osi::Window &window)
+{
+    const char* message = "Press H to toggle UI";
+    auto text_size = ImGui::CalcTextSize(message);
+    text_size.x += 15.0f;
+    ImGui::SetNextWindowPos(ImVec2(window.size().x / 2 - text_size.x / 2, 
+                                   window.size().y - text_size.y - 15.0f), 
+                            ImGuiCond_Always);
+    ImGui::Begin("Spectate Hint", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground);
+    ImGui::Text(message);
+    ImGui::End();
+}
+
+void debug_controls(edit::state &control_state)
+{
+    using namespace edit;
+    ImGui::SetNextWindowPos(ImVec2(0, mode_toolbar_height + 5.0f));
+    ImGui::SetNextWindowSize(ImVec2(ImGui::CalcTextSize("Select Move Rotate +").x * 1.5f, 80));
+    ImGui::Begin("Debug Controls", nullptr, ImGuiWindowFlags_NoMove 
+                                      | ImGuiWindowFlags_NoResize 
+                                      | ImGuiWindowFlags_NoCollapse);
+	    ImGui::Text("Operation: %s", state_to_str(control_state).c_str());
+
+        if (ImGui::Button("Select"))
+        {
+            control_state = state::select;
+            std::cout << "mode: SELECT" << std::endl;
+        } 
+        ImGui::SameLine();
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+
+        if (ImGui::Button("Move"))
+        {
+            control_state = state::move;
+            std::cout << "mode: MOVE" << std::endl;
+        }
+        ImGui::SameLine();
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+
+        if (ImGui::Button("Rotate"))
+        {
+            control_state = state::rotate;
+            std::cout << "mode: ROTATE" << std::endl;
+        }
+
+        ImGui::SameLine();
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+
+        if (ImGui::Button("+"))
+        {
+            control_state = state::plus;
+            std::cout << "mode: +" << std::endl;
+        }
+
+    ImGui::End();
+}
+
+std::string state_to_str(edit::state &control_state)
+{
+    using enum edit::state;
+    switch(control_state)
+    {
+        case select:
+            return "Select";
+        case move:
+            return "Move";
+        case rotate:
+            return "Rotate";
+        case plus:
+            return "+";
+        default:
+            return "Enum Error";
+    }
 }
 
 void show_help(const osi::Window &window, bool &help_controls_displayed)

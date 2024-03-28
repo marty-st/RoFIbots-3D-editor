@@ -27,7 +27,9 @@ using voxel_weak_ptr = std::weak_ptr<rofi::Voxel>;
 namespace edit
 {
     enum class phase { one, two };
-    enum class mode { build, spectate, debug };
+    enum class mode_I { build, spectate, debug };
+    enum class build_mode_I { cube, universal, pad, unknown };
+    enum class mode_II {  build, spectate, debug };
     enum class state { select, move, rotate, plus };
 
 class UIData
@@ -48,7 +50,9 @@ public:
 
     /* Ref. variables, need to be initialized in constructor */
     phase &editor_phase;
-    mode &editor_mode;
+    mode_I &editor_mode_I;
+    mode_II &editor_mode_II;
+    build_mode_I &editor_build_mode_I;
     state &control_state;
     bool &ui_visible;
 
@@ -61,12 +65,14 @@ public:
     std::string &error_msg;
     double &error_start_second;
 
-    UIData(phase &_editor_phase, mode &_editor_mode, state &_control_state, bool &_ui_visible, 
+    UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, state &_control_state, bool &_ui_visible, 
            rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
     editor_phase{_editor_phase},
-    editor_mode{_editor_mode}, 
+    editor_mode_I{_editor_mode_I},
+    editor_mode_II{_editor_mode_II},
+    editor_build_mode_I{_editor_build_mode_I},
     control_state{_control_state},
     ui_visible{_ui_visible},
     chosen_component{_chosen_component},
@@ -86,7 +92,9 @@ class Editor
     bool voxel_selected = false;
     bool primary_axis = true;
     phase editor_phase = phase::one;
-    mode editor_mode = mode::build;
+    mode_I editor_mode_I = mode_I::build;
+    mode_II editor_mode_II = mode_II::build;
+    build_mode_I editor_build_mode_I = build_mode_I::cube;
     state control_state = state::select;
     bool ui_visible = true;
     rofi::component chosen_component = rofi::component::voxel; 
@@ -94,7 +102,7 @@ class Editor
     std::string error_msg;
     double error_start_second;
 
-    UIData ui = UIData{editor_phase, editor_mode, control_state, ui_visible, chosen_component, chosen_con_type, connector_selected, voxel_selected, 
+    UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, control_state, ui_visible, chosen_component, chosen_con_type, connector_selected, voxel_selected, 
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;
@@ -152,6 +160,11 @@ public:
 
     UIData &getUIData() { return ui; }
 
+    phase getPhase() const { return editor_phase; }
+    mode_I getMode_I() const { return editor_mode_I; }
+    mode_II getMode_II() const { return editor_mode_II; }
+    build_mode_I getModuleMode() const { return editor_build_mode_I; }
+
     void setError(std::string message);
 
     void manageUI();
@@ -164,12 +177,19 @@ public:
     glm::vec3 getPrevPlaneIntersect() const { return prev_plane_intersect; }
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
+    void update(ctrlhub_ptr controls);
+
     void changePhase();
     void selectPhase(ctrlhub_ptr controls);
 
     void changeMode();
+    void changeModeI();
+    void changeModeII();
     void selectModePhaseOne(ctrlhub_ptr controls);
     void selectModePhaseTwo(ctrlhub_ptr controls);
+
+    void changeBuildModeI();
+    void selectBuildModeI();
 
     void doSpectateAction();
     void doDebugAction(ctrlhub_ptr controls);

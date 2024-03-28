@@ -39,11 +39,7 @@ void Simulator::update()
     controls->processInput(scene, keyboard(), timer(), window());
     controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
 
-    editor->changePhase();
-    editor->selectPhase(controls);
-    editor->changeMode();
-    editor->manageUI();
-    editor->updateRoFIMesh();
+    editor->update(controls);
 
     if (scene->getSkybox())
         gfx_context.skybox_texture = scene->getMesh(scene->getSkybox())->getTexture()->getID();
