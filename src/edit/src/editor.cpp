@@ -75,6 +75,10 @@ void Editor::changePhase()
             editor_phase = phase::two;
     }
 
+    /* BREAKPOINT DEBUGGING */
+    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
+        std::cout << "Breakpoint\n";
+
     // if (previous_phase == phase::one && editor_phase == phase::two)
     // if (previous_phase == phase::two && editor_phase == phase::one)
 }
@@ -165,8 +169,8 @@ void Editor::selectModePhaseOne(ctrlhub_ptr controls)
     switch (editor_mode_I)
     {
         case mode_I::build:
-            //selectModuleType
-            doBuildAction();
+            changeBuildModeI();
+            selectBuildModeI();
             break;
         case mode_I::spectate:
             doSpectateAction();
@@ -178,10 +182,6 @@ void Editor::selectModePhaseOne(ctrlhub_ptr controls)
             ASSUMPTION(false);
             break;
     }
-
-    /* BREAKPOINT DEBUGGING */
-    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
-        std::cout << "Breakpoint\n";
 
     /* ROFI */
     connector_selected = isConnector(scene->getSelection());
@@ -205,10 +205,6 @@ void Editor::selectModePhaseTwo(ctrlhub_ptr controls)
             ASSUMPTION(false);
             break;
     }
-
-    /* BREAKPOINT DEBUGGING */
-    if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
-        std::cout << "Breakpoint\n";
 }
 
 void Editor::changeBuildModeI()
@@ -232,20 +228,77 @@ void Editor::selectBuildModeI()
     {
         case build_mode_I::cube:
             std::cout << "Not Implemented" << std::endl;
+            doBuildCubeAction();
             break;
         case build_mode_I::universal:
             std::cout << "Not Implemented" << std::endl;
+            doBuildUniversalAction();
             break;
         case build_mode_I::pad:
             std::cout << "Not Implemented" << std::endl;
+            doBuildPadAction();
             break;
         case build_mode_I::unknown:
+            doBuildAction();
             std::cout << "Not Implemented" << std::endl;
             break;
         default:
             ASSUMPTION(false);
             break;
     }
+}
+
+/* ----------------------------------------------- */
+/* DO ACTION                                       */
+/* ----------------------------------------------- */
+
+void Editor::doBuildAction()
+{
+    hoverOver();
+    selectObject();
+    updateBuildHint();
+    controlBuild();
+    selection_previous_frame = scene->getSelection();
+}
+
+void Editor::doBuildCubeAction()
+{
+    
+}
+
+void Editor::doBuildUniversalAction()
+{
+    
+}
+
+void Editor::doBuildPadAction()
+{
+    
+}
+
+void Editor::doBuildUnknownAction()
+{
+    
+}
+
+void Editor::updateBuildHint()
+{
+    if (!scene->getHighlight())
+        return;
+
+    glm::vec3 color = checkBuildValid() ? glm::vec3(0.0f, 1.0f, 0.0f) : glm::vec3(1.0f, 0.0f, 0.0f);
+    auto highlight_mesh = scene->getNodeMesh(scene->getHighlight());
+    
+    for (auto &mesh : highlight_mesh)
+        mesh->setColor(color);
+}
+
+bool Editor::checkBuildValid()
+{
+    if (isConType(chosen_component))
+        return checkConnectorRequest();
+    else
+        return checkVoxelRequest();
 }
 
 void Editor::doSpectateAction()
@@ -277,51 +330,9 @@ void Editor::doDebugAction(ctrlhub_ptr controls)
     }
 }
 
-void Editor::doBuildAction()
-{
-    hoverOver();
-    selectObject();
-    updateBuildHint();
-    controlBuild();
-    selection_previous_frame = scene->getSelection();
-}
-
-void Editor::controlSpectate()
-{
-    if (keyboard.just_pressed().contains("H"))
-    {
-        ui_visible = !ui_visible;
-        scene->toggleVisibility(scene->getSelectionAABB(), ui_visible);
-        scene->toggleVisibility(scene->getHighlight(), ui_visible);
-        scene->toggleVisibility(scene->getGrid(), ui_visible);
-        scene->toggleVisibility(scene->getObjectAxes(), ui_visible);
-    }
-}
-
-void Editor::exitSpectate()
-{
-    ui_visible = true;
-    scene->toggleVisibility(scene->getSelectionAABB(), true);
-    scene->toggleVisibility(scene->getHighlight(), true);
-    scene->toggleVisibility(scene->getGrid(), true);
-    scene->toggleVisibility(scene->getObjectAxes(), true);
-}
-
-void Editor::controlDebugSelection()
-{ 
-    if (keyboard.just_pressed().empty() || keyboard.down().contains("LeftCtrl"))
-        return;
-
-    auto pressed = keyboard.just_pressed();
-    if (pressed.contains("1"))
-        control_state = state::select;
-    if (pressed.contains("2"))
-        control_state = state::move;
-    if (pressed.contains("3"))
-        control_state = state::rotate;
-    if (pressed.contains("4"))
-        control_state = state::plus;
-}
+/* ----------------------------------------------- */
+/* CONTROL                                         */
+/* ----------------------------------------------- */
 
 void Editor::controlBuild()
 {
@@ -367,12 +378,6 @@ void Editor::controlBuild()
     }
 }
 
-void Editor::exitBuild()
-{
-    hover_nearest_node = nullptr;
-    scene->manageHighlight(glm::vec3(0.0f), nullptr);
-}
-
 void Editor::controlComponentSelection()
 {
     if (keyboard.just_pressed().empty() || keyboard.down().contains("LeftCtrl"))
@@ -391,25 +396,56 @@ void Editor::controlComponentSelection()
         chosen_component = rofi::component::shared_rotation_con;
 }
 
-void Editor::updateBuildHint()
+void Editor::controlSpectate()
 {
-    if (!scene->getHighlight())
+    if (keyboard.just_pressed().contains("H"))
+    {
+        ui_visible = !ui_visible;
+        scene->toggleVisibility(scene->getSelectionAABB(), ui_visible);
+        scene->toggleVisibility(scene->getHighlight(), ui_visible);
+        scene->toggleVisibility(scene->getGrid(), ui_visible);
+        scene->toggleVisibility(scene->getObjectAxes(), ui_visible);
+    }
+}
+
+void Editor::controlDebugSelection()
+{ 
+    if (keyboard.just_pressed().empty() || keyboard.down().contains("LeftCtrl"))
         return;
 
-    glm::vec3 color = checkBuildValid() ? glm::vec3(0.0f, 1.0f, 0.0f) : glm::vec3(1.0f, 0.0f, 0.0f);
-    auto highlight_mesh = scene->getNodeMesh(scene->getHighlight());
-    
-    for (auto &mesh : highlight_mesh)
-        mesh->setColor(color);
+    auto pressed = keyboard.just_pressed();
+    if (pressed.contains("1"))
+        control_state = state::select;
+    if (pressed.contains("2"))
+        control_state = state::move;
+    if (pressed.contains("3"))
+        control_state = state::rotate;
+    if (pressed.contains("4"))
+        control_state = state::plus;
 }
 
-bool Editor::checkBuildValid()
+/* ----------------------------------------------- */
+/* EXIT                                            */
+/* ----------------------------------------------- */
+
+void Editor::exitSpectate()
 {
-    if (isConType(chosen_component))
-        return checkConnectorRequest();
-    else
-        return checkVoxelRequest();
+    ui_visible = true;
+    scene->toggleVisibility(scene->getSelectionAABB(), true);
+    scene->toggleVisibility(scene->getHighlight(), true);
+    scene->toggleVisibility(scene->getGrid(), true);
+    scene->toggleVisibility(scene->getObjectAxes(), true);
 }
+
+void Editor::exitBuild()
+{
+    hover_nearest_node = nullptr;
+    scene->manageHighlight(glm::vec3(0.0f), nullptr);
+}
+
+/* ----------------------------------------------- */
+/* GENERAL EDIT                                    */
+/* ----------------------------------------------- */
 
 void Editor::hoverOver()
 {
@@ -532,9 +568,9 @@ void Editor::addObject(ctrlhub_ptr controls)
     }
 }
 
-/* ------------ */
-/* ROFI OBJECTS */
-/* ------------ */
+/* ----------------------------------------------- */
+/* ROFI MANAGEMENT                                 */
+/* ----------------------------------------------- */
 
 void Editor::convertComponentToConType()
 {

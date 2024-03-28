@@ -179,6 +179,7 @@ public:
 
     void update(ctrlhub_ptr controls);
 
+    /* VARIOUS STATE CHANGE AND SELECTION */
     void changePhase();
     void selectPhase(ctrlhub_ptr controls);
 
@@ -191,22 +192,31 @@ public:
     void changeBuildModeI();
     void selectBuildModeI();
 
-    void doSpectateAction();
-    void doDebugAction(ctrlhub_ptr controls);
+    /* DO ACTION */
     void doBuildAction();
-
-    void controlSpectate();
-    void exitSpectate();
-
-    void controlDebugSelection();
-
-    void controlBuild();
-    void controlComponentSelection();
-    void exitBuild();
+    void doBuildCubeAction();
+    void doBuildUniversalAction();
+    void doBuildPadAction();
+    void doBuildUnknownAction();
 
     void updateBuildHint();
     bool checkBuildValid();
 
+    void doSpectateAction();
+    void doDebugAction(ctrlhub_ptr controls);
+
+    /* CONTROL */
+    void controlBuild();
+    void controlComponentSelection();
+
+    void controlSpectate();
+    void controlDebugSelection();
+
+    /* EXIT */
+    void exitBuild();
+    void exitSpectate();
+
+    /* GENERAL EDIT */
     void hoverOver();
     void selectObject();
     void rotateObject(ctrlhub_ptr controls);
