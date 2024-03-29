@@ -380,7 +380,10 @@ void Editor::controlBuild()
 
 void Editor::controlComponentSelection()
 {
-    if (keyboard.just_pressed().empty() || keyboard.down().contains("LeftCtrl"))
+    if (keyboard.just_pressed().empty() 
+        || keyboard.down().contains("LeftCtrl") 
+        || keyboard.down().contains("LeftAlt") 
+        || keyboard.down().contains("LeftShift"))
         return;
         
     auto pressed = keyboard.just_pressed();
@@ -410,7 +413,9 @@ void Editor::controlSpectate()
 
 void Editor::controlDebugSelection()
 { 
-    if (keyboard.just_pressed().empty() || keyboard.down().contains("LeftCtrl"))
+    if (keyboard.just_pressed().empty() 
+        || keyboard.down().contains("LeftCtrl") 
+        || keyboard.down().contains("LeftAlt"))
         return;
 
     auto pressed = keyboard.just_pressed();

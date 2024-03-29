@@ -388,16 +388,6 @@ bool Scene::containsMesh(node_ptr node, mesh_ptr mesh)
     return std::ranges::find(node_mesh, mesh) != node_mesh.end();
 }
 
-mesh_ptr Scene::getMesh(node_ptr node)
-{
-    for (auto object : node->getObjects())
-        if (auto mesh = std::dynamic_pointer_cast<Mesh>(object); mesh)
-            return mesh;
-
-    ASSUMPTION(false);
-    return nullptr;
-}
-
 void Scene::findLights(const std::vector<node_ptr> &nodes)
 {
     lights.clear();

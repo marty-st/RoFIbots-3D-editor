@@ -76,6 +76,25 @@ std::vector<std::pair<std::string, shader_ptr>> sort_shaders(const std::map<std:
     return sorted_shaders;
 }
 
+mesh_ptr get_skybox_mesh(node_ptr skybox)
+{
+    for (auto object : skybox->getObjects())
+        if (auto mesh = std::dynamic_pointer_cast<Mesh>(object); mesh)
+            return mesh;
+
+    return nullptr;
+}
+
+void setup_skybox(OpenGLContext &gfx_context, node_ptr skybox)
+{
+    if (skybox)
+    {
+        auto mesh = get_skybox_mesh(skybox);
+        if (mesh)
+            gfx_context.skybox_texture = mesh->getTexture()->getID();
+    }
+}
+
 bool opaqueness_check(mesh_ptr mesh, bool opaque_render)
 {
     if (mesh->getMaterial().diffuse_color.w < 1.0f && opaque_render)
@@ -236,6 +255,7 @@ void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<
 void gfx_draw(std::map<std::string, shader_ptr> &my_shaders, 
               std::vector<light_ptr> &lights,
               camera_ptr camera,
+              node_ptr skybox,
               const std::vector<node_ptr> &scene,
               OpenGLContext &gfx_context)
 {
@@ -247,7 +267,8 @@ void gfx_draw(std::map<std::string, shader_ptr> &my_shaders,
     glViewport(0, 0, static_cast<GLsizei>(camera->getWindowSize().x), static_cast<GLsizei>(camera->getWindowSize().y));
     ASSUMPTION(glGetError() == GL_NO_ERROR);
 
-    setup_buffers(gfx_context, camera, lights); // skybox texture currently set-up in simulator's update
+    setup_skybox(gfx_context, skybox);
+    setup_buffers(gfx_context, camera, lights);
 
     auto sorted_shaders = sort_shaders(my_shaders);
 

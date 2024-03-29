@@ -115,7 +115,6 @@ public:
     void addObjectAxes(node_ptr node);
 
     bool containsMesh(node_ptr node, mesh_ptr mesh);
-    mesh_ptr getMesh(node_ptr node);
     void findLights(const std::vector<node_ptr> &nodes);
     void findLightsRec(const std::vector<node_ptr> &nodes);
     void findCameras(const std::vector<node_ptr> &nodes);

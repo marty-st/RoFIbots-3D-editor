@@ -201,10 +201,54 @@ void mode_I_build_ui(const osi::Window &window, edit::UIData &data)
     axis_options(window, data);
 }
 
+int build_mode_I_to_int(edit::build_mode_I mode)
+{
+    using enum edit::build_mode_I;
+    switch(mode)
+    {
+        case cube:
+            return 0;
+        case universal:
+            return 1;
+        case pad:
+            return 2;
+        case unknown:
+            return 3;
+        default:
+            ASSUMPTION(false);
+            return -1;
+    }
+}
+
+edit::build_mode_I int_to_build_mode_I(int value)
+{
+    edit::build_mode_I build_mode_I;
+    switch(value)
+    {
+        using enum edit::build_mode_I;
+        case 0:
+            build_mode_I = cube;
+            break;
+        case 1:
+            build_mode_I = universal;
+            break;
+        case 2:
+            build_mode_I = pad;
+            break;
+        case 3:
+            build_mode_I = unknown;
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+    return build_mode_I;
+}
+
 void mode_I_build_selection_ui(const osi::Window &window, edit::UIData &data)
 {
     const char* items[] = { "Cube", "Universal", "Pad", "Unknown" };
-    static int item_current_idx = 0; // Here we store our selection data as an index.
+    int item_current_idx = build_mode_I_to_int(data.editor_build_mode_I); // Here we store our selection data as an index.
     const auto preview = std::string("Build Mode: ") + std::string(items[item_current_idx]);
     const char* combo_preview_value = preview.c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
     
@@ -215,7 +259,10 @@ void mode_I_build_selection_ui(const osi::Window &window, edit::UIData &data)
         {
             const bool is_selected = (item_current_idx == n);
             if (ImGui::Selectable(items[n], is_selected))
+            {
                 item_current_idx = n;
+                data.editor_build_mode_I = int_to_build_mode_I(item_current_idx);
+            }
 
             // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
             if (is_selected)

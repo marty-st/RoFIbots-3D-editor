@@ -17,4 +17,6 @@ class Module
 
 }
 
+using module_ptr = std::shared_ptr<rofi::Module>;
+
 #endif
