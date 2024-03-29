@@ -117,6 +117,7 @@ class Editor
 
     scene_ptr scene;
     voxel_graph_ptr voxel_graph;
+    std::map<build_mode_I, voxel_graph_ptr> module_type_voxel_graphs;
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
     mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
@@ -134,10 +135,9 @@ public:
            const osi::Mouse &_mouse,
            const osi::Timer &_timer,
            const osi::Window &_window,
-           scene_ptr _scene,
-           voxel_graph_ptr _voxel_graph)
+           scene_ptr _scene)
             : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, 
-              scene{_scene}, voxel_graph{_voxel_graph} 
+              scene{_scene} 
     { 
         voxel_mesh->setMaterial(mat::yellow_plastic);
         fixed_connector_mesh->setMaterial(mat::red_plastic);
@@ -148,8 +148,10 @@ public:
         empty_shoe_mesh->setMaterial(mat::yellow_plastic);
         fixed_shoe_mesh->setMaterial(mat::red_plastic);
         open_shoe_mesh->setMaterial(mat::blue_plastic);
-        
-        addVoxelAtPosition(glm::vec3(0.0f, 0.0f, 0.0f)); }
+
+        voxel_graph = module_type_voxel_graphs[editor_build_mode_I];  
+        initializeDefaultVoxelGraphs();
+    }
 
     bool &getEditorRunning() {return editor_running; }
     bool isRunning() const { return editor_running; }
@@ -224,6 +226,11 @@ public:
     void addObject(ctrlhub_ptr controls);
 
     /* ROFI MANAGEMENT */
+
+    void initializeDefaultVoxelGraphs();
+    void setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg);
+    void addVoxelGraphToScene(voxel_graph_ptr vg);
+    void removeVoxelGraphFromScene(voxel_graph_ptr vg);
 
     void convertComponentToConType();
     bool isConType(rofi::component component);

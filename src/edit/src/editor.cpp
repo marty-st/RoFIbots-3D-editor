@@ -224,6 +224,14 @@ void Editor::changeBuildModeI()
 
 void Editor::selectBuildModeI()
 {
+    if (voxel_graph != module_type_voxel_graphs[editor_build_mode_I])
+    {
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
+        setVoxelGraphToScene(voxel_graph, module_type_voxel_graphs[editor_build_mode_I]);
+        voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
+    }
+
     switch (editor_build_mode_I)
     {
         case build_mode_I::cube:
@@ -263,22 +271,26 @@ void Editor::doBuildAction()
 
 void Editor::doBuildCubeAction()
 {
-    
+    hoverOver();
+    selectObject();
 }
 
 void Editor::doBuildUniversalAction()
 {
-    
+    hoverOver();
+    selectObject();
 }
 
 void Editor::doBuildPadAction()
 {
-    
+    hoverOver();
+    selectObject();
 }
 
 void Editor::doBuildUnknownAction()
 {
-    
+    hoverOver();
+    selectObject();
 }
 
 void Editor::updateBuildHint()
@@ -576,6 +588,70 @@ void Editor::addObject(ctrlhub_ptr controls)
 /* ----------------------------------------------- */
 /* ROFI MANAGEMENT                                 */
 /* ----------------------------------------------- */
+
+
+void Editor::initializeDefaultVoxelGraphs()
+{
+    using enum build_mode_I;
+    using namespace rofi;
+
+    /* CUBE */
+    module_type_voxel_graphs[cube] = std::make_shared<VoxelGraph>();
+    auto cube_node = Node::create();
+    auto cube_voxel = module_type_voxel_graphs[cube]->addVoxel(cube_node);
+    addVoxelMesh(cube_node);
+    cube_node->addObject(cube_voxel);
+
+    /* UNIVERSAL */
+    module_type_voxel_graphs[universal] = std::make_shared<VoxelGraph>();
+    // module_type_voxel_graphs[universal] = load_configuration(...);
+
+    /* PAD */
+    module_type_voxel_graphs[pad] = std::make_shared<VoxelGraph>();
+    auto open_con_node = Node::create(glm::vec3(0.0f, -0.5f, 0.0f), getConnectorFaceRotation(glm::vec3(0.0f, 1.0f, 0.0f)));
+    auto open_connector = module_type_voxel_graphs[pad]->addConnector(open_con_node, connector_type::open);
+    addConnectorMesh(open_con_node, connector_type::open);
+    open_con_node->addObject(open_connector);
+
+    /* UNKNOWN */
+    module_type_voxel_graphs[unknown] = std::make_shared<VoxelGraph>();
+    auto unknown_cube_node = Node::create();
+    auto unknown_cube_voxel = module_type_voxel_graphs[unknown]->addVoxel(unknown_cube_node);
+    addVoxelMesh(unknown_cube_node);
+    unknown_cube_node->addObject(unknown_cube_voxel);
+
+    setVoxelGraphToScene(nullptr, voxel_graph);
+
+}
+
+void Editor::setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg)
+{
+    removeVoxelGraphFromScene(prev_vg);
+    addVoxelGraphToScene(new_vg);
+}
+
+void Editor::addVoxelGraphToScene(voxel_graph_ptr vg)
+{
+    if (!vg)
+        return;
+
+    for (auto &voxel : vg->getVoxels())
+        scene->addNode(voxel->getNode());
+    for (auto &connector : vg->getConnections())
+        scene->addNode(connector->getNode());
+
+}
+
+void Editor::removeVoxelGraphFromScene(voxel_graph_ptr vg)
+{
+    if (!vg)
+        return;
+
+    for (auto &voxel : vg->getVoxels())
+        scene->removeNode(voxel->getNode());
+    for (auto &connector : vg->getConnections())
+        scene->removeNode(connector->getNode());
+}
 
 void Editor::convertComponentToConType()
 {
