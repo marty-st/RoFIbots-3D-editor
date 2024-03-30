@@ -46,6 +46,8 @@ void Editor::manageUI()
         ui.module_id = 0;
         ui.type_name_buffer[0] = '\0';
     }
+
+    convertComponentToConType();
 }
 
 void Editor::update(ctrlhub_ptr controls)
@@ -235,20 +237,16 @@ void Editor::selectBuildModeI()
     switch (editor_build_mode_I)
     {
         case build_mode_I::cube:
-            std::cout << "Not Implemented" << std::endl;
             doBuildCubeAction();
             break;
         case build_mode_I::universal:
-            std::cout << "Not Implemented" << std::endl;
             doBuildUniversalAction();
             break;
         case build_mode_I::pad:
-            std::cout << "Not Implemented" << std::endl;
             doBuildPadAction();
             break;
         case build_mode_I::unknown:
-            doBuildAction();
-            std::cout << "Not Implemented" << std::endl;
+            doBuildUnknownAction();
             break;
         default:
             ASSUMPTION(false);
@@ -260,37 +258,70 @@ void Editor::selectBuildModeI()
 /* DO ACTION                                       */
 /* ----------------------------------------------- */
 
-void Editor::doBuildAction()
-{
-    hoverOver();
-    selectObject();
-    updateBuildHint();
-    controlBuild();
-    selection_previous_frame = scene->getSelection();
-}
-
 void Editor::doBuildCubeAction()
 {
     hoverOver();
     selectObject();
+    updateAllowedComponents();
+    updateBuildHint();
+    controlBuild();
+    selection_previous_frame = scene->getSelection();
 }
 
 void Editor::doBuildUniversalAction()
 {
     hoverOver();
     selectObject();
+    updateAllowedComponents();
+    updateBuildHint();
+    controlBuild();
+    selection_previous_frame = scene->getSelection();
 }
 
 void Editor::doBuildPadAction()
 {
     hoverOver();
     selectObject();
+    updateAllowedComponents();
+    updateBuildHint();
+    controlBuild();
+    selection_previous_frame = scene->getSelection();
 }
 
 void Editor::doBuildUnknownAction()
 {
     hoverOver();
     selectObject();
+    updateAllowedComponents();
+    updateBuildHint();
+    controlBuild();
+    selection_previous_frame = scene->getSelection();
+}
+
+void Editor::updateAllowedComponents()
+{
+    switch(editor_build_mode_I)
+    {
+        using enum build_mode_I;
+        using enum rofi::component;
+        case cube:
+            allowed_components = { voxel, open_con };
+            break;
+        case universal:
+            allowed_components = { voxel, fixed_con, open_con, rotation_con, shared_rotation_con };
+            break;
+        case pad:
+            allowed_components = { open_con };
+            break;
+        case unknown:
+            allowed_components = { voxel, fixed_con, open_con, rotation_con, shared_rotation_con };
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+    if (std::find(allowed_components.begin(), allowed_components.end(), chosen_component) == allowed_components.end())
+        chosen_component = allowed_components.front();
 }
 
 void Editor::updateBuildHint()
@@ -306,6 +337,49 @@ void Editor::updateBuildHint()
 }
 
 bool Editor::checkBuildValid()
+{
+    switch(editor_build_mode_I)
+    {
+        using enum build_mode_I;
+        case cube:
+            return checkCubeBuildValid();
+        case universal:
+            return checkUniversalBuildValid();
+        case pad:
+            return checkPadBuildValid();
+        case unknown:
+            return checkUnknownBuildValid();
+        default:
+            ASSUMPTION(false);
+            return false;
+    }
+}
+
+bool Editor::checkCubeBuildValid()
+{
+    using enum rofi::component;
+
+    if (isConType(chosen_component))
+        return chosen_component == open_con && checkConnectorRequest();
+    else
+        return voxel_graph->getVoxels().empty();
+}
+
+bool Editor::checkUniversalBuildValid()
+{
+    if (isConType(chosen_component))
+        return checkConnectorRequest();
+    else
+        return voxel_graph->getVoxels().empty();
+}
+
+bool Editor::checkPadBuildValid()
+{
+    // TO DO
+    return true;
+}
+
+bool Editor::checkUnknownBuildValid()
 {
     if (isConType(chosen_component))
         return checkConnectorRequest();
@@ -356,34 +430,29 @@ void Editor::controlBuild()
     bool lmb_released = mouse.just_released().contains("MouseLeft");
     bool shift_held = keyboard.down().contains("LeftShift");
 
+    if (!lmb_released)
+        return;
+
     if (lmb_released && shift_held && selection_previous_frame && hover_nearest_node == selection_previous_frame)
     {
         removeComponent();
         return;
     }
 
+    if (!checkBuildValid())
+        return;
+
     switch(chosen_component)
     {
         case component::voxel:
-            if (lmb_released)
-                addVoxel();
-                break;
+            addVoxel();
+            break;
         case component::fixed_con:
-            if (lmb_released)
-                addConnector();
-                break;
         case component::open_con:
-            if (lmb_released)
-                addConnector();
-                break;
         case component::rotation_con:
-            if (lmb_released)
-                addConnector();
-                break;
         case component::shared_rotation_con:
-            if (lmb_released)
-                addConnector();
-                break;
+            addConnector();
+            break;
         default:
             ASSUMPTION(false);
             break;
@@ -397,7 +466,61 @@ void Editor::controlComponentSelection()
         || keyboard.down().contains("LeftAlt") 
         || keyboard.down().contains("LeftShift"))
         return;
-        
+
+    switch(editor_build_mode_I)
+    {
+        using enum build_mode_I;
+        case cube:
+            controlCubeComponentSelection();
+            break;
+        case universal:
+            controlUniversalComponentSelection();
+            break;
+        case pad:
+            controlPadComponentSelection();
+            break;
+        case unknown:
+            controlUnknownComponentSelection();
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+}
+
+void Editor::controlCubeComponentSelection()
+{
+    auto pressed = keyboard.just_pressed();
+    if (pressed.contains("1"))
+        chosen_component = rofi::component::voxel;
+    if (pressed.contains("2"))
+        chosen_component = rofi::component::open_con;
+}
+
+void Editor::controlUniversalComponentSelection()
+{
+    auto pressed = keyboard.just_pressed();
+    if (pressed.contains("1"))
+        chosen_component = rofi::component::voxel;
+    if (pressed.contains("2"))
+        chosen_component = rofi::component::fixed_con;
+    if (pressed.contains("3"))
+        chosen_component = rofi::component::open_con;
+    if (pressed.contains("4"))
+        chosen_component = rofi::component::rotation_con;
+    if (pressed.contains("5"))
+        chosen_component = rofi::component::shared_rotation_con;
+}
+
+void Editor::controlPadComponentSelection()
+{
+    auto pressed = keyboard.just_pressed();
+    if (pressed.contains("1"))
+        chosen_component = rofi::component::open_con;
+}
+
+void Editor::controlUnknownComponentSelection()
+{
     auto pressed = keyboard.just_pressed();
     if (pressed.contains("1"))
         chosen_component = rofi::component::voxel;

@@ -302,48 +302,32 @@ void build_toolbar_buttons(edit::UIData &data)
     auto button_relative_offset = 20.0f;
     set_build_toolbar_button_colors(data);
 
-    if (ImGui::Button("Voxel")) {
-        data.chosen_component = component::voxel;
-    }
-    ImGui::SameLine();
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
-    ImGui::PopStyleColor();
+    std::map<component, const char*> buttons = { 
+        {component::voxel, "Voxel"}, 
+        {component::fixed_con, "Fixed"}, 
+        {component::open_con, "Open"}, 
+        {component::rotation_con, "Rot"},
+        {component::shared_rotation_con, "Shrd Rot"}
+    };
 
-    if (ImGui::Button("Fixed")) {
-        data.chosen_component = component::fixed_con;
+    for (auto &comp : data.allowed_components)
+    {
+        if (ImGui::Button(buttons[comp]))
+        {
+            data.chosen_component = comp;
+        }
+        ImGui::SameLine();
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
+        ImGui::PopStyleColor();
     }
-    ImGui::SameLine();
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
-    ImGui::PopStyleColor();
-
-    if (ImGui::Button("Open")) {
-        data.chosen_component = component::open_con;
-    }
-    ImGui::SameLine();
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
-    ImGui::PopStyleColor();
-
-    if (ImGui::Button("Rot")) {
-        data.chosen_component = component::rotation_con;
-    }
-    ImGui::SameLine();
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
-    ImGui::PopStyleColor();
-
-    if (ImGui::Button("Shrd Rot")) {
-        data.chosen_component = component::shared_rotation_con;
-    }
-    ImGui::SameLine();
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + button_relative_offset);
-    ImGui::PopStyleColor();
 }
 
 void set_build_toolbar_button_colors(edit::UIData &data)
 {
-    int component_count = 5;
+    int component_count = data.allowed_components.size();
     for (int i = component_count - 1; i >= 0; --i)
     {
-        ImVec4 color = i == data.chosen_component ? ImVec4(0.1f, 0.3f, 0.1f, 1.0f) : ImVec4(0.4f, 0.4f, 0.4f, 1.0f);
+        ImVec4 color = data.allowed_components[i] == data.chosen_component ? ImVec4(0.1f, 0.3f, 0.1f, 1.0f) : ImVec4(0.4f, 0.4f, 0.4f, 1.0f);
         ImGui::PushStyleColor(ImGuiCol_Button, color);
     }
 }

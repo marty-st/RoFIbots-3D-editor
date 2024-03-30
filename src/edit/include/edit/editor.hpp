@@ -58,6 +58,7 @@ public:
 
     rofi::component &chosen_component;
     rofi::connector_type &chosen_con_type;
+    std::vector<rofi::component> &allowed_components;
     bool &voxel_selected;
     bool &connector_selected;
     bool &primary_axis;
@@ -66,7 +67,8 @@ public:
     double &error_start_second;
 
     UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, state &_control_state, bool &_ui_visible, 
-           rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, bool &_connector_selected, bool &_voxel_selected,
+           rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, std::vector<rofi::component> &_allowed_components, 
+           bool &_connector_selected, bool &_voxel_selected,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
     editor_phase{_editor_phase},
@@ -77,6 +79,7 @@ public:
     ui_visible{_ui_visible},
     chosen_component{_chosen_component},
     chosen_con_type{_chosen_con_type},
+    allowed_components{_allowed_components},
     connector_selected{_connector_selected},
     voxel_selected{_voxel_selected},
     error_msg{_error_msg},
@@ -99,10 +102,13 @@ class Editor
     bool ui_visible = true;
     rofi::component chosen_component = rofi::component::voxel; 
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
+    std::vector<rofi::component> allowed_components = { rofi::component::voxel };
     std::string error_msg;
     double error_start_second;
 
-    UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, control_state, ui_visible, chosen_component, chosen_con_type, connector_selected, voxel_selected, 
+    UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, control_state, ui_visible, 
+                       chosen_component, chosen_con_type, allowed_components,
+                       connector_selected, voxel_selected, 
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;
@@ -195,21 +201,30 @@ public:
     void selectBuildModeI();
 
     /* DO ACTION */
-    void doBuildAction();
     void doBuildCubeAction();
     void doBuildUniversalAction();
     void doBuildPadAction();
     void doBuildUnknownAction();
 
+    void updateAllowedComponents();
     void updateBuildHint();
     bool checkBuildValid();
+    bool checkCubeBuildValid();
+    bool checkUniversalBuildValid();
+    bool checkPadBuildValid();
+    bool checkUnknownBuildValid();
 
     void doSpectateAction();
     void doDebugAction(ctrlhub_ptr controls);
 
     /* CONTROL */
     void controlBuild();
+
     void controlComponentSelection();
+    void controlCubeComponentSelection();
+    void controlUniversalComponentSelection();
+    void controlPadComponentSelection();
+    void controlUnknownComponentSelection();
 
     void controlSpectate();
     void controlDebugSelection();
