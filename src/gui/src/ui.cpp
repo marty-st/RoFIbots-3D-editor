@@ -324,7 +324,7 @@ void build_toolbar_buttons(edit::UIData &data)
 
 void set_build_toolbar_button_colors(edit::UIData &data)
 {
-    int component_count = data.allowed_components.size();
+    int component_count = static_cast<int>(data.allowed_components.size());
     for (int i = component_count - 1; i >= 0; --i)
     {
         ImVec4 color = data.allowed_components[i] == data.chosen_component ? ImVec4(0.1f, 0.3f, 0.1f, 1.0f) : ImVec4(0.4f, 0.4f, 0.4f, 1.0f);

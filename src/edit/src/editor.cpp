@@ -138,6 +138,7 @@ void Editor::changeModeI()
             editor_mode_I = debug;
     }
 
+    // TO DO: This doesn't happen when changed via UI
     if (previous_mode == spectate && editor_mode_I != spectate)
         exitSpectate();
     if (previous_mode == build && editor_mode_I != build)
@@ -159,6 +160,7 @@ void Editor::changeModeII()
             editor_mode_II = debug;
     }
 
+    // TO DO: This doesn't happen when changed via UI
     if (previous_mode == spectate && editor_mode_II != spectate)
         exitSpectate();
     if (previous_mode == build && editor_mode_II != build)
@@ -956,7 +958,7 @@ void Editor::addConnector()
         auto shared_voxel_rotation = getSharedVoxelFaceRotation(voxel_world_direction);
 
         voxel->getNode()->setRotationQuat(shared_voxel_rotation);
-        voxel_local_direction = rofi::enum_to_vec(rofi::side::x_neg);
+        voxel_local_direction = rofi::enum_to_vec(rofi::side::z_pos);
         ASSUMPTION(glm::length(voxel_local_direction) == 1.0f);
     }
 
@@ -1179,7 +1181,7 @@ connector_ptr Editor::createConnector(node_ptr node, glm::vec3 voxel_local_direc
             // showAxis();
             break;
         case shared_rotation:
-            connector = voxel_graph->addConnector(node, chosen_con_type, enum_to_vec(side::x_pos));
+            connector = voxel_graph->addConnector(node, chosen_con_type, enum_to_vec(side::z_pos));
             break;
     }
 
@@ -1207,13 +1209,13 @@ node_ptr Editor::createConnectorNode(node_ptr selection, glm::vec3 voxel_local_d
 glm::quat Editor::getConnectorFaceRotation(glm::vec3 local_direction)
 {
     ASSUMPTION(glm::length(local_direction) == 1.0f);
-    return glm::rotation(rofi::enum_to_vec(rofi::side::x_pos), local_direction);
+    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), local_direction);
 }
 
 glm::quat Editor::getSharedVoxelFaceRotation(glm::vec3 local_direction)
 {
     ASSUMPTION(glm::length(local_direction) == 1.0f);
-    return glm::rotation(rofi::enum_to_vec(rofi::side::x_pos), -local_direction);
+    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), -local_direction);
 }
 
 node_ptr Editor::createConnectorNode(connector_ptr connector)
@@ -1365,6 +1367,9 @@ node_ptr Editor::addVoxelAtPosition(glm::vec3 position, glm::quat rotation)
 
 bool Editor::checkVoxelRequest()
 {
+    if (voxel_graph->getVoxels().empty() && voxel_graph->getConnections().empty())
+        return true;
+
     /* CHECK VALID HIGHLIGHT */
     if (!scene->getHighlight())
         return false;
@@ -1399,8 +1404,8 @@ bool Editor::checkVoxelRequest()
             if (connector->isEmpty())
             {
                 auto local_direction = getNewItemLocalDirection();
-                if (local_direction != rofi::enum_to_vec(rofi::side::x_pos) 
-                    && local_direction != rofi::enum_to_vec(rofi::side::x_neg))
+                if (local_direction != rofi::enum_to_vec(rofi::side::z_neg) 
+                    && local_direction != rofi::enum_to_vec(rofi::side::z_pos))
                     return false;
 
                 break;

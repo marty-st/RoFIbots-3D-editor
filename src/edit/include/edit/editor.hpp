@@ -126,15 +126,15 @@ class Editor
     std::map<build_mode_I, voxel_graph_ptr> module_type_voxel_graphs;
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
-    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-    mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-    mesh_ptr empty_connetor_mesh = Mesh::loadMesh("./data/models/connector_scaledown.obj");
-    mesh_ptr body_mesh = Mesh::loadMesh("./data/models/body_scaledown.obj");
+    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/connector_rotated.obj");
+    mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/connector_rotated.obj");
+    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/connector_rotated.obj");
+    mesh_ptr empty_connetor_mesh = Mesh::loadMesh("./data/models/connector_rotated.obj");
+    mesh_ptr body_mesh = Mesh::loadMesh("./data/models/body_rotated.obj");
 
-    mesh_ptr empty_shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
-    mesh_ptr fixed_shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
-    mesh_ptr open_shoe_mesh = Mesh::loadMesh("./data/models/shoe_scaledown_offset.obj", false, false);
+    mesh_ptr empty_shoe_mesh = Mesh::loadMesh("./data/models/shoe_rotated.obj", false, false);
+    mesh_ptr fixed_shoe_mesh = Mesh::loadMesh("./data/models/shoe_rotated.obj", false, false);
+    mesh_ptr open_shoe_mesh = Mesh::loadMesh("./data/models/shoe_rotated.obj", false, false);
 
 public:
     Editor(const osi::Keyboard &_keyboard,
