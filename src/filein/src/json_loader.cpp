@@ -245,7 +245,7 @@ void export_joint(boost::json::object &array_element, const connector_ptr &conne
 
     export_joint_positions(joint_object, connector, expected_type);
 
-    // export_joint_transform_matrix(joint_object, connector, expected_type); // TO DO
+    export_joint_transform_matrix(joint_object, connector, expected_type);
 
     export_joint_type(joint_object, connector, expected_type);
 
@@ -292,8 +292,8 @@ void export_joint_limits(boost::json::object &joint, const connector_ptr &connec
 
     boost::json::object limits_object;
     
-    limits_object.emplace("max", rot_con->getNegRotationLimit());
-    limits_object.emplace("min", rot_con->getPosRotationLimit());
+    limits_object.emplace("max", rot_con->getPosRotationLimit());
+    limits_object.emplace("min", rot_con->getNegRotationLimit());
 
     joint.emplace("limits", limits_object);
 }
@@ -338,6 +338,90 @@ void export_joint_positions(boost::json::object &joint, const connector_ptr &con
     }
 
     joint.emplace("positions", positions_array);
+}
+
+void export_joint_transform_matrix(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type)
+{
+    switch(expected_type)
+    {
+        using namespace rofi;
+        case connector_type::fixed:
+        case connector_type::open:
+        {
+            bool is_identity = true;
+            boost::json::array sourceToDestination_array = get_STD_matrix(connector, is_identity);
+            if (is_identity)
+                joint.emplace("sourceToDestination", "identity");
+            else
+                joint.emplace("sourceToDestination", sourceToDestination_array);
+            break;
+        }
+        case connector_type::rotation:
+            joint.emplace("postMatrix", "identity"); // TO DO: check how this should behave
+            joint.emplace("preMatrix", "identity");
+            break;
+        case connector_type::shared_rotation:
+        {
+            boost::json::array postMatrix_array = get_shared_rotation_postMatrix(connector);
+            joint.emplace("postMatrix", postMatrix_array);
+            joint.emplace("preMatrix", "identity");
+            break;
+        }
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+}
+
+boost::json::array get_STD_matrix(const connector_ptr &connector, bool &is_identity)
+{
+    using namespace rofi;
+    boost::json::array sourceToDestination_array;
+    auto connected_at_side = connector->getVoxelSide().first != side::undefined ? connector->getVoxelSide().first : connector->getVoxelSide().second;
+    auto rotation_mat = glm::toMat4(glm::rotation(enum_to_vec(side::x_neg), enum_to_vec(connected_at_side)));
+    float epsilon = 0.00001f;
+
+    for (int i = 0; i < 4; ++i)
+    {
+        auto id_column = glm::vec4(0.0f);
+        id_column[i] = 1.0f;
+        if (!glm::all(glm::epsilonEqual(rotation_mat[i], id_column, epsilon)))
+            is_identity = false;
+
+    }
+
+    for (int i = 0; i < 4; ++i)
+    {
+        boost::json::array column_array;
+        column_array.emplace_back(rotation_mat[i].x);
+        column_array.emplace_back(rotation_mat[i].y);
+        column_array.emplace_back(rotation_mat[i].z);
+        column_array.emplace_back(rotation_mat[i].w);
+        sourceToDestination_array.emplace_back(column_array);
+    }
+    
+    return sourceToDestination_array;
+}
+
+boost::json::array get_shared_rotation_postMatrix(const connector_ptr &connector)
+{
+    using namespace rofi;
+    boost::json::array postMatrix_array;
+    auto rotation_mat = glm::toMat4(glm::rotation(enum_to_vec(side::z_neg), enum_to_vec(side::z_pos)));
+    auto translation_mat = glm::translate(glm::mat4(1.0f), enum_to_vec(side::z_pos));
+    auto postMatrix = translation_mat * rotation_mat;
+
+    for (int i = 0; i < 4; ++i)
+    {
+        boost::json::array column_array;
+        column_array.emplace_back(rotation_mat[i].x);
+        column_array.emplace_back(rotation_mat[i].y);
+        column_array.emplace_back(rotation_mat[i].z);
+        column_array.emplace_back(rotation_mat[i].w);
+        postMatrix_array.emplace_back(column_array);
+    }
+    
+    return postMatrix_array;
 }
 
 void export_joint_type(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type)

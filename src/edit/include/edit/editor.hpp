@@ -187,6 +187,7 @@ public:
 
     void update(ctrlhub_ptr controls);
 
+private:
     /* VARIOUS STATE CHANGE AND SELECTION */
     void changePhase();
     void selectPhase(ctrlhub_ptr controls);

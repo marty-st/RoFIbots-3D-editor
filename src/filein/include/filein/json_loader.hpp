@@ -28,6 +28,9 @@ void export_joint_axis(boost::json::object &joint, const connector_ptr &connecto
 void export_joint_limits(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 void export_joint_modulo(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 void export_joint_positions(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
+void export_joint_transform_matrix(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
+boost::json::array get_STD_matrix(const connector_ptr &connector, bool &is_identity);
+boost::json::array get_shared_rotation_postMatrix(const connector_ptr &connector);
 void export_joint_type(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 
 void save_configuration(const boost::json::value &value, const char* file_name);
