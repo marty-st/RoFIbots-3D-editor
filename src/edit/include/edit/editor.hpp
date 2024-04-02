@@ -155,7 +155,7 @@ public:
         fixed_shoe_mesh->setMaterial(mat::red_plastic);
         open_shoe_mesh->setMaterial(mat::blue_plastic);
 
-        voxel_graph = module_type_voxel_graphs[editor_build_mode_I];  
+        voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
         initializeDefaultVoxelGraphs();
     }
 
@@ -269,9 +269,9 @@ private:
     void addConnectorMesh(node_ptr node, rofi::connector_type con_type);
     connector_ptr createConnector(node_ptr node, glm::vec3 voxel_local_direction);
     node_ptr createConnectorNode(node_ptr selection, glm::vec3 voxel_local_direction);
-    /* Returns a quat so that the connector's x-axis always faces away from the first connected voxel */
+    /* Returns a quat so that the connector's negative z-axis always faces away from the first connected voxel */
     glm::quat getConnectorFaceRotation(glm::vec3 local_direction);
-    /* Returns a quat that rotates a voxel's x-axis away from the shared connector  */
+    /* Returns a quat that rotates a voxel's negative z-axis away from the shared connector  */
     glm::quat getSharedVoxelFaceRotation(glm::vec3 local_direction);
     node_ptr createConnectorNode(connector_ptr connector);
 

@@ -310,7 +310,7 @@ void Editor::updateAllowedComponents()
             allowed_components = { voxel, open_con };
             break;
         case universal:
-            allowed_components = { voxel, fixed_con, open_con, rotation_con, shared_rotation_con };
+            allowed_components = { voxel, open_con, rotation_con, shared_rotation_con };
             break;
         case pad:
             allowed_components = { open_con };
@@ -369,8 +369,10 @@ bool Editor::checkCubeBuildValid()
 
 bool Editor::checkUniversalBuildValid()
 {
+    using enum rofi::component;
+
     if (isConType(chosen_component))
-        return checkConnectorRequest();
+        return checkConnectorRequest() && (isConnector(scene->getSelection()) || chosen_component != open_con);
     else
         return voxel_graph->getVoxels().empty();
 }
@@ -505,12 +507,10 @@ void Editor::controlUniversalComponentSelection()
     if (pressed.contains("1"))
         chosen_component = rofi::component::voxel;
     if (pressed.contains("2"))
-        chosen_component = rofi::component::fixed_con;
-    if (pressed.contains("3"))
         chosen_component = rofi::component::open_con;
-    if (pressed.contains("4"))
+    if (pressed.contains("3"))
         chosen_component = rofi::component::rotation_con;
-    if (pressed.contains("5"))
+    if (pressed.contains("4"))
         chosen_component = rofi::component::shared_rotation_con;
 }
 
@@ -729,6 +729,56 @@ void Editor::initializeDefaultVoxelGraphs()
 
     /* UNIVERSAL */
     module_type_voxel_graphs[universal] = std::make_shared<VoxelGraph>();
+
+    auto fst_voxel_node = Node::create(glm::vec3(0.0f, 0.0f, 0.0f), getSharedVoxelFaceRotation(enum_to_vec(side::x_pos)));
+    auto snd_voxel_node = Node::create(glm::vec3(1.0f, 0.0f, 0.0f), getSharedVoxelFaceRotation(enum_to_vec(side::x_neg)));
+    auto shared_con_node = Node::create(glm::vec3(0.5f, 0.0f, 0.0f), getConnectorFaceRotation(enum_to_vec(side::x_pos)));
+
+    auto uni_voxel_graph = module_type_voxel_graphs[universal];
+
+    auto fst_voxel = uni_voxel_graph->addVoxel(fst_voxel_node);
+    auto snd_voxel = uni_voxel_graph->addVoxel(snd_voxel_node);
+    auto shared_con = uni_voxel_graph->addConnector(shared_con_node, connector_type::shared_rotation, glm::vec3(1.0f, 0.0f, 0.0f));
+    uni_voxel_graph->join(shared_con, fst_voxel, enum_to_vec(side::z_pos));
+    uni_voxel_graph->join(shared_con, snd_voxel, enum_to_vec(side::z_pos));
+
+    auto fst_rot_con_node = Node::create(glm::vec3(-0.5f, 0.0f, 0.0f), getConnectorFaceRotation(enum_to_vec(side::x_neg)));
+    auto snd_rot_con_node = Node::create(glm::vec3(1.5f, 0.0f, 0.0f), getConnectorFaceRotation(enum_to_vec(side::x_pos)));
+
+    auto fst_rot_con = uni_voxel_graph->addConnector(fst_rot_con_node, connector_type::rotation, enum_to_vec(side::x_pos), enum_to_vec(side::z_neg));
+    auto snd_rot_con = uni_voxel_graph->addConnector(snd_rot_con_node, connector_type::rotation, enum_to_vec(side::x_pos), enum_to_vec(side::z_neg));
+
+    std::vector<connector_ptr> rot_cons = {fst_rot_con, snd_rot_con};
+    for (auto &x_rot_con : rot_cons)
+    {
+        auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(x_rot_con);
+        ASSUMPTION(rot_con);
+        auto bound_1 = rot_con->getBoundConnectors().first.lock();
+        auto bound_2 = rot_con->getBoundConnectors().second.lock();
+        auto fst_node = bound_1->getNode();
+        auto snd_node = bound_2->getNode();
+        fst_node->addObject(bound_1);
+        snd_node->addObject(bound_2);
+        addConnectorMesh(fst_node, rofi::connector_type::empty);
+        addConnectorMesh(snd_node, rofi::connector_type::empty);
+    }
+
+    uni_voxel_graph->join(fst_rot_con, fst_voxel, enum_to_vec(side::z_neg));
+    uni_voxel_graph->join(snd_rot_con, snd_voxel, enum_to_vec(side::z_neg));
+
+    fst_voxel_node->addObject(fst_voxel);
+    snd_voxel_node->addObject(snd_voxel);
+    shared_con_node->addObject(shared_con);
+    fst_rot_con_node->addObject(fst_rot_con);
+    snd_rot_con_node->addObject(snd_rot_con);
+
+    addConnectorMesh(shared_con_node, connector_type::shared_rotation);
+    scene->addMesh(fst_voxel_node, body_mesh);
+    scene->addMesh(snd_voxel_node, body_mesh);
+    scene->addMesh(fst_rot_con_node, empty_shoe_mesh);
+    scene->addMesh(snd_rot_con_node, empty_shoe_mesh);
+
+    uni_voxel_graph->joinImplicit();
     // module_type_voxel_graphs[universal] = load_configuration(...);
 
     /* PAD */
@@ -745,8 +795,8 @@ void Editor::initializeDefaultVoxelGraphs()
     addVoxelMesh(unknown_cube_node);
     unknown_cube_node->addObject(unknown_cube_voxel);
 
+    // Sets to voxel_graph that was selected prior to calling this method
     setVoxelGraphToScene(nullptr, voxel_graph);
-
 }
 
 void Editor::setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg)
