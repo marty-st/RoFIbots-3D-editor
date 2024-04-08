@@ -9,6 +9,7 @@
 #include <osi/timer.hpp>
 #include <osi/window.hpp>
 #include <rofi/connector.hpp>
+#include <rofi/module.hpp>
 #include <rofi/voxel.hpp>
 #include <rofi/voxel_graph.hpp>
 #include <utils/math.hpp>
@@ -29,7 +30,8 @@ namespace edit
     enum class phase { one, two };
     enum class mode_I { build, spectate, debug };
     enum class build_mode_I { cube, universal, pad, unknown };
-    enum class mode_II {  build, spectate, debug };
+    enum class mode_II { build, spectate, debug };
+    enum class build_mode_II { add_module, connect_module, move_module, rotate_joint };
     enum class state { select, move, rotate, plus };
 
 class UIData
@@ -39,26 +41,35 @@ public:
     bool face_highlight = false;
     bool vocal_error = false;
     double vocal_error_start_second;
-    bool save_file_prompt = false;
-    bool save_file_visible = false;
-    char file_name_buffer[256] = {0};
-    char type_name_buffer[256] = {0};
+    bool export_file_prompt = false;
+    bool export_file_visible = false;
+    bool save_module_prompt = false;
+    bool save_module_visible = false;
+    bool save_module_error = false;
+    bool also_export = false;
+    char name_buffer[256] = {0};
+    char type_buffer[256] = {0};
     int module_id = 0;
     
     connector_ptr connector;
     voxel_ptr voxel;
+
+    mode_I prev_editor_mode_I;
+    mode_II prev_editor_mode_II;
 
     /* Ref. variables, need to be initialized in constructor */
     phase &editor_phase;
     mode_I &editor_mode_I;
     mode_II &editor_mode_II;
     build_mode_I &editor_build_mode_I;
+    build_mode_II &editor_build_mode_II;
     state &control_state;
     bool &ui_visible;
 
     rofi::component &chosen_component;
     rofi::connector_type &chosen_con_type;
     std::vector<rofi::component> &allowed_components;
+    std::vector<module_ptr> &modules;
     bool &voxel_selected;
     bool &connector_selected;
     bool &primary_axis;
@@ -66,8 +77,8 @@ public:
     std::string &error_msg;
     double &error_start_second;
 
-    UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, state &_control_state, bool &_ui_visible, 
-           rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, std::vector<rofi::component> &_allowed_components, 
+    UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, build_mode_II &_editor_build_mode_II, state &_control_state, bool &_ui_visible, 
+           rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules,
            bool &_connector_selected, bool &_voxel_selected,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
@@ -75,11 +86,13 @@ public:
     editor_mode_I{_editor_mode_I},
     editor_mode_II{_editor_mode_II},
     editor_build_mode_I{_editor_build_mode_I},
+    editor_build_mode_II{_editor_build_mode_II},
     control_state{_control_state},
     ui_visible{_ui_visible},
     chosen_component{_chosen_component},
     chosen_con_type{_chosen_con_type},
     allowed_components{_allowed_components},
+    modules{_modules},
     connector_selected{_connector_selected},
     voxel_selected{_voxel_selected},
     error_msg{_error_msg},
@@ -98,6 +111,7 @@ class Editor
     mode_I editor_mode_I = mode_I::build;
     mode_II editor_mode_II = mode_II::build;
     build_mode_I editor_build_mode_I = build_mode_I::cube;
+    build_mode_II editor_build_mode_II = build_mode_II::add_module;
     state control_state = state::select;
     bool ui_visible = true;
     rofi::component chosen_component = rofi::component::voxel; 
@@ -106,8 +120,8 @@ class Editor
     std::string error_msg;
     double error_start_second;
 
-    UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, control_state, ui_visible, 
-                       chosen_component, chosen_con_type, allowed_components,
+    UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
+                       chosen_component, chosen_con_type, allowed_components, modules,
                        connector_selected, voxel_selected, 
                        error_msg, error_start_second, primary_axis};
 
@@ -124,6 +138,10 @@ class Editor
     scene_ptr scene;
     voxel_graph_ptr voxel_graph;
     std::map<build_mode_I, voxel_graph_ptr> module_type_voxel_graphs;
+    voxel_graph_ptr rofiworld_voxel_graph = std::make_shared<rofi::VoxelGraph>();
+
+    std::vector<module_ptr> modules;
+    std::map<uint64_t, module_ptr> modules_map;
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
     mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/connector_rotated.obj");
@@ -172,6 +190,7 @@ public:
     mode_I getMode_I() const { return editor_mode_I; }
     mode_II getMode_II() const { return editor_mode_II; }
     build_mode_I getModuleMode() const { return editor_build_mode_I; }
+    build_mode_II getRofiWorldMode() const { return editor_build_mode_II; }
 
     void setError(std::string message);
 
@@ -195,11 +214,15 @@ private:
     void changeMode();
     void changeModeI();
     void changeModeII();
+    void exitModeI(mode_I previous_mode);
+    void exitModeII(mode_II previous_mode);
     void selectModePhaseOne(ctrlhub_ptr controls);
     void selectModePhaseTwo(ctrlhub_ptr controls);
 
     void changeBuildModeI();
+    void changeBuildModeII();
     void selectBuildModeI();
+    void selectBuildModeII();
 
     /* DO ACTION */
     void doBuildCubeAction();
@@ -247,6 +270,9 @@ private:
     void setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg);
     void addVoxelGraphToScene(voxel_graph_ptr vg);
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);
+    void addToModules(voxel_graph_ptr vg, std::string name, std::string type);
+    void removeFromModules(voxel_graph_ptr vg);
+    void removeFromModules(module_ptr module);
 
     void convertComponentToConType();
     bool isConType(rofi::component component);

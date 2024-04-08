@@ -38,14 +38,39 @@ void Editor::manageUI()
     else 
         ui.voxel = nullptr;
 
-    if (ui.save_file_prompt)
+    if (ui.save_module_prompt)
     {
-        export_module(voxel_graph, ui.file_name_buffer, ui.module_id, ui.type_name_buffer);
-        ui.save_file_prompt = false;
-        ui.file_name_buffer[0] = '\0';
-        ui.module_id = 0;
-        ui.type_name_buffer[0] = '\0';
+        if (voxel_graph->empty())
+        {
+            ui.save_module_error = true;
+            ui.save_module_visible = true;
+            ui.export_file_prompt = false;
+        }
+        else
+        {
+            addToModules(voxel_graph, std::string(ui.name_buffer), std::string(ui.type_buffer));
+            ui.save_module_prompt = false;
+            ui.save_module_error = false;
+        }
+
+        if (!ui.export_file_prompt && !ui.save_module_error)
+        {
+            ui.name_buffer[0] = '\0';
+            ui.type_buffer[0] = '\0';
+        }
     }
+
+    if (ui.export_file_prompt)
+    {
+        export_module(voxel_graph, ui.name_buffer, ui.module_id, ui.type_buffer);
+        ui.export_file_prompt = false;
+        ui.name_buffer[0] = '\0';
+        ui.module_id = 0;
+        ui.type_buffer[0] = '\0';
+    }
+
+    exitModeI(ui.prev_editor_mode_I);
+    exitModeII(ui.prev_editor_mode_II);
 
     convertComponentToConType();
 }
@@ -138,11 +163,7 @@ void Editor::changeModeI()
             editor_mode_I = debug;
     }
 
-    // TO DO: This doesn't happen when changed via UI
-    if (previous_mode == spectate && editor_mode_I != spectate)
-        exitSpectate();
-    if (previous_mode == build && editor_mode_I != build)
-        exitBuild();
+    exitModeI(previous_mode);
 }
 
 void Editor::changeModeII()
@@ -160,7 +181,21 @@ void Editor::changeModeII()
             editor_mode_II = debug;
     }
 
-    // TO DO: This doesn't happen when changed via UI
+    exitModeII(previous_mode);
+}
+
+void Editor::exitModeI(mode_I previous_mode)
+{
+    using enum mode_I;
+    if (previous_mode == spectate && editor_mode_I != spectate)
+        exitSpectate();
+    if (previous_mode == build && editor_mode_I != build)
+        exitBuild();
+}
+
+void Editor::exitModeII(mode_II previous_mode)
+{
+    using enum mode_II;
     if (previous_mode == spectate && editor_mode_II != spectate)
         exitSpectate();
     if (previous_mode == build && editor_mode_II != build)
@@ -197,7 +232,8 @@ void Editor::selectModePhaseTwo(ctrlhub_ptr controls)
     switch (editor_mode_II)
     {
         case mode_II::build:
-            std::cout << "Not Implemented" << std::endl;
+            changeBuildModeII();
+            selectBuildModeII();
             break;
         case mode_II::spectate:
             doSpectateAction();
@@ -213,7 +249,7 @@ void Editor::selectModePhaseTwo(ctrlhub_ptr controls)
 
 void Editor::changeBuildModeI()
 {
-    if (keyboard.down().contains("LeftShift")) // TO DO: change
+    if (keyboard.down().contains("LeftShift"))
     {
         if (keyboard.just_pressed().contains("1"))
             editor_build_mode_I = build_mode_I::cube;
@@ -223,6 +259,21 @@ void Editor::changeBuildModeI()
             editor_build_mode_I = build_mode_I::pad;
         else if (keyboard.just_pressed().contains("4"))
             editor_build_mode_I = build_mode_I::unknown;
+    }
+}
+
+void Editor::changeBuildModeII()
+{
+    if (keyboard.down().contains("LeftShift"))
+    {
+        if (keyboard.just_pressed().contains("1"))
+            editor_build_mode_II = build_mode_II::add_module;
+        else if (keyboard.just_pressed().contains("2"))
+            editor_build_mode_II = build_mode_II::connect_module;
+        else if (keyboard.just_pressed().contains("3"))
+            editor_build_mode_II = build_mode_II::move_module;
+        else if (keyboard.just_pressed().contains("4"))
+            editor_build_mode_II = build_mode_II::rotate_joint;
     }
 }
 
@@ -249,6 +300,36 @@ void Editor::selectBuildModeI()
             break;
         case build_mode_I::unknown:
             doBuildUnknownAction();
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+}
+
+void Editor::selectBuildModeII()
+{
+    if (voxel_graph != rofiworld_voxel_graph)
+    {
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
+        setVoxelGraphToScene(voxel_graph, rofiworld_voxel_graph);
+        voxel_graph = rofiworld_voxel_graph;
+    }
+
+    switch (editor_build_mode_II)
+    {
+        case build_mode_II::add_module:
+            
+            break;
+        case build_mode_II::connect_module:
+            
+            break;
+        case build_mode_II::move_module:
+            
+            break;
+        case build_mode_II::rotate_joint:
+            
             break;
         default:
             ASSUMPTION(false);
@@ -826,6 +907,22 @@ void Editor::removeVoxelGraphFromScene(voxel_graph_ptr vg)
         scene->removeNode(voxel->getNode());
     for (auto &connector : vg->getConnections())
         scene->removeNode(connector->getNode());
+}
+
+void Editor::addToModules(voxel_graph_ptr vg, std::string name, std::string type)
+{
+    module_ptr new_module = std::make_shared<rofi::Module>(vg, name, type);
+    modules.emplace_back(new_module);
+}
+
+void Editor::removeFromModules(voxel_graph_ptr vg)
+{
+    std::erase_if(modules, [&vg](const module_ptr &module) { return module->getParts() == vg; });
+}
+
+void Editor::removeFromModules(module_ptr module)
+{
+    std::erase(modules, module);
 }
 
 void Editor::convertComponentToConType()

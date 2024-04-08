@@ -27,6 +27,8 @@ void phase_menu_ui(const osi::Window &window, edit::UIData &data);
 void mode_menu_ui(const osi::Window &window, edit::UIData &data);
 void mode_I_menu_ui(const osi::Window &window, edit::UIData &data);
 void mode_II_menu_ui(const osi::Window &window, edit::UIData &data);
+void module_menu_ui(const osi::Window &window, edit::UIData &data);
+void rofiworld_menu_ui(const osi::Window &window, edit::UIData &data);
 void file_menu_ui(const osi::Window &window, edit::UIData &data);
 void help_menu_ui(const osi::Window &window, edit::UIData &data);
 
@@ -34,11 +36,15 @@ void help_menu_ui(const osi::Window &window, edit::UIData &data);
 void phase_one_ui(const osi::Window &window, edit::UIData &data);
 void phase_two_ui(const osi::Window &window, edit::UIData &data);
 void mode_I_build_ui(const osi::Window &window, edit::UIData &data);
+void mode_II_build_ui(const osi::Window &window, edit::UIData &data);
 void mode_I_build_selection_ui(const osi::Window &window, edit::UIData &data);
+void mode_II_build_selection_ui(const osi::Window &window, edit::UIData &data);
 void build_toolbar_ui(const osi::Window &window, edit::UIData &data);
 void build_toolbar_buttons(edit::UIData &data);
 void set_build_toolbar_button_colors(edit::UIData &data);
-void save_file_ui(const osi::Window &window, edit::UIData &data);
+void module_selection_ui(const osi::Window &window, edit::UIData &data);
+void save_module_ui(const osi::Window &window, edit::UIData &data);
+void export_file_ui(const osi::Window &window, edit::UIData &data);
 void rotation_settings(const osi::Window &window, edit::UIData &data);
 void axis_options(const osi::Window &window, edit::UIData &data);
 

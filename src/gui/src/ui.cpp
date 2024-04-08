@@ -50,6 +50,11 @@ void menu_bar_ui(const osi::Window &window, edit::UIData &data)
 {
     if (ImGui::BeginMainMenuBar())
     {
+        if (ImGui::BeginMenu("File"))
+        {
+            file_menu_ui(window, data);
+            ImGui::EndMenu();
+        }
         if (ImGui::BeginMenu("Phase"))
         {
             phase_menu_ui(window, data);
@@ -60,10 +65,22 @@ void menu_bar_ui(const osi::Window &window, edit::UIData &data)
             mode_menu_ui(window, data);
             ImGui::EndMenu();
         }
-        if (ImGui::BeginMenu("File"))
+        switch(data.editor_phase)
         {
-            file_menu_ui(window, data);
-            ImGui::EndMenu();
+            case edit::phase::one:
+                if (ImGui::BeginMenu("Module"))
+                {
+                    module_menu_ui(window, data);
+                    ImGui::EndMenu();
+                }
+                break;
+            case edit::phase::two:
+                if (ImGui::BeginMenu("RofiWorld"))
+                {
+                    rofiworld_menu_ui(window, data);
+                    ImGui::EndMenu();
+                }
+                break;
         }
         if (ImGui::BeginMenu("Help"))
         {
@@ -105,6 +122,8 @@ void mode_I_menu_ui(const osi::Window &window, edit::UIData &data)
 {
     using enum edit::mode_I;
     auto &mode = data.editor_mode_I;
+    data.prev_editor_mode_I = data.editor_mode_I;
+
     if (ImGui::MenuItem("Build", "Ctrl + 1", mode == build)) 
     {
         mode = build;
@@ -123,6 +142,8 @@ void mode_II_menu_ui(const osi::Window &window, edit::UIData &data)
 {
     using enum edit::mode_II;
     auto &mode = data.editor_mode_II;
+    data.prev_editor_mode_II = data.editor_mode_II;
+
     if (ImGui::MenuItem("Build", "Ctrl + 1", mode == build)) 
     {
         mode = build;
@@ -137,13 +158,26 @@ void mode_II_menu_ui(const osi::Window &window, edit::UIData &data)
     }
 }
 
+void module_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (ImGui::MenuItem("Save Module")) 
+    {
+        data.save_module_visible = true;
+    }
+}
+
+void rofiworld_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    // TO DO
+}
+
 void file_menu_ui(const osi::Window &window, edit::UIData &data)
 {
-    if (ImGui::MenuItem("Save Configuration", NULL, false, data.editor_mode_I == edit::mode_I::build)) 
+    if (ImGui::MenuItem("Export Configuration", NULL, false, data.editor_mode_I == edit::mode_I::build)) 
     {
-        data.save_file_visible = true;
+        data.export_file_visible = true;
     }
-    if (ImGui::MenuItem("Load Configuration", NULL, false, data.editor_mode_I == edit::mode_I::build)) 
+    if (ImGui::MenuItem("Import Configuration", NULL, false, data.editor_mode_I == edit::mode_I::build)) 
     {
         // TO DO
     }
@@ -180,7 +214,7 @@ void phase_two_ui(const osi::Window &window, edit::UIData &data)
     switch(data.editor_mode_II)
     {
         case build:
-            // TO DO
+            mode_II_build_ui(window, data);
             break;
         case spectate:
             spectate_ui(window);
@@ -195,10 +229,20 @@ void mode_I_build_ui(const osi::Window &window, edit::UIData &data)
 {
     mode_I_build_selection_ui(window, data);
     build_toolbar_ui(window, data);
-    save_file_ui(window, data);
+    save_module_ui(window, data);
+    export_file_ui(window, data);
 
     rotation_settings(window, data);
-    axis_options(window, data);
+    // axis_options(window, data);
+}
+
+void mode_II_build_ui(const osi::Window &window, edit::UIData &data)
+{
+    mode_II_build_selection_ui(window, data);
+    module_selection_ui(window, data);
+    export_file_ui(window, data);
+
+    rotation_settings(window, data);
 }
 
 int build_mode_I_to_int(edit::build_mode_I mode)
@@ -252,7 +296,7 @@ void mode_I_build_selection_ui(const osi::Window &window, edit::UIData &data)
     const auto preview = std::string("Build Mode: ") + std::string(items[item_current_idx]);
     const char* combo_preview_value = preview.c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
     
-    ImGui::Begin("##BuildSelectionCombo", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground);
+    ImGui::Begin("##ModeIBuildSelectionCombo", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground);
     if (ImGui::BeginCombo("##ModeIBuildSelection", combo_preview_value, ImGuiComboFlags_HeightSmall | ImGuiComboFlags_NoArrowButton))
     {
         for (int n = 0; n < IM_ARRAYSIZE(items); n++)
@@ -262,6 +306,79 @@ void mode_I_build_selection_ui(const osi::Window &window, edit::UIData &data)
             {
                 item_current_idx = n;
                 data.editor_build_mode_I = int_to_build_mode_I(item_current_idx);
+            }
+
+            // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+            if (is_selected)
+                ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+
+    ImGui::End();
+}
+
+int build_mode_II_to_int(edit::build_mode_II mode)
+{
+    using enum edit::build_mode_II;
+    switch(mode)
+    {
+        case add_module:
+            return 0;
+        case connect_module:
+            return 1;
+        case move_module:
+            return 2;
+        case rotate_joint:
+            return 3;
+        default:
+            ASSUMPTION(false);
+            return -1;
+    }
+}
+
+edit::build_mode_II int_to_build_mode_II(int value)
+{
+    edit::build_mode_II build_mode_II;
+    switch(value)
+    {
+        using enum edit::build_mode_II;
+        case 0:
+            build_mode_II = add_module;
+            break;
+        case 1:
+            build_mode_II = connect_module;
+            break;
+        case 2:
+            build_mode_II = move_module;
+            break;
+        case 3:
+            build_mode_II = rotate_joint;
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+    return build_mode_II;
+}
+
+void mode_II_build_selection_ui(const osi::Window &window, edit::UIData &data)
+{
+    const char* items[] = { "Add Module", "Connect Module", "Move Module", "Rotate Joint" };
+    int item_current_idx = build_mode_II_to_int(data.editor_build_mode_II); // Here we store our selection data as an index.
+    const auto preview = std::string("Build Mode: ") + std::string(items[item_current_idx]);
+    const char* combo_preview_value = preview.c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
+    
+    ImGui::Begin("##ModeIIBuildSelectionCombo", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground);
+    if (ImGui::BeginCombo("##ModeIIBuildSelection", combo_preview_value, ImGuiComboFlags_HeightSmall | ImGuiComboFlags_NoArrowButton))
+    {
+        for (int n = 0; n < IM_ARRAYSIZE(items); n++)
+        {
+            const bool is_selected = (item_current_idx == n);
+            if (ImGui::Selectable(items[n], is_selected))
+            {
+                item_current_idx = n;
+                data.editor_build_mode_II = int_to_build_mode_II(item_current_idx);
             }
 
             // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
@@ -332,12 +449,100 @@ void set_build_toolbar_button_colors(edit::UIData &data)
     }
 }
 
-void save_file_ui(const osi::Window &window, edit::UIData &data)
+const std::vector<std::pair<const std::string&, const std::string&>> get_module_selection_names_types(edit::UIData &data)
 {
-    if (!data.save_file_visible)
+    std::vector<std::pair<const std::string&, const std::string&>> names_types;
+    for (auto &mod : data.modules)
+        names_types.emplace_back(std::pair<const std::string&, const std::string&>{mod->getName(), mod->getType()});
+    
+    return names_types;
+}
+
+void module_selection_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (data.editor_build_mode_II != edit::build_mode_II::add_module)
         return;
 
-    if (!ImGui::Begin("Save Module Configuration", &data.save_file_visible, ImGuiWindowFlags_NoCollapse))
+    // Using the generic BeginListBox() API, you have full control over how to display the combo contents.
+    // (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
+    // stored in the object itself, etc.)
+    const std::vector<std::pair<const std::string&, const std::string&>> names_types = get_module_selection_names_types(data);
+    // TO DO: don't use static
+    static int item_current_idx = 0; // Here we store our selection data as an index.
+
+    ImGui::Begin("Modules##ModuleSelectionListBox", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize);
+    if (ImGui::BeginListBox("##ModuleSelection"))
+    {
+        for (int n = 0; n < names_types.size(); n++)
+        {
+            auto & [name, type] = names_types[n];
+            const bool is_selected = (item_current_idx == n);
+            const auto label_string = name + " (" + type + ")";
+            const char* label = label_string.c_str();
+            if (ImGui::Selectable(label, is_selected))
+                item_current_idx = n;
+
+            // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+            if (is_selected)
+                ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndListBox();
+    }
+    ImGui::End();
+}
+
+void save_module_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (!data.save_module_visible)
+        return;
+        
+    if (!ImGui::Begin("Save Module Configuration", &data.save_module_visible, ImGuiWindowFlags_NoCollapse))
+    {
+        ImGui::End();
+        return;
+    }
+
+    ImGui::InputText("Module Name##ModuleNameInput", data.name_buffer, sizeof(data.name_buffer), 
+                     ImGuiInputTextFlags_AutoSelectAll
+                     | ImGuiInputTextFlags_AlwaysOverwrite);
+
+    if (data.also_export)
+    {
+        ImGui::InputInt("Module ID##SaveModuleIDInput", &data.module_id, 
+                        ImGuiInputTextFlags_AutoSelectAll
+                        | ImGuiInputTextFlags_AlwaysOverwrite
+                        | ImGuiInputTextFlags_CharsDecimal);
+    }
+    else
+        ImGui::NewLine();
+
+    ImGui::InputText("Module Type##SaveModuleTypeInput", data.type_buffer, sizeof(data.type_buffer), 
+                     ImGuiInputTextFlags_AutoSelectAll
+                     | ImGuiInputTextFlags_AlwaysOverwrite);
+
+    if (data.save_module_error)
+        ImGui::Text("Error: Empty Module");
+    else
+        ImGui::NewLine();
+    
+    ImGui::Checkbox("Export Module", &data.also_export);
+
+    if (ImGui::Button("Submit")) {
+        data.save_module_prompt = true;
+        data.save_module_visible = false;
+        if (data.also_export)
+            data.export_file_prompt = true;
+    }
+
+    ImGui::End();
+}
+
+void export_file_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (!data.export_file_visible)
+        return;
+
+    if (!ImGui::Begin("Export Module Configuration", &data.export_file_visible, ImGuiWindowFlags_NoCollapse))
     {
         ImGui::End();
         return;
@@ -346,22 +551,22 @@ void save_file_ui(const osi::Window &window, edit::UIData &data)
     ImGui::Text("Enter Text:");
     
     // InputText takes a pointer to a buffer, a maximum buffer size, and optional flags
-    ImGui::InputText("File Name##ModuleNameInput", data.file_name_buffer, sizeof(data.file_name_buffer), 
+    ImGui::InputText("File Name##ModuleFileNameInput", data.name_buffer, sizeof(data.name_buffer), 
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite);
 
-    ImGui::InputInt("Module ID##ModuleIDInput", &data.module_id, 
+    ImGui::InputInt("Module ID##ExportModuleIDInput", &data.module_id, 
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite
                      | ImGuiInputTextFlags_CharsDecimal);
 
-    ImGui::InputText("Module Type##ModuleTypeInput", data.type_name_buffer, sizeof(data.type_name_buffer), 
+    ImGui::InputText("Module Type##ExportModuleTypeInput", data.type_buffer, sizeof(data.type_buffer), 
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite);
 
     if (ImGui::Button("Submit")) {
-        data.save_file_prompt = true;
-        data.save_file_visible = false;
+        data.export_file_prompt = true;
+        data.export_file_visible = false;
     }
 
     ImGui::End();

@@ -38,16 +38,6 @@ public:
     Connector(node_ptr _node) : node{_node} {}
     Connector(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : node{Node::create(position, rotation)} {}
 
-    // Constructor with initial connection
-    // Connector(voxel_ptr voxel, ) : node{_node}, connection{std::pair(voxel, voxel_weak_ptr())} {}
-    // Connector(voxel_ptr voxel, glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) 
-    // : node{Node::create(position, rotation)}, connection{std::pair(voxel, voxel_weak_ptr())} {}
-
-    // Constructor with both connections
-    // Connector(voxel_ptr fst, voxel_ptr snd, ) : node{_node}, connection{std::pair(fst, snd)} {}
-    // Connector(voxel_ptr fst, voxel_ptr snd, glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) 
-    // : node{Node::create(position, rotation)}, connection{std::pair(fst, snd)} {}
-
     bool isFull() const { return !connection.first.expired() && !connection.second.expired(); }
     bool isEmpty() const { return connection.first.expired() && connection.second.expired(); }
     virtual bool isStranded() const { return isEmpty(); }
@@ -93,16 +83,11 @@ class RotationConnector : public Connector
     enum class connector_type semantic_type = connector_type::empty;
     float neg_rotation_limit = -90.0f;
     float pos_rotation_limit = 90.0f;
-    // connector_weak_ptr semantic_connector = connector_weak_ptr();
-
-    // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
-    // void disconnectVoxel(voxel_weak_ptr voxel) override;
 
 public:
     using Connector::Connector;
     RotationConnector(node_ptr _node, glm::vec3 _rotation_axis, bool _is_head) 
     : Connector(_node), rotation_axis{_rotation_axis}, is_head{_is_head} {}
-    // : Connector(_node), rotation_axis{_rotation_axis}, is_head{_is_head} {}
     RotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis, bool _is_head)
     : Connector(position, rotation), rotation_axis{_rotation_axis}, is_head{_is_head} {}
 
@@ -125,9 +110,6 @@ public:
 
     bool isStranded() const override { return connection.first.expired(); }
 
-    // connector_weak_ptr getSemanticConnector() const { return semantic_connector; }
-    // void setSemanticConnector(connector_weak_ptr _semantic_connector) { semantic_connector = _semantic_connector; }
-
     bool isHead() const { return is_head; }
     bool isParentVoxel(voxel_weak_ptr voxel) const;
 
@@ -146,12 +128,10 @@ class SharedRotationConnector : public Connector
     // TO DO: make user costumizable
     float modulo = 360.0f;
 
-    // void connectVoxel(enum class side s, voxel_weak_ptr voxel) override;
 public:
     using Connector::Connector;
     SharedRotationConnector(node_ptr _node, glm::vec3 _rotation_axis) 
     : Connector(_node), rotation_axis{_rotation_axis} {}
-    // : Connector(_node), rotation_axis{_rotation_axis} {}
     SharedRotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis)
     : Connector(position, rotation), rotation_axis{_rotation_axis} {}
 

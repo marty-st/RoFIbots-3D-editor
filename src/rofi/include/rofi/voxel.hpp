@@ -18,10 +18,6 @@ using connector_weak_ptr = std::weak_ptr<Connector>;
 
 class Voxel : public ObjectBase
 {
-    node_ptr node;
-    std::map<enum class side, connector_weak_ptr> connections;
-
-
     using enum connector_type;
     std::map<const enum class side, std::map<const enum class rofi::connector_type, bool>> slots = {
     {side::x_pos, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}},
@@ -31,6 +27,10 @@ class Voxel : public ObjectBase
     {side::z_pos, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}},
     {side::z_neg, {{fixed, true}, {open, true}, {rotation, true}, {shared_rotation, true}}}
     };
+
+protected:
+    node_ptr node;
+    std::map<enum class side, connector_weak_ptr> connections;
 
     friend class VoxelGraph;
 
@@ -73,6 +73,26 @@ public:
 
     void restrictSlots(const enum class side s, connector_weak_ptr connector);
     void releaseSlots(const enum class side s, connector_weak_ptr connector);
+
+    virtual ~Voxel() = default;
+};
+
+class ModuleLink : public Voxel
+{
+    using enum connector_type;
+    std::map<const enum class side, std::map<const enum class rofi::connector_type, bool>> slots = {
+    {side::x_pos, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}},
+    {side::x_neg, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}},
+    {side::y_pos, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}},
+    {side::y_neg, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}},
+    {side::z_pos, {{fixed, true}, {open, true}, {rotation, false}, {shared_rotation, false}}},
+    {side::z_neg, {{fixed, true}, {open, true}, {rotation, false}, {shared_rotation, false}}}
+    };
+
+public:
+    friend class VoxelGraph;
+
+    using Voxel::Voxel;
 };
 
 }

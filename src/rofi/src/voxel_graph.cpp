@@ -57,6 +57,12 @@ void VoxelGraph::disjoinSingular(connector_ptr connector, voxel_ptr voxel)
 
     connector->disconnectVoxel(voxel);
     voxel->disconnectConnection(connector);
+
+    if (std::dynamic_pointer_cast<ModuleLink>(voxel))
+    {
+        disjoinAll(voxel);
+        removeVoxel(voxel);
+    }
 }
 
 void VoxelGraph::disjoinSingular(glm::vec3 direction, voxel_ptr voxel)
@@ -112,6 +118,12 @@ voxel_ptr VoxelGraph::getVoxelAtPosition(glm::vec3 position)
 voxel_ptr VoxelGraph::addVoxel(node_ptr node)
 {
     voxels.emplace_back(std::make_shared<Voxel>(node));
+    return voxels.back();
+}
+
+voxel_ptr VoxelGraph::addModuleLink(node_ptr node)
+{
+    voxels.emplace_back(std::make_shared<ModuleLink>(node));
     return voxels.back();
 }
 
@@ -225,6 +237,13 @@ void VoxelGraph::join(connector_ptr connector, glm::vec3 connector_local_directi
 void VoxelGraph::join(connector_ptr connector, voxel_ptr voxel, glm::vec3 voxel_local_direction)
 {
     join(voxel_local_direction, connector, voxel);
+}
+
+void VoxelGraph::joinConnectors(connector_ptr fst_connector, connector_ptr snd_connector)
+{
+    auto module_link = addModuleLink(Node::create(fst_connector->getNode()->getPositionWorld(), fst_connector->getNode()->getRotationWorld()));
+    join(enum_to_vec(side::z_pos), fst_connector, module_link);
+    join(enum_to_vec(side::z_neg), snd_connector, module_link);
 }
 
 void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel) 

@@ -28,6 +28,7 @@ public:
     const std::vector<voxel_ptr> &getVoxels() const { return voxels; }
     const std::vector<connector_ptr> &getConnections() const { return connections; }
 
+    bool empty() const { return voxels.empty() && connections.empty(); }
     bool contains(voxel_ptr voxel);
     bool contains(connector_ptr connector);
 
@@ -38,6 +39,7 @@ public:
     voxel_ptr getVoxelAtPosition(glm::vec3 position);
 
     voxel_ptr addVoxel(node_ptr node);
+    voxel_ptr addModuleLink(node_ptr node);
     connector_ptr addConnector(node_ptr node, enum class connector_type t);
     connector_ptr addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis);
     connector_ptr addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction);
@@ -50,6 +52,7 @@ public:
 
     void join(connector_ptr connector, glm::vec3 connector_local_direction, voxel_ptr voxel);
     void join(connector_ptr connector, voxel_ptr voxel, glm::vec3 voxel_local_direction);
+    void joinConnectors(connector_ptr fst_connector, connector_ptr snd_connector);
     // void join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
 
     void disjoin(connector_ptr connector, voxel_ptr voxel);
