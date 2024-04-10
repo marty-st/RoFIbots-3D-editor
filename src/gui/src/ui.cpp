@@ -122,7 +122,6 @@ void mode_I_menu_ui(const osi::Window &window, edit::UIData &data)
 {
     using enum edit::mode_I;
     auto &mode = data.editor_mode_I;
-    data.prev_editor_mode_I = data.editor_mode_I;
 
     if (ImGui::MenuItem("Build", "Ctrl + 1", mode == build)) 
     {
@@ -142,7 +141,6 @@ void mode_II_menu_ui(const osi::Window &window, edit::UIData &data)
 {
     using enum edit::mode_II;
     auto &mode = data.editor_mode_II;
-    data.prev_editor_mode_II = data.editor_mode_II;
 
     if (ImGui::MenuItem("Build", "Ctrl + 1", mode == build)) 
     {

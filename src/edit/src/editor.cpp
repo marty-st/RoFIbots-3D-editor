@@ -29,14 +29,17 @@ void Editor::manageUI()
 
     ui.face_highlight = scene->getHighlight() != nullptr;
 
-    if (connector_selected)
-        ui.connector = getConnector(scene->getSelection());
-    else
-        ui.connector = nullptr;
-    if (voxel_selected)
-        ui.voxel = getVoxel(scene->getSelection());
-    else 
-        ui.voxel = nullptr;
+    if (editor_phase == phase::one)
+    {
+        if (connector_selected)
+            ui.connector = getConnector(scene->getSelection());
+        else
+            ui.connector = nullptr;
+        if (voxel_selected)
+            ui.voxel = getVoxel(scene->getSelection());
+        else 
+            ui.voxel = nullptr;
+    }
 
     if (ui.save_module_prompt)
     {
@@ -68,15 +71,14 @@ void Editor::manageUI()
         ui.module_id = 0;
         ui.type_buffer[0] = '\0';
     }
-
-    exitModeI(ui.prev_editor_mode_I);
-    exitModeII(ui.prev_editor_mode_II);
-
-    convertComponentToConType();
 }
 
 void Editor::update(ctrlhub_ptr controls)
 {
+    auto prev_phase = editor_phase;
+    auto prev_mode_I = editor_mode_I;
+    auto prev_mode_II = editor_mode_II;
+
     /* User Input */
     changePhase();
     changeMode();
@@ -86,14 +88,28 @@ void Editor::update(ctrlhub_ptr controls)
 
     manageUI();
 
-    updateRoFIMesh();
+    updateEnvironment(prev_phase, prev_mode_I, prev_mode_II);
+}
+
+void Editor::updateEnvironment(const phase prev_phase, const mode_I prev_mode_I, const mode_II prev_mode_II)
+{
+    using enum phase;
+
+    enterPhase(prev_phase);
+
+    switch(editor_phase)
+    {
+        case one:
+            convertComponentToConType();
+            updateRoFIMesh();
+            exitModeI(prev_mode_I);
+        case two:
+            exitModeII(prev_mode_II);
+    }
 }
 
 void Editor::changePhase()
 {
-
-    // auto previous_phase = editor_phase;
-
     if (keyboard.down().contains("LeftAlt"))
     {
         if (keyboard.just_pressed().contains("1"))
@@ -106,8 +122,6 @@ void Editor::changePhase()
     if (keyboard.down().contains("LeftShift") && keyboard.just_pressed().contains("P"))
         std::cout << "Breakpoint\n";
 
-    // if (previous_phase == phase::one && editor_phase == phase::two)
-    // if (previous_phase == phase::two && editor_phase == phase::one)
 }
 
 void Editor::selectPhase(ctrlhub_ptr controls)
@@ -124,6 +138,32 @@ void Editor::selectPhase(ctrlhub_ptr controls)
             ASSUMPTION(false);
             break;
     }
+}
+
+void Editor::enterPhase(const phase previous_phase)
+{
+    using enum phase;
+    if (previous_phase == editor_phase)
+        return;
+
+    if (previous_phase == one && editor_phase == two)
+    {
+        enterPhaseTwo();
+    }
+    else if (previous_phase == two && editor_phase == one)
+    {
+        enterPhaseOne();
+    }
+}
+
+void Editor::enterPhaseOne()
+{
+    initializeDefaultVoxelGraphs();
+}
+
+void Editor::enterPhaseTwo()
+{
+    return;
 }
 
 void Editor::changeMode()
@@ -162,8 +202,6 @@ void Editor::changeModeI()
         else if (keyboard.just_pressed().contains("3"))
             editor_mode_I = debug;
     }
-
-    exitModeI(previous_mode);
 }
 
 void Editor::changeModeII()
@@ -180,25 +218,29 @@ void Editor::changeModeII()
         else if (keyboard.just_pressed().contains("3"))
             editor_mode_II = debug;
     }
-
-    exitModeII(previous_mode);
 }
 
-void Editor::exitModeI(mode_I previous_mode)
+void Editor::exitModeI(const mode_I previous_mode)
 {
     using enum mode_I;
+    if (previous_mode == editor_mode_I)
+        return;
+
     if (previous_mode == spectate && editor_mode_I != spectate)
         exitSpectate();
-    if (previous_mode == build && editor_mode_I != build)
+    else if (previous_mode == build && editor_mode_I != build)
         exitBuild();
 }
 
-void Editor::exitModeII(mode_II previous_mode)
+void Editor::exitModeII(const mode_II previous_mode)
 {
     using enum mode_II;
+    if (previous_mode == editor_mode_II)
+        return;
+    
     if (previous_mode == spectate && editor_mode_II != spectate)
         exitSpectate();
-    if (previous_mode == build && editor_mode_II != build)
+    else if (previous_mode == build && editor_mode_II != build)
         exitBuild();
 }
 
@@ -221,10 +263,6 @@ void Editor::selectModePhaseOne(ctrlhub_ptr controls)
             ASSUMPTION(false);
             break;
     }
-
-    /* ROFI */
-    connector_selected = isConnector(scene->getSelection());
-    voxel_selected = isVoxel(scene->getSelection());
 }
 
 void Editor::selectModePhaseTwo(ctrlhub_ptr controls) 
@@ -305,6 +343,9 @@ void Editor::selectBuildModeI()
             ASSUMPTION(false);
             break;
     }
+
+    connector_selected = isConnector(scene->getSelection());
+    voxel_selected = isVoxel(scene->getSelection());
 }
 
 void Editor::selectBuildModeII()
@@ -876,8 +917,9 @@ void Editor::initializeDefaultVoxelGraphs()
     addVoxelMesh(unknown_cube_node);
     unknown_cube_node->addObject(unknown_cube_voxel);
 
-    // Sets to voxel_graph that was selected prior to calling this method
-    setVoxelGraphToScene(nullptr, voxel_graph);
+    // NOTE: Intial editor_build_mode_I is mode_I::cube
+    setVoxelGraphToScene(voxel_graph, module_type_voxel_graphs[editor_build_mode_I]);
+    voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
 }
 
 void Editor::setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg)

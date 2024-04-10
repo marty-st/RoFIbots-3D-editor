@@ -39,7 +39,7 @@ class Node : public std::enable_shared_from_this<Node>
     Node &operator=(const Node &other);
     Node &operator=(const Node &&other);
 
-    Node(glm::vec3 _position_vec = glm::vec3(0.0f), 
+    Node(glm::vec3 _position_vec = glm::vec3(0.0f),
           glm::vec3 rotation_vec = glm::vec3(0.0f),
           glm::vec3 _scale_vec = glm::vec3(1.0f));
     Node(glm::vec3 _position_vec,
@@ -57,6 +57,11 @@ public:
     static node_ptr create(glm::vec3 _position_vec,
                                          glm::quat _rotation_quat,
                                          glm::vec3 _scale_vec = glm::vec3(1.0f));
+
+    /* Creates a copy of node. Only positional attributes get copied. Objects and hierarchy do not. */
+    static node_ptr copy_frame(node_ptr other_node);
+    static node_ptr copy_shallow(node_ptr other_node);
+    static node_ptr copy_deep(node_ptr other_node);
 
     /* GETTERS */
         /* LOCAL */
@@ -131,6 +136,7 @@ public:
 
     const std::vector<objectbase_ptr> &getObjects() const { return objects; }
     std::vector<objectbase_ptr> &getObjects() { return objects; }
+    void setObjects(const std::vector<objectbase_ptr> &_objects) { objects = _objects; }
 
     void addObject(ObjectBase obj) { objects.emplace_back(std::make_shared<ObjectBase>(obj)); }
     void addObject(objectbase_ptr obj) { objects.emplace_back(obj); }

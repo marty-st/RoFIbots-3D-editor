@@ -95,6 +95,33 @@ node_ptr Node::create(glm::vec3 _position_vec, glm::quat _rotation_quat, glm::ve
     return node_ptr{ new Node(_position_vec, _rotation_quat, _scale_vec) };
 }
 
+node_ptr Node::copy_frame(node_ptr other_node)
+{
+    return node_ptr{ new Node(*other_node) };
+}
+
+node_ptr Node::copy_shallow(node_ptr other_node)
+{
+    auto node = Node::copy_frame(other_node);
+
+    node->setChildren(other_node->getChildren());
+    node->setObjects(other_node->getObjects());
+
+    return node;
+}
+
+node_ptr Node::copy_deep(node_ptr other_node)
+{
+    auto node = Node::copy_frame(other_node);
+
+    for (auto &object : other_node->getObjects())
+        node->addObject(object);
+    for (auto &child : other_node->getChildren())
+        node->addChild(Node::copy_deep(child));
+
+    return node;
+}
+
 /* GETTERS */
     /* LOCAL */
 glm::vec3 Node::getPositionLocal() const { return position_vec; }

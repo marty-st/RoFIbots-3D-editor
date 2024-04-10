@@ -50,7 +50,7 @@ public:
     Voxel(node_ptr _node) : node{_node} {}
     Voxel(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : node{Node::create(position, rotation)} {}
 
-    node_ptr getNode() { return node; }
+    node_ptr getNode() const { return node; }
     bool isConnectedAt(enum class side s) const { return connections.contains(s); }
     bool isConnectedAt(glm::vec3 side_direction) const { return isConnectedAt(vec_to_enum(side_direction)); }
 

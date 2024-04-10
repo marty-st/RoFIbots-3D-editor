@@ -54,9 +54,6 @@ public:
     connector_ptr connector;
     voxel_ptr voxel;
 
-    mode_I prev_editor_mode_I;
-    mode_II prev_editor_mode_II;
-
     /* Ref. variables, need to be initialized in constructor */
     phase &editor_phase;
     mode_I &editor_mode_I;
@@ -173,8 +170,7 @@ public:
         fixed_shoe_mesh->setMaterial(mat::red_plastic);
         open_shoe_mesh->setMaterial(mat::blue_plastic);
 
-        voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
-        initializeDefaultVoxelGraphs();
+        enterPhaseOne();
     }
 
     bool &getEditorRunning() {return editor_running; }
@@ -205,17 +201,21 @@ public:
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
     void update(ctrlhub_ptr controls);
+    void updateEnvironment(const phase prev_phase, const mode_I prev_mode_I, const mode_II prev_mode_II);
 
 private:
     /* VARIOUS STATE CHANGE AND SELECTION */
     void changePhase();
     void selectPhase(ctrlhub_ptr controls);
+    void enterPhase(const phase previous_phase);
+    void enterPhaseOne();
+    void enterPhaseTwo();
 
     void changeMode();
     void changeModeI();
     void changeModeII();
-    void exitModeI(mode_I previous_mode);
-    void exitModeII(mode_II previous_mode);
+    void exitModeI(const mode_I previous_mode);
+    void exitModeII(const mode_II previous_mode);
     void selectModePhaseOne(ctrlhub_ptr controls);
     void selectModePhaseTwo(ctrlhub_ptr controls);
 
