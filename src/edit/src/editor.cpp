@@ -52,6 +52,7 @@ void Editor::manageUI()
         else
         {
             addToModules(voxel_graph, std::string(ui.name_buffer), std::string(ui.type_buffer));
+            resetModuleVoxelGraph(editor_build_mode_I);
             ui.save_module_prompt = false;
             ui.save_module_error = false;
         }
@@ -103,8 +104,10 @@ void Editor::updateEnvironment(const phase prev_phase, const mode_I prev_mode_I,
             convertComponentToConType();
             updateRoFIMesh();
             exitModeI(prev_mode_I);
+            break;
         case two:
             exitModeII(prev_mode_II);
+            break;
     }
 }
 
@@ -842,14 +845,33 @@ void Editor::initializeDefaultVoxelGraphs()
     using enum build_mode_I;
     using namespace rofi;
 
-    /* CUBE */
+    initializeCube();
+    initializeUniversal();
+    initializePad();
+    initializeUnknown();
+
+    // NOTE: Intial editor_build_mode_I is mode_I::cube
+    setVoxelGraphToScene(voxel_graph, module_type_voxel_graphs[editor_build_mode_I]);
+    voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
+}
+
+void Editor::initializeCube()
+{
+    using enum build_mode_I;
+    using namespace rofi;
+
     module_type_voxel_graphs[cube] = std::make_shared<VoxelGraph>();
     auto cube_node = Node::create();
     auto cube_voxel = module_type_voxel_graphs[cube]->addVoxel(cube_node);
     addVoxelMesh(cube_node);
     cube_node->addObject(cube_voxel);
+}
 
-    /* UNIVERSAL */
+void Editor::initializeUniversal()
+{
+    using enum build_mode_I;
+    using namespace rofi;
+
     module_type_voxel_graphs[universal] = std::make_shared<VoxelGraph>();
 
     auto fst_voxel_node = Node::create(glm::vec3(0.0f, 0.0f, 0.0f), getSharedVoxelFaceRotation(enum_to_vec(side::x_pos)));
@@ -902,24 +924,30 @@ void Editor::initializeDefaultVoxelGraphs()
 
     uni_voxel_graph->joinImplicit();
     // module_type_voxel_graphs[universal] = load_configuration(...);
+}
 
-    /* PAD */
+void Editor::initializePad()
+{
+    using enum build_mode_I;
+    using namespace rofi;
+
     module_type_voxel_graphs[pad] = std::make_shared<VoxelGraph>();
     auto open_con_node = Node::create(glm::vec3(0.0f, -0.5f, 0.0f), getConnectorFaceRotation(glm::vec3(0.0f, 1.0f, 0.0f)));
     auto open_connector = module_type_voxel_graphs[pad]->addConnector(open_con_node, connector_type::open);
     addConnectorMesh(open_con_node, connector_type::open);
     open_con_node->addObject(open_connector);
+}
 
-    /* UNKNOWN */
+void Editor::initializeUnknown()
+{
+    using enum build_mode_I;
+    using namespace rofi;
+
     module_type_voxel_graphs[unknown] = std::make_shared<VoxelGraph>();
     auto unknown_cube_node = Node::create();
     auto unknown_cube_voxel = module_type_voxel_graphs[unknown]->addVoxel(unknown_cube_node);
     addVoxelMesh(unknown_cube_node);
     unknown_cube_node->addObject(unknown_cube_voxel);
-
-    // NOTE: Intial editor_build_mode_I is mode_I::cube
-    setVoxelGraphToScene(voxel_graph, module_type_voxel_graphs[editor_build_mode_I]);
-    voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
 }
 
 void Editor::setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg)
@@ -949,6 +977,31 @@ void Editor::removeVoxelGraphFromScene(voxel_graph_ptr vg)
         scene->removeNode(voxel->getNode());
     for (auto &connector : vg->getConnections())
         scene->removeNode(connector->getNode());
+}
+
+void Editor::resetModuleVoxelGraph(const build_mode_I type)
+{
+    auto prev_vg = module_type_voxel_graphs[type];
+
+    switch(type)
+    {
+        using enum build_mode_I;
+        case cube:
+            initializeCube();
+            break;
+        case universal:
+            initializeUniversal();
+            break;
+        case pad:
+            initializePad();
+            break;
+        case unknown:
+            initializeUnknown();
+            break;
+    }
+
+    setVoxelGraphToScene(prev_vg, module_type_voxel_graphs[type]);
+    voxel_graph = module_type_voxel_graphs[type];
 }
 
 void Editor::addToModules(voxel_graph_ptr vg, std::string name, std::string type)

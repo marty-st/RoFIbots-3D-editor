@@ -267,9 +267,14 @@ private:
     /* ROFI MANAGEMENT */
 
     void initializeDefaultVoxelGraphs();
+    void initializeCube();
+    void initializeUniversal();
+    void initializePad();
+    void initializeUnknown();
     void setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg);
     void addVoxelGraphToScene(voxel_graph_ptr vg);
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);
+    void resetModuleVoxelGraph(const build_mode_I type);
     void addToModules(voxel_graph_ptr vg, std::string name, std::string type);
     void removeFromModules(voxel_graph_ptr vg);
     void removeFromModules(module_ptr module);

@@ -18,6 +18,8 @@ class Module
     std::string name;
     std::string type;
 
+    void makeNodeTree();
+
 public:
     // Module(node_ptr _node, voxel_graph_ptr _parts, std::string &_name, std::string &_type) : node{_node}, parts{_parts}, name{_name}, type{_type} {}
     /* Automatically selects node from the first part in voxels */

@@ -466,7 +466,7 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
     // stored in the object itself, etc.)
     const std::vector<std::pair<const std::string&, const std::string&>> names_types = get_module_selection_names_types(data);
     // TO DO: don't use static
-    static int item_current_idx = 0; // Here we store our selection data as an index.
+    static int item_current_idx = -1; // Here we store our selection data as an index.
 
     ImGui::Begin("Modules##ModuleSelectionListBox", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize);
     if (ImGui::BeginListBox("##ModuleSelection"))
@@ -474,11 +474,19 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
         for (int n = 0; n < names_types.size(); n++)
         {
             auto & [name, type] = names_types[n];
-            const bool is_selected = (item_current_idx == n);
+            bool is_selected = (item_current_idx == n);
             const auto label_string = name + " (" + type + ")";
             const char* label = label_string.c_str();
             if (ImGui::Selectable(label, is_selected))
-                item_current_idx = n;
+            {
+                if (!is_selected)
+                    item_current_idx = n;
+                else
+                {
+                    item_current_idx = -1;
+                    is_selected = false;
+                }
+            }
 
             // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
             if (is_selected)
