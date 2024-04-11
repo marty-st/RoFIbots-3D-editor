@@ -20,7 +20,6 @@ Simulator::Simulator()
     scene->addActiveCamera(scene->getCameras()[0]);
     scene->getActiveCameras()[0].lock()->setWindowSize(window().size());
     controls->bindCamera(scene->getActiveCameras()[0].lock()->getNode());
-    // editor->initializeEnvironment(scene);
 }
 
 Simulator::~Simulator() {}
@@ -34,7 +33,7 @@ void Simulator::update()
     controls->processInput(scene, keyboard(), timer(), window());
     controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
 
-    editor->update(controls);
+    editor->update();
 }
 
 void Simulator::present()

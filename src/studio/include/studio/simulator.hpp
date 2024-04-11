@@ -36,6 +36,7 @@ struct Simulator : public osi::Simulator
 private:
     /* GRAPHICS */
     OpenGLContext gfx_context = OpenGLContext();
+    
     /* SCENE */
     scene_ptr scene = std::make_shared<Scene>();
 
@@ -46,7 +47,7 @@ private:
     ctrlhub_ptr controls = std::make_shared<ControlHub>();
 
     /* EDITOR */
-    editor_ptr editor = std::make_shared<edit::Editor>(keyboard(), mouse(), timer(), window(), scene);
+    editor_ptr editor = std::make_shared<edit::Editor>(keyboard(), mouse(), timer(), window(), scene, controls);
 };
 }
 

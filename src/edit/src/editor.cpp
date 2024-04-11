@@ -74,7 +74,7 @@ void Editor::manageUI()
     }
 }
 
-void Editor::update(ctrlhub_ptr controls)
+void Editor::update()
 {
     auto prev_phase = editor_phase;
     auto prev_mode_I = editor_mode_I;
@@ -85,7 +85,7 @@ void Editor::update(ctrlhub_ptr controls)
     changeMode();
 
     /* Editor Functionality */
-    selectPhase(controls);
+    selectPhase();
 
     manageUI();
 
@@ -127,15 +127,15 @@ void Editor::changePhase()
 
 }
 
-void Editor::selectPhase(ctrlhub_ptr controls)
+void Editor::selectPhase()
 {
     switch(editor_phase)
     {
         case phase::one:
-            selectModePhaseOne(controls);
+            selectModePhaseOne();
             break;
         case phase::two:
-            selectModePhaseTwo(controls);
+            selectModePhaseTwo();
             break;
         default:
             ASSUMPTION(false);
@@ -247,7 +247,7 @@ void Editor::exitModeII(const mode_II previous_mode)
         exitBuild();
 }
 
-void Editor::selectModePhaseOne(ctrlhub_ptr controls) 
+void Editor::selectModePhaseOne() 
 {
     /* EDIT */
     switch (editor_mode_I)
@@ -260,7 +260,7 @@ void Editor::selectModePhaseOne(ctrlhub_ptr controls)
             doSpectateAction();
             break;
         case mode_I::debug:
-            doDebugAction(controls);
+            doDebugAction();
             break;
         default:
             ASSUMPTION(false);
@@ -268,7 +268,7 @@ void Editor::selectModePhaseOne(ctrlhub_ptr controls)
     }
 }
 
-void Editor::selectModePhaseTwo(ctrlhub_ptr controls) 
+void Editor::selectModePhaseTwo() 
 {
     switch (editor_mode_II)
     {
@@ -280,7 +280,7 @@ void Editor::selectModePhaseTwo(ctrlhub_ptr controls)
             doSpectateAction();
             break;
         case mode_II::debug:
-            doDebugAction(controls);
+            doDebugAction();
             break;
         default:
             ASSUMPTION(false);
@@ -364,7 +364,7 @@ void Editor::selectBuildModeII()
     switch (editor_build_mode_II)
     {
         case build_mode_II::add_module:
-            
+            doAddModuleAction();
             break;
         case build_mode_II::connect_module:
             
@@ -521,7 +521,7 @@ void Editor::doSpectateAction()
     controlSpectate();
 }
 
-void Editor::doDebugAction(ctrlhub_ptr controls)
+void Editor::doDebugAction()
 {
     controlDebugSelection();
 
@@ -531,13 +531,13 @@ void Editor::doDebugAction(ctrlhub_ptr controls)
             selectObject();
             break;
         case state::move:
-            moveObject(controls);
+            moveObject();
             break;
         case state::rotate:
-            rotateObject(controls);
+            rotateObject();
             break;
         case state::plus:
-            addObject(controls);
+            addObject();
             break;
         default:
             ASSUMPTION(false);
@@ -748,7 +748,7 @@ void Editor::selectObject()
     scene->manageSelection(nearest_node);
 }
 
-void Editor::rotateObject(ctrlhub_ptr controls)
+void Editor::rotateObject()
 {
     if (!scene->getSelection())
         return;
@@ -757,7 +757,7 @@ void Editor::rotateObject(ctrlhub_ptr controls)
     controller->mouseRotate(mouse);
 }
 
-void Editor::moveObject(ctrlhub_ptr controls)
+void Editor::moveObject()
 {
     if(!scene->getSelection())
         return;
@@ -791,7 +791,7 @@ void Editor::moveObject(ctrlhub_ptr controls)
         controller->mouseHorizontalMove(ray_position, ray_direction, prev_plane_intersect, object_moving);
 }
 
-void Editor::addObject(ctrlhub_ptr controls)
+void Editor::addObject()
 {
     if (!scene->getSelection() || !(mouse.just_released().contains("MouseLeft") || mouse.down().contains("MouseLeft")))
         return;
@@ -1006,6 +1006,8 @@ void Editor::resetModuleVoxelGraph(const build_mode_I type)
 
 void Editor::addToModules(voxel_graph_ptr vg, std::string name, std::string type)
 {
+    scene->manageSelection(nullptr);
+    scene->manageHighlight(glm::vec3(0.0f), nullptr);
     module_ptr new_module = std::make_shared<rofi::Module>(vg, name, type);
     modules.emplace_back(new_module);
 }
@@ -1839,6 +1841,109 @@ void Editor::updateRoFIMesh()
             scene->manageSelection(voxel->getNode());
         }
     }
+}
+
+/* ----------------------------------------------- */
+/* ROFI MANAGEMENT -- PHASE TWO                    */
+/* ----------------------------------------------- */
+
+void Editor::doAddModuleAction()
+{
+    updateSelectedModule();
+
+    addModule();
+}
+
+void Editor::updateSelectedModule()
+{
+    if (prev_selected_module != selected_module)
+    {
+        setModuleToScene(prev_selected_module, selected_module);
+        setModuleToMouse();
+    }
+        
+    prev_selected_module = selected_module;
+}
+
+// TO DO: This is stupid, change
+void Editor::setModuleToMouse()
+{
+    if (!selected_module)
+        return;
+
+    auto selection_y_pos = selected_module->getNode()->getPositionWorld().y;
+    auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
+
+    float t = -(glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_position) + selection_y_pos) / glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_direction);
+
+    if (t < 0)      // No intersection
+        return;
+    if (t > 100.0f) // Far Plane
+        t = 100.0f;
+
+    glm::vec3 new_pos = ray_position + ray_direction * t;
+    selected_module->getNode()->setPosVec(new_pos);
+    prev_plane_intersect = new_pos;
+}
+
+void Editor::addModule()
+{
+    if (!selected_module)
+        return;
+
+    if (object_moving && mouse.just_pressed().contains("MouseLeft"))
+    {
+        object_moving = false;
+        placeModule(selected_module);
+        return;
+    }
+
+    auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
+
+    /* Module first appears in the scene */
+    // if (!object_moving)
+
+
+    /* Controller setup */
+    auto controller = controls->getActiveObjCtrl();
+    controller->setup(timer.dt(), selected_module->getNode());
+
+    if (keyboard.down().contains("LeftShift"))
+        controller->mouseElevationMove(ray_position, ray_direction, 
+                                         scene->getActiveCameras()[0].lock()->getNode()->getRotationWorld(), 
+                                         prev_plane_intersect, object_moving);
+    else
+        controller->mouseHorizontalMove(ray_position, ray_direction, prev_plane_intersect, object_moving);
+}
+
+void Editor::placeModule(module_ptr module)
+{
+    rofiworld_voxel_graph->extend(module->getParts());
+    auto module_copy = rofi::Module::copy(module);
+    addModuleToScene(module_copy);
+    modules_map.emplace(modules_map.size(), module_copy);
+}
+
+void Editor::setModuleToScene(module_ptr prev_module, module_ptr new_module)
+{
+    removeModuleFromScene(prev_module);
+    addModuleToScene(new_module);
+}
+
+void Editor::addModuleToScene(module_ptr module)
+{
+    if (!module)
+        return;
+
+    scene->addNode(module->getNode());
+}
+
+void Editor::removeModuleFromScene(module_ptr module)
+{
+    if (!module)
+        return;
+
+    scene->removeNode(module->getNode());
 }
 
 }

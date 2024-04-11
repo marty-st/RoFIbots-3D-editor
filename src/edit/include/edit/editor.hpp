@@ -67,6 +67,7 @@ public:
     rofi::connector_type &chosen_con_type;
     std::vector<rofi::component> &allowed_components;
     std::vector<module_ptr> &modules;
+    module_ptr &selected_module;
     bool &voxel_selected;
     bool &connector_selected;
     bool &primary_axis;
@@ -75,7 +76,7 @@ public:
     double &error_start_second;
 
     UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, build_mode_II &_editor_build_mode_II, state &_control_state, bool &_ui_visible, 
-           rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules,
+           rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_module,
            bool &_connector_selected, bool &_voxel_selected,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
@@ -90,6 +91,7 @@ public:
     chosen_con_type{_chosen_con_type},
     allowed_components{_allowed_components},
     modules{_modules},
+    selected_module{_selected_module},
     connector_selected{_connector_selected},
     voxel_selected{_voxel_selected},
     error_msg{_error_msg},
@@ -118,7 +120,7 @@ class Editor
     double error_start_second;
 
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
-                       chosen_component, chosen_con_type, allowed_components, modules,
+                       chosen_component, chosen_con_type, allowed_components, modules, selected_module,
                        connector_selected, voxel_selected, 
                        error_msg, error_start_second, primary_axis};
 
@@ -133,12 +135,19 @@ class Editor
     const osi::Window &window;
 
     scene_ptr scene;
+    ctrlhub_ptr controls;
+
     voxel_graph_ptr voxel_graph;
     std::map<build_mode_I, voxel_graph_ptr> module_type_voxel_graphs;
     voxel_graph_ptr rofiworld_voxel_graph = std::make_shared<rofi::VoxelGraph>();
 
+    /* Modules available to be used in RofiWorld creation */
     std::vector<module_ptr> modules;
+    /* Moddules placed into RofiWorld with asigned id */
     std::map<uint64_t, module_ptr> modules_map;
+
+    module_ptr selected_module;
+    module_ptr prev_selected_module;
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
     mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/connector_rotated.obj");
@@ -156,9 +165,10 @@ public:
            const osi::Mouse &_mouse,
            const osi::Timer &_timer,
            const osi::Window &_window,
-           scene_ptr _scene)
+           scene_ptr _scene,
+           ctrlhub_ptr _controls)
             : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, 
-              scene{_scene} 
+              scene{_scene}, controls{_controls}
     { 
         voxel_mesh->setMaterial(mat::yellow_plastic);
         fixed_connector_mesh->setMaterial(mat::red_plastic);
@@ -200,13 +210,13 @@ public:
     glm::vec3 getPrevPlaneIntersect() const { return prev_plane_intersect; }
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
-    void update(ctrlhub_ptr controls);
+    void update();
     void updateEnvironment(const phase prev_phase, const mode_I prev_mode_I, const mode_II prev_mode_II);
 
 private:
     /* VARIOUS STATE CHANGE AND SELECTION */
     void changePhase();
-    void selectPhase(ctrlhub_ptr controls);
+    void selectPhase();
     void enterPhase(const phase previous_phase);
     void enterPhaseOne();
     void enterPhaseTwo();
@@ -216,8 +226,8 @@ private:
     void changeModeII();
     void exitModeI(const mode_I previous_mode);
     void exitModeII(const mode_II previous_mode);
-    void selectModePhaseOne(ctrlhub_ptr controls);
-    void selectModePhaseTwo(ctrlhub_ptr controls);
+    void selectModePhaseOne();
+    void selectModePhaseTwo();
 
     void changeBuildModeI();
     void changeBuildModeII();
@@ -239,7 +249,7 @@ private:
     bool checkUnknownBuildValid();
 
     void doSpectateAction();
-    void doDebugAction(ctrlhub_ptr controls);
+    void doDebugAction();
 
     /* CONTROL */
     void controlBuild();
@@ -260,9 +270,9 @@ private:
     /* GENERAL EDIT */
     void hoverOver();
     void selectObject();
-    void rotateObject(ctrlhub_ptr controls);
-    void moveObject(ctrlhub_ptr controls);
-    void addObject(ctrlhub_ptr controls);
+    void rotateObject();
+    void moveObject();
+    void addObject();
 
     /* ROFI MANAGEMENT */
 
@@ -332,6 +342,19 @@ private:
     void seekAndDestroyOrphans();
 
     void updateRoFIMesh();
+
+    /* ROFI -- PHASE TWO */
+
+    /* DO ACTION */
+    void doAddModuleAction();
+    void updateSelectedModule();
+    void setModuleToMouse();
+
+    void addModule();
+    void placeModule(module_ptr module);
+    void setModuleToScene(module_ptr prev_module, module_ptr new_module);
+    void addModuleToScene(module_ptr module);
+    void removeModuleFromScene(module_ptr module);
 
 };
 

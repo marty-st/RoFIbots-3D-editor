@@ -10,6 +10,10 @@
 namespace rofi
 {
 
+class Module;
+
+using module_ptr = std::shared_ptr<Module>;
+
 class Module
 {
     node_ptr node;
@@ -20,10 +24,17 @@ class Module
 
     void makeNodeTree();
 
+    Module(const Module &other);
+    Module(const Module &&other);
+
+    Module& operator=(const Module &other);
+    Module& operator=(const Module &&other);
+
 public:
-    // Module(node_ptr _node, voxel_graph_ptr _parts, std::string &_name, std::string &_type) : node{_node}, parts{_parts}, name{_name}, type{_type} {}
-    /* Automatically selects node from the first part in voxels */
     Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type);
+    ~Module() = default;
+
+    static module_ptr copy(const module_ptr other_module);
 
     node_ptr getNode() const { return node; }
     voxel_graph_ptr getParts() const { return parts; }

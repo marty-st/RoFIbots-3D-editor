@@ -480,11 +480,15 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
             if (ImGui::Selectable(label, is_selected))
             {
                 if (!is_selected)
+                {
                     item_current_idx = n;
+                    data.selected_module = data.modules[n];
+                }
                 else
                 {
                     item_current_idx = -1;
                     is_selected = false;
+                    data.selected_module = nullptr;
                 }
             }
 

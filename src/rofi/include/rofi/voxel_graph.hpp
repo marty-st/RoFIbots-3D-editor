@@ -13,6 +13,10 @@ namespace rofi
 // enum class connector_type {fixed, open, rotation, shared_rotation};
 enum component { voxel, fixed_con, open_con, rotation_con, shared_rotation_con };
 
+class VoxelGraph;
+
+using voxel_graph_ptr = std::shared_ptr<VoxelGraph>;
+
 class VoxelGraph
 {
     std::vector<voxel_ptr> voxels;
@@ -31,6 +35,8 @@ public:
     bool empty() const { return voxels.empty() && connections.empty(); }
     bool contains(voxel_ptr voxel);
     bool contains(connector_ptr connector);
+
+    void extend(const voxel_graph_ptr other_voxel_graph);
 
     bool cellAvailable(node_ptr node) { return cellAvailable(node->getPositionWorld()); }
     bool cellAvailable(glm::vec3 position);

@@ -93,6 +93,15 @@ bool VoxelGraph::contains(connector_ptr connector)
     return std::find(connections.begin(), connections.end(), connector) != connections.end();
 }
 
+void VoxelGraph::extend(const voxel_graph_ptr other_voxel_graph)
+{
+    voxels.reserve(voxels.size() + other_voxel_graph->getVoxels().size());
+    voxels.insert(voxels.end(), other_voxel_graph->getVoxels().begin(), other_voxel_graph->getVoxels().end());
+
+    connections.reserve(connections.size() + other_voxel_graph->getConnections().size());
+    connections.insert(connections.end(), other_voxel_graph->getConnections().begin(), other_voxel_graph->getConnections().end());
+}
+
 bool VoxelGraph::cellAvailable(glm::vec3 position) 
 {
     auto epsilon = 0.0001f;

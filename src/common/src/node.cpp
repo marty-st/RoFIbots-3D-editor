@@ -114,8 +114,8 @@ node_ptr Node::copy_deep(node_ptr other_node)
 {
     auto node = Node::copy_frame(other_node);
 
-    for (auto &object : other_node->getObjects())
-        node->addObject(object);
+    node->setObjects(other_node->getObjects()); 
+       
     for (auto &child : other_node->getChildren())
         node->addChild(Node::copy_deep(child));
 
