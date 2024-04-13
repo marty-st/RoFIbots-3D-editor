@@ -111,6 +111,11 @@ class Editor
     mode_II editor_mode_II = mode_II::build;
     build_mode_I editor_build_mode_I = build_mode_I::cube;
     build_mode_II editor_build_mode_II = build_mode_II::add_module;
+    phase prev_phase = editor_phase;
+    mode_I prev_mode_I = editor_mode_I;
+    mode_II prev_mode_II = editor_mode_II;
+    build_mode_I prev_build_mode_I = editor_build_mode_I;
+    build_mode_II prev_build_mode_II = editor_build_mode_II;
     state control_state = state::select;
     bool ui_visible = true;
     rofi::component chosen_component = rofi::component::voxel; 
@@ -211,7 +216,7 @@ public:
     void setPrevPlaneIntersect(glm::vec3 _prev_plane_intersect) { prev_plane_intersect = _prev_plane_intersect; }
 
     void update();
-    void updateEnvironment(const phase prev_phase, const mode_I prev_mode_I, const mode_II prev_mode_II);
+    void updateEnvironment();
 
 private:
     /* VARIOUS STATE CHANGE AND SELECTION */
@@ -225,7 +230,7 @@ private:
     void changeModeI();
     void changeModeII();
     void exitModeI(const mode_I previous_mode);
-    void exitModeII(const mode_II previous_mode);
+    void exitModeII(const mode_II previous_mode, const build_mode_II previous_build_mode);
     void selectModePhaseOne();
     void selectModePhaseTwo();
 
@@ -348,16 +353,24 @@ private:
 
     /* DO ACTION */
     void doAddModuleAction();
+    void doMoveModuleAction();
+    void controlAddModule();
     void updateSelectedModule();
     void setModuleToMouse();
-    void doMoveModuleAction();
 
+    /* EXIT */
+    void exitBuildModeII(const build_mode_II previous_build_mode);
+    void exitAddModule();
+    void exitMoveModule();
+
+    /* ADD MODULE */
     void addModule();
     void placeModule(module_ptr module);
     void setModuleToScene(module_ptr prev_module, module_ptr new_module);
     void addModuleToScene(module_ptr module);
     void removeModuleFromScene(module_ptr module);
 
+    /* MOVE MODULE */
     void moveModule();
     void selectModule();
 

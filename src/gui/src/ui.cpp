@@ -467,6 +467,8 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
     const std::vector<std::pair<const std::string&, const std::string&>> names_types = get_module_selection_names_types(data);
     // TO DO: don't use static
     static int item_current_idx = -1; // Here we store our selection data as an index.
+    if (!data.selected_module)
+        item_current_idx = -1;
 
     ImGui::Begin("Modules##ModuleSelectionListBox", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize);
     if (ImGui::BeginListBox("##ModuleSelection"))

@@ -76,9 +76,8 @@ void Editor::manageUI()
 
 void Editor::update()
 {
-    auto prev_phase = editor_phase;
-    auto prev_mode_I = editor_mode_I;
-    auto prev_mode_II = editor_mode_II;
+    // WARNING: Not tested when placed here, before the rest of the methods
+    updateEnvironment();
 
     /* User Input */
     changePhase();
@@ -89,10 +88,9 @@ void Editor::update()
 
     manageUI();
 
-    updateEnvironment(prev_phase, prev_mode_I, prev_mode_II);
 }
 
-void Editor::updateEnvironment(const phase prev_phase, const mode_I prev_mode_I, const mode_II prev_mode_II)
+void Editor::updateEnvironment()
 {
     using enum phase;
 
@@ -106,9 +104,15 @@ void Editor::updateEnvironment(const phase prev_phase, const mode_I prev_mode_I,
             exitModeI(prev_mode_I);
             break;
         case two:
-            exitModeII(prev_mode_II);
+            exitModeII(prev_mode_II, prev_build_mode_II);
             break;
     }
+
+    prev_phase = editor_phase;
+    prev_mode_I = editor_mode_I;
+    prev_mode_II = editor_mode_II;
+    prev_build_mode_I = editor_build_mode_I;
+    prev_build_mode_II = editor_build_mode_II;
 }
 
 void Editor::changePhase()
@@ -149,11 +153,11 @@ void Editor::enterPhase(const phase previous_phase)
     if (previous_phase == editor_phase)
         return;
 
-    if (previous_phase == one && editor_phase == two)
+    if (previous_phase == one)
     {
         enterPhaseTwo();
     }
-    else if (previous_phase == two && editor_phase == one)
+    else if (previous_phase == two)
     {
         enterPhaseOne();
     }
@@ -229,21 +233,23 @@ void Editor::exitModeI(const mode_I previous_mode)
     if (previous_mode == editor_mode_I)
         return;
 
-    if (previous_mode == spectate && editor_mode_I != spectate)
+    if (previous_mode == spectate)
         exitSpectate();
-    else if (previous_mode == build && editor_mode_I != build)
+    else if (previous_mode == build)
         exitBuild();
 }
 
-void Editor::exitModeII(const mode_II previous_mode)
+void Editor::exitModeII(const mode_II previous_mode, const build_mode_II previous_build_mode)
 {
+    exitBuildModeII(previous_build_mode);
+
     using enum mode_II;
     if (previous_mode == editor_mode_II)
         return;
     
-    if (previous_mode == spectate && editor_mode_II != spectate)
+    if (previous_mode == spectate)
         exitSpectate();
-    else if (previous_mode == build && editor_mode_II != build)
+    else if (previous_mode == build)
         exitBuild();
 }
 
@@ -1865,6 +1871,7 @@ void Editor::updateRoFIMesh()
 
 void Editor::doAddModuleAction()
 {
+    controlAddModule();
     updateSelectedModule();
     addModule();
 }
@@ -1873,6 +1880,36 @@ void Editor::doMoveModuleAction()
 {
     selectModule();
     moveModule();
+}
+
+void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
+{
+    if (previous_build_mode == editor_build_mode_II)
+        return;
+
+    using enum build_mode_II;
+    if (previous_build_mode == add_module)
+        exitAddModule();
+    else if (previous_build_mode == move_module)
+        exitMoveModule();
+}
+
+void Editor::exitAddModule()
+{
+    removeModuleFromScene(selected_module);
+    selected_module = nullptr;
+}
+
+void Editor::exitMoveModule()
+{
+    scene->manageSelection(nullptr);
+    selected_module = nullptr;
+}
+
+void Editor::controlAddModule()
+{
+    if (keyboard.just_pressed().contains("Escape"))
+        selected_module = nullptr;
 }
 
 void Editor::updateSelectedModule()
@@ -1970,7 +2007,6 @@ void Editor::selectModule() // TO DO: Use general selectObject
             if (module->getNode() == parent_node)
                 selected_module = module;
     }
-
 
     // TO DO: rebuild node tree
 
