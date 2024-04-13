@@ -21,5 +21,9 @@ std::pair<glm::vec3, node_ptr> find_intersection(const std::vector<node_ptr> &sc
 std::pair<glm::vec3, std::array<glm::vec3, 4>> find_cube_side(node_ptr node, glm::vec3 hit_coords);
 
 std::pair<glm::vec3, glm::vec3> get_pick_ray(const scene_ptr &scene, const osi::Mouse &mouse, const osi::Window &window);
+float get_horizontal_intersect_parameter(node_ptr node, const glm::vec3 ray_position, const glm::vec3 ray_direction);
+glm::vec3 get_horizontal_plane_intersect(node_ptr node, const glm::vec3 ray_position, const glm::vec3 ray_direction);
+float get_vertical_intersect_parameter(node_ptr node, const glm::quat &camera_rotation, const glm::vec3 ray_position, const glm::vec3 ray_direction);
+glm::vec3 get_vertical_plane_intersect(node_ptr node, const glm::quat &camera_rotation, const glm::vec3 ray_position, const glm::vec3 ray_direction);
 
 #endif

@@ -244,3 +244,58 @@ std::pair<glm::vec3, glm::vec3> get_pick_ray(const scene_ptr &scene, const osi::
     return camera->isPerspective() ? get_pick_ray_perspective(camera, view, mouse, window) 
                                    : get_pick_ray_ortho(camera, view, mouse, window);
 }
+
+float get_horizontal_intersect_parameter(node_ptr node, const glm::vec3 ray_position, const glm::vec3 ray_direction)
+{
+    ASSUMPTION(node);
+
+    // NOTE: Worked incorrectly with normal (0, 1, 0)
+    if (glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_direction) == 0)
+        return -1;
+
+    auto selection_y_pos = node->getPositionWorld().y;
+
+    float t = -(glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_position) + selection_y_pos) / glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_direction);
+
+    if (t < 0)      // No intersection
+        return -1;
+    if (t > 100.0f) // Far Plane
+        t = 100.0f;
+
+    return t;
+}
+
+glm::vec3 get_horizontal_plane_intersect(node_ptr node, const glm::vec3 ray_position, const glm::vec3 ray_direction)
+{
+    auto t = get_horizontal_intersect_parameter(node, ray_position, ray_direction);
+    if (t < 0)
+        return node->getPositionLocal();
+
+    return ray_position + ray_direction * t;
+}
+
+float get_vertical_intersect_parameter(node_ptr node, const glm::quat &camera_rotation, const glm::vec3 ray_position, const glm::vec3 ray_direction)
+{
+    auto at_object_vertical_plane = Node::create(node->getPositionWorld(), camera_rotation);
+
+    auto normal = glm::normalize(glm::cross(at_object_vertical_plane->getRotationAxisXWorld(), glm::vec3(0.0f, 1.0f, 0.0f)));
+    auto d = glm::dot(normal, glm::vec3(0, 0, 0) - node->getPositionWorld()) / glm::length(normal);
+
+    float t = -(glm::dot(normal, ray_position) + d) / glm::dot(normal, ray_direction);
+
+    if (t < 0)      // No intersection
+        return -1;
+    if (t > 100.0f) // Far Plane
+        t = 100.0f;
+
+    return t;
+}
+
+glm::vec3 get_vertical_plane_intersect(node_ptr node, const glm::quat &camera_rotation, const glm::vec3 ray_position, const glm::vec3 ray_direction)
+{
+    auto t = get_vertical_intersect_parameter(node, camera_rotation, ray_position, ray_direction);
+    if (t < 0)
+        return node->getPositionLocal();
+
+    return ray_position + ray_direction * t;
+}

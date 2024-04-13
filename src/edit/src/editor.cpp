@@ -29,7 +29,7 @@ void Editor::manageUI()
 
     ui.face_highlight = scene->getHighlight() != nullptr;
 
-    if (editor_phase == phase::one)
+    if (editor_phase == phase::one && editor_mode_I == mode_I::build)
     {
         if (connector_selected)
             ui.connector = getConnector(scene->getSelection());
@@ -779,16 +779,30 @@ void Editor::moveObject()
     if (!object_moving && find_intersection(scene->getScene(), ray_position, ray_direction).second != scene->getSelection()) 
         return;
 
-    /* Controller setup */
-    auto controller = controls->getActiveObjCtrl();
-    controller->setup(timer.dt(), scene->getSelection());
+    useObjectController(scene->getSelection(), controls->getActiveObjCtrl(), scene->getActiveCameras()[0].lock(), &ray_position, &ray_direction);
+}
+
+void Editor::useObjectController(node_ptr node, obj_control_ptr controller,  camera_ptr camera, glm::vec3* ray_position, glm::vec3* ray_direction)
+{
+
+    glm::vec3 ray_pos;
+    glm::vec3 ray_dir;
+
+    if (ray_position == nullptr || ray_direction == nullptr)
+    {
+        std::tie(ray_pos, ray_dir) = get_pick_ray(scene, mouse, window);
+        ray_position = &ray_pos;
+        ray_direction = &ray_dir;
+    }
+
+    controller->setup(timer.dt(), node);
 
     if (keyboard.down().contains("LeftShift"))
-        controller->mouseElevationMove(ray_position, ray_direction, 
-                                         scene->getActiveCameras()[0].lock()->getNode()->getRotationWorld(), 
+        controller->mouseElevationMove(*ray_position, *ray_direction, 
+                                         camera->getNode()->getRotationWorld(), 
                                          prev_plane_intersect, object_moving);
     else
-        controller->mouseHorizontalMove(ray_position, ray_direction, prev_plane_intersect, object_moving);
+        controller->mouseHorizontalMove(*ray_position, *ray_direction, prev_plane_intersect, object_moving);
 }
 
 void Editor::addObject()
@@ -1865,25 +1879,16 @@ void Editor::updateSelectedModule()
     prev_selected_module = selected_module;
 }
 
-// TO DO: This is stupid, change
 void Editor::setModuleToMouse()
 {
     if (!selected_module)
         return;
 
-    auto selection_y_pos = selected_module->getNode()->getPositionWorld().y;
     auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
 
-    float t = -(glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_position) + selection_y_pos) / glm::dot(glm::vec3(0.0f, -1.0f, 0.0f), ray_direction);
-
-    if (t < 0)      // No intersection
-        return;
-    if (t > 100.0f) // Far Plane
-        t = 100.0f;
-
-    glm::vec3 new_pos = ray_position + ray_direction * t;
-    selected_module->getNode()->setPosVec(new_pos);
-    prev_plane_intersect = new_pos;
+    glm::vec3 plane_intersect = get_horizontal_plane_intersect(selected_module->getNode(), ray_position, ray_direction);
+    selected_module->getNode()->setPosVec(plane_intersect);
+    prev_plane_intersect = plane_intersect;
 }
 
 void Editor::addModule()
@@ -1898,30 +1903,15 @@ void Editor::addModule()
         return;
     }
 
-    auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
-
-    /* Module first appears in the scene */
-    // if (!object_moving)
-
-
-    /* Controller setup */
-    auto controller = controls->getActiveObjCtrl();
-    controller->setup(timer.dt(), selected_module->getNode());
-
-    if (keyboard.down().contains("LeftShift"))
-        controller->mouseElevationMove(ray_position, ray_direction, 
-                                         scene->getActiveCameras()[0].lock()->getNode()->getRotationWorld(), 
-                                         prev_plane_intersect, object_moving);
-    else
-        controller->mouseHorizontalMove(ray_position, ray_direction, prev_plane_intersect, object_moving);
+    useObjectController(selected_module->getNode(), controls->getActiveObjCtrl(), scene->getActiveCameras()[0].lock());
 }
 
 void Editor::placeModule(module_ptr module)
 {
     rofiworld_voxel_graph->extend(module->getParts());
     auto module_copy = rofi::Module::copy(module);
-    addModuleToScene(module_copy);
     modules_map.emplace(modules_map.size(), module_copy);
+    addModuleToScene(module_copy);
 }
 
 void Editor::setModuleToScene(module_ptr prev_module, module_ptr new_module)

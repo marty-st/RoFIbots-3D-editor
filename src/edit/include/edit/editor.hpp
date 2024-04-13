@@ -272,6 +272,7 @@ private:
     void selectObject();
     void rotateObject();
     void moveObject();
+    void useObjectController(node_ptr node, obj_control_ptr controller,  camera_ptr camera, glm::vec3* ray_position = nullptr, glm::vec3* ray_direction = nullptr);
     void addObject();
 
     /* ROFI MANAGEMENT */
