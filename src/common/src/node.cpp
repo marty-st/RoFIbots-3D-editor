@@ -248,6 +248,26 @@ void Node::invalidateModelMatWorld() const
 }
 
 /* NODE HIERARCHY METHODS */
+bool Node::isParentOf(node_ptr other_node)
+{
+    for (auto &child : children)
+    {
+        if (child == other_node)
+            return true;
+        if (child->isParentOf(other_node))
+            return true;
+    }
+
+    return false;
+}
+
+node_weak_ptr Node::getRootParent()
+{
+    if (parent.expired())
+        return shared_from_this();
+    return parent.lock()->getRootParent();
+}
+
 void Node::addChild(node_ptr child) 
 {
     child->setParent(shared_from_this());

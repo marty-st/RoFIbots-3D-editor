@@ -370,7 +370,7 @@ void Editor::selectBuildModeII()
             
             break;
         case build_mode_II::move_module:
-            
+            doMoveModuleAction();
             break;
         case build_mode_II::rotate_joint:
             
@@ -531,7 +531,7 @@ void Editor::doDebugAction()
             selectObject();
             break;
         case state::move:
-            moveObject();
+            moveObject(scene->getSelection());
             break;
         case state::rotate:
             rotateObject();
@@ -757,7 +757,7 @@ void Editor::rotateObject()
     controller->mouseRotate(mouse);
 }
 
-void Editor::moveObject()
+void Editor::moveObject(node_ptr node_to_move)
 {
     if(!scene->getSelection())
         return;
@@ -775,11 +775,13 @@ void Editor::moveObject()
 
     auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
 
-    // Initial click not onto the selected object
-    if (!object_moving && find_intersection(scene->getScene(), ray_position, ray_direction).second != scene->getSelection()) 
+    auto [ _ignore, nearest_node ] = find_intersection(scene->getScene(), ray_position, ray_direction);
+
+    // Initial click not onto the selected object or its child
+    if (!object_moving && (nearest_node != scene->getSelection() && !node_to_move->isParentOf(nearest_node))) 
         return;
 
-    useObjectController(scene->getSelection(), controls->getActiveObjCtrl(), scene->getActiveCameras()[0].lock(), &ray_position, &ray_direction);
+    useObjectController(node_to_move, controls->getActiveObjCtrl(), scene->getActiveCameras()[0].lock(), &ray_position, &ray_direction);
 }
 
 void Editor::useObjectController(node_ptr node, obj_control_ptr controller,  camera_ptr camera, glm::vec3* ray_position, glm::vec3* ray_direction)
@@ -1864,8 +1866,13 @@ void Editor::updateRoFIMesh()
 void Editor::doAddModuleAction()
 {
     updateSelectedModule();
-
     addModule();
+}
+
+void Editor::doMoveModuleAction()
+{
+    selectModule();
+    moveModule();
 }
 
 void Editor::updateSelectedModule()
@@ -1934,6 +1941,41 @@ void Editor::removeModuleFromScene(module_ptr module)
         return;
 
     scene->removeNode(module->getNode());
+}
+
+void Editor::moveModule()
+{
+    if (!selected_module)
+        return;
+
+    moveObject(selected_module->getNode());
+}
+
+void Editor::selectModule() // TO DO: Use general selectObject
+{
+    if (!mouse.just_released().contains("MouseLeft") || mouse.down().contains("MouseLeft"))
+        return;
+
+    auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
+    auto [ hit_coord, nearest_node ] = find_intersection(scene->getScene(), ray_position, ray_direction);
+
+    if (!nearest_node)
+        selected_module = nullptr;
+    else
+    {
+        node_ptr parent_node = nearest_node->getRootParent().lock();
+        prev_plane_intersect = parent_node->getPositionWorld();
+
+        for (auto &[id, module] : modules_map)
+            if (module->getNode() == parent_node)
+                selected_module = module;
+    }
+
+
+    // TO DO: rebuild node tree
+
+    // TO DO: bbox for whole module ?
+    scene->manageSelection(nearest_node);
 }
 
 }

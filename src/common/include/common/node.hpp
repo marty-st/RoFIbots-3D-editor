@@ -127,8 +127,10 @@ public:
 
     /* NODE HIERARCHY METHODS */
 
-    virtual node_weak_ptr getParent() const { return parent; }
-    virtual std::vector<node_ptr> &getChildren() { return children; }
+    bool isParentOf(node_ptr other_node);
+    node_weak_ptr getRootParent();
+    node_weak_ptr getParent() const { return parent; }
+    std::vector<node_ptr> &getChildren() { return children; }
     void addChild(node_ptr child);
     void removeChild(node_ptr child);
     void setChildren(std::vector<node_ptr> _children);

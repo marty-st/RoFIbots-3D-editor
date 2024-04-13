@@ -271,7 +271,7 @@ private:
     void hoverOver();
     void selectObject();
     void rotateObject();
-    void moveObject();
+    void moveObject(node_ptr node_to_move);
     void useObjectController(node_ptr node, obj_control_ptr controller,  camera_ptr camera, glm::vec3* ray_position = nullptr, glm::vec3* ray_direction = nullptr);
     void addObject();
 
@@ -350,12 +350,16 @@ private:
     void doAddModuleAction();
     void updateSelectedModule();
     void setModuleToMouse();
+    void doMoveModuleAction();
 
     void addModule();
     void placeModule(module_ptr module);
     void setModuleToScene(module_ptr prev_module, module_ptr new_module);
     void addModuleToScene(module_ptr module);
     void removeModuleFromScene(module_ptr module);
+
+    void moveModule();
+    void selectModule();
 
 };
 
