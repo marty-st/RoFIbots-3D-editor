@@ -16,6 +16,9 @@ enum class side vec_to_enum(glm::vec3 local_direction);
 
 using connector_weak_ptr = std::weak_ptr<Connector>;
 
+class Voxel;
+using voxel_ptr = std::shared_ptr<Voxel>;
+
 class Voxel : public ObjectBase
 {
     using enum connector_type;
@@ -46,9 +49,19 @@ protected:
     void releaseSlotsRotation(const enum class side s, connector_weak_ptr connector);
     void releaseSlotsSharedRotation(const enum class side s);
 
+    Voxel(const Voxel &other);
+    Voxel(const Voxel &&other);
+
+    Voxel& operator=(const Voxel &other);
+    Voxel& operator=(const Voxel &&other);
+
 public:
     Voxel(node_ptr _node) : node{_node} {}
     Voxel(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : node{Node::create(position, rotation)} {}
+
+    static voxel_ptr copy(voxel_ptr other_voxel);
+    
+    virtual ~Voxel() = default;
 
     node_ptr getNode() const { return node; }
     bool isConnectedAt(enum class side s) const { return connections.contains(s); }
@@ -74,7 +87,6 @@ public:
     void restrictSlots(const enum class side s, connector_weak_ptr connector);
     void releaseSlots(const enum class side s, connector_weak_ptr connector);
 
-    virtual ~Voxel() = default;
 };
 
 class ModuleLink : public Voxel

@@ -150,7 +150,40 @@ void Voxel::releaseSlotsRotation(const side s, connector_weak_ptr connector)
     }
 }
 
+Voxel::Voxel(const Voxel &other)
+{
+    slots = other.slots;
+    node = Node::copy_shallow(other.node);
+}
+
+Voxel::Voxel(const Voxel &&other)
+{
+    slots = std::move(other.slots);
+    node = std::move(other.node);
+}
+
+Voxel& Voxel::operator=(const Voxel &other)
+{
+    slots = other.slots;
+    node = Node::copy_shallow(other.node);
+
+    return *this;
+}
+
+Voxel& Voxel::operator=(const Voxel &&other)
+{
+    slots = std::move(other.slots);
+    node = std::move(other.node);
+
+    return *this;
+}
+
 /* PUBLIC */
+
+voxel_ptr Voxel::copy(voxel_ptr other_voxel)
+{
+    return voxel_ptr{ new Voxel(*other_voxel) };
+}
 
 side Voxel::getSideWithConnector(connector_weak_ptr connector) const
 {

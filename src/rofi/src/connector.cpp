@@ -5,6 +5,49 @@
 namespace rofi
 {
 
+Connector::Connector(const Connector &other)
+{
+    node = Node::copy_shallow(other.node);
+    voxel_side = other.voxel_side;
+}
+
+Connector::Connector(const Connector &&other)
+{
+    node = std::move(other.node);
+    voxel_side = std::move(other.voxel_side);
+}
+
+Connector& Connector::operator=(const Connector &other)
+{
+    node = Node::copy_shallow(other.node);
+    voxel_side = other.voxel_side;
+
+    return *this;
+}
+
+Connector& Connector::operator=(const Connector &&other)
+{
+    node = std::move(other.node);
+    voxel_side = std::move(other.voxel_side);
+
+    return *this;
+}
+
+connector_ptr Connector::copy(connector_ptr other_connector)
+{
+    if (auto fixed_con = std::dynamic_pointer_cast<FixedConnector>(other_connector))
+        return FixedConnector::copy(fixed_con);
+    if (auto open_con = std::dynamic_pointer_cast<OpenConnector>(other_connector))
+        return OpenConnector::copy(open_con);
+    if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(other_connector))
+        return RotationConnector::copy(rot_con);
+    if (auto shared_rot_con = std::dynamic_pointer_cast<RotationConnector>(other_connector))
+        return RotationConnector::copy(shared_rot_con);
+
+    ASSUMPTION(false);
+    return std::make_shared<FixedConnector>(Node::create());
+}
+
 void Connector::connectVoxel(enum class side s, voxel_weak_ptr voxel)
 {
     ASSUMPTION(!isFull());
@@ -67,6 +110,56 @@ voxel_weak_ptr Connector::getOppositeConnection(side s)
     return voxel_side.first != s ? connection.first : connection.second;
 }
 
+/* FIXED CONNECTOR */
+FixedConnector::FixedConnector(const FixedConnector &other)
+: Connector(other) {}
+
+FixedConnector::FixedConnector(const FixedConnector &&other)
+: Connector(other) {}
+
+FixedConnector& FixedConnector::operator=(const FixedConnector &other)
+{
+    Connector::operator=(other);
+    return *this;
+}
+
+FixedConnector& FixedConnector::operator=(const FixedConnector &&other)
+{
+    Connector::operator=(std::move(other));
+    return *this;
+}
+
+std::shared_ptr<FixedConnector> FixedConnector::copy(std::shared_ptr<FixedConnector> other_fixed_connector)
+{
+    return std::shared_ptr<FixedConnector>{ new FixedConnector(*other_fixed_connector) };
+}
+
+/* OPEN CONNECTOR */
+OpenConnector::OpenConnector(const OpenConnector &other)
+: Connector(other) {}
+
+OpenConnector::OpenConnector(const OpenConnector &&other)
+: Connector(other) {}
+
+OpenConnector& OpenConnector::operator=(const OpenConnector &other)
+{
+    Connector::operator=(other);
+    return *this;
+}
+
+OpenConnector& OpenConnector::operator=(const OpenConnector &&other)
+{
+    Connector::operator=(other);
+    return *this;
+}
+
+std::shared_ptr<OpenConnector> OpenConnector::copy(std::shared_ptr<OpenConnector> other_open_connector)
+{
+    return std::shared_ptr<OpenConnector>{ new OpenConnector(*other_open_connector) };
+}
+
+/* ROTATION CONNECTOR */
+
 // const connector_type RotationConnector::getType(voxel_weak_ptr from_voxel)
 // { 
 //     if (isEmpty())
@@ -79,12 +172,108 @@ voxel_weak_ptr Connector::getOppositeConnection(side s)
 //     return from_voxel.lock() == connection.first.lock() ? connector_type::rotation : semantic_type;
 // }
 
+RotationConnector::RotationConnector(const RotationConnector &other) 
+: Connector(other)
+{
+    rotation_axis = other.rotation_axis;
+    is_head = other.is_head;
+
+    semantic_type = other.semantic_type;
+    neg_rotation_limit = other.neg_rotation_limit;
+    pos_rotation_limit = other.pos_rotation_limit;
+}
+
+RotationConnector::RotationConnector(const RotationConnector &&other)
+: Connector(other)
+{    
+    rotation_axis = std::move(other.rotation_axis);
+    is_head = std::move(other.is_head);
+
+    semantic_type = std::move(other.semantic_type);
+    neg_rotation_limit = std::move(other.neg_rotation_limit);
+    pos_rotation_limit = std::move(other.pos_rotation_limit);
+}
+
+RotationConnector& RotationConnector::operator=(const RotationConnector &other)
+{
+    Connector::operator=(other);
+
+    rotation_axis = other.rotation_axis;
+    is_head = other.is_head;
+
+    semantic_type = other.semantic_type;
+    neg_rotation_limit = other.neg_rotation_limit;
+    pos_rotation_limit = other.pos_rotation_limit;
+
+    return *this;
+}
+
+RotationConnector& RotationConnector::operator=(const RotationConnector &&other)
+{
+    Connector::operator=(other);
+
+    rotation_axis = std::move(other.rotation_axis);
+    is_head = std::move(other.is_head);
+
+    semantic_type = std::move(other.semantic_type);
+    neg_rotation_limit = std::move(other.neg_rotation_limit);
+    pos_rotation_limit = std::move(other.pos_rotation_limit);
+
+    return *this;
+}
+
+std::shared_ptr<RotationConnector> RotationConnector::copy(std::shared_ptr<RotationConnector> other_rotation_connector)
+{
+    return std::shared_ptr<RotationConnector>{ new RotationConnector(*other_rotation_connector) };
+}
+
 bool RotationConnector::isParentVoxel(voxel_weak_ptr voxel) const
 {
     auto locked_voxel = voxel.lock();
     ASSUMPTION(locked_voxel);
 
     return locked_voxel == connection.first.lock();
+}
+
+/* SHARED ROTATION CONNECTOR */
+
+SharedRotationConnector::SharedRotationConnector(const SharedRotationConnector &other)
+: Connector(other)
+{
+    rotation_axis = other.rotation_axis;
+    modulo = other.modulo;
+}
+
+SharedRotationConnector::SharedRotationConnector(const SharedRotationConnector &&other)
+: Connector(other)
+{
+    rotation_axis = std::move(other.rotation_axis);
+    modulo = std::move(other.modulo);
+}
+
+SharedRotationConnector& SharedRotationConnector::operator=(const SharedRotationConnector &other)
+{
+    Connector::operator=(other);
+
+    rotation_axis = other.rotation_axis;
+    modulo = other.modulo;
+
+    return *this;
+}
+
+SharedRotationConnector& SharedRotationConnector::operator=(const SharedRotationConnector &&other)
+{
+    Connector::operator=(other);
+
+    rotation_axis = std::move(other.rotation_axis);
+    modulo = std::move(other.modulo);
+
+    return *this;
+}
+
+std::shared_ptr<SharedRotationConnector> SharedRotationConnector::copy(std::shared_ptr<SharedRotationConnector> other_shared_rotation_connector)
+{
+    return std::shared_ptr<SharedRotationConnector>{ new SharedRotationConnector(*other_shared_rotation_connector) };
 }
 
 enum class side vec_to_enum(glm::vec3 local_direction)

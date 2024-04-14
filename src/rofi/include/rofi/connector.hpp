@@ -34,9 +34,17 @@ protected:
     virtual void disconnectVoxel(voxel_weak_ptr voxel);
     virtual void disconnectVoxel(enum class side s);
 
+    Connector(const Connector &other);
+    Connector(const Connector &&other);
+
+    Connector& operator=(const Connector &other);
+    Connector& operator=(const Connector &&other);
+
 public:
     Connector(node_ptr _node) : node{_node} {}
     Connector(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : node{Node::create(position, rotation)} {}
+
+    static connector_ptr copy(connector_ptr other_connector);
 
     bool isFull() const { return !connection.first.expired() && !connection.second.expired(); }
     bool isEmpty() const { return connection.first.expired() && connection.second.expired(); }
@@ -56,8 +64,17 @@ public:
 
 class FixedConnector : public Connector
 {
+    FixedConnector(const FixedConnector &other);
+    FixedConnector(const FixedConnector &&other);
+
+    FixedConnector& operator=(const FixedConnector &other);
+    FixedConnector& operator=(const FixedConnector &&other);
+
 public:
     using Connector::Connector;
+
+    static std::shared_ptr<FixedConnector> copy(std::shared_ptr<FixedConnector> other_fixed_connector);
+
     const connector_type getType(voxel_weak_ptr) const override { return connector_type::fixed; }
     const connector_type getType(bool from_fst_voxel) const override { return connector_type::fixed; }
     bool isStranded() const override { return !isFull(); }
@@ -65,9 +82,18 @@ public:
 
 class OpenConnector : public Connector
 {
-    bool occupied = false;
+    // bool occupied = false;
+    OpenConnector(const OpenConnector &other);
+    OpenConnector(const OpenConnector &&other);
+
+    OpenConnector& operator=(const OpenConnector &other);
+    OpenConnector& operator=(const OpenConnector &&other);
+    
 public:
     using Connector::Connector;
+
+    static std::shared_ptr<OpenConnector> copy(std::shared_ptr<OpenConnector> other_open_connector);
+
     const connector_type getType(voxel_weak_ptr) const override { return connector_type::open; }
     const connector_type getType(bool from_fst_voxel) const override { return connector_type::open; }
     bool isStranded() const override { return false; }
@@ -84,12 +110,20 @@ class RotationConnector : public Connector
     float neg_rotation_limit = -90.0f;
     float pos_rotation_limit = 90.0f;
 
+    RotationConnector(const RotationConnector &other);
+    RotationConnector(const RotationConnector &&other);
+
+    RotationConnector& operator=(const RotationConnector &other);
+    RotationConnector& operator=(const RotationConnector &&other);
+
 public:
     using Connector::Connector;
     RotationConnector(node_ptr _node, glm::vec3 _rotation_axis, bool _is_head) 
     : Connector(_node), rotation_axis{_rotation_axis}, is_head{_is_head} {}
     RotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis, bool _is_head)
     : Connector(position, rotation), rotation_axis{_rotation_axis}, is_head{_is_head} {}
+
+    static std::shared_ptr<RotationConnector> copy(std::shared_ptr<RotationConnector> other_rotation_connector);
 
     const enum class connector_type getType(voxel_weak_ptr from_voxel) const override
     {
@@ -128,12 +162,20 @@ class SharedRotationConnector : public Connector
     // TO DO: make user costumizable
     float modulo = 360.0f;
 
+    SharedRotationConnector(const SharedRotationConnector &other);
+    SharedRotationConnector(const SharedRotationConnector &&other);
+
+    SharedRotationConnector& operator=(const SharedRotationConnector &other);
+    SharedRotationConnector& operator=(const SharedRotationConnector &&other);
+
 public:
     using Connector::Connector;
     SharedRotationConnector(node_ptr _node, glm::vec3 _rotation_axis) 
     : Connector(_node), rotation_axis{_rotation_axis} {}
     SharedRotationConnector(glm::vec3 position, glm::quat rotation, glm::vec3 _rotation_axis)
     : Connector(position, rotation), rotation_axis{_rotation_axis} {}
+
+    static std::shared_ptr<SharedRotationConnector> copy(std::shared_ptr<SharedRotationConnector> other_shared_rotation_connector);
 
     const connector_type getType(voxel_weak_ptr) const override { return connector_type::shared_rotation; }
     const connector_type getType(bool from_fst_voxel) const override { return connector_type::shared_rotation; }

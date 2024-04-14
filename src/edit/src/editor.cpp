@@ -2010,7 +2010,7 @@ void Editor::selectModule() // TO DO: Use general selectObject
 
     // TO DO: rebuild node tree
 
-    // TO DO: bbox for whole module ?
+    // MTO DO: bbox for whole module ?
     scene->manageSelection(nearest_node);
 }
 
