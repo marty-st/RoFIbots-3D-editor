@@ -28,7 +28,11 @@ class VoxelGraph
     void disjoinSingular(glm::vec3 direction, voxel_ptr voxel);
     void removeConnectorSingular(connector_ptr connector);
 
+
 public:
+    VoxelGraph() = default;
+    VoxelGraph(std::vector<voxel_ptr> _voxels, std::vector<connector_ptr> _connections) : voxels{_voxels}, connections{_connections} {}
+
     const std::vector<voxel_ptr> &getVoxels() const { return voxels; }
     const std::vector<connector_ptr> &getConnections() const { return connections; }
 
@@ -36,6 +40,7 @@ public:
     bool contains(voxel_ptr voxel);
     bool contains(connector_ptr connector);
 
+    static voxel_graph_ptr copy(const voxel_graph_ptr other_voxel_graph, const std::vector<node_ptr> nodes);
     void extend(const voxel_graph_ptr other_voxel_graph);
 
     bool cellAvailable(node_ptr node) { return cellAvailable(node->getPositionWorld()); }
