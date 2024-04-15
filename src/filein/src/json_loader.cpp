@@ -392,12 +392,12 @@ boost::json::array get_STD_matrix(const connector_ptr &connector, bool &is_ident
 
     for (int i = 0; i < 4; ++i)
     {
-        boost::json::array column_array;
-        column_array.emplace_back(rotation_mat[i].x);
-        column_array.emplace_back(rotation_mat[i].y);
-        column_array.emplace_back(rotation_mat[i].z);
-        column_array.emplace_back(rotation_mat[i].w);
-        sourceToDestination_array.emplace_back(column_array);
+        boost::json::array row_array;
+        row_array.emplace_back(glm::row(rotation_mat, i).x);
+        row_array.emplace_back(glm::row(rotation_mat, i).y);
+        row_array.emplace_back(glm::row(rotation_mat, i).z);
+        row_array.emplace_back(glm::row(rotation_mat, i).w);
+        sourceToDestination_array.emplace_back(row_array);
     }
     
     return sourceToDestination_array;
@@ -413,12 +413,12 @@ boost::json::array get_shared_rotation_postMatrix(const connector_ptr &connector
 
     for (int i = 0; i < 4; ++i)
     {
-        boost::json::array column_array;
-        column_array.emplace_back(rotation_mat[i].x);
-        column_array.emplace_back(rotation_mat[i].y);
-        column_array.emplace_back(rotation_mat[i].z);
-        column_array.emplace_back(rotation_mat[i].w);
-        postMatrix_array.emplace_back(column_array);
+        boost::json::array row_array;
+        row_array.emplace_back(glm::row(postMatrix, i).x);
+        row_array.emplace_back(glm::row(postMatrix, i).y);
+        row_array.emplace_back(glm::row(postMatrix, i).z);
+        row_array.emplace_back(glm::row(postMatrix, i).w);
+        postMatrix_array.emplace_back(row_array);
     }
     
     return postMatrix_array;
