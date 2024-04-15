@@ -14,7 +14,7 @@ void Module::makeNodeTree()
 Module::Module(const Module &other)
 {
     node = Node::copy_deep(other.node);
-    parts = other.parts;
+    parts = VoxelGraph::copy(other.parts, node->getChildren());
     name = other.name;
     type = other.type;
 }
@@ -28,7 +28,7 @@ Module::Module(const Module &&other)
 Module& Module::operator=(const Module &other)
 {
     node = Node::copy_deep(other.node);
-    parts = other.parts;
+    parts = VoxelGraph::copy(other.parts, node->getChildren());
     name = other.name;
     type = other.type;
 

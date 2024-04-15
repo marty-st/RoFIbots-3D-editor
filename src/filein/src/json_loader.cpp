@@ -357,7 +357,7 @@ void export_joint_transform_matrix(boost::json::object &joint, const connector_p
             break;
         }
         case connector_type::rotation:
-            joint.emplace("postMatrix", "identity"); // TO DO: check how this should behave
+            joint.emplace("postMatrix", "identity");
             joint.emplace("preMatrix", "identity");
             break;
         case connector_type::shared_rotation:

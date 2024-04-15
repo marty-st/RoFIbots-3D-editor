@@ -41,8 +41,8 @@ connector_ptr Connector::copy(connector_ptr other_connector)
         return OpenConnector::copy(open_con);
     if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(other_connector))
         return RotationConnector::copy(rot_con);
-    if (auto shared_rot_con = std::dynamic_pointer_cast<RotationConnector>(other_connector))
-        return RotationConnector::copy(shared_rot_con);
+    if (auto shared_rot_con = std::dynamic_pointer_cast<SharedRotationConnector>(other_connector))
+        return SharedRotationConnector::copy(shared_rot_con);
 
     ASSUMPTION(false);
     return std::make_shared<FixedConnector>(Node::create());

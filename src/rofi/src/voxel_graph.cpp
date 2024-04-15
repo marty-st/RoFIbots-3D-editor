@@ -1,5 +1,7 @@
 #include <rofi/voxel_graph.hpp>
 
+#include <algo/misc.hpp>
+
 #include <algorithm>
 #include <iostream>
 
@@ -93,40 +95,40 @@ bool VoxelGraph::contains(connector_ptr connector)
     return std::find(connections.begin(), connections.end(), connector) != connections.end();
 }
 
-voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const std::vector<node_ptr> nodes) // TO DO: assign nodes created by Module::copy
+voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const std::vector<node_ptr> &new_nodes) // TO DO: assign nodes created by Module::copy
 {
     std::map<voxel_ptr, voxel_ptr> voxel_pairs;
     std::map<connector_ptr, connector_ptr> connection_pairs;
 
-    for (auto &orig_voxel : other_voxel_graph->voxels)
+    for (const auto &orig_voxel : other_voxel_graph->voxels)
         voxel_pairs[orig_voxel] = Voxel::copy(orig_voxel);
-    for (auto &orig_connector : other_voxel_graph->connections)
+    for (const auto &orig_connector : other_voxel_graph->connections)
         connection_pairs[orig_connector] = Connector::copy(orig_connector);
 
-    for (auto &orig_voxel : other_voxel_graph->voxels)
+    for (const auto &orig_voxel : other_voxel_graph->voxels)
     {
-        for (auto &[side, weak_con] : orig_voxel->connections)
+        for (const auto &[side, weak_con] : orig_voxel->connections)
         {
             auto orig_connector = weak_con.lock();
             voxel_pairs[orig_voxel]->connections[side] = connection_pairs[orig_connector];
         }
     }
 
-    for (auto &orig_connector : other_voxel_graph->connections)
+    for (const auto &orig_connector : other_voxel_graph->connections)
     {
         if (!orig_connector->connection.first.expired())
         {
-            auto orig_voxel = orig_connector->connection.first.lock();
+            const auto orig_voxel = orig_connector->connection.first.lock();
             connection_pairs[orig_connector]->connection.first = voxel_pairs[orig_voxel];
         }
 
         if (!orig_connector->connection.second.expired())
         {
-            auto orig_voxel = orig_connector->connection.second.lock();
+            const auto orig_voxel = orig_connector->connection.second.lock();
             connection_pairs[orig_connector]->connection.second = voxel_pairs[orig_voxel];
         }
 
-        if (auto orig_rot_con = std::dynamic_pointer_cast<RotationConnector>(orig_connector))
+        if (const auto orig_rot_con = std::dynamic_pointer_cast<RotationConnector>(orig_connector))
         {
             auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connection_pairs[orig_connector]);
             auto fst = connection_pairs[orig_rot_con->getBoundConnectors().first.lock()];
@@ -134,6 +136,8 @@ voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const 
             rot_con->setBoundConnectors(fst, snd);
         }
     }
+
+    copy_nodes(voxel_pairs, connection_pairs, new_nodes);
 
     std::vector<voxel_ptr> copy_voxels;
     std::vector<connector_ptr> copy_connections;
@@ -143,6 +147,31 @@ voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const 
                    [](std::pair<connector_ptr, connector_ptr> cp) { return cp.second; });
 
     return std::make_shared<VoxelGraph>(copy_voxels, copy_connections);
+}
+
+void VoxelGraph::copy_nodes(const std::map<voxel_ptr, voxel_ptr> &voxel_pairs, const std::map<connector_ptr, connector_ptr> &connection_pairs, const std::vector<node_ptr> &new_nodes)
+{
+    for (auto &[orig_voxel, new_voxel] : voxel_pairs)
+    {
+        auto new_node = find_node_with_rofi_object(new_nodes, orig_voxel);
+        ASSUMPTION(new_node);
+        new_voxel->node = new_node;
+
+        std::erase_if(new_node->getObjects(),
+                  [&orig_voxel](const objectbase_ptr &object) { return std::dynamic_pointer_cast<Voxel>(object) == orig_voxel; });
+        new_node->addObject(new_voxel);
+    }
+
+    for (auto &[orig_connector, new_connector] : connection_pairs)
+    {
+        auto new_node = find_node_with_rofi_object(new_nodes, orig_connector);
+        ASSUMPTION(new_node);
+        new_connector->node = new_node;
+
+        std::erase_if(new_node->getObjects(),
+                  [&orig_connector](const objectbase_ptr &object) { return std::dynamic_pointer_cast<Connector>(object) == orig_connector; });
+        new_node->addObject(new_connector);
+    }
 }
 
 void VoxelGraph::extend(const voxel_graph_ptr other_voxel_graph)
