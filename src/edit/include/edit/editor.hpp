@@ -31,7 +31,7 @@ namespace edit
     enum class mode_I { build, spectate, debug };
     enum class build_mode_I { cube, universal, pad, unknown };
     enum class mode_II { build, spectate, debug };
-    enum class build_mode_II { add_module, connect_module, move_module, rotate_joint };
+    enum class build_mode_II { add_module, connect_module, manipulate_module, rotate_joint };
     enum class state { select, move, rotate, plus };
 
 class UIData
@@ -116,6 +116,7 @@ class Editor
     mode_II prev_mode_II = editor_mode_II;
     build_mode_I prev_build_mode_I = editor_build_mode_I;
     build_mode_II prev_build_mode_II = editor_build_mode_II;
+    bool is_removing_module = false;
     state control_state = state::select;
     bool ui_visible = true;
     rofi::component chosen_component = rofi::component::voxel; 
@@ -149,7 +150,7 @@ class Editor
     /* Modules available to be used in RofiWorld creation */
     std::vector<module_ptr> modules;
     /* Moddules placed into RofiWorld with asigned id */
-    std::map<uint64_t, module_ptr> modules_map;
+    std::map<module_ptr, uint64_t> modules_map;
 
     module_ptr selected_module;
     module_ptr prev_selected_module;
@@ -353,15 +354,16 @@ private:
 
     /* DO ACTION */
     void doAddModuleAction();
-    void doMoveModuleAction();
+    void doManipulateModuleAction();
     void controlAddModule();
+    void controlManipulateModule();
     void updateSelectedModule();
     void setModuleToMouse();
 
     /* EXIT */
     void exitBuildModeII(const build_mode_II previous_build_mode);
     void exitAddModule();
-    void exitMoveModule();
+    void exitManipulateModule();
 
     /* ADD MODULE */
     void addModule();
@@ -371,8 +373,9 @@ private:
     void removeModuleFromScene(module_ptr module);
 
     /* MOVE MODULE */
-    void moveModule();
+    void manipulateModule();
     void selectModule();
+    void removeModule(module_ptr module);
 
 };
 

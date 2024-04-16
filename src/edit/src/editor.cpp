@@ -318,7 +318,7 @@ void Editor::changeBuildModeII()
         else if (keyboard.just_pressed().contains("2"))
             editor_build_mode_II = build_mode_II::connect_module;
         else if (keyboard.just_pressed().contains("3"))
-            editor_build_mode_II = build_mode_II::move_module;
+            editor_build_mode_II = build_mode_II::manipulate_module;
         else if (keyboard.just_pressed().contains("4"))
             editor_build_mode_II = build_mode_II::rotate_joint;
     }
@@ -375,8 +375,8 @@ void Editor::selectBuildModeII()
         case build_mode_II::connect_module:
             
             break;
-        case build_mode_II::move_module:
-            doMoveModuleAction();
+        case build_mode_II::manipulate_module:
+            doManipulateModuleAction();
             break;
         case build_mode_II::rotate_joint:
             
@@ -1876,10 +1876,12 @@ void Editor::doAddModuleAction()
     addModule();
 }
 
-void Editor::doMoveModuleAction()
+void Editor::doManipulateModuleAction()
 {
+    controlManipulateModule();
+    selection_previous_frame = scene->getSelection();
     selectModule();
-    moveModule();
+    manipulateModule();
 }
 
 void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
@@ -1890,8 +1892,8 @@ void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
     using enum build_mode_II;
     if (previous_build_mode == add_module)
         exitAddModule();
-    else if (previous_build_mode == move_module)
-        exitMoveModule();
+    else if (previous_build_mode == manipulate_module)
+        exitManipulateModule();
 }
 
 void Editor::exitAddModule()
@@ -1900,7 +1902,7 @@ void Editor::exitAddModule()
     selected_module = nullptr;
 }
 
-void Editor::exitMoveModule()
+void Editor::exitManipulateModule()
 {
     scene->manageSelection(nullptr);
     selected_module = nullptr;
@@ -1910,6 +1912,11 @@ void Editor::controlAddModule()
 {
     if (keyboard.just_pressed().contains("Escape"))
         selected_module = nullptr;
+}
+
+void Editor::controlManipulateModule()
+{
+    is_removing_module = keyboard.down().contains("LeftShift") ? true : false;
 }
 
 void Editor::updateSelectedModule()
@@ -1952,9 +1959,9 @@ void Editor::addModule()
 
 void Editor::placeModule(module_ptr module)
 {
-    rofiworld_voxel_graph->extend(module->getParts());
     auto module_copy = rofi::Module::copy(module);
-    modules_map.emplace(modules_map.size(), module_copy);
+    rofiworld_voxel_graph->extend(module_copy->getParts());
+    modules_map.emplace(module_copy, modules_map.size());
     addModuleToScene(module_copy);
 }
 
@@ -1980,12 +1987,15 @@ void Editor::removeModuleFromScene(module_ptr module)
     scene->removeNode(module->getNode());
 }
 
-void Editor::moveModule()
+void Editor::manipulateModule()
 {
     if (!selected_module)
         return;
 
-    moveObject(selected_module->getNode());
+    if (is_removing_module && mouse.just_released().contains("MouseLeft") && selection_previous_frame == scene->getSelection())
+        removeModule(selected_module);
+    else
+        moveObject(selected_module->getNode());
 }
 
 void Editor::selectModule() // TO DO: Use general selectObject
@@ -2003,7 +2013,7 @@ void Editor::selectModule() // TO DO: Use general selectObject
         node_ptr parent_node = nearest_node->getRootParent().lock();
         prev_plane_intersect = parent_node->getPositionWorld();
 
-        for (auto &[id, module] : modules_map)
+        for (auto &[module, id] : modules_map)
             if (module->getNode() == parent_node)
                 selected_module = module;
     }
@@ -2012,6 +2022,16 @@ void Editor::selectModule() // TO DO: Use general selectObject
 
     // MTO DO: bbox for whole module ?
     scene->manageSelection(nearest_node);
+}
+
+void Editor::removeModule(module_ptr module)
+{
+    rofiworld_voxel_graph->erase(module->getParts());
+    modules_map.erase(module);
+    removeModuleFromScene(module);
+
+    selected_module = nullptr;
+    scene->manageSelection(nullptr);
 }
 
 }

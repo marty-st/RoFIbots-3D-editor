@@ -43,7 +43,9 @@ public:
     static void copy_nodes(const std::map<voxel_ptr, voxel_ptr> &voxel_pairs, 
                            const std::map<connector_ptr, connector_ptr> &connection_pairs, 
                            const std::vector<node_ptr> &new_nodes);
+
     void extend(const voxel_graph_ptr other_voxel_graph);
+    void erase(const voxel_graph_ptr other_voxel_graph);
 
     bool cellAvailable(node_ptr node) { return cellAvailable(node->getPositionWorld()); }
     bool cellAvailable(glm::vec3 position);

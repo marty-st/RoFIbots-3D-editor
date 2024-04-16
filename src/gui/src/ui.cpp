@@ -325,7 +325,7 @@ int build_mode_II_to_int(edit::build_mode_II mode)
             return 0;
         case connect_module:
             return 1;
-        case move_module:
+        case manipulate_module:
             return 2;
         case rotate_joint:
             return 3;
@@ -348,7 +348,7 @@ edit::build_mode_II int_to_build_mode_II(int value)
             build_mode_II = connect_module;
             break;
         case 2:
-            build_mode_II = move_module;
+            build_mode_II = manipulate_module;
             break;
         case 3:
             build_mode_II = rotate_joint;
@@ -362,7 +362,7 @@ edit::build_mode_II int_to_build_mode_II(int value)
 
 void mode_II_build_selection_ui(const osi::Window &window, edit::UIData &data)
 {
-    const char* items[] = { "Add Module", "Connect Module", "Move Module", "Rotate Joint" };
+    const char* items[] = { "Add Module", "Connect Module", "Manipulate Module", "Rotate Joint" };
     int item_current_idx = build_mode_II_to_int(data.editor_build_mode_II); // Here we store our selection data as an index.
     const auto preview = std::string("Build Mode: ") + std::string(items[item_current_idx]);
     const char* combo_preview_value = preview.c_str();  // Pass in the preview value visible before opening the combo (it could be anything)

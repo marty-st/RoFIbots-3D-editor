@@ -20,7 +20,7 @@ Module::Module(const Module &other)
 }
 Module::Module(const Module &&other)
 {
-    node =std::move(other.node);
+    node = std::move(other.node);
     parts = std::move(other.parts);
     name = std::move(other.name);
     type = std::move(other.type);
@@ -36,7 +36,7 @@ Module& Module::operator=(const Module &other)
 }
 Module& Module::operator=(const Module &&other)
 {
-    node =std::move(other.node);
+    node = std::move(other.node);
     parts = std::move(other.parts);
     name = std::move(other.name);
     type = std::move(other.type);

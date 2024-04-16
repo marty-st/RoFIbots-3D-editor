@@ -183,6 +183,20 @@ void VoxelGraph::extend(const voxel_graph_ptr other_voxel_graph)
     connections.insert(connections.end(), other_voxel_graph->getConnections().begin(), other_voxel_graph->getConnections().end());
 }
 
+void VoxelGraph::erase(const voxel_graph_ptr other_voxel_graph)
+{
+    auto prev_voxels_size = voxels.size();
+    auto prev_connections_size = connections.size();
+
+    for (const auto &voxel : other_voxel_graph->voxels)
+        std::erase(voxels, voxel);
+    for (const auto &connector : other_voxel_graph->connections)
+        std::erase(connections, connector);
+
+    ASSUMPTION(prev_voxels_size - other_voxel_graph->voxels.size() == voxels.size());
+    ASSUMPTION(prev_connections_size - other_voxel_graph->connections.size() == connections.size());
+}
+
 bool VoxelGraph::cellAvailable(glm::vec3 position) 
 {
     auto epsilon = 0.0001f;
