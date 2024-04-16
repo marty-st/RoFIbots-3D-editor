@@ -101,10 +101,17 @@ class ModuleLink : public Voxel
     {side::z_neg, {{fixed, true}, {open, true}, {rotation, false}, {shared_rotation, false}}}
     };
 
+    ModuleLink(const ModuleLink &other);
+    ModuleLink(const ModuleLink &&other);
+
+    ModuleLink& operator=(const ModuleLink &other);
+    ModuleLink& operator=(const ModuleLink &&other);
+
 public:
     friend class VoxelGraph;
-
     using Voxel::Voxel;
+
+    static std::shared_ptr<ModuleLink> copy(const std::shared_ptr<ModuleLink> other_module_link); 
 };
 
 }

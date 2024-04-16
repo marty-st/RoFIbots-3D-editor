@@ -182,6 +182,9 @@ Voxel& Voxel::operator=(const Voxel &&other)
 
 voxel_ptr Voxel::copy(voxel_ptr other_voxel)
 {
+    if (auto module_link = std::dynamic_pointer_cast<ModuleLink>(other_voxel))
+        return ModuleLink::copy(module_link);
+        
     return voxel_ptr{ new Voxel(*other_voxel) };
 }
 
@@ -304,6 +307,30 @@ void Voxel::releaseSlots(const side s, connector_weak_ptr connector)
         releaseSlotsRotation(s, connector);
     else
         ASSUMPTION(false);
+}
+
+/* MODULE LINK */
+ModuleLink::ModuleLink(const ModuleLink &other)
+: Voxel{other} {}
+
+ModuleLink::ModuleLink(const ModuleLink &&other)
+: Voxel{other} {}
+
+ModuleLink& ModuleLink::operator=(const ModuleLink &other)
+{
+    Voxel::operator=(other);
+    return *this;
+}
+
+ModuleLink& ModuleLink::operator=(const ModuleLink &&other)
+{
+    Voxel::operator=(other);
+    return *this;
+}
+
+std::shared_ptr<ModuleLink> ModuleLink::copy(const std::shared_ptr<ModuleLink> other_module_link)
+{
+    return std::shared_ptr<ModuleLink>{ new ModuleLink(*other_module_link) };
 }
 
 }
