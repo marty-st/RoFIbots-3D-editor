@@ -376,7 +376,6 @@ private:
     void manipulateModule();
     void selectModule();
     void removeModule(module_ptr module);
-
 };
 
 }

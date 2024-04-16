@@ -166,11 +166,19 @@ void Editor::enterPhase(const phase previous_phase)
 void Editor::enterPhaseOne()
 {
     initializeDefaultVoxelGraphs();
+    // TO DO: remove active module from Phase II addModule
 }
 
 void Editor::enterPhaseTwo()
 {
-    return;
+    if (voxel_graph != rofiworld_voxel_graph)
+    {
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
+        setVoxelGraphToScene(voxel_graph, rofiworld_voxel_graph);
+        voxel_graph = rofiworld_voxel_graph;
+    }
+    selected_module = nullptr;
 }
 
 void Editor::changeMode()
@@ -359,14 +367,6 @@ void Editor::selectBuildModeI()
 
 void Editor::selectBuildModeII()
 {
-    if (voxel_graph != rofiworld_voxel_graph)
-    {
-        scene->manageSelection(nullptr);
-        scene->manageHighlight(glm::vec3(0.0f), nullptr);
-        setVoxelGraphToScene(voxel_graph, rofiworld_voxel_graph);
-        voxel_graph = rofiworld_voxel_graph;
-    }
-
     switch (editor_build_mode_II)
     {
         case build_mode_II::add_module:
