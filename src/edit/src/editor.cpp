@@ -169,11 +169,11 @@ void Editor::enterPhaseOne()
     if (voxel_graph == rofiworld_voxel_graph)
     {
         removeModuleMapFromScene(modules_map);
+        removeModuleFromScene(selected_module);
         voxel_graph = nullptr;
     }
 
     initializeDefaultVoxelGraphs();
-    // TO DO: remove active module from Phase II addModule
 }
 
 void Editor::enterPhaseTwo()
@@ -2065,7 +2065,6 @@ void Editor::selectModule() // TO DO: Use general selectObject
 
     // TO DO: rebuild node tree
 
-    // MTO DO: bbox for whole module ?
     scene->manageSelection(nearest_node);
 }
 
