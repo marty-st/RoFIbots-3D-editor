@@ -48,7 +48,6 @@ public:
     bool save_module_error = false;
     bool also_export = false;
     char name_buffer[256] = {0};
-    char type_buffer[256] = {0};
     int module_id = 0;
     
     connector_ptr connector;
@@ -124,6 +123,7 @@ class Editor
     std::vector<rofi::component> allowed_components = { rofi::component::voxel };
     std::string error_msg;
     double error_start_second;
+    char module_type_buffer[256] = {0};
 
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
                        chosen_component, chosen_con_type, allowed_components, modules, selected_module,
@@ -230,7 +230,8 @@ private:
     void changeMode();
     void changeModeI();
     void changeModeII();
-    void exitModeI(const mode_I previous_mode);
+    void exitModeI(const mode_I previous_mode, const build_mode_I previous_build_mode);
+    void exitBuildModeI(const build_mode_I previous_build_mode);
     void exitModeII(const mode_II previous_mode, const build_mode_II previous_build_mode);
     void selectModePhaseOne();
     void selectModePhaseTwo();
@@ -297,6 +298,7 @@ private:
     void removeFromModules(module_ptr module);
 
     void convertComponentToConType();
+    void setModuleTypeBuffer(const build_mode_I build_mode);
     bool isConType(rofi::component component);
 
     bool isVoxel(node_ptr selection) const;
@@ -376,6 +378,10 @@ private:
     void manipulateModule();
     void selectModule();
     void removeModule(module_ptr module);
+    
+    void setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map);
+    void addModuleMapToScene(const std::map<module_ptr, uint64_t> &module_map);
+    void removeModuleMapFromScene(const std::map<module_ptr, uint64_t> &module_map);
 };
 
 }

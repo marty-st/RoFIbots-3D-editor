@@ -51,7 +51,8 @@ void Editor::manageUI()
         }
         else
         {
-            addToModules(voxel_graph, std::string(ui.name_buffer), std::string(ui.type_buffer));
+            setModuleTypeBuffer(editor_build_mode_I);
+            addToModules(voxel_graph, std::string(ui.name_buffer), std::string(module_type_buffer));
             resetModuleVoxelGraph(editor_build_mode_I);
             ui.save_module_prompt = false;
             ui.save_module_error = false;
@@ -60,17 +61,17 @@ void Editor::manageUI()
         if (!ui.export_file_prompt && !ui.save_module_error)
         {
             ui.name_buffer[0] = '\0';
-            ui.type_buffer[0] = '\0';
+            memset(module_type_buffer, '\0', 256);
         }
     }
 
     if (ui.export_file_prompt)
     {
-        export_module(voxel_graph, ui.name_buffer, ui.module_id, ui.type_buffer);
+        export_module(voxel_graph, ui.name_buffer, ui.module_id, module_type_buffer);
         ui.export_file_prompt = false;
         ui.name_buffer[0] = '\0';
         ui.module_id = 0;
-        ui.type_buffer[0] = '\0';
+        memset(module_type_buffer, '\0', 256);
     }
 }
 
@@ -101,7 +102,7 @@ void Editor::updateEnvironment()
         case one:
             convertComponentToConType();
             updateRoFIMesh();
-            exitModeI(prev_mode_I);
+            exitModeI(prev_mode_I, prev_build_mode_I);
             break;
         case two:
             exitModeII(prev_mode_II, prev_build_mode_II);
@@ -165,6 +166,12 @@ void Editor::enterPhase(const phase previous_phase)
 
 void Editor::enterPhaseOne()
 {
+    if (voxel_graph == rofiworld_voxel_graph)
+    {
+        removeModuleMapFromScene(modules_map);
+        voxel_graph = nullptr;
+    }
+
     initializeDefaultVoxelGraphs();
     // TO DO: remove active module from Phase II addModule
 }
@@ -175,7 +182,8 @@ void Editor::enterPhaseTwo()
     {
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
-        setVoxelGraphToScene(voxel_graph, rofiworld_voxel_graph);
+        removeVoxelGraphFromScene(voxel_graph);
+        addModuleMapToScene(modules_map);
         voxel_graph = rofiworld_voxel_graph;
     }
     selected_module = nullptr;
@@ -235,8 +243,10 @@ void Editor::changeModeII()
     }
 }
 
-void Editor::exitModeI(const mode_I previous_mode)
+void Editor::exitModeI(const mode_I previous_mode, const build_mode_I previous_build_mode)
 {
+    exitBuildModeI(previous_build_mode);
+
     using enum mode_I;
     if (previous_mode == editor_mode_I)
         return;
@@ -245,6 +255,22 @@ void Editor::exitModeI(const mode_I previous_mode)
         exitSpectate();
     else if (previous_mode == build)
         exitBuild();
+}
+
+void Editor::exitBuildModeI(const build_mode_I previous_build_mode)
+{
+    if (previous_build_mode == editor_build_mode_I)
+        return;
+
+    using enum build_mode_I;
+
+    if (voxel_graph != module_type_voxel_graphs[editor_build_mode_I])
+    {
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
+        setVoxelGraphToScene(voxel_graph, module_type_voxel_graphs[editor_build_mode_I]);
+        voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
+    }
 }
 
 void Editor::exitModeII(const mode_II previous_mode, const build_mode_II previous_build_mode)
@@ -334,14 +360,6 @@ void Editor::changeBuildModeII()
 
 void Editor::selectBuildModeI()
 {
-    if (voxel_graph != module_type_voxel_graphs[editor_build_mode_I])
-    {
-        scene->manageSelection(nullptr);
-        scene->manageHighlight(glm::vec3(0.0f), nullptr);
-        setVoxelGraphToScene(voxel_graph, module_type_voxel_graphs[editor_build_mode_I]);
-        voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
-    }
-
     switch (editor_build_mode_I)
     {
         case build_mode_I::cube:
@@ -1067,6 +1085,33 @@ void Editor::convertComponentToConType()
             ASSUMPTION(false);
             break;
     }
+}
+
+void Editor::setModuleTypeBuffer(const build_mode_I build_mode)
+{
+    std::string type;
+    switch(build_mode)
+    {
+        using enum build_mode_I;
+        case cube:
+            type = "passive cube";
+            break;
+        case universal:
+            type = "universal";
+            break;
+        case pad:
+            type = "pad";
+            break;
+        case unknown:
+            type = "unknown";
+            break;
+        default:
+            ASSUMPTION(false);
+            break;
+    }
+
+    auto type_c_str = type.c_str();
+    strncpy_s(module_type_buffer, type_c_str, type.length());
 }
 
 bool Editor::isConType(rofi::component component)
@@ -2032,6 +2077,24 @@ void Editor::removeModule(module_ptr module)
 
     selected_module = nullptr;
     scene->manageSelection(nullptr);
+}
+
+void Editor::setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map)
+{
+    removeModuleMapFromScene(prev_module_map);
+    addModuleMapToScene(new_module_map);
+}
+
+void Editor::addModuleMapToScene(const std::map<module_ptr, uint64_t> &module_map)
+{
+    for (auto &[module, id] : module_map)
+        addModuleToScene(module);
+}
+
+void Editor::removeModuleMapFromScene(const std::map<module_ptr, uint64_t> &module_map)
+{
+    for (auto &[module, id] : module_map)
+        removeModuleFromScene(module);
 }
 
 }

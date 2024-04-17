@@ -528,10 +528,6 @@ void save_module_ui(const osi::Window &window, edit::UIData &data)
     else
         ImGui::NewLine();
 
-    ImGui::InputText("Module Type##SaveModuleTypeInput", data.type_buffer, sizeof(data.type_buffer), 
-                     ImGuiInputTextFlags_AutoSelectAll
-                     | ImGuiInputTextFlags_AlwaysOverwrite);
-
     if (data.save_module_error)
         ImGui::Text("Error: Empty Module");
     else
@@ -571,10 +567,6 @@ void export_file_ui(const osi::Window &window, edit::UIData &data)
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite
                      | ImGuiInputTextFlags_CharsDecimal);
-
-    ImGui::InputText("Module Type##ExportModuleTypeInput", data.type_buffer, sizeof(data.type_buffer), 
-                     ImGuiInputTextFlags_AutoSelectAll
-                     | ImGuiInputTextFlags_AlwaysOverwrite);
 
     if (ImGui::Button("Submit")) {
         data.export_file_prompt = true;
