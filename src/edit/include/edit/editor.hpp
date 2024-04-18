@@ -155,6 +155,8 @@ class Editor
     module_ptr selected_module;
     module_ptr prev_selected_module;
 
+    node_ptr rofiworld_root;
+
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/cube_scaledown.obj");
     mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/connector_rotated.obj");
     mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/connector_rotated.obj");
@@ -310,7 +312,6 @@ private:
     glm::vec3 getNewItemLocalDirection() const;
 
     glm::vec3 generateAxisDirection();
-    void showAxis();
 
     void addConnector();
     bool checkConnectorRequest();
@@ -356,8 +357,10 @@ private:
 
     /* DO ACTION */
     void doAddModuleAction();
+    void doConnectModuleAction();
     void doManipulateModuleAction();
     void controlAddModule();
+    void controlConnectModule();
     void controlManipulateModule();
     void updateSelectedModule();
     void setModuleToMouse();
@@ -365,6 +368,7 @@ private:
     /* EXIT */
     void exitBuildModeII(const build_mode_II previous_build_mode);
     void exitAddModule();
+    void exitConnectModule();
     void exitManipulateModule();
 
     /* ADD MODULE */
@@ -374,10 +378,14 @@ private:
     void addModuleToScene(module_ptr module);
     void removeModuleFromScene(module_ptr module);
 
-    /* MOVE MODULE */
+    /* CONNECT MODULE */
+    void connectModule();
+
+    /* MANIPULATE MODULE */
     void manipulateModule();
     void selectModule();
     void removeModule(module_ptr module);
+    void rebuildRofiWorldTree(node_ptr component_node);
     
     void setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map);
     void addModuleMapToScene(const std::map<module_ptr, uint64_t> &module_map);

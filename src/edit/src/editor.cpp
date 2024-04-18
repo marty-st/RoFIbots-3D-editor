@@ -391,7 +391,7 @@ void Editor::selectBuildModeII()
             doAddModuleAction();
             break;
         case build_mode_II::connect_module:
-            
+            doConnectModuleAction();
             break;
         case build_mode_II::manipulate_module:
             doManipulateModuleAction();
@@ -805,6 +805,8 @@ void Editor::moveObject(node_ptr node_to_move)
     if (!object_moving && (nearest_node != scene->getSelection() && !node_to_move->isParentOf(nearest_node))) 
         return;
 
+    if (rofiworld_root != scene->getSelection())
+        rebuildRofiWorldTree(scene->getSelection());
     useObjectController(node_to_move, controls->getActiveObjCtrl(), scene->getActiveCameras()[0].lock(), &ray_position, &ray_direction);
 }
 
@@ -1226,23 +1228,6 @@ glm::vec3 Editor::generateAxisDirection()
     return axis_direction;
 }
 
-void Editor::showAxis()
-{
-    if (!scene->getSelection() || !isConnector(scene->getSelection()))
-    {
-        scene->manageAxis(glm::vec3(), nullptr);
-        return;
-    }
-    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(getConnector(scene->getSelection()));
-    if (!rot_con)
-    {
-        scene->manageAxis(glm::vec3(), nullptr);
-        return;
-    }
-
-    scene->manageAxis(rot_con->getRotationAxis(), scene->getSelection());
-}
-
 void Editor::addConnector()
 {
     if (!checkConnectorRequest())
@@ -1489,7 +1474,6 @@ connector_ptr Editor::createConnector(node_ptr node, glm::vec3 voxel_local_direc
         case rotation:
             connector = voxel_graph->addConnector(node, chosen_con_type, generateAxisDirection(), voxel_local_direction);
             addRotationConnectorSides(connector);
-            // showAxis();
             break;
         case shared_rotation:
             connector = voxel_graph->addConnector(node, chosen_con_type, enum_to_vec(side::z_pos));
@@ -1921,6 +1905,14 @@ void Editor::doAddModuleAction()
     addModule();
 }
 
+void Editor::doConnectModuleAction()
+{
+    controlConnectModule();
+    hoverOver();
+    selectModule();
+    connectModule();
+}
+
 void Editor::doManipulateModuleAction()
 {
     controlManipulateModule();
@@ -1947,6 +1939,13 @@ void Editor::exitAddModule()
     selected_module = nullptr;
 }
 
+void Editor::exitConnectModule()
+{
+    scene->manageSelection(nullptr);
+    scene->manageHighlight(glm::vec3(0.0f), nullptr);
+    selected_module = nullptr;
+}
+
 void Editor::exitManipulateModule()
 {
     scene->manageSelection(nullptr);
@@ -1957,6 +1956,12 @@ void Editor::controlAddModule()
 {
     if (keyboard.just_pressed().contains("Escape"))
         selected_module = nullptr;
+}
+
+void Editor::controlConnectModule()
+{
+    if (keyboard.just_pressed().contains("Escape"))
+        return; // TO DO
 }
 
 void Editor::controlManipulateModule()
@@ -2076,6 +2081,19 @@ void Editor::removeModule(module_ptr module)
 
     selected_module = nullptr;
     scene->manageSelection(nullptr);
+}
+
+void Editor::rebuildRofiWorldTree(node_ptr component_node)
+{
+    // TO DO
+}
+
+void Editor::connectModule()
+{
+    if (!scene->getSelection())
+        return;
+
+    
 }
 
 void Editor::setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map)
