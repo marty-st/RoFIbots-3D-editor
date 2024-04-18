@@ -119,7 +119,6 @@ node_ptr Scene::addNode(glm::vec3 position, glm::vec3 rotation, glm::vec3 scale)
     return scene.back();
 }
 
-
 void Scene::removeNode(node_ptr to_remove)
 {
     removeNodeRec(to_remove, scene);
@@ -277,9 +276,14 @@ void Scene::addRay(glm::vec3 ray_position, glm::vec3 ray_direction)
 
 // TO DO: following two functions almost identical - fix
 
-void Scene::addSelectionAABB(node_ptr node)
+void Scene::addSelectionAABB(node_ptr node, std::size_t index)
 {
-    selection_AABB = Node::create();
+    ASSUMPTION(index <= selection_AABBs.size());
+
+    if (index >= selection_AABBs.size())
+        selection_AABBs.emplace_back(Node::create());
+    else
+        selection_AABBs[index] = Node::create();
 
     for (auto &object : node->getObjects())
     {
@@ -287,15 +291,16 @@ void Scene::addSelectionAABB(node_ptr node)
         if (!obj)
             continue;
         
+        auto color = (index == 0) || node.get() == selections[0].get() ? glm::vec3(0.5f, 1, 0.31f) : glm::vec3(1.0f, 0.5f, 0.31f);
         Mesh obj_bbox(obj->getAABB().getVertices(), std::vector<float>{}, obj->getAABB().getIndices(), 
-                      glm::vec3(0.5f, 1, 0.31f), "basic");
+                      color, "basic");
         obj_bbox.setSelectability(false);
         obj_bbox.setDrawMode(GL_LINES);
         
-        addMesh(selection_AABB, std::move(obj_bbox));
+        addMesh(selection_AABBs[index], std::move(obj_bbox));
     }
 
-    node->addChild(selection_AABB);
+    node->addChild(selection_AABBs[index]);
 }
 
 void Scene::addPreAddAABB(node_ptr node)
@@ -317,10 +322,16 @@ void Scene::addPreAddAABB(node_ptr node)
         addMesh(new_node, std::move(obj_bbox));
     }
 }
-void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices)
+void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices, std::size_t index)
 {
-    side_higlight = Node::create();
-    node->addChild(side_higlight);
+    ASSUMPTION(index <= side_highlights.size());
+
+    if (index >= side_highlights.size())
+        side_highlights.emplace_back(Node::create());
+    else
+        side_highlights[index] = Node::create();
+
+    node->addChild(side_highlights[index]);
 
     std::vector<float> vertices;
     for (auto v : side_vertices)
@@ -334,11 +345,12 @@ void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array
     std::vector<float> normals;
     std::vector<unsigned int> indices = { 0, 1, 2, 1, 2, 3 };
 
-    Mesh m(vertices, std::vector<float>{}, indices, glm::vec3(0.0f, 1.0f, 0.0f), "basic");
+    auto color = (index == 0) || node.get() == selections[0].get() ? glm::vec3(0.0f, 1.0f, 0.0f) : glm::vec3(1.0f, 0.5f, 0.31f);
+    Mesh m(vertices, std::vector<float>{}, indices, color, "basic");
     m.setSelectability(false);
     m.setMaterial(mat::green_highlight);
 
-    addMesh(side_higlight, std::move(m));
+    addMesh(side_highlights[index], std::move(m));
 }
 
 void Scene::addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node)
@@ -434,31 +446,31 @@ void Scene::changeDrawMode(node_ptr node, unsigned int mode)
 
 void Scene::manageSelection(node_ptr nearest_node)
 {
-    removeNode(selection_AABB);
+    removeNode(selection_AABBs[0]);
 
     if (!nearest_node)
     {
         manageObjectAxes(nullptr); // REMOVE AFTER SHOWCASE
-        selection = nullptr;
+        selections[0] = nullptr;
         return;
     }
-    selection = nearest_node;
+    selections[0] = nearest_node;
     addSelectionAABB(nearest_node);
-    manageObjectAxes(selection); // REMOVE AFTER SHOWCASE
+    manageObjectAxes(selections[0]); // REMOVE AFTER SHOWCASE
 }
 
 void Scene::manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node)
 {
-    removeNode(side_higlight);
-    if (!nearest_node || nearest_node != selection)
+    removeNode(side_highlights[0]);
+    if (!nearest_node || nearest_node != selections[0])
     {
-        side_higlight = nullptr;
+        side_highlights[0] = nullptr;
         return;
     }
 
-    auto [side_direction, side_vertices] = find_cube_side(selection_AABB, hit_coord);    
+    auto [side_direction, side_vertices] = find_cube_side(selection_AABBs[0], hit_coord);    
 
-    highlight_direction = side_direction;
+    highlight_directions[0] = side_direction;
     addSideHighlight(nearest_node, side_direction, side_vertices);
 }
 
@@ -483,6 +495,59 @@ void Scene::manageObjectAxes(node_ptr selected_node)
         return;
 
     addObjectAxes(selected_node);
+}
+
+void Scene::manageSecondarySelection(std::vector<node_ptr> nearest_nodes)
+{
+    for (std::size_t index = 1; index < selection_AABBs.size(); ++index)
+    {
+        removeNode(selection_AABBs[index]);
+        // selection_AABBs[index] = nullptr;
+    }
+
+    for (std::size_t index = 1; index < selections.size(); ++index)
+        selections[index] = nullptr;
+
+    for(std::size_t index = 0; index < nearest_nodes.size(); ++index)
+    {
+        if (!nearest_nodes[index])
+            continue;
+
+        if (index + 1 >= selections.size())
+            selections.emplace_back(nearest_nodes[index]);
+        else
+            selections[index + 1] = nearest_nodes[index];
+        
+        addSelectionAABB(nearest_nodes[index], index + 1);
+    }
+}
+
+void Scene::manageSecondaryHighlights(std::vector<std::pair<glm::vec3, node_ptr>> hit_node_pairs)
+{
+    for (std::size_t index = 1; index < side_highlights.size(); ++index)
+        removeNode(side_highlights[index]);
+
+    for (std::size_t index = 1; index < side_highlights.size(); ++index)
+        side_highlights[index] = nullptr;
+
+    for (std::size_t index = 1; index < highlight_directions.size(); ++index)
+        highlight_directions[index] = glm::vec3(0.0f);
+
+    for(std::size_t index = 0; index < hit_node_pairs.size(); ++index)
+    {
+        auto &[hit_coord, node] = hit_node_pairs[index];
+        if (!node)
+            continue;
+
+        auto [side_direction, side_vertices] = find_cube_side(selection_AABBs[index + 1], hit_coord);
+
+        if (index + 1 >= highlight_directions.size())
+            highlight_directions.emplace_back(side_direction);
+        else
+            highlight_directions[index + 1] = side_direction;
+
+        addSideHighlight(node, side_direction, side_vertices, index + 1);
+    }
 }
 
 void Scene::toggleVisibility(node_ptr node, bool visible)

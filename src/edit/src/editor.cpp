@@ -168,6 +168,8 @@ void Editor::enterPhaseOne()
 {
     if (voxel_graph == rofiworld_voxel_graph)
     {
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
         removeModuleMapFromScene(modules_map);
         removeModuleFromScene(selected_module);
         voxel_graph = nullptr;
@@ -385,6 +387,9 @@ void Editor::selectBuildModeI()
 
 void Editor::selectBuildModeII()
 {
+    if (prev_build_mode_II != editor_build_mode_II)
+        selected_module = nullptr;
+    
     switch (editor_build_mode_II)
     {
         case build_mode_II::add_module:
@@ -747,8 +752,6 @@ void Editor::hoverOver()
     hover_nearest_node = nearest_node;
 
     scene->manageHighlight(hit_coord, nearest_node);
-    if (scene->getHighlight())
-        std::cout << "Highlight direction: " << glm::to_string(scene->getHighlightDirection()) << std::endl;
 }
 
 void Editor::selectObject()
@@ -1910,6 +1913,7 @@ void Editor::doConnectModuleAction()
     controlConnectModule();
     hoverOver();
     selectModule();
+    updateSelectedConnectors();
     connectModule();
 }
 
@@ -1929,6 +1933,8 @@ void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
     using enum build_mode_II;
     if (previous_build_mode == add_module)
         exitAddModule();
+    else if (previous_build_mode == connect_module)
+        exitConnectModule();
     else if (previous_build_mode == manipulate_module)
         exitManipulateModule();
 }
@@ -1937,6 +1943,7 @@ void Editor::exitAddModule()
 {
     removeModuleFromScene(selected_module);
     selected_module = nullptr;
+    prev_selected_module = nullptr;
 }
 
 void Editor::exitConnectModule()
@@ -1960,8 +1967,7 @@ void Editor::controlAddModule()
 
 void Editor::controlConnectModule()
 {
-    if (keyboard.just_pressed().contains("Escape"))
-        return; // TO DO
+    is_connecting_modules = keyboard.down().contains("M") ? true : false;
 }
 
 void Editor::controlManipulateModule()
@@ -1990,6 +1996,50 @@ void Editor::setModuleToMouse()
     glm::vec3 plane_intersect = get_horizontal_plane_intersect(selected_module->getNode(), ray_position, ray_direction);
     selected_module->getNode()->setPosVec(plane_intersect);
     prev_plane_intersect = plane_intersect;
+}
+
+void Editor::updateSelectedConnectors()
+{
+    if (!mouse.just_released().contains("MouseLeft"))
+        return;
+
+    auto selection = scene->getSelection();
+    if (!selection)
+        return;
+
+    if (!isConnector(selection))
+        return;
+
+    auto connector = getConnector(selection);
+
+    if (connector == selected_connectors.first)
+    {
+        selected_connectors = {nullptr, nullptr};
+        first_connector_highlights = {glm::vec3(0.0f), nullptr};
+        second_connector_highlights = {glm::vec3(0.0f), nullptr};
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
+    }
+    else if (!selected_connectors.first)
+    {
+        selected_connectors.first = connector;
+        first_connector_highlights = {scene->getHighlightDirection(), scene->getSelection()};
+    }
+    else if (connector == selected_connectors.second)
+    {
+        selected_connectors.second = nullptr;
+        second_connector_highlights = {glm::vec3(0.0f), nullptr};
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
+    }
+    else if (!selected_connectors.second)
+    {
+        selected_connectors.second = connector;
+        second_connector_highlights = {scene->getHighlightDirection(), scene->getSelection()};
+    }
+
+    scene->manageSecondarySelection({first_connector_highlights.second});
+    scene->manageSecondaryHighlights({first_connector_highlights});
 }
 
 void Editor::addModule()
@@ -2068,13 +2118,12 @@ void Editor::selectModule() // TO DO: Use general selectObject
                 selected_module = module;
     }
 
-    // TO DO: rebuild node tree
-
     scene->manageSelection(nearest_node);
 }
 
 void Editor::removeModule(module_ptr module)
 {
+    // TO DO: DISCONNECT FROM OTHER MODULES OR REMOVE WITH IT
     rofiworld_voxel_graph->erase(module->getParts());
     modules_map.erase(module);
     removeModuleFromScene(module);
@@ -2090,10 +2139,28 @@ void Editor::rebuildRofiWorldTree(node_ptr component_node)
 
 void Editor::connectModule()
 {
-    if (!scene->getSelection())
+    if (!is_connecting_modules || !selected_connectors.first || !selected_connectors.second)
         return;
 
-    
+    // TO DO: Validate correct rotation and other factors of connecting connectors
+    voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
+    // TO DO: set first connector module as root
+    teleportModulesByConnectors(selected_connectors.first, selected_connectors.second);
+
+    selected_connectors = {nullptr, nullptr};
+    scene->manageSelection(nullptr);
+    scene->manageHighlight(glm::vec3(0.0f), nullptr);
+    scene->manageSecondarySelection({});
+    scene->manageSecondaryHighlights({});
+}
+
+void Editor::teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector)
+{
+    auto first_con_node = source_connector->getNode();
+    auto first_parent = first_con_node->getRootParent().lock();
+    auto second_world_pos = destination_connector->getNode()->getPositionWorld();
+    auto first_con_parent_diff = first_con_node->getPositionWorld() - first_parent->getPositionWorld();
+    first_parent->setPosVec(second_world_pos - first_con_parent_diff);
 }
 
 void Editor::setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map)

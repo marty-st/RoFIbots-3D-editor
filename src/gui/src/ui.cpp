@@ -662,35 +662,25 @@ void debug_controls(edit::state &control_state)
 	    ImGui::Text("Operation: %s", state_to_str(control_state).c_str());
 
         if (ImGui::Button("Select"))
-        {
             control_state = state::select;
-            std::cout << "mode: SELECT" << std::endl;
-        } 
+        
         ImGui::SameLine();
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
 
         if (ImGui::Button("Move"))
-        {
             control_state = state::move;
-            std::cout << "mode: MOVE" << std::endl;
-        }
+
         ImGui::SameLine();
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
 
         if (ImGui::Button("Rotate"))
-        {
             control_state = state::rotate;
-            std::cout << "mode: ROTATE" << std::endl;
-        }
 
         ImGui::SameLine();
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
 
         if (ImGui::Button("+"))
-        {
             control_state = state::plus;
-            std::cout << "mode: +" << std::endl;
-        }
 
     ImGui::End();
 }

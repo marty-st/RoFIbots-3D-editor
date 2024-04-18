@@ -116,6 +116,7 @@ class Editor
     build_mode_I prev_build_mode_I = editor_build_mode_I;
     build_mode_II prev_build_mode_II = editor_build_mode_II;
     bool is_removing_module = false;
+    bool is_connecting_modules = false;
     state control_state = state::select;
     bool ui_visible = true;
     rofi::component chosen_component = rofi::component::voxel; 
@@ -154,6 +155,10 @@ class Editor
 
     module_ptr selected_module;
     module_ptr prev_selected_module;
+
+    std::pair<connector_ptr, connector_ptr> selected_connectors = {nullptr, nullptr};
+    std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
+    std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
 
     node_ptr rofiworld_root;
 
@@ -358,6 +363,7 @@ private:
     /* DO ACTION */
     void doAddModuleAction();
     void doConnectModuleAction();
+    void updateSelectedConnectors();
     void doManipulateModuleAction();
     void controlAddModule();
     void controlConnectModule();
@@ -380,6 +386,8 @@ private:
 
     /* CONNECT MODULE */
     void connectModule();
+    void teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector);
+
 
     /* MANIPULATE MODULE */
     void manipulateModule();

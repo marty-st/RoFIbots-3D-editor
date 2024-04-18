@@ -21,11 +21,16 @@ class Scene
 {
 private:
     std::vector<node_ptr> scene;
-    node_ptr selection;
-    node_ptr selection_AABB;
-    node_ptr side_higlight;
-    glm::vec3 highlight_direction;
+    // node_ptr selection;
+    // node_ptr selection_AABB;
+    // node_ptr side_highlight;
+    // glm::vec3 highlight_direction;
+    std::vector<node_ptr> selections = { nullptr };
+    std::vector<node_ptr> selection_AABBs = { nullptr };
+    std::vector<node_ptr> side_highlights = { nullptr };
+    std::vector<glm::vec3> highlight_directions  = { glm::vec3(0.0f) };
     node_ptr pre_add_AABB;
+
 
     node_ptr rotation_axis;
 
@@ -47,15 +52,15 @@ public:
 
     /*const*/ std::vector<node_ptr>& getScene() { return scene; }
     std::vector<mesh_ptr> getNodeMesh(node_ptr node) const;
-    node_ptr getSelection() const { return selection; }
-    node_ptr getSelectionAABB() const { return selection_AABB; }
+    node_ptr getSelection() const { return selections[0]; }
+    node_ptr getSelectionAABB() const { return selection_AABBs[0]; }
     node_ptr getPreAddAABB() const { return pre_add_AABB; }
     node_ptr getGrid() const { return grid; }
-    node_ptr getHighlight() const { return side_higlight; }
+    node_ptr getHighlight() const { return side_highlights[0]; }
     node_ptr getObjectAxes() const { return object_axes; }
     node_ptr getRotationAxis() const { return rotation_axis; }
 
-    glm::vec3 getHighlightDirection() const { return highlight_direction; } 
+    glm::vec3 getHighlightDirection() const { return highlight_directions[0]; } 
 
     std::vector<light_ptr>& getLights() { return lights; }
     std::vector<camera_ptr>& getCameras() { return cameras; }
@@ -66,8 +71,8 @@ public:
     void addActiveCamera(camera_ptr camera) { active_cameras.emplace_back(camera); }
     void removeActiveCamera(camera_ptr camera);
 
-    void setSelection (node_ptr _selection) { selection = _selection; }
-    void setSelectionAABB (node_ptr _selection_AABB) { selection = _selection_AABB; }
+    void setSelection (node_ptr selection) { selections[0] = selection; }
+    void setSelectionAABB (node_ptr selection_AABB) { selection_AABBs[0] = selection_AABB; }
     void setPreAddAABB (node_ptr _pre_add_AABB) { pre_add_AABB = _pre_add_AABB; }
     void setObjectAxes (node_ptr _object_axes) { object_axes = _object_axes; }
     void setRotationAxis(node_ptr _rotation_axis) { rotation_axis = _rotation_axis; }
@@ -108,9 +113,9 @@ public:
     void addCamera(node_ptr node, float FOV);
 
     void addRay(glm::vec3 ray_position, glm::vec3 ray_direction);
-    void addSelectionAABB(node_ptr node);
+    void addSelectionAABB(node_ptr node, std::size_t index = 0);
     void addPreAddAABB(node_ptr node);
-    void addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices);
+    void addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array<glm::vec3, 4> &side_vertices, std::size_t index = 0);
     void addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node);
     void addObjectAxes(node_ptr node);
 
@@ -124,6 +129,9 @@ public:
     void manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node);
     void manageAxis(glm::vec3 axis_direction, node_ptr selected_node);
     void manageObjectAxes(node_ptr selected_node);
+
+    void manageSecondarySelection(std::vector<node_ptr> nearest_nodes);
+    void manageSecondaryHighlights(std::vector<std::pair<glm::vec3, node_ptr>> hit_node_pairs);
 
     void toggleVisibility(node_ptr node, bool visible);
 };

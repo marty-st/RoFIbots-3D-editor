@@ -16,10 +16,6 @@ void VoxelGraph::joinSingular(side s, connector_ptr connector, voxel_ptr voxel)
     // NOTE: Careful with ordering these two functions
     voxel->connectConnection(s, connector);
     connector->connectVoxel(s, voxel);
-
-    std::cout << "con: " << glm::to_string(connector->getNode()->getPositionWorld())
-              << " voxel: " << glm::to_string(voxel->getNode()->getPositionWorld())
-              << " side: " << glm::to_string(enum_to_vec(s)) << std::endl;
 }
 
 void VoxelGraph::join(glm::vec3 local_direction, connector_ptr connector, voxel_ptr voxel)
