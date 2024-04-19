@@ -413,7 +413,7 @@ boost::json::array get_STD_matrix(const connector_ptr &connector, bool &is_ident
             rotation = glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_pos)) * glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_neg));
             break;
     }
-    // auto rotation_mat = glm::toMat4(glm::rotation(enum_to_vec(side::x_neg), enum_to_vec(connected_at_side)));
+
     auto rotation_mat = glm::toMat4(rotation);
     float epsilon = 0.00001f;
 

@@ -117,6 +117,7 @@ class Editor
     build_mode_II prev_build_mode_II = editor_build_mode_II;
     bool is_removing_module = false;
     bool is_connecting_modules = false;
+    bool is_disconnecting_modules = false;
     state control_state = state::select;
     bool ui_visible = true;
     rofi::component chosen_component = rofi::component::voxel; 
@@ -386,6 +387,7 @@ private:
 
     /* CONNECT MODULE */
     void connectModule();
+    void disconnectModule();
     void teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector);
 
 

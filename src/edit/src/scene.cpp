@@ -291,7 +291,7 @@ void Scene::addSelectionAABB(node_ptr node, std::size_t index)
         if (!obj)
             continue;
         
-        auto color = (index == 0) || node.get() == selections[0].get() ? glm::vec3(0.5f, 1, 0.31f) : glm::vec3(1.0f, 0.5f, 0.31f);
+        auto color = (index == 0) || node == selections[0] ? glm::vec3(0.5f, 1, 0.31f) : glm::vec3(1.0f, 0.5f, 0.31f);
         Mesh obj_bbox(obj->getAABB().getVertices(), std::vector<float>{}, obj->getAABB().getIndices(), 
                       color, "basic");
         obj_bbox.setSelectability(false);
@@ -345,7 +345,7 @@ void Scene::addSideHighlight(node_ptr node, glm::vec3 side_direction, std::array
     std::vector<float> normals;
     std::vector<unsigned int> indices = { 0, 1, 2, 1, 2, 3 };
 
-    auto color = (index == 0) || node.get() == selections[0].get() ? glm::vec3(0.0f, 1.0f, 0.0f) : glm::vec3(1.0f, 0.5f, 0.31f);
+    auto color = (index == 0) || node == selections[0] ? glm::vec3(0.0f, 1.0f, 0.0f) : glm::vec3(1.0f, 0.5f, 0.31f);
     Mesh m(vertices, std::vector<float>{}, indices, color, "basic");
     m.setSelectability(false);
     m.setMaterial(mat::green_highlight);
@@ -502,7 +502,7 @@ void Scene::manageSecondarySelection(std::vector<node_ptr> nearest_nodes)
     for (std::size_t index = 1; index < selection_AABBs.size(); ++index)
     {
         removeNode(selection_AABBs[index]);
-        // selection_AABBs[index] = nullptr;
+        selection_AABBs[index] = nullptr;
     }
 
     for (std::size_t index = 1; index < selections.size(); ++index)
@@ -525,10 +525,10 @@ void Scene::manageSecondarySelection(std::vector<node_ptr> nearest_nodes)
 void Scene::manageSecondaryHighlights(std::vector<std::pair<glm::vec3, node_ptr>> hit_node_pairs)
 {
     for (std::size_t index = 1; index < side_highlights.size(); ++index)
+    {
         removeNode(side_highlights[index]);
-
-    for (std::size_t index = 1; index < side_highlights.size(); ++index)
         side_highlights[index] = nullptr;
+    }
 
     for (std::size_t index = 1; index < highlight_directions.size(); ++index)
         highlight_directions[index] = glm::vec3(0.0f);

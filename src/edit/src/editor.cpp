@@ -1951,6 +1951,9 @@ void Editor::exitConnectModule()
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
     selected_module = nullptr;
+    selected_connectors = {nullptr, nullptr};
+    first_connector_highlights = {glm::vec3(0.0f), nullptr};
+    second_connector_highlights = {glm::vec3(0.0f), nullptr};
 }
 
 void Editor::exitManipulateModule()
@@ -2038,7 +2041,7 @@ void Editor::updateSelectedConnectors()
         second_connector_highlights = {scene->getHighlightDirection(), scene->getSelection()};
     }
 
-    scene->manageSecondarySelection({first_connector_highlights.second});
+    scene->manageSecondarySelection({first_connector_highlights.second, second_connector_highlights.second});
     scene->manageSecondaryHighlights({first_connector_highlights});
 }
 
@@ -2142,16 +2145,31 @@ void Editor::connectModule()
     if (!is_connecting_modules || !selected_connectors.first || !selected_connectors.second)
         return;
 
-    // TO DO: Validate correct rotation and other factors of connecting connectors
-    voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
-    // TO DO: set first connector module as root
-    teleportModulesByConnectors(selected_connectors.first, selected_connectors.second);
+    // TO DO: Validate correct rotation and other factors when (dis)connecting connectors
+
+    if (rofi::Connector::share_module_link(selected_connectors.first, selected_connectors.second))
+    {
+        disconnectModule();
+    }
+    else // Connect
+    {
+        voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
+        // TO DO: set first connector module as root
+        teleportModulesByConnectors(selected_connectors.first, selected_connectors.second);
+    }
 
     selected_connectors = {nullptr, nullptr};
+    first_connector_highlights = {glm::vec3(0.0f), nullptr};
+    second_connector_highlights = {glm::vec3(0.0f), nullptr};
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
     scene->manageSecondarySelection({});
     scene->manageSecondaryHighlights({});
+}
+
+void Editor::disconnectModule()
+{
+    voxel_graph->disjoinConnectors(selected_connectors.first, selected_connectors.second);
 }
 
 void Editor::teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector)

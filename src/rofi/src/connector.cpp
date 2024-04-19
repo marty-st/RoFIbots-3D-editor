@@ -48,6 +48,33 @@ connector_ptr Connector::copy(connector_ptr other_connector)
     return std::make_shared<FixedConnector>(Node::create());
 }
 
+bool Connector::share_module_link(connector_ptr fst_connector, connector_ptr snd_connector)
+{
+    auto fst_connection = fst_connector->getConnection();
+    auto snd_connection = snd_connector->getConnection();
+
+    if (!(!fst_connection.first.owner_before(snd_connection.first) && !snd_connection.first.owner_before(fst_connection.first)
+        || !fst_connection.first.owner_before(snd_connection.second) && !snd_connection.second.owner_before(fst_connection.first)
+        || !fst_connection.second.owner_before(snd_connection.first) && !snd_connection.first.owner_before(fst_connection.second)
+        || !fst_connection.second.owner_before(snd_connection.second) && !snd_connection.second.owner_before(fst_connection.second)))
+        return false;
+
+    auto [ff, fs] = fst_connection;
+    auto [sf, ss] = snd_connection;
+    auto fst_fst = !ff.expired() ? std::dynamic_pointer_cast<ModuleLink>(ff.lock()) : nullptr;
+    auto fst_snd = !fs.expired() ? std::dynamic_pointer_cast<ModuleLink>(fs.lock()) : nullptr;
+    auto snd_fst = !sf.expired() ? std::dynamic_pointer_cast<ModuleLink>(sf.lock()) : nullptr;
+    auto snd_snd = !ss.expired() ? std::dynamic_pointer_cast<ModuleLink>(ss.lock()) : nullptr;
+    
+    if (((fst_fst && snd_fst) && (fst_fst == snd_fst))
+        || ((fst_fst && snd_snd) && (fst_fst == snd_snd))
+        || ((fst_snd && snd_fst) && (fst_snd == snd_fst))
+        || ((fst_snd && snd_snd) && (fst_snd == snd_snd)))
+        return true;
+
+    return false;
+}
+
 void Connector::connectVoxel(enum class side s, voxel_weak_ptr voxel)
 {
     ASSUMPTION(!isFull());

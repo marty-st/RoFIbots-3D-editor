@@ -55,12 +55,6 @@ void VoxelGraph::disjoinSingular(connector_ptr connector, voxel_ptr voxel)
 
     connector->disconnectVoxel(voxel);
     voxel->disconnectConnection(connector);
-
-    if (std::dynamic_pointer_cast<ModuleLink>(voxel))
-    {
-        disjoinAll(voxel);
-        removeVoxel(voxel);
-    }
 }
 
 void VoxelGraph::disjoinSingular(glm::vec3 direction, voxel_ptr voxel)
@@ -91,7 +85,7 @@ bool VoxelGraph::contains(connector_ptr connector)
     return std::find(connections.begin(), connections.end(), connector) != connections.end();
 }
 
-voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const std::vector<node_ptr> &new_nodes) // TO DO: assign nodes created by Module::copy
+voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const std::vector<node_ptr> &new_nodes)
 {
     std::map<voxel_ptr, voxel_ptr> voxel_pairs;
     std::map<connector_ptr, connector_ptr> connection_pairs;
@@ -370,6 +364,20 @@ void VoxelGraph::disjoin(connector_ptr connector, voxel_ptr voxel)
     }
 
     disjoinSingular(connector, voxel);
+}
+
+void VoxelGraph::disjoinConnectors(connector_ptr fst_connector, connector_ptr snd_connector)
+{
+    auto fst_connection = fst_connector->getConnection();
+
+    auto module_link = std::dynamic_pointer_cast<ModuleLink>(fst_connection.first.lock()) 
+                       ? std::dynamic_pointer_cast<ModuleLink>(fst_connection.first.lock()) 
+                       : std::dynamic_pointer_cast<ModuleLink>(fst_connection.second.lock());
+
+    ASSUMPTION(module_link);
+
+    disjoinAll(module_link);
+    removeVoxel(module_link);
 }
 
 // void VoxelGraph::disjoin(glm::vec3 direction, voxel_ptr voxel)
