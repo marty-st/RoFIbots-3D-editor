@@ -25,7 +25,6 @@ void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, c
     export_joints(joints_array, voxel_graph, voxel_index, connector_index);
     module_object.emplace("joints", joints_array);
 
-    // TO DO: fix for null type - wtf
     module_object.emplace("type", type_name ? boost::json::string(type_name) : nullptr);
 
     save_configuration(module_object, file_name);
@@ -41,6 +40,9 @@ void export_components(boost::json::array &components, voxel_graph_ptr &voxel_gr
     }
     for (const auto &voxel : voxel_graph->getVoxels())
     {
+        if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
+            continue;
+
         export_component_voxel(components, voxel, parent_id); 
         voxel_index.emplace(voxel, components.size() - 1);
     }
@@ -103,6 +105,9 @@ void export_joints_rotation(boost::json::array &joints, const std::vector<voxel_
 {
     for (const auto &voxel : voxels)
     {
+        if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
+            continue;
+
         // NOTE: This function has changed behaviour afterwards
         if (!voxel->hasRotationConnector())
             continue;
@@ -128,6 +133,9 @@ void export_joints_shared_rotation(boost::json::array &joints, const std::vector
 
     for (const auto &voxel : voxels)
     {
+        if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
+            continue;
+
         if (seen_voxels.contains(voxel) || !voxel->hasSharedRotation())
             continue;
 
@@ -205,6 +213,9 @@ void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel
 
         for (const auto &voxel : connected_voxels)
         {
+            if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
+                continue;
+
             boost::json::object array_element;
 
             array_element.emplace("from", voxel_index.find(voxel)->second);
