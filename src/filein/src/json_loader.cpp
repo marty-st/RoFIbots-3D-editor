@@ -389,7 +389,32 @@ boost::json::array get_STD_matrix(const connector_ptr &connector, bool &is_ident
     using namespace rofi;
     boost::json::array sourceToDestination_array;
     auto connected_at_side = connector->getVoxelSide().first != side::undefined ? connector->getVoxelSide().first : connector->getVoxelSide().second;
-    auto rotation_mat = glm::toMat4(glm::rotation(enum_to_vec(side::x_neg), enum_to_vec(connected_at_side)));
+
+    glm::quat rotation;
+    switch(connected_at_side)
+    {
+        using enum side;
+        case x_neg:
+            rotation = glm::quat(1.0f, glm::vec3(0.0f));
+            break;
+        case x_pos:
+            rotation = glm::angleAxis(glm::radians(180.0f), enum_to_vec(y_pos));
+            break;
+        case z_neg:
+            rotation = glm::angleAxis(glm::radians(180.0f), enum_to_vec(z_pos)) * glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_neg));
+            break;
+        case z_pos:
+            rotation = glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_pos));
+            break;
+        case y_neg:
+            rotation = glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_pos)) * glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_pos));
+            break;
+        case y_pos:
+            rotation = glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_pos)) * glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_neg));
+            break;
+    }
+    // auto rotation_mat = glm::toMat4(glm::rotation(enum_to_vec(side::x_neg), enum_to_vec(connected_at_side)));
+    auto rotation_mat = glm::toMat4(rotation);
     float epsilon = 0.00001f;
 
     for (int i = 0; i < 4; ++i)

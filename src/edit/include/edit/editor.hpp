@@ -165,7 +165,7 @@ class Editor
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/rofi/cube_scaledown.obj");
     mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
     mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
-    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
+    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj");
     mesh_ptr empty_connetor_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/rofi/body_rotated.obj");
 
