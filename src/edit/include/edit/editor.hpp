@@ -196,7 +196,7 @@ public:
         open_shoe_mesh->setMaterial(mat::blue_plastic);
 
         enterPhaseOne();
-        
+
         linkModulesNodes(modules);
         setModulesMesh(modules);
     }
@@ -363,7 +363,7 @@ private:
 
     void updateRoFIMesh(const voxel_graph_ptr vg);
     void setRoFIMesh(const voxel_graph_ptr vg);
-    void linkVoxelGraphToNodes(const voxel_graph_ptr vg);
+    void linkImportVoxelGraphToNodes(const voxel_graph_ptr vg);
 
     /* ROFI -- PHASE TWO */
 

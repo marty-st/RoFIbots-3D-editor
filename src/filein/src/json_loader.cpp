@@ -1,12 +1,12 @@
 #include <filein/json_loader.hpp>
 #include <utils/math.hpp>
 
+#include <array>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <map>
-#include <set>
 
 /* ------------------------------------- */
 /* EXPORT */
@@ -364,7 +364,7 @@ void export_joint_transform_matrix(boost::json::object &joint, const connector_p
         case connector_type::open:
         {
             bool is_identity = true;
-            boost::json::array sourceToDestination_array = get_STD_matrix(connector, is_identity);
+            boost::json::array sourceToDestination_array = create_STD_matrix(connector, is_identity);
             if (is_identity)
                 joint.emplace("sourceToDestination", "identity");
             else
@@ -377,7 +377,7 @@ void export_joint_transform_matrix(boost::json::object &joint, const connector_p
             break;
         case connector_type::shared_rotation:
         {
-            boost::json::array postMatrix_array = get_shared_rotation_postMatrix(connector);
+            boost::json::array postMatrix_array = create_shared_rotation_postMatrix(connector);
             joint.emplace("postMatrix", postMatrix_array);
             joint.emplace("preMatrix", "identity");
             break;
@@ -388,7 +388,7 @@ void export_joint_transform_matrix(boost::json::object &joint, const connector_p
     }
 }
 
-boost::json::array get_STD_matrix(const connector_ptr &connector, bool &is_identity)
+boost::json::array create_STD_matrix(const connector_ptr &connector, bool &is_identity)
 {
     using namespace rofi;
     boost::json::array sourceToDestination_array;
@@ -443,7 +443,7 @@ boost::json::array get_STD_matrix(const connector_ptr &connector, bool &is_ident
     return sourceToDestination_array;
 }
 
-boost::json::array get_shared_rotation_postMatrix(const connector_ptr &connector)
+boost::json::array create_shared_rotation_postMatrix(const connector_ptr &connector)
 {
     using namespace rofi;
     boost::json::array postMatrix_array;
@@ -682,10 +682,14 @@ voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, 
 {
     auto vg = std::make_shared<rofi::VoxelGraph>();
 
-    auto body_id = get_component_ids(components_array, "Cube body");
+    auto body_ids = get_component_ids(components_array, "Cube body");
     auto roficom_ids = get_component_ids(components_array, "roficom");
 
+    
     auto body = vg->addVoxel(Node::create());
+
+    auto from_to_std = get_rigid_joints(joints_array, body_ids, roficom_ids);
+    import_rigid_joints(vg, from_to_std, {{*body_ids.begin(), body}});
 
     return vg;
     
@@ -703,15 +707,119 @@ voxel_graph_ptr import_pad(const boost::json::array &components_array, const boo
     return vg;
 }
 
-std::vector<uint64_t> get_component_ids(const boost::json::array &components_array, const std::string &&component_type)
+std::set<uint64_t> get_component_ids(const boost::json::array &components_array, const std::string &&component_type)
 {
-    std::vector<uint64_t> ids;
-    for (auto &component_value : components_array)
+    std::set<uint64_t> ids;
+    for (const auto &component_value : components_array)
     for (std::size_t id = 0; id < components_array.size(); ++id)
     {
         if (components_array.at(id).as_object().at("type").as_string() == component_type)
-            ids.emplace_back(id);
+            ids.emplace_hint(ids.end(), id);
     }
 
     return ids;
+}
+
+std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> get_rigid_joints(const boost::json::array &joints_array, const std::set<uint64_t> &body_ids, const std::set<uint64_t> &roficom_ids)
+{
+    std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> from_to_std;
+    for (const auto & joint : joints_array)
+    {
+        auto joints_element_object = joint.as_object();
+        auto joint_object = joints_element_object.at("joint").as_object();
+
+        if (joint_object.at("type").as_string() != "rigid")
+            continue;
+
+        auto from_id = joints_element_object.at("from").as_int64();
+        if (body_ids.contains(from_id))
+        {
+            auto to_id = joints_element_object.at("to").as_int64();
+            auto mat = get_transformation_matrix(joint_object.at("sourceToDestination"));
+            from_to_std.emplace_back(from_id, to_id, mat);
+        }
+    }
+
+    return from_to_std;
+}
+
+glm::mat4 get_transformation_matrix(const boost::json::value &matrix)
+{
+    if (matrix.is_string()) // if "identity"
+    {
+        return glm::mat4(1.0f);
+    }
+
+    glm::mat4 mat;
+    const auto matrix_array = matrix.as_array();
+    int row_index = 0;
+    for (const auto &row : matrix_array)
+    {
+        const auto row_array = row.as_array();
+        int col_index = 0;
+        for (const auto &elem : row_array)
+        {
+            if (elem.is_int64())
+                mat[col_index][row_index] = static_cast<float>(elem.as_int64());
+            else
+                mat[col_index][row_index] = static_cast<float>(elem.as_double());
+
+            ++col_index;
+        }
+
+        ++row_index;
+    }
+
+    return mat;
+}
+
+void import_rigid_joints(voxel_graph_ptr vg, const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std, const std::map<uint64_t, objectbase_ptr> &id_component_pairs)
+{
+    using namespace rofi;
+    for (const auto [from, to, std] : from_to_std)
+    {
+        if (id_component_pairs.contains(from))
+        {
+            const auto at_voxel_side = std_to_side(std);
+            const auto voxel_side_direction = enum_to_vec(at_voxel_side);
+            auto node = Node::create(voxel_side_direction * 0.5f, glm::rotation(enum_to_vec(side::z_neg), voxel_side_direction));
+            auto connector = vg->addConnector(node, connector_type::open);
+            vg->join(connector, std::dynamic_pointer_cast<Voxel>(id_component_pairs.at(from)), voxel_side_direction);
+        }
+    }
+}
+
+rofi::side std_to_side(const glm::mat4 &std_matrix)
+{
+    using enum rofi::side;
+
+    const std::array<glm::mat4, 6> matrices =
+    {
+        glm::mat4(1.0f), // x_neg
+        glm::toMat4(glm::angleAxis(glm::radians(180.0f), enum_to_vec(y_pos))), // x_pos
+        glm::toMat4(glm::angleAxis(glm::radians(180.0f), enum_to_vec(z_pos)) * glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_neg))), // z_neg
+        glm::toMat4(glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_pos))), // z_pos
+        glm::toMat4(glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_pos)) * glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_pos))), // y_neg
+        glm::toMat4(glm::angleAxis(glm::radians(90.0f), enum_to_vec(y_pos)) * glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_neg))) // y_pos
+    }; 
+
+    std::array<rofi::side, 6> sides = { x_neg, x_pos, z_neg, z_pos, y_neg, y_pos };
+    float epsilon = 0.00001f;
+
+    for (int i = 0; i < 6; ++i)
+    {
+        const auto &side_mat = matrices[i];
+        bool equal = true;
+
+        for (int col = 0; col < 4; ++col)
+        {
+            if (!glm::all(glm::epsilonEqual(std_matrix[col], side_mat[col], epsilon)))
+                equal = false;
+        }
+        if (equal)
+            return sides[i];
+    }
+
+    ASSUMPTION(false);
+    return undefined;
 }

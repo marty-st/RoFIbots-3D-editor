@@ -1903,12 +1903,13 @@ void Editor::updateRoFIMesh(const voxel_graph_ptr vg)
     }
 }
 
-void Editor::linkVoxelGraphToNodes(const voxel_graph_ptr vg)
+void Editor::linkImportVoxelGraphToNodes(const voxel_graph_ptr vg)
 {
-    for (auto &voxel : vg->getVoxels())
-    {
+    for (const auto &voxel : vg->getVoxels())
         voxel->getNode()->addObject(voxel);
-    }
+
+    for (const auto &connector : vg->getConnections())
+        connector->getNode()->addObject(connector);
 }
 
 void Editor::setRoFIMesh(const voxel_graph_ptr vg)
@@ -1926,7 +1927,6 @@ void Editor::setRoFIMesh(const voxel_graph_ptr vg)
     for (const auto &connector : vg->getConnections())
     {
         scene->removeAllMesh(connector->getNode());
-
 
         mesh_ptr mesh;
         switch (connector->getType(true))
@@ -1965,6 +1965,7 @@ void Editor::setRoFIMesh(const voxel_graph_ptr vg)
             default:
                 ASSUMPTION(false);
         }
+        scene->addMesh(connector->getNode(), mesh);
     }
 }
 
@@ -2255,7 +2256,7 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
 void Editor::linkModulesNodes(const std::vector<module_ptr> &modules)
 {
     for (const auto &module : modules)
-        linkVoxelGraphToNodes(module->getParts());
+        linkImportVoxelGraphToNodes(module->getParts());
 }
 
 void Editor::setModulesMesh(const std::vector<module_ptr> &modules)

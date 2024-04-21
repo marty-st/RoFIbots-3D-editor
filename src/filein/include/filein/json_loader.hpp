@@ -9,6 +9,8 @@
 #include <boost/json.hpp>
 
 #include <filesystem>
+#include <set>
+#include <tuple>
 
 /* EXPORT */
 
@@ -34,8 +36,8 @@ void export_joint_limits(boost::json::object &joint, const connector_ptr &connec
 void export_joint_modulo(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 void export_joint_positions(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 void export_joint_transform_matrix(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
-boost::json::array get_STD_matrix(const connector_ptr &connector, bool &is_identity);
-boost::json::array get_shared_rotation_postMatrix(const connector_ptr &connector);
+boost::json::array create_STD_matrix(const connector_ptr &connector, bool &is_identity);
+boost::json::array create_shared_rotation_postMatrix(const connector_ptr &connector);
 void export_joint_type(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 
 void save_configuration(const boost::json::value &value, const char* file_name);
@@ -53,6 +55,10 @@ voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, 
 voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array);
 voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array);
 
-std::vector<uint64_t> get_component_ids(const boost::json::array &components_array, const std::string &&component_type);
+std::set<uint64_t> get_component_ids(const boost::json::array &components_array, const std::string &&component_type);
+std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> get_rigid_joints(const boost::json::array &joints_array, const std::set<uint64_t> &body_ids, const std::set<uint64_t> &roficom_ids);
+glm::mat4 get_transformation_matrix(const boost::json::value &matrix_array);
+void import_rigid_joints(voxel_graph_ptr vg, const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std, const std::map<uint64_t, objectbase_ptr> &id_component_pairs);
+rofi::side std_to_side(const glm::mat4 &std_matrix);
 
 #endif
