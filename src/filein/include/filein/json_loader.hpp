@@ -1,11 +1,16 @@
 #ifndef JSON_LOADER_INCLUDED
 #define JSON_LOADER_INCLUDED
 
-#include <rofi/voxel_graph.hpp>
-#include <rofi/voxel.hpp>
 #include <rofi/connector.hpp>
+#include <rofi/module.hpp>
+#include <rofi/voxel.hpp>
+#include <rofi/voxel_graph.hpp>
 
 #include <boost/json.hpp>
+
+#include <filesystem>
+
+/* EXPORT */
 
 void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, const char* type_name);
 
@@ -35,5 +40,19 @@ void export_joint_type(boost::json::object &joint, const connector_ptr &connecto
 
 void save_configuration(const boost::json::value &value, const char* file_name);
 void pretty_print( std::ostream& os, boost::json::value const& jv, std::string* indent = nullptr );
+
+/* IMPORT */
+
+std::vector<module_ptr> import_saved_configurations();
+module_ptr import_module(const std::filesystem::path file_path);
+const boost::json::value read_file(const std::filesystem::path &filename);
+void get_module_data(const boost::json::object &json_object, boost::json::array &components_array, boost::json::value &id_value, 
+                     boost::json::array &joints_array, boost::json::string &type_string);
+
+voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, const boost::json::array &joints_array);
+voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array);
+voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array);
+
+std::vector<uint64_t> get_component_ids(const boost::json::array &components_array, const std::string &&component_type);
 
 #endif

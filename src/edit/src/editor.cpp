@@ -67,6 +67,7 @@ void Editor::manageUI()
 
     if (ui.export_file_prompt)
     {
+        setModuleTypeBuffer(editor_build_mode_I);
         export_module(voxel_graph, ui.name_buffer, ui.module_id, module_type_buffer);
         ui.export_file_prompt = false;
         ui.name_buffer[0] = '\0';
@@ -101,7 +102,7 @@ void Editor::updateEnvironment()
     {
         case one:
             convertComponentToConType();
-            updateRoFIMesh();
+            updateRoFIMesh(voxel_graph);
             exitModeI(prev_mode_I, prev_build_mode_I);
             break;
         case two:
@@ -388,7 +389,12 @@ void Editor::selectBuildModeI()
 void Editor::selectBuildModeII()
 {
     if (prev_build_mode_II != editor_build_mode_II)
+    {
+        // NOTE: This is not ideal, gets called twice (also in updateEnvironment)
+        //       could be fixed by using different selected_module variable in each mode
+        exitBuildModeII(prev_build_mode_II);
         selected_module = nullptr;
+    }
     
     switch (editor_build_mode_II)
     {
@@ -1872,9 +1878,9 @@ void Editor::seekAndDestroyOrphans()
     destroyOrphans(to_remove_nodes, to_remove_connectors);
 }
 
-void Editor::updateRoFIMesh()
+void Editor::updateRoFIMesh(const voxel_graph_ptr vg)
 {
-    for (auto &voxel : voxel_graph->getVoxels())
+    for (auto &voxel : vg->getVoxels())
     {
         bool changed = false;
         if (voxel->hasSharedRotation() && !scene->containsMesh(voxel->getNode(), body_mesh))
@@ -1893,6 +1899,71 @@ void Editor::updateRoFIMesh()
         if (changed  && voxel->getNode() == scene->getSelection())
         {
             scene->manageSelection(voxel->getNode());
+        }
+    }
+}
+
+void Editor::linkVoxelGraphToNodes(const voxel_graph_ptr vg)
+{
+    for (auto &voxel : vg->getVoxels())
+    {
+        voxel->getNode()->addObject(voxel);
+    }
+}
+
+void Editor::setRoFIMesh(const voxel_graph_ptr vg)
+{
+    for (const auto &voxel : vg->getVoxels())
+    {
+        if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
+            continue;
+
+        scene->removeAllMesh(voxel->getNode());
+        const auto mesh = voxel->hasSharedRotation() ? body_mesh : voxel_mesh;
+        scene->addMesh(voxel->getNode(), mesh);
+    }
+
+    for (const auto &connector : vg->getConnections())
+    {
+        scene->removeAllMesh(connector->getNode());
+
+
+        mesh_ptr mesh;
+        switch (connector->getType(true))
+        {
+            using enum rofi::connector_type;
+            case fixed:
+                mesh = fixed_connector_mesh;
+                break;
+            case open:
+                mesh = open_connector_mesh;
+                break;
+            case shared_rotation:
+                mesh = shared_connector_mesh;
+                break;
+            case rotation:
+            {
+                const auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+                ASSUMPTION(rot_con);
+                bool is_head = rot_con->isHead();
+                switch(connector->getType(false))
+                {
+                    case empty:
+                        mesh = is_head ? empty_shoe_mesh : empty_connetor_mesh;
+                        break;
+                    case fixed:
+                        mesh = is_head ? fixed_shoe_mesh : fixed_connector_mesh;
+                        break;
+                    case open:
+                        mesh = is_head ? open_shoe_mesh : open_connector_mesh;
+                        break;
+                    default:
+                        ASSUMPTION(false);
+                }
+                break;
+            }
+            default:
+                ASSUMPTION(false);
         }
     }
 }
@@ -2179,6 +2250,18 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     auto second_world_pos = destination_connector->getNode()->getPositionWorld();
     auto first_con_parent_diff = first_con_node->getPositionWorld() - first_parent->getPositionWorld();
     first_parent->setPosVec(second_world_pos - first_con_parent_diff);
+}
+
+void Editor::linkModulesNodes(const std::vector<module_ptr> &modules)
+{
+    for (const auto &module : modules)
+        linkVoxelGraphToNodes(module->getParts());
+}
+
+void Editor::setModulesMesh(const std::vector<module_ptr> &modules)
+{
+    for (const auto &module : modules)
+        setRoFIMesh(module->getParts());
 }
 
 void Editor::setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map)

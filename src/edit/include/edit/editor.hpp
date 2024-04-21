@@ -3,6 +3,7 @@
 
 #include <controls/control_hub.hpp>
 #include <edit/scene.hpp>
+#include <filein/json_loader.hpp>
 #include <gfx/mesh.hpp>
 #include <osi/keyboard.hpp>
 #include <osi/mouse.hpp>
@@ -150,7 +151,7 @@ class Editor
     voxel_graph_ptr rofiworld_voxel_graph = std::make_shared<rofi::VoxelGraph>();
 
     /* Modules available to be used in RofiWorld creation */
-    std::vector<module_ptr> modules;
+    std::vector<module_ptr> modules = import_saved_configurations();
     /* Moddules placed into RofiWorld with asigned id */
     std::map<module_ptr, uint64_t> modules_map;
 
@@ -195,6 +196,9 @@ public:
         open_shoe_mesh->setMaterial(mat::blue_plastic);
 
         enterPhaseOne();
+        
+        linkModulesNodes(modules);
+        setModulesMesh(modules);
     }
 
     bool &getEditorRunning() {return editor_running; }
@@ -357,7 +361,9 @@ private:
                         const std::vector<connector_ptr> &to_remove_connectors);
     void seekAndDestroyOrphans();
 
-    void updateRoFIMesh();
+    void updateRoFIMesh(const voxel_graph_ptr vg);
+    void setRoFIMesh(const voxel_graph_ptr vg);
+    void linkVoxelGraphToNodes(const voxel_graph_ptr vg);
 
     /* ROFI -- PHASE TWO */
 
@@ -397,6 +403,8 @@ private:
     void removeModule(module_ptr module);
     void rebuildRofiWorldTree(node_ptr component_node);
     
+    void linkModulesNodes(const std::vector<module_ptr> &modules);
+    void setModulesMesh(const std::vector<module_ptr> &modules);
     void setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map);
     void addModuleMapToScene(const std::map<module_ptr, uint64_t> &module_map);
     void removeModuleMapFromScene(const std::map<module_ptr, uint64_t> &module_map);

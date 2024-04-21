@@ -32,6 +32,7 @@ class Module
 
 public:
     Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type);
+    Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type);
     ~Module() = default;
 
     static module_ptr copy(const module_ptr other_module);

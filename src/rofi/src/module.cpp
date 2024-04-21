@@ -51,6 +51,13 @@ Module::Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type)
     makeNodeTree();
 }
 
+Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type)
+: node{Node::create()}, parts{_parts}, name{std::move(_name)}, type{std::move(_type)}
+{
+    ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
+    makeNodeTree();
+}
+
 module_ptr Module::copy(const module_ptr other_module)
 {
     return module_ptr{ new Module(*other_module) };

@@ -8,6 +8,10 @@
 #include <map>
 #include <set>
 
+/* ------------------------------------- */
+/* EXPORT */
+/* ------------------------------------- */
+
 void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, const char* type_name)
 {
     boost::json::value value;
@@ -602,4 +606,112 @@ void pretty_print( std::ostream& os, boost::json::value const& jv, std::string* 
 
     if(indent->empty())
         os << "\n";
+}
+
+/* ------------------------------------- */
+/* IMPORT */
+/* ------------------------------------- */
+
+std::vector<module_ptr> import_saved_configurations()
+{
+    const std::filesystem::path modules_directory = "./data/rofi/modules";
+    std::vector<module_ptr> imported_configurations;
+
+    for (auto const& dir_entry : std::filesystem::directory_iterator{modules_directory})
+    {
+        if (dir_entry.path().filename().string() == "." || dir_entry.path().filename().string() == "..")
+            continue;
+        imported_configurations.emplace_back(import_module(dir_entry));
+    }
+
+    return imported_configurations;
+}
+
+module_ptr import_module(const std::filesystem::path file_path)
+{
+    const auto json_object = read_file(file_path).as_object();    
+
+    boost::json::array components_array;
+    boost::json::array joints_array;
+    boost::json::value id_value;
+    boost::json::string type_string;
+    get_module_data(json_object, components_array, id_value, joints_array, type_string);
+
+    if (type_string == "passive cube")
+        return std::make_shared<rofi::Module>(import_passive_cube(components_array, joints_array), 
+                                              std::move(file_path.stem().string()), std::move(std::string(type_string)));
+    if (type_string == "universal")
+        return std::make_shared<rofi::Module>(import_universal(components_array, joints_array), 
+                                              std::move(file_path.stem().string()), std::move(std::string(type_string)));
+    if (type_string == "pad")
+        return std::make_shared<rofi::Module>(import_pad(components_array, joints_array), 
+                                              std::move(file_path.stem().string()), std::move(std::string(type_string)));
+    // if (type_string == "unknown")
+    //     return std::make_shared<rofi::Module>(import_unknown(components_array, joints_array), 
+                                                //  std::move(file_path.string()), std::move(std::string(type_string)));
+
+    ASSUMPTION(false);
+    return std::make_shared<rofi::Module>(std::make_shared<rofi::VoxelGraph>(), "Not", "Reachable");
+}
+
+const boost::json::value read_file(const std::filesystem::path &filename)
+{
+    // This option needs newer version of boost json library
+    // boost::json::parse_options opt;
+    // opt.numbers = boost::json::number_precision::precise;
+    std::ifstream t(filename);
+    std::stringstream buffer;
+    buffer << t.rdbuf();
+    return boost::json::parse(buffer /*, opt */);
+}
+
+void get_module_data(const boost::json::object &json_object, boost::json::array &components_array, boost::json::value &id_value,
+                       boost::json::array &joints_array, boost::json::string &type_string)
+{
+    const boost::json::object module_object = json_object.contains("modules") 
+                                              ? json_object.at("modules").as_array().front().as_object()
+                                              : json_object;
+
+    components_array = module_object.at("components").as_array();
+    id_value = module_object.at("id");
+    joints_array = module_object.at("joints").as_array();
+    type_string = module_object.at("type").as_string();
+}
+
+voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, const boost::json::array &joints_array)
+{
+    auto vg = std::make_shared<rofi::VoxelGraph>();
+
+    auto body_id = get_component_ids(components_array, "Cube body");
+    auto roficom_ids = get_component_ids(components_array, "roficom");
+
+    auto body = vg->addVoxel(Node::create());
+
+    return vg;
+    
+}
+
+voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array)
+{
+    auto vg = std::make_shared<rofi::VoxelGraph>();
+    return vg;
+}
+
+voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array)
+{
+    auto vg = std::make_shared<rofi::VoxelGraph>();
+    return vg;
+}
+
+std::vector<uint64_t> get_component_ids(const boost::json::array &components_array, const std::string &&component_type)
+{
+    std::vector<uint64_t> ids;
+    for (auto &component_value : components_array)
+    for (std::size_t id = 0; id < components_array.size(); ++id)
+    {
+        if (components_array.at(id).as_object().at("type").as_string() == component_type)
+            ids.emplace_back(id);
+    }
+
+    return ids;
 }
