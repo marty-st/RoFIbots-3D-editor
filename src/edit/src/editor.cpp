@@ -925,20 +925,20 @@ void Editor::initializeUniversal()
 
     module_type_voxel_graphs[universal] = std::make_shared<VoxelGraph>();
 
-    auto fst_voxel_node = Node::create(glm::vec3(0.0f, 0.0f, 0.0f), getSharedVoxelFaceRotation(enum_to_vec(side::x_pos)));
-    auto snd_voxel_node = Node::create(glm::vec3(1.0f, 0.0f, 0.0f), getSharedVoxelFaceRotation(enum_to_vec(side::x_neg)));
-    auto shared_con_node = Node::create(glm::vec3(0.5f, 0.0f, 0.0f), getConnectorFaceRotation(enum_to_vec(side::x_pos)));
+    auto fst_voxel_node = Node::create(glm::vec3(0.0f, 0.0f, 0.0f), get_shared_voxel_face_rotation(enum_to_vec(side::x_pos)));
+    auto snd_voxel_node = Node::create(glm::vec3(1.0f, 0.0f, 0.0f), get_shared_voxel_face_rotation(enum_to_vec(side::x_neg)));
+    auto shared_con_node = Node::create(glm::vec3(0.5f, 0.0f, 0.0f), get_connector_face_rotation(enum_to_vec(side::x_pos)));
 
     auto uni_voxel_graph = module_type_voxel_graphs[universal];
 
     auto fst_voxel = uni_voxel_graph->addVoxel(fst_voxel_node);
     auto snd_voxel = uni_voxel_graph->addVoxel(snd_voxel_node);
-    auto shared_con = uni_voxel_graph->addConnector(shared_con_node, connector_type::shared_rotation, glm::vec3(1.0f, 0.0f, 0.0f));
+    auto shared_con = uni_voxel_graph->addConnector(shared_con_node, connector_type::shared_rotation, enum_to_vec(side::z_pos));
     uni_voxel_graph->join(shared_con, fst_voxel, enum_to_vec(side::z_pos));
     uni_voxel_graph->join(shared_con, snd_voxel, enum_to_vec(side::z_pos));
 
-    auto fst_rot_con_node = Node::create(glm::vec3(-0.5f, 0.0f, 0.0f), getConnectorFaceRotation(enum_to_vec(side::x_neg)));
-    auto snd_rot_con_node = Node::create(glm::vec3(1.5f, 0.0f, 0.0f), getConnectorFaceRotation(enum_to_vec(side::x_pos)));
+    auto fst_rot_con_node = Node::create(glm::vec3(-0.5f, 0.0f, 0.0f), get_connector_face_rotation(enum_to_vec(side::x_neg)));
+    auto snd_rot_con_node = Node::create(glm::vec3(1.5f, 0.0f, 0.0f), get_connector_face_rotation(enum_to_vec(side::x_pos)));
 
     auto fst_rot_con = uni_voxel_graph->addConnector(fst_rot_con_node, connector_type::rotation, enum_to_vec(side::x_pos), enum_to_vec(side::z_neg));
     auto snd_rot_con = uni_voxel_graph->addConnector(snd_rot_con_node, connector_type::rotation, enum_to_vec(side::x_pos), enum_to_vec(side::z_neg));
@@ -983,7 +983,7 @@ void Editor::initializePad()
     using namespace rofi;
 
     module_type_voxel_graphs[pad] = std::make_shared<VoxelGraph>();
-    auto open_con_node = Node::create(glm::vec3(0.0f, -0.5f, 0.0f), getConnectorFaceRotation(glm::vec3(0.0f, 1.0f, 0.0f)));
+    auto open_con_node = Node::create(glm::vec3(0.0f, -0.5f, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 1.0f, 0.0f)));
     auto open_connector = module_type_voxel_graphs[pad]->addConnector(open_con_node, connector_type::open);
     addConnectorMesh(open_con_node, connector_type::open);
     open_con_node->addObject(open_connector);
@@ -1260,7 +1260,7 @@ void Editor::addConnector()
     {
         auto voxel_world_direction = glm::round(voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 0.0f));
         ASSUMPTION(glm::length(voxel_world_direction) == 1.0f);
-        auto shared_voxel_rotation = getSharedVoxelFaceRotation(voxel_world_direction);
+        auto shared_voxel_rotation = get_shared_voxel_face_rotation(voxel_world_direction);
 
         voxel->getNode()->setRotationQuat(shared_voxel_rotation);
         voxel_local_direction = rofi::enum_to_vec(rofi::side::z_pos);
@@ -1503,23 +1503,11 @@ node_ptr Editor::createConnectorNode(node_ptr selection, glm::vec3 voxel_local_d
 
     auto node = Node::create(position);
 
-    auto face_rotation = getConnectorFaceRotation(voxel_local_direction);
+    auto face_rotation = get_connector_face_rotation(voxel_local_direction);
     node->setRotationQuat(face_rotation);
     node->rotateRotationQuat(scene->getSelection()->getRotationWorld());
 
     return node;
-}
-
-glm::quat Editor::getConnectorFaceRotation(glm::vec3 local_direction)
-{
-    ASSUMPTION(glm::length(local_direction) == 1.0f);
-    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), local_direction);
-}
-
-glm::quat Editor::getSharedVoxelFaceRotation(glm::vec3 local_direction)
-{
-    ASSUMPTION(glm::length(local_direction) == 1.0f);
-    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), -local_direction);
 }
 
 node_ptr Editor::createConnectorNode(connector_ptr connector)
@@ -2085,9 +2073,12 @@ void Editor::updateSelectedConnectors()
     if (!isConnector(selection))
         return;
 
+    // TO DO: check for empty and shared rot connectors
+
     auto connector = getConnector(selection);
 
-    if (connector == selected_connectors.first)
+    if (connector == selected_connectors.first
+        || selected_connectors.first && selected_connectors.second)
     {
         selected_connectors = {nullptr, nullptr};
         first_connector_highlights = {glm::vec3(0.0f), nullptr};

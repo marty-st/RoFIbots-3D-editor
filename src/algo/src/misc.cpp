@@ -42,3 +42,15 @@ node_ptr find_node_with_rofi_object(const std::vector<node_ptr> &nodes, objectba
 
     return nullptr;
 }
+
+glm::quat get_connector_face_rotation(glm::vec3 local_direction)
+{
+    ASSUMPTION(glm::length(local_direction) == 1.0f);
+    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), local_direction);
+}
+
+glm::quat get_shared_voxel_face_rotation(glm::vec3 local_direction)
+{
+    ASSUMPTION(glm::length(local_direction) == 1.0f);
+    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), -local_direction);
+}

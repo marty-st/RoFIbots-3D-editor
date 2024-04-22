@@ -56,9 +56,24 @@ voxel_graph_ptr import_universal(const boost::json::array &components_array, con
 voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array);
 
 std::set<uint64_t> get_component_ids(const boost::json::array &components_array, const std::string &&component_type);
-std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> get_rigid_joints(const boost::json::array &joints_array, const std::set<uint64_t> &body_ids, const std::set<uint64_t> &roficom_ids);
+std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> get_rigid_joints(const boost::json::array &joints_array, 
+                                                                        const std::set<uint64_t> &body_ids, 
+                                                                        const std::set<uint64_t> &roficom_ids);
+
 glm::mat4 get_transformation_matrix(const boost::json::value &matrix_array);
-void import_rigid_joints(voxel_graph_ptr vg, const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std, const std::map<uint64_t, objectbase_ptr> &id_component_pairs);
+
+void import_rigid_joints(voxel_graph_ptr vg, 
+                         const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std, 
+                         const std::map<uint64_t, objectbase_ptr> &id_component_pairs);
+
 rofi::side std_to_side(const glm::mat4 &std_matrix);
+
+const std::map<uint64_t, objectbase_ptr> import_um_bodies(voxel_graph_ptr vg, const std::set<uint64_t> &body_ids);
+const std::map<uint64_t, objectbase_ptr> import_um_shoes(voxel_graph_ptr vg,
+                                                         const std::vector<std::tuple<uint64_t, uint64_t, float, float>> &from_to_min_max, 
+                                                         const std::map<uint64_t, objectbase_ptr> &id_body_pairs);
+
+std::vector<std::tuple<uint64_t, uint64_t, float, float>> get_rotation_joints(const boost::json::array &joints_array, const std::set<uint64_t> &body_ids);
+float get_limit(const boost::json::value &limit_value);
 
 #endif

@@ -330,10 +330,6 @@ private:
     void addConnectorMesh(node_ptr node, rofi::connector_type con_type);
     connector_ptr createConnector(node_ptr node, glm::vec3 voxel_local_direction);
     node_ptr createConnectorNode(node_ptr selection, glm::vec3 voxel_local_direction);
-    /* Returns a quat so that the connector's negative z-axis always faces away from the first connected voxel */
-    glm::quat getConnectorFaceRotation(glm::vec3 local_direction);
-    /* Returns a quat that rotates a voxel's negative z-axis away from the shared connector  */
-    glm::quat getSharedVoxelFaceRotation(glm::vec3 local_direction);
     node_ptr createConnectorNode(connector_ptr connector);
 
     void addRotationConnectorSides(connector_ptr connector);

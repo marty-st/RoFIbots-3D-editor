@@ -1,4 +1,6 @@
 #include <filein/json_loader.hpp>
+
+#include <algo/misc.hpp>
 #include <utils/math.hpp>
 
 #include <array>
@@ -7,6 +9,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <ranges>
 
 /* ------------------------------------- */
 /* EXPORT */
@@ -124,7 +127,11 @@ void export_joints_rotation(boost::json::array &joints, const std::vector<voxel_
 
         export_joint(array_element, rot_con, rofi::connector_type::rotation);
 
-        array_element.emplace("to", connector_index.find(rot_con)->second);
+        auto to_index = connector_index.find(rot_con)->first->getType(false) == rofi::connector_type::empty 
+                              ? connector_index.find(rot_con)->second
+                              : connector_index.find(rot_con)->second - 1;
+
+        array_element.emplace("to", to_index);
 
         joints.emplace_back(array_element);
     }
@@ -685,7 +692,7 @@ voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, 
     auto body_ids = get_component_ids(components_array, "Cube body");
     auto roficom_ids = get_component_ids(components_array, "roficom");
 
-    
+    // import the cube
     auto body = vg->addVoxel(Node::create());
 
     auto from_to_std = get_rigid_joints(joints_array, body_ids, roficom_ids);
@@ -698,6 +705,19 @@ voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, 
 voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array)
 {
     auto vg = std::make_shared<rofi::VoxelGraph>();
+
+    auto body_ids = get_component_ids(components_array, "UM body");
+    auto shoe_ids = get_component_ids(components_array, "UM shoe"); // Not needed now, will likely be needed for RofiWorld config
+    auto roficom_ids = get_component_ids(components_array, "roficom");
+
+    auto id_body_pairs = import_um_bodies(vg, body_ids);
+
+    auto from_to_min_max = get_rotation_joints(joints_array, body_ids);
+    auto id_shoe_pairs = import_um_shoes(vg, from_to_min_max, id_body_pairs);
+
+    auto from_to_std = get_rigid_joints(joints_array, shoe_ids, roficom_ids);
+    import_rigid_joints(vg, from_to_std, id_shoe_pairs);
+
     return vg;
 }
 
@@ -778,14 +798,34 @@ void import_rigid_joints(voxel_graph_ptr vg, const std::vector<std::tuple<uint64
     using namespace rofi;
     for (const auto [from, to, std] : from_to_std)
     {
-        if (id_component_pairs.contains(from))
+        if (!id_component_pairs.contains(from))
+            continue;
+
+        const auto at_voxel_side = std_to_side(std);
+
+        if (auto voxel = std::dynamic_pointer_cast<Voxel>(id_component_pairs.at(from))) // Voxel ID
         {
-            const auto at_voxel_side = std_to_side(std);
             const auto voxel_side_direction = enum_to_vec(at_voxel_side);
-            auto node = Node::create(voxel_side_direction * 0.5f, glm::rotation(enum_to_vec(side::z_neg), voxel_side_direction));
+            auto node = Node::create(voxel_side_direction * 0.5f, get_connector_face_rotation(voxel_side_direction));
             auto connector = vg->addConnector(node, connector_type::open);
             vg->join(connector, std::dynamic_pointer_cast<Voxel>(id_component_pairs.at(from)), voxel_side_direction);
         }
+        else if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(id_component_pairs.at(from))) // Shoe ID
+        {
+            connector_ptr con;
+            if (at_voxel_side == side::z_neg)
+                con = rot_con;
+            else if (at_voxel_side == side::x_pos)
+                con = rot_con->getBoundConnectors().first.lock();
+            else if (at_voxel_side == side::x_neg)
+                con = rot_con->getBoundConnectors().second.lock();
+            else
+                ASSUMPTION(false);
+            
+            std::dynamic_pointer_cast<RotationConnector>(con)->setSemanticType(connector_type::open);
+        }
+        else
+            ASSUMPTION(false);
     }
 }
 
@@ -822,4 +862,88 @@ rofi::side std_to_side(const glm::mat4 &std_matrix)
 
     ASSUMPTION(false);
     return undefined;
+}
+
+const std::map<uint64_t, objectbase_ptr> import_um_bodies(voxel_graph_ptr vg, const std::set<uint64_t> &body_ids)
+{
+    using namespace rofi;
+
+    auto fst_voxel_node = Node::create(glm::vec3(0.0f, 0.0f, 0.0f), get_shared_voxel_face_rotation(enum_to_vec(side::x_pos)));
+    auto snd_voxel_node = Node::create(glm::vec3(1.0f, 0.0f, 0.0f), get_shared_voxel_face_rotation(enum_to_vec(side::x_neg)));
+    auto shared_con_node = Node::create(glm::vec3(0.5f, 0.0f, 0.0f), get_connector_face_rotation(enum_to_vec(side::x_pos)));
+
+    auto fst_voxel = vg->addVoxel(fst_voxel_node);
+    auto snd_voxel = vg->addVoxel(snd_voxel_node);
+
+    // Possible to read axis and modulo values from file also, as of now, they are always the same though
+    auto shared_con = vg->addConnector(shared_con_node, connector_type::shared_rotation, enum_to_vec(side::z_pos));
+
+    vg->join(shared_con, fst_voxel, enum_to_vec(side::z_pos));
+    vg->join(shared_con, snd_voxel, enum_to_vec(side::z_pos));
+
+    ASSUMPTION(body_ids.size() == 2);
+
+    return {{*body_ids.begin(), fst_voxel}, {*body_ids.begin() + 1, snd_voxel}};
+}
+
+const std::map<uint64_t, objectbase_ptr> import_um_shoes(voxel_graph_ptr vg,
+                                                         const std::vector<std::tuple<uint64_t, uint64_t, float, float>> &from_to_min_max, 
+                                                         const std::map<uint64_t, objectbase_ptr> &id_body_pairs)
+{
+    using namespace rofi;
+    std::map<uint64_t, objectbase_ptr> id_shoe_pairs;
+    for (const auto &[from, to, min, max] : from_to_min_max)
+    {
+        if (!id_body_pairs.contains(from))
+            continue;
+
+        auto body = std::dynamic_pointer_cast<Voxel>(id_body_pairs.at(from));
+        node_ptr shoe_node;
+        if (body->getNode()->getPositionWorld() == glm::vec3(0.0f))
+            shoe_node = Node::create(glm::vec3(-0.5f, 0.0f, 0.0f), get_connector_face_rotation(enum_to_vec(side::x_neg)));
+        else if (body->getNode()->getPositionWorld() == glm::vec3(1.0f, 0.0f, 0.0f))
+            shoe_node = Node::create(glm::vec3(1.5f, 0.0f, 0.0f), get_connector_face_rotation(enum_to_vec(side::x_pos)));
+
+        auto connector = vg->addConnector(shoe_node, connector_type::rotation, enum_to_vec(side::x_pos), enum_to_vec(side::z_neg));
+
+        vg->join(connector, body, enum_to_vec(side::z_neg));
+        id_shoe_pairs.emplace(to, connector);
+    }
+    return id_shoe_pairs;
+}
+
+std::vector<std::tuple<uint64_t, uint64_t, float, float>> get_rotation_joints(const boost::json::array &joints_array, const std::set<uint64_t> &body_ids)
+{
+    std::vector<std::tuple<uint64_t, uint64_t, float, float>> from_to_min_max;
+    for (const auto & joint : joints_array)
+    {
+        auto joints_element_object = joint.as_object();
+        auto joint_object = joints_element_object.at("joint").as_object();
+
+        if (joint_object.at("type").as_string() != "rotational")
+            continue;
+
+        auto from_id = joints_element_object.at("from").as_int64();
+        if (body_ids.contains(from_id))
+        {
+            auto to_id = joints_element_object.at("to").as_int64();
+            auto min = get_limit(joint_object.at("limits").as_object().at("min"));
+            auto max = get_limit(joint_object.at("limits").as_object().at("max"));
+            from_to_min_max.emplace_back(from_id, to_id, min, max);
+        }
+    }
+
+    return from_to_min_max;
+}
+
+float get_limit(const boost::json::value &limit_value)
+{
+    if (limit_value.is_double())
+        return static_cast<float>(limit_value.as_double());
+    else if (limit_value.is_int64())
+        return static_cast<float>(limit_value.as_int64());
+    else
+        ASSUMPTION(false);
+
+    return 0.0f;
 }
