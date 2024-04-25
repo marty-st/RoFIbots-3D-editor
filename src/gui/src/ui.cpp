@@ -239,8 +239,6 @@ void mode_II_build_ui(const osi::Window &window, edit::UIData &data)
     mode_II_build_selection_ui(window, data);
     module_selection_ui(window, data);
     export_file_ui(window, data);
-
-    rotation_settings(window, data);
 }
 
 int build_mode_I_to_int(edit::build_mode_I mode)

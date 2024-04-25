@@ -133,7 +133,8 @@ public:
     std::vector<node_ptr> &getChildren() { return children; }
     void addChild(node_ptr child);
     void removeChild(node_ptr child);
-    void setChildren(std::vector<node_ptr> _children);
+    void setChildren(std::vector<node_ptr> &_children);
+    void extendChildren(const std::vector<node_ptr> &extra_children);
 
 
     const std::vector<objectbase_ptr> &getObjects() const { return objects; }

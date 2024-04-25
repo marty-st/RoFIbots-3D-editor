@@ -71,6 +71,7 @@ public:
 
     connector_weak_ptr getConnectorAt(enum class side s) const;
     connector_weak_ptr getConnectorAt(glm::vec3 side_direction) const { return getConnectorAt(vec_to_enum(side_direction)); };
+    connector_weak_ptr getOppositeConnector(connector_weak_ptr connector) const;
     connector_weak_ptr getSharedConnector() const;
     connector_weak_ptr getRotationConnector() const;
 

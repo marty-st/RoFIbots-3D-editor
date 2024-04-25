@@ -45,17 +45,20 @@ public:
     Connector(glm::vec3 position, glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) : node{Node::create(position, rotation)} {}
 
     static connector_ptr copy(connector_ptr other_connector);
-    static bool share_module_link(connector_ptr fst_connector, connector_ptr snd_connector);
+    static bool shares_module_link(connector_ptr fst_connector, connector_ptr snd_connector);
 
     bool isFull() const { return !connection.first.expired() && !connection.second.expired(); }
     bool isEmpty() const { return connection.first.expired() && connection.second.expired(); }
     virtual bool isStranded() const { return isEmpty(); }
+
+    bool hasModuleLink() const;
 
     node_ptr getNode() { return node; }
     voxel_weak_ptr getOppositeConnection();
     voxel_weak_ptr getOppositeConnection(enum class side s);
     const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
     const std::pair<enum class side, enum class side> &getVoxelSide() { return voxel_side; }
+    voxel_weak_ptr getModuleLink() const;
 
     virtual const connector_type getType(voxel_weak_ptr) const = 0;
     virtual const connector_type getType(bool from_fst_voxel) const = 0;

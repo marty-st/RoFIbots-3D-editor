@@ -6,7 +6,7 @@
 bool check_grid_alignment(node_ptr node)
 {
     auto pos = node->getPositionWorld();
-    auto epsilon = 0.0001f;
+    float epsilon = 0.0001f;
     return glm::all(glm::epsilonEqual(pos, glm::round(pos), epsilon));
 }
 
@@ -53,4 +53,21 @@ glm::quat get_shared_voxel_face_rotation(glm::vec3 local_direction)
 {
     ASSUMPTION(glm::length(local_direction) == 1.0f);
     return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), -local_direction);
+}
+
+bool face_each_other(node_ptr fst_node, node_ptr snd_node, glm::vec3 axis)
+{
+    ASSUMPTION(glm::length(axis) == 1.0f);
+
+    auto abs_axis = glm::abs(axis);
+    float epsilon = 0.0001f;
+
+    if (abs_axis == glm::vec3(1.0f, 0.0f, 0.0f))
+        return glm::all(glm::epsilonEqual(fst_node->getRotationAxisXWorld(), -snd_node->getRotationAxisXWorld(), epsilon));
+    if (abs_axis == glm::vec3(0.0f, 1.0f, 0.0f))
+        return glm::all(glm::epsilonEqual(fst_node->getRotationAxisYWorld(), -snd_node->getRotationAxisYWorld(), epsilon));
+    if (abs_axis == glm::vec3(0.0f, 0.0f, 1.0f))
+        return glm::all(glm::epsilonEqual(fst_node->getRotationAxisZWorld(), -snd_node->getRotationAxisZWorld(), epsilon));
+
+    return false;
 }

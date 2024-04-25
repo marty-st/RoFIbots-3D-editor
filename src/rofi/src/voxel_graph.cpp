@@ -430,6 +430,20 @@ void VoxelGraph::disjoinAll(connector_ptr connector)
 // {
 // }
 
+void VoxelGraph::disjoinAll()
+{
+    for (auto &connector : connections)
+    {
+        if (connector->hasModuleLink())
+        {
+            auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
+            disjoinConnectors(connector, opposite_connector);
+        }
+        
+        disjoinAll(connector);
+    }
+}
+
 void VoxelGraph::joinImplicit()
 {
     for (auto con : connections)

@@ -1,6 +1,7 @@
 #include <common/node.hpp>
 
 #include <algorithm>
+#include <iterator>
 
 /* PROTECTED */
 Node::Node(glm::vec3 _position_vec, glm::vec3 rotation_vec, glm::vec3 _scale_vec)
@@ -279,7 +280,12 @@ void Node::removeChild(node_ptr child)
     child->removeParent();
     children.erase(std::find(children.begin(), children.end(), child)); 
 }
-void Node::setChildren(std::vector<node_ptr> _children) { children = _children; }
+void Node::setChildren(std::vector<node_ptr> &_children) { children = _children; }
+
+void Node::extendChildren(const std::vector<node_ptr> &extra_children)
+{
+    std::ranges::copy(extra_children.begin(), extra_children.end(), std::back_inserter(children));
+}
 
 /* PROTECTED */
 void Node::setParent(node_weak_ptr _parent) 

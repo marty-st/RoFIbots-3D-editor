@@ -5,6 +5,8 @@
 #include <filein/json_loader.hpp>
 
 #include <iostream>
+#include <iterator>
+#include <ranges>
 
 namespace edit
 {
@@ -171,7 +173,7 @@ void Editor::enterPhaseOne()
     {
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
-        removeModuleMapFromScene(modules_map);
+        removeRofiWorldNodeTreeFromScene(rofiworld_node_tree);
         removeModuleFromScene(selected_module);
         voxel_graph = nullptr;
     }
@@ -186,7 +188,7 @@ void Editor::enterPhaseTwo()
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
         removeVoxelGraphFromScene(voxel_graph);
-        addModuleMapToScene(modules_map);
+        addRofiWorldNodeTreeToScene(rofiworld_node_tree);
         voxel_graph = rofiworld_voxel_graph;
     }
     selected_module = nullptr;
@@ -814,8 +816,6 @@ void Editor::moveObject(node_ptr node_to_move)
     if (!object_moving && (nearest_node != scene->getSelection() && !node_to_move->isParentOf(nearest_node))) 
         return;
 
-    if (rofiworld_root != scene->getSelection())
-        rebuildRofiWorldTree(scene->getSelection());
     useObjectController(node_to_move, controls->getActiveObjCtrl(), scene->getActiveCameras()[0].lock(), &ray_position, &ray_direction);
 }
 
@@ -1458,7 +1458,7 @@ void Editor::addConnectorMesh(node_ptr node, rofi::connector_type con_type)
             mesh = shared_connector_mesh;
             break;
         case empty:
-            mesh = empty_connetor_mesh;
+            mesh = empty_connector_mesh;
             break;
         default:
             ASSUMPTION(false);
@@ -1550,31 +1550,28 @@ void Editor::changeRotationConnectorMesh(node_ptr node, connector_ptr connector,
 
     auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
     ASSUMPTION(rot_con);
-    bool is_head = rot_con->isHead();
+
+    scene->removeAllMesh(node);
 
     mesh_ptr mesh;
+    bool is_head = rot_con->isHead();
+    bool is_full = connector->isFull();
 
-    for (auto &object : node->getObjects())
-    {
-        mesh = std::dynamic_pointer_cast<Mesh>(object);
-        if (mesh)
-            break;
-    }
-    ASSUMPTION(mesh);
-    scene->removeMesh(node, mesh);
-
-    // TO DO: add different mesh for the shoe
     switch(chosen_con_type)
     {
         using enum rofi::connector_type;
+        case empty:
+            mesh = is_head ? empty_shoe_mesh : empty_connector_mesh;
+            break;
         case fixed:
-            mesh = is_head ? fixed_shoe_mesh : fixed_connector_mesh;
+            mesh = is_full ? connected_connector_mesh : fixed_connector_mesh;
+            if (is_head)
+                scene->addMesh(node, empty_shoe_mesh);  
             break;
         case open: 
-            mesh = is_head ? open_shoe_mesh : open_connector_mesh;
-            break;
-        case empty:
-            mesh = is_head ? empty_shoe_mesh : empty_connetor_mesh;
+            mesh = is_full ? connected_connector_mesh : open_connector_mesh;
+            if (is_head)
+                scene->addMesh(node, empty_shoe_mesh); 
             break;
         default:
             ASSUMPTION(false);
@@ -1903,58 +1900,71 @@ void Editor::linkImportVoxelGraphToNodes(const voxel_graph_ptr vg)
 void Editor::setRoFIMesh(const voxel_graph_ptr vg)
 {
     for (const auto &voxel : vg->getVoxels())
-    {
-        if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
-            continue;
-
-        scene->removeAllMesh(voxel->getNode());
-        const auto mesh = voxel->hasSharedRotation() ? body_mesh : voxel_mesh;
-        scene->addMesh(voxel->getNode(), mesh);
-    }
+        setVoxelMesh(voxel);
 
     for (const auto &connector : vg->getConnections())
-    {
-        scene->removeAllMesh(connector->getNode());
+        setConnectorMesh(connector);
+}
 
-        mesh_ptr mesh;
-        switch (connector->getType(true))
+void Editor::setVoxelMesh(const voxel_ptr voxel)
+{
+    if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
+        return;
+
+    scene->removeAllMesh(voxel->getNode());
+    const auto mesh = voxel->hasSharedRotation() ? body_mesh : voxel_mesh;
+    scene->addMesh(voxel->getNode(), mesh);
+}
+
+void Editor::setConnectorMesh(const connector_ptr connector)
+{
+    scene->removeAllMesh(connector->getNode());
+
+    mesh_ptr mesh;
+    bool is_full = connector->isFull();
+
+    switch (connector->getType(true))
+    {
+        using enum rofi::connector_type;
+        case fixed:
+            mesh = is_full ? connected_connector_mesh : fixed_connector_mesh;
+            break;
+        case open:
+            mesh = is_full ? connected_connector_mesh : open_connector_mesh;
+            break;
+        case shared_rotation:
+            mesh = shared_connector_mesh;
+            break;
+        case rotation:
         {
-            using enum rofi::connector_type;
-            case fixed:
-                mesh = fixed_connector_mesh;
-                break;
-            case open:
-                mesh = open_connector_mesh;
-                break;
-            case shared_rotation:
-                mesh = shared_connector_mesh;
-                break;
-            case rotation:
+            const auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
+            ASSUMPTION(rot_con);
+            bool is_head = rot_con->isHead();
+            switch(connector->getType(false))
             {
-                const auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(connector);
-                ASSUMPTION(rot_con);
-                bool is_head = rot_con->isHead();
-                switch(connector->getType(false))
-                {
-                    case empty:
-                        mesh = is_head ? empty_shoe_mesh : empty_connetor_mesh;
-                        break;
-                    case fixed:
-                        mesh = is_head ? fixed_shoe_mesh : fixed_connector_mesh;
-                        break;
-                    case open:
-                        mesh = is_head ? open_shoe_mesh : open_connector_mesh;
-                        break;
-                    default:
-                        ASSUMPTION(false);
-                }
-                break;
+                case empty:
+                    mesh = is_head ? empty_shoe_mesh : empty_connector_mesh;
+                    break;
+                case fixed:
+                    mesh = is_full ? connected_connector_mesh : fixed_connector_mesh;
+                    if (is_head)
+                        scene->addMesh(connector->getNode(), empty_shoe_mesh);
+                    break;
+                case open:
+                    mesh = is_full ? connected_connector_mesh : open_connector_mesh;
+                    if (is_head)
+                        scene->addMesh(connector->getNode(), empty_shoe_mesh);
+                    break;
+                default:
+                    ASSUMPTION(false);
             }
-            default:
-                ASSUMPTION(false);
+            
+            break;
         }
-        scene->addMesh(connector->getNode(), mesh);
+        default:
+            ASSUMPTION(false);
     }
+    scene->addMesh(connector->getNode(), mesh);
 }
 
 /* ----------------------------------------------- */
@@ -2010,6 +2020,8 @@ void Editor::exitConnectModule()
 {
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
+    scene->manageSecondarySelection({});
+    scene->manageSecondaryHighlights({});
     selected_module = nullptr;
     selected_connectors = {nullptr, nullptr};
     first_connector_highlights = {glm::vec3(0.0f), nullptr};
@@ -2057,6 +2069,7 @@ void Editor::setModuleToMouse()
     auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
 
     glm::vec3 plane_intersect = get_horizontal_plane_intersect(selected_module->getNode(), ray_position, ray_direction);
+    plane_intersect.y = prev_plane_intersect.y;
     selected_module->getNode()->setPosVec(plane_intersect);
     prev_plane_intersect = plane_intersect;
 }
@@ -2071,7 +2084,11 @@ void Editor::updateSelectedConnectors()
         return;
 
     if (!isConnector(selection))
+    {
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
         return;
+    }
 
     // TO DO: check for empty and shared rot connectors
 
@@ -2128,6 +2145,7 @@ void Editor::placeModule(module_ptr module)
     auto module_copy = rofi::Module::copy(module);
     rofiworld_voxel_graph->extend(module_copy->getParts());
     modules_map.emplace(module_copy, modules_map.size());
+    addNodeToRofiWorldNodeTree(module_copy->getNode(), rofiworld_node_tree);
     addModuleToScene(module_copy);
 }
 
@@ -2179,9 +2197,7 @@ void Editor::selectModule() // TO DO: Use general selectObject
         node_ptr parent_node = nearest_node->getRootParent().lock();
         prev_plane_intersect = parent_node->getPositionWorld();
 
-        for (auto &[module, id] : modules_map)
-            if (module->getNode() == parent_node)
-                selected_module = module;
+        selected_module = getModuleWithNode(parent_node, modules_map);
     }
 
     scene->manageSelection(nearest_node);
@@ -2190,17 +2206,15 @@ void Editor::selectModule() // TO DO: Use general selectObject
 void Editor::removeModule(module_ptr module)
 {
     // TO DO: DISCONNECT FROM OTHER MODULES OR REMOVE WITH IT
-    rofiworld_voxel_graph->erase(module->getParts());
+    auto parts = module->getParts();
+    parts->disjoinAll();
+    rofiworld_voxel_graph->erase(parts);
     modules_map.erase(module);
+    removeNodeFromRofiWorldNodeTree(module->getNode(), rofiworld_node_tree);
     removeModuleFromScene(module);
 
     selected_module = nullptr;
     scene->manageSelection(nullptr);
-}
-
-void Editor::rebuildRofiWorldTree(node_ptr component_node)
-{
-    // TO DO
 }
 
 void Editor::connectModule()
@@ -2210,15 +2224,21 @@ void Editor::connectModule()
 
     // TO DO: Validate correct rotation and other factors when (dis)connecting connectors
 
-    if (rofi::Connector::share_module_link(selected_connectors.first, selected_connectors.second))
+    if (rofi::Connector::shares_module_link(selected_connectors.first, selected_connectors.second))
     {
         disconnectModule();
     }
     else // Connect
     {
+        if (!checkConnectModuleValid(selected_connectors.first, selected_connectors.second))
+            return;
+
         voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
         // TO DO: set first connector module as root
         teleportModulesByConnectors(selected_connectors.first, selected_connectors.second);
+
+        setConnectorMesh(selected_connectors.first);
+        setConnectorMesh(selected_connectors.second);
     }
 
     selected_connectors = {nullptr, nullptr};
@@ -2233,6 +2253,15 @@ void Editor::connectModule()
 void Editor::disconnectModule()
 {
     voxel_graph->disjoinConnectors(selected_connectors.first, selected_connectors.second);
+    setConnectorMesh(selected_connectors.first);
+    setConnectorMesh(selected_connectors.second);
+}
+
+bool Editor::checkConnectModuleValid(const connector_ptr fst_connector, const connector_ptr snd_connector)
+{
+    return !fst_connector->isFull() 
+           && !snd_connector->isFull() 
+           && face_each_other(fst_connector->getNode(), snd_connector->getNode(), rofi::enum_to_vec(rofi::side::z_neg));
 }
 
 void Editor::teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector)
@@ -2242,6 +2271,16 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     auto second_world_pos = destination_connector->getNode()->getPositionWorld();
     auto first_con_parent_diff = first_con_node->getPositionWorld() - first_parent->getPositionWorld();
     first_parent->setPosVec(second_world_pos - first_con_parent_diff);
+}
+
+module_ptr Editor::getModuleWithNode(const node_ptr node, const std::map<module_ptr, uint64_t> &module_map)
+{
+    auto result = std::ranges::find_if(module_map, 
+                                [&node] (const auto &pair) { return pair.first->getNode() == node; });
+
+    if (result == module_map.end())
+        return nullptr;
+    return result->first;
 }
 
 void Editor::linkModulesNodes(const std::vector<module_ptr> &modules)
@@ -2272,6 +2311,104 @@ void Editor::removeModuleMapFromScene(const std::map<module_ptr, uint64_t> &modu
 {
     for (auto &[module, id] : module_map)
         removeModuleFromScene(module);
+}
+
+void Editor::setRofiWorldNodeTreeToScene(const std::vector<node_ptr> &prev_node_tree, const std::vector<node_ptr> &new_node_tree)
+{
+    removeRofiWorldNodeTreeFromScene(prev_node_tree);
+    addRofiWorldNodeTreeToScene(new_node_tree);
+}
+
+void Editor::addRofiWorldNodeTreeToScene(const std::vector<node_ptr> &node_tree)
+{
+    auto &scene_vector = scene->getScene();
+    scene_vector.reserve(scene_vector.size() + node_tree.size());
+    scene_vector.insert(scene_vector.end(), node_tree.begin(), node_tree.end());
+}
+
+void Editor::removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_tree)
+{
+    std::erase_if(scene->getScene(), [&](node_ptr node) 
+                                     { return std::find(node_tree.begin(), node_tree.end(), node) != node_tree.end(); });
+}
+
+void Editor::addNodeToRofiWorldNodeTree(node_ptr node, std::vector<node_ptr> &node_tree)
+{
+    node_tree.emplace_back(node);
+}
+void Editor::removeNodeFromRofiWorldNodeTree(const node_ptr node_to_remove, std::vector<node_ptr> &node_tree)
+{
+    if (node_tree.empty())
+        return;
+
+    if (std::erase(node_tree, node_to_remove) == 0)
+    {
+        for (const auto &node : node_tree)
+            removeNodeFromRofiWorldNodeTree(node_to_remove, node->getChildren());
+    }
+    else
+    {
+        extendRofiWorldNodeTree(node_to_remove->getChildren(), rofiworld_node_tree);
+    }
+}
+
+void Editor::extendRofiWorldNodeTree(const std::vector<node_ptr> &nodes, std::vector<node_ptr> &node_tree)
+{
+    node_tree.reserve(node_tree.size() + nodes.size());
+    node_tree.insert(node_tree.end(), nodes.begin(), nodes.end());
+}
+
+void Editor::traverseConnectedModules(module_ptr module, std::set<module_ptr> &found_modules)
+{
+    auto module_vg = module->getParts();
+    found_modules.emplace(module);
+
+    for (auto &connector : module_vg->getConnections())
+    {
+        if (!connector->hasModuleLink())
+            continue;
+        
+        auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
+        // FIX: Root Parent by mohl dojít do jiného modulu, Parent nemusi byt node modulu v případě hierarchie komponent
+        auto parent = opposite_connector->getNode()->getParent().lock();
+        auto next_module = getModuleWithNode(parent, modules_map);
+
+        if (!found_modules.contains(next_module))
+            traverseConnectedModules(next_module, found_modules);
+    }
+}
+
+void Editor::rebuildRofiWorldNodeTree(module_ptr module)
+{
+    std::set<module_ptr> found_modules;
+    traverseConnectedModules(module, found_modules);
+    found_modules.erase(module);
+
+    // Přepočítat framy všech modulů a vymazat strom
+        // TO DO
+    rofiworld_node_tree.clear();
+
+    // found modules lupnout do dětí module se změnou framu!!!!
+        // TO DO
+    // std::ranges::copy(found_modules.begin(), found_modules.end(), std::back_inserter(module->getNode()->getChildren()));
+
+    // module do stromu
+    rofiworld_node_tree.emplace_back(module->getNode());
+    // set z modules_map -> rozdil modules_set a found_modules do stromu
+    std::set<module_ptr> module_set;
+    std::transform(modules_map.begin(), modules_map.end(), std::inserter(module_set, module_set.begin()), [](const auto &pair) { return pair.first; } );
+    std::set<module_ptr> independent_modules;
+    std::set_difference(module_set.begin(), module_set.end(), found_modules.begin(), found_modules.end(), std::inserter(independent_modules, independent_modules.begin()));
+
+    std::vector<node_ptr> independent_modules_nodes;
+    std::transform(independent_modules.begin(), independent_modules.end(), std::back_inserter(independent_modules_nodes), [](const auto m) { return m->getNode(); } ); 
+    std::move(independent_modules_nodes.begin(), independent_modules_nodes.end(), std::back_inserter(rofiworld_node_tree));    
+
+}
+
+void Editor::rebuildRofiWorldNodeTree(node_ptr component_node)
+{
+
 }
 
 }

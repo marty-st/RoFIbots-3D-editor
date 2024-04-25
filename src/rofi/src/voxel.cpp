@@ -210,6 +210,19 @@ connector_weak_ptr Voxel::getConnectorAt(side s) const
     return connections.find(s)->second;
 }
 
+connector_weak_ptr Voxel::getOppositeConnector(connector_weak_ptr connector) const
+{
+    auto side_connector = std::ranges::find_if(connections, 
+                                               [&connector](const auto &pair) { return !pair.second.owner_before(connector)
+                                                                                       && !connector.owner_before(pair.second); } );
+    ASSUMPTION(side_connector != connections.end());
+
+    auto opposite_side = vec_to_enum(-enum_to_vec(side_connector->first));
+    ASSUMPTION(connections.contains(opposite_side));
+
+    return connections.at(opposite_side);
+}
+
 connector_weak_ptr Voxel::getSharedConnector() const
 {
     ASSUMPTION(hasSharedRotation());

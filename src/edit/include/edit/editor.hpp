@@ -17,6 +17,7 @@
 
 #include <array>
 #include <memory>
+#include <set>
 #include <string>
 
 using ctrlhub_ptr = std::shared_ptr<ControlHub>;
@@ -136,7 +137,7 @@ class Editor
     node_ptr hover_nearest_node = nullptr;
     node_ptr selection_previous_frame = nullptr;
     bool object_moving = false;
-    glm::vec3 prev_plane_intersect;
+    glm::vec3 prev_plane_intersect = glm::vec3(0.0f);
 
     const osi::Keyboard &keyboard;
     const osi::Mouse &mouse;
@@ -152,8 +153,10 @@ class Editor
 
     /* Modules available to be used in RofiWorld creation */
     std::vector<module_ptr> modules = import_saved_configurations();
-    /* Moddules placed into RofiWorld with asigned id */
+    /* Modules present in RofiWorld with assigned id */
     std::map<module_ptr, uint64_t> modules_map;
+    /* Tree of Module nodes that allows for correct render and robot motion */
+    std::vector<node_ptr> rofiworld_node_tree;
 
     module_ptr selected_module;
     module_ptr prev_selected_module;
@@ -162,18 +165,18 @@ class Editor
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
 
-    node_ptr rofiworld_root;
+    // node_ptr rofiworld_root;
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/rofi/cube_scaledown.obj");
-    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
-    mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
-    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj");
-    mesh_ptr empty_connetor_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/rofi/body_rotated.obj");
 
+    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
+    mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
+    mesh_ptr connected_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_connected.obj", false, false);
+    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj");
+    mesh_ptr empty_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
+
     mesh_ptr empty_shoe_mesh = Mesh::loadMesh("./data/models/rofi/shoe_rotated_offset.obj", false, false);
-    mesh_ptr fixed_shoe_mesh = Mesh::loadMesh("./data/models/rofi/shoe_rotated_offset.obj", false, false);
-    mesh_ptr open_shoe_mesh = Mesh::loadMesh("./data/models/rofi/shoe_rotated_offset.obj", false, false);
 
 public:
     Editor(const osi::Keyboard &_keyboard,
@@ -186,14 +189,15 @@ public:
               scene{_scene}, controls{_controls}
     { 
         voxel_mesh->setMaterial(mat::yellow_plastic);
+        body_mesh->setMaterial(mat::black_plastic);
+
         fixed_connector_mesh->setMaterial(mat::red_plastic);
         open_connector_mesh->setMaterial(mat::blue_plastic);
+        connected_connector_mesh->setMaterial(mat::red_plastic);
         shared_connector_mesh->setMaterial(mat::black_plastic);
-        empty_connetor_mesh->setMaterial(mat::white_plastic);
-        body_mesh->setMaterial(mat::black_plastic);
+        empty_connector_mesh->setMaterial(mat::empty_material);
+
         empty_shoe_mesh->setMaterial(mat::yellow_plastic);
-        fixed_shoe_mesh->setMaterial(mat::red_plastic);
-        open_shoe_mesh->setMaterial(mat::blue_plastic);
 
         enterPhaseOne();
 
@@ -359,6 +363,8 @@ private:
 
     void updateRoFIMesh(const voxel_graph_ptr vg);
     void setRoFIMesh(const voxel_graph_ptr vg);
+    void setVoxelMesh(const voxel_ptr voxel);
+    void setConnectorMesh(const connector_ptr connector);
     void linkImportVoxelGraphToNodes(const voxel_graph_ptr vg);
 
     /* ROFI -- PHASE TWO */
@@ -390,6 +396,7 @@ private:
     /* CONNECT MODULE */
     void connectModule();
     void disconnectModule();
+    bool checkConnectModuleValid(const connector_ptr fst_connector, const connector_ptr snd_connector);
     void teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector);
 
 
@@ -397,13 +404,28 @@ private:
     void manipulateModule();
     void selectModule();
     void removeModule(module_ptr module);
-    void rebuildRofiWorldTree(node_ptr component_node);
     
+    module_ptr getModuleWithNode(const node_ptr node, const std::map<module_ptr, uint64_t> &module_map);
     void linkModulesNodes(const std::vector<module_ptr> &modules);
     void setModulesMesh(const std::vector<module_ptr> &modules);
     void setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map);
     void addModuleMapToScene(const std::map<module_ptr, uint64_t> &module_map);
     void removeModuleMapFromScene(const std::map<module_ptr, uint64_t> &module_map);
+    
+    /* NODE TREE REBUILD */
+    void setRofiWorldNodeTreeToScene(const std::vector<node_ptr> &prev_node_tree, const std::vector<node_ptr> &new_node_tree);
+    void addRofiWorldNodeTreeToScene(const std::vector<node_ptr> &node_tree);
+    void removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_tree);
+    
+    void addNodeToRofiWorldNodeTree(node_ptr node, std::vector<node_ptr> &node_tree);
+    // Removes nodes from node tree with children release to top level of rofiworld_node_tree
+    void removeNodeFromRofiWorldNodeTree(const node_ptr node_to_remove, std::vector<node_ptr> &node_tree);
+    void extendRofiWorldNodeTree(const std::vector<node_ptr> &nodes, std::vector<node_ptr> &node_tree);
+
+    void traverseConnectedModules(module_ptr module, std::set<module_ptr> &found_modules);
+
+    void rebuildRofiWorldNodeTree(module_ptr module);
+    void rebuildRofiWorldNodeTree(node_ptr component_node);
 };
 
 }

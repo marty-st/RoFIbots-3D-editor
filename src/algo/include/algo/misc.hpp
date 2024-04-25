@@ -14,5 +14,7 @@ node_ptr find_node_with_rofi_object(const std::vector<node_ptr> &nodes, objectba
 glm::quat get_connector_face_rotation(glm::vec3 local_direction);
 /* Returns a quat that rotates a voxel's negative z-axis away from the shared connector  */
 glm::quat get_shared_voxel_face_rotation(glm::vec3 local_direction);
+/* Returns true when two nodes face each other on a given orthonormal axis ( first axis = -second axis ) */
+bool face_each_other(node_ptr fst_node, node_ptr snd_node, glm::vec3 axis); 
 
 #endif

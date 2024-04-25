@@ -48,7 +48,7 @@ connector_ptr Connector::copy(connector_ptr other_connector)
     return std::make_shared<FixedConnector>(Node::create());
 }
 
-bool Connector::share_module_link(connector_ptr fst_connector, connector_ptr snd_connector)
+bool Connector::shares_module_link(connector_ptr fst_connector, connector_ptr snd_connector)
 {
     auto fst_connection = fst_connector->getConnection();
     auto snd_connection = snd_connector->getConnection();
@@ -73,6 +73,25 @@ bool Connector::share_module_link(connector_ptr fst_connector, connector_ptr snd
         return true;
 
     return false;
+}
+
+bool Connector::hasModuleLink() const
+{ 
+    return (!connection.first.expired() && std::dynamic_pointer_cast<ModuleLink>(connection.first.lock()))
+           || (!connection.second.expired() && std::dynamic_pointer_cast<ModuleLink>(connection.second.lock()));
+}
+
+voxel_weak_ptr Connector::getModuleLink() const
+{
+    ASSUMPTION(hasModuleLink());
+
+    if (!connection.first.expired() && std::dynamic_pointer_cast<ModuleLink>(connection.first.lock()))
+        return connection.first;
+    if (!connection.second.expired() && std::dynamic_pointer_cast<ModuleLink>(connection.second.lock()))
+        return connection.second;
+
+    ASSUMPTION(false);
+    return connection.first;
 }
 
 void Connector::connectVoxel(enum class side s, voxel_weak_ptr voxel)
