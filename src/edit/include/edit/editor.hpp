@@ -424,7 +424,8 @@ private:
 
     void traverseConnectedModules(module_ptr module, std::set<module_ptr> &found_modules);
 
-    void rebuildRofiWorldNodeTree(module_ptr module);
+    void rebuildRofiWorldNodeTree(module_ptr module, std::vector<node_ptr> &node_tree);
+    void destroyRofiWorldNodeTree(const std::set<node_ptr> &module_set_nodes, std::vector<node_ptr> &node_tree);
     void rebuildRofiWorldNodeTree(node_ptr component_node);
 };
 

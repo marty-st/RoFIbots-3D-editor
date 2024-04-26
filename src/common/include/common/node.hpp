@@ -129,24 +129,26 @@ public:
 
     bool isParentOf(node_ptr other_node);
     node_weak_ptr getRootParent();
-    node_weak_ptr getParent() const { return parent; }
-    std::vector<node_ptr> &getChildren() { return children; }
-    void addChild(node_ptr child);
+    node_weak_ptr getParent() const;
+    std::vector<node_ptr> &getChildren();
+    void addChild(node_ptr child, bool transform_to_parent_base = false);
+    void removeChild(std::vector<node_ptr>::iterator it);
     void removeChild(node_ptr child);
-    void setChildren(std::vector<node_ptr> &_children);
-    void extendChildren(const std::vector<node_ptr> &extra_children);
+    void setChildren(std::vector<node_ptr> &_children, bool transform_to_parent_base = false);
+    void removeChildren(std::vector<node_ptr> &unwanted_children);
+    void clearChildren();
+    void extendChildren(const std::vector<node_ptr> &extra_children, bool transform_to_parent_base = false);
 
+    const std::vector<objectbase_ptr> &getObjects() const;
+    std::vector<objectbase_ptr> &getObjects();
+    void setObjects(const std::vector<objectbase_ptr> &_objects);
 
-    const std::vector<objectbase_ptr> &getObjects() const { return objects; }
-    std::vector<objectbase_ptr> &getObjects() { return objects; }
-    void setObjects(const std::vector<objectbase_ptr> &_objects) { objects = _objects; }
-
-    void addObject(ObjectBase obj) { objects.emplace_back(std::make_shared<ObjectBase>(obj)); }
-    void addObject(objectbase_ptr obj) { objects.emplace_back(obj); }
+    void addObject(ObjectBase obj);
+    void addObject(objectbase_ptr obj);
 
 protected:
 
-    void setParent(node_weak_ptr _parent);
+    void setParent(node_weak_ptr _parent, bool recalculate_basis);
     void removeParent();
 };
 

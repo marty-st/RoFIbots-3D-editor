@@ -265,31 +265,90 @@ bool Node::isParentOf(node_ptr other_node)
 node_weak_ptr Node::getRootParent()
 {
     if (parent.expired())
-        return shared_from_this();
+        return weak_from_this();
     return parent.lock()->getRootParent();
 }
 
-void Node::addChild(node_ptr child) 
+node_weak_ptr Node::getParent() const { return parent; }
+
+std::vector<node_ptr> &Node::getChildren() { return children; }
+
+void Node::addChild(node_ptr child, bool transform_to_parent_base) 
 {
-    child->setParent(shared_from_this());
+    child->setParent(weak_from_this(), transform_to_parent_base);
     children.emplace_back(child); 
+}
+
+void Node::removeChild(std::vector<node_ptr>::iterator it)
+{
+    it.operator*()->removeParent();
+    children.erase(it);
 }
 
 void Node::removeChild(node_ptr child) 
 {
-    child->removeParent();
-    children.erase(std::find(children.begin(), children.end(), child)); 
+    // child->removeParent();
+    // children.erase(std::find(children.begin(), children.end(), child)); 
+    removeChild(std::find(children.begin(), children.end(), child));
 }
-void Node::setChildren(std::vector<node_ptr> &_children) { children = _children; }
 
-void Node::extendChildren(const std::vector<node_ptr> &extra_children)
-{
-    std::ranges::copy(extra_children.begin(), extra_children.end(), std::back_inserter(children));
+void Node::setChildren(std::vector<node_ptr> &_children, bool transform_to_parent_base)
+{ 
+    clearChildren();
+    extendChildren(_children, transform_to_parent_base);
 }
+
+void Node::removeChildren(std::vector<node_ptr> &unwanted_children)
+{
+    for (const auto &unwanted_child : unwanted_children)
+    {
+        if (auto it = std::find(children.begin(), children.end(), unwanted_child);
+            it != children.end())
+        {
+            removeChild(it);
+        }
+    }
+}
+
+void Node::clearChildren()
+{
+    for (auto it = children.begin(); it != children.end(); it = children.begin())
+    {
+        removeChild(it);
+        // child->removeParent();
+        // children.erase(it);
+    }
+}
+
+void Node::extendChildren(const std::vector<node_ptr> &extra_children, bool transform_to_parent_base)
+{
+    for (auto &child : extra_children)
+        addChild(child, transform_to_parent_base);
+}
+
+const std::vector<objectbase_ptr> &Node::getObjects() const { return objects; }
+std::vector<objectbase_ptr> &Node::getObjects() { return objects; }
+void Node::setObjects(const std::vector<objectbase_ptr> &_objects) { objects = _objects; }
+
+void Node::addObject(ObjectBase obj) { objects.emplace_back(std::make_shared<ObjectBase>(obj)); }
+void Node::addObject(objectbase_ptr obj) { objects.emplace_back(obj); }
 
 /* PROTECTED */
-void Node::setParent(node_weak_ptr _parent) 
+
+void Node::setParent(node_weak_ptr _parent, bool recalculate_basis) 
 {
+    if (recalculate_basis && !_parent.expired())
+    {
+        glm::vec3 position;
+        glm::quat rotation; 
+        glm::vec3 scale;
+        decomposeModelMat(_parent.lock()->getInverseModelMatLocal() * getModelMatLocal(), position, rotation, scale);
+        
+        setPosVec(position);
+        setRotationQuat(rotation);
+        setScale(scale);
+    }
+
     parent = _parent; 
     invalidateModelMatWorld();
 }
