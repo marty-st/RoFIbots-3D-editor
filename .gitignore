@@ -4,6 +4,7 @@
 /temp
 .idea
 .vscode
+.VSCodeCounter
 .vs
 *.user
 CMakeSettings.json
