@@ -2199,11 +2199,8 @@ void Editor::selectModule() // TO DO: Use general selectObject
         selected_module = nullptr;
     else
     {
-        // FIX !!!!!!!!!!!!!!!!!!!!!!!!
-        node_ptr parent_node = nearest_node->getParent().lock();
-        prev_plane_intersect = parent_node->getPositionWorld();
-
-        selected_module = rofiworld->getModuleWithNode(parent_node);
+        selected_module = rofiworld->getModuleWithNode(nearest_node);
+        prev_plane_intersect = selected_module->getNode()->getPositionWorld();
     }
 
     scene->manageSelection(nearest_node);
@@ -2241,9 +2238,7 @@ void Editor::connectModule()
         if (!checkConnectModuleValid(selected_connectors.first, selected_connectors.second))
             return;
 
-        // TO DO: set first connector module as root
-        // FIX getParent nestačí
-        rebuildRofiWorldNodeTree(rofiworld->getModuleWithNode(selected_connectors.first->getNode()->getParent().lock()), rofiworld);
+        rebuildRofiWorldNodeTree(rofiworld->getModuleWithNode(selected_connectors.first->getNode()), rofiworld);
 
         voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
 

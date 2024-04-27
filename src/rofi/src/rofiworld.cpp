@@ -8,12 +8,17 @@ namespace rofi
 
 module_ptr RofiWorld::getModuleWithNode(const node_ptr node) const
 {
-    auto result = std::ranges::find_if(modules_map, 
-                                [&node] (const auto &pair) { return pair.first->getNode() == node; });
+    auto curr_node = node;
+    while (!nodes_map.contains(curr_node))
+    {
+        auto parent_weak = curr_node->getParent();
+        if (parent_weak.expired())
+            return nullptr;
 
-    if (result == modules_map.end())
-        return nullptr;
-    return result->first;
+        curr_node = parent_weak.lock();
+    }
+
+    return nodes_map.at(curr_node);
 }
 
 std::vector<module_ptr> RofiWorld::getNeighborModules(module_ptr module) const
@@ -26,8 +31,7 @@ std::vector<module_ptr> RofiWorld::getNeighborModules(module_ptr module) const
             continue;
 
         auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
-        // FIX not getParent
-        neighbor_modules.emplace_back(getModuleWithNode(opposite_connector->getNode()->getParent().lock()));
+        neighbor_modules.emplace_back(getModuleWithNode(opposite_connector->getNode()));
     }
 
     return neighbor_modules;
@@ -52,6 +56,8 @@ void RofiWorld::addModule(module_ptr module)
     voxel_graph->extend(module->getParts());
 
     modules_map.emplace(module, modules_map.size());
+    nodes_map.emplace(module->getNode(), module);
+
     modules_set.emplace(module);
     modules_nodes_set.emplace(module->getNode());
 
@@ -65,6 +71,8 @@ void RofiWorld::removeModule(module_ptr module)
 
     removeNodeFromNodeTree(module->getNode());
     modules_map.erase(module);
+    nodes_map.erase(module->getNode());
+
     modules_set.erase(module);
     modules_nodes_set.erase(module->getNode());
 }
@@ -155,9 +163,7 @@ void RofiWorld::traverseConnectedModules(module_ptr module, std::set<module_ptr>
             continue;
         
         auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
-        // FIX: Root Parent by mohl dojít do jiného modulu, Parent nemusi byt node modulu v případě hierarchie komponent
-        auto parent = opposite_connector->getNode()->getParent().lock();
-        auto next_module = getModuleWithNode(parent);
+        auto next_module = getModuleWithNode(opposite_connector->getNode());
 
         if (!found_modules.contains(next_module))
             traverseConnectedModules(next_module, found_modules);
