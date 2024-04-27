@@ -17,6 +17,14 @@ OpenGLContext::OpenGLContext()
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_MULTISAMPLE);
 
+    glEnable(GL_LINE_SMOOTH);
+    glLineWidth(2.0f);
+
+    // GLfloat aliasWidthRange[2] = {0.0f, 0.0f};
+    // glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, aliasWidthRange);
+    // GLfloat smoothWidthRange[2] = {0.0f, 0.0f};
+    // glGetFloatv(GL_SMOOTH_LINE_WIDTH_RANGE, smoothWidthRange);
+
     glCreateBuffers(1, &camera_buffer);
     glNamedBufferStorage(camera_buffer, sizeof(CameraUBO), 0, GL_DYNAMIC_STORAGE_BIT);
     ASSUMPTION(glGetError() == GL_NO_ERROR);

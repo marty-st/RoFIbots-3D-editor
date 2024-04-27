@@ -78,7 +78,7 @@ public:
     // void disjoin(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
 
     /* Disjoins all connectors from their voxels. When connected with ModuleLink, 
-     * the ModuleLink disjoins from both its connectors and gets deleted */
+     * the ModuleLink disjoins from both its connectors */
     void disjoinAll();
 
     void joinImplicit();

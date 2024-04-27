@@ -28,9 +28,19 @@ public:
     const std::vector<node_ptr> &getNodeTree() const { return node_tree; }
     voxel_graph_ptr getVoxelGraph() const { return voxel_graph; }
     module_ptr getModuleWithNode(const node_ptr node) const;
+    /* Returns an std::vector of modules connected with given module via a ModuleLink */
+    std::vector<module_ptr> getNeighborModules(module_ptr module) const;
+    std::vector<node_ptr> getDependentModulesNodes(node_ptr module_node) const;
 
     void addModule(module_ptr module);
     void removeModule(module_ptr module);
+
+
+    void rebuildNodeTree(module_ptr module);
+    void rebuildNodeTree(node_ptr component_node);
+
+private:
+    void disconnectModule(module_ptr module);
 
     void addNodeToNodeTree(node_ptr node);
     // Removes nodes from node tree with children release to top level of rofiworld_node_tree
@@ -40,9 +50,7 @@ public:
 
     void traverseConnectedModules(module_ptr module, std::set<module_ptr> &found_modules);
 
-    void rebuildNodeTree(module_ptr module);
     void destroyNodeTree(const std::set<node_ptr> &module_set_nodes, std::vector<node_ptr> &node_tree);
-    void rebuildNodeTree(node_ptr component_node);
 };
 
 }

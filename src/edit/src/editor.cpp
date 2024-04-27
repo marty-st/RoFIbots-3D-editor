@@ -2211,9 +2211,16 @@ void Editor::selectModule() // TO DO: Use general selectObject
 
 void Editor::removeModule(module_ptr module)
 {
+    removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
+    auto neighbor_modules = rofiworld->getNeighborModules(module);
     rofiworld->removeModule(module);
-    removeModuleFromScene(module);
+    // removeModuleFromScene(module);
+    addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
 
+    // Previously extruded connectors get reset
+    for (auto &module : neighbor_modules)
+        setRoFIMesh(module->getParts());
+    
     selected_module = nullptr;
     scene->manageSelection(nullptr);
 }
@@ -2264,6 +2271,7 @@ void Editor::disconnectModule()
 
 bool Editor::checkConnectModuleValid(const connector_ptr fst_connector, const connector_ptr snd_connector)
 {
+    // TO DO: check if modules are already connected or not - can lead to incorrect behaviour
     return !fst_connector->isFull() 
            && !snd_connector->isFull() 
            && face_each_other(fst_connector->getNode(), snd_connector->getNode(), rofi::enum_to_vec(rofi::side::z_neg));
