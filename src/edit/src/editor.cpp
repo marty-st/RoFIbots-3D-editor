@@ -192,6 +192,7 @@ void Editor::enterPhaseTwo()
         voxel_graph = rofiworld->getVoxelGraph();
     }
     selected_module = nullptr;
+    hover_nearest_node = nullptr;
 }
 
 void Editor::changeMode()
@@ -2023,6 +2024,7 @@ void Editor::exitConnectModule()
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
     scene->manageSecondarySelection({});
     scene->manageSecondaryHighlights({});
+    hover_nearest_node = nullptr;
     selected_module = nullptr;
     selected_connectors = {nullptr, nullptr};
     first_connector_highlights = {glm::vec3(0.0f), nullptr};
@@ -2187,13 +2189,13 @@ void Editor::manipulateModule()
     }
 }
 
-void Editor::selectModule() // TO DO: Use general selectObject
+void Editor::selectModule()
 {
     if (!mouse.just_released().contains("MouseLeft") || mouse.down().contains("MouseLeft"))
         return;
 
-    auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
-    auto [ hit_coord, nearest_node ] = find_intersection(scene->getScene(), ray_position, ray_direction);
+    selectObject();
+    auto nearest_node = scene->getSelection();
 
     if (!nearest_node)
         selected_module = nullptr;
@@ -2202,8 +2204,6 @@ void Editor::selectModule() // TO DO: Use general selectObject
         selected_module = rofiworld->getModuleWithNode(nearest_node);
         prev_plane_intersect = selected_module->getNode()->getPositionWorld();
     }
-
-    scene->manageSelection(nearest_node);
 }
 
 void Editor::removeModule(module_ptr module)
