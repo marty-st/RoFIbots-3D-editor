@@ -1,0 +1,52 @@
+#ifndef ROFIWORLD_INCLUDED
+#define ROFIWORLD_INCLUDED
+
+#include <common/node.hpp>
+#include <rofi/module.hpp>
+#include <rofi/voxel_graph.hpp>
+
+#include <memory>
+#include <set>
+#include <vector>
+
+namespace rofi
+{
+
+class RofiWorld
+{
+    std::string name;
+
+    voxel_graph_ptr voxel_graph = std::make_shared<rofi::VoxelGraph>();
+    
+    /* Modules present in RofiWorld with assigned id */
+    std::map<module_ptr, uint64_t> modules_map;
+    /* Tree of Module nodes that allows for correct render and robot motion */
+    std::vector<node_ptr> node_tree;
+
+public:
+
+    const std::vector<node_ptr> &getNodeTree() const { return node_tree; }
+    voxel_graph_ptr getVoxelGraph() const { return voxel_graph; }
+    module_ptr getModuleWithNode(const node_ptr node) const;
+
+    void addModule(module_ptr module);
+    void removeModule(module_ptr module);
+
+    void addNodeToNodeTree(node_ptr node);
+    // Removes nodes from node tree with children release to top level of rofiworld_node_tree
+    void removeNodeFromNodeTree(const node_ptr node_to_remove);
+    void removeNodeFromNodeTreeRec(const node_ptr node_to_remove, std::vector<node_ptr> &node_tree);
+    void extendNodeTree(const std::vector<node_ptr> &nodes);
+
+    void traverseConnectedModules(module_ptr module, std::set<module_ptr> &found_modules);
+
+    void rebuildNodeTree(module_ptr module);
+    void destroyNodeTree(const std::set<node_ptr> &module_set_nodes, std::vector<node_ptr> &node_tree);
+    void rebuildNodeTree(node_ptr component_node);
+};
+
+}
+
+using rofiworld_ptr = std::shared_ptr<rofi::RofiWorld>;
+
+#endif

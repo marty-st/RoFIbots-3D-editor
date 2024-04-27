@@ -13,8 +13,8 @@ add_library(${THIS_TARGET_NAME}
     ./include/rofi/module.hpp
     ./src/module.cpp
 
-    ./include/rofi/robot.hpp
-    ./src/robot.cpp
+    ./include/rofi/rofiworld.hpp
+    ./src/rofiworld.cpp
 
     ./src/tests.cpp
     )

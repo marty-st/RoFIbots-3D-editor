@@ -11,6 +11,7 @@
 #include <osi/window.hpp>
 #include <rofi/connector.hpp>
 #include <rofi/module.hpp>
+#include <rofi/rofiworld.hpp>
 #include <rofi/voxel.hpp>
 #include <rofi/voxel_graph.hpp>
 #include <utils/math.hpp>
@@ -149,14 +150,11 @@ class Editor
 
     voxel_graph_ptr voxel_graph;
     std::map<build_mode_I, voxel_graph_ptr> module_type_voxel_graphs;
-    voxel_graph_ptr rofiworld_voxel_graph = std::make_shared<rofi::VoxelGraph>();
 
     /* Modules available to be used in RofiWorld creation */
     std::vector<module_ptr> modules = import_saved_configurations();
-    /* Modules present in RofiWorld with assigned id */
-    std::map<module_ptr, uint64_t> modules_map;
-    /* Tree of Module nodes that allows for correct render and robot motion */
-    std::vector<node_ptr> rofiworld_node_tree;
+
+    rofiworld_ptr rofiworld = std::make_shared<rofi::RofiWorld>();
 
     module_ptr selected_module;
     module_ptr prev_selected_module;
@@ -164,8 +162,6 @@ class Editor
     std::pair<connector_ptr, connector_ptr> selected_connectors = {nullptr, nullptr};
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
-
-    // node_ptr rofiworld_root;
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/rofi/cube_scaledown.obj");
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/rofi/body_rotated.obj");
@@ -405,28 +401,15 @@ private:
     void selectModule();
     void removeModule(module_ptr module);
     
-    module_ptr getModuleWithNode(const node_ptr node, const std::map<module_ptr, uint64_t> &module_map);
     void linkModulesNodes(const std::vector<module_ptr> &modules);
     void setModulesMesh(const std::vector<module_ptr> &modules);
-    void setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map);
-    void addModuleMapToScene(const std::map<module_ptr, uint64_t> &module_map);
-    void removeModuleMapFromScene(const std::map<module_ptr, uint64_t> &module_map);
     
     /* NODE TREE REBUILD */
     void setRofiWorldNodeTreeToScene(const std::vector<node_ptr> &prev_node_tree, const std::vector<node_ptr> &new_node_tree);
     void addRofiWorldNodeTreeToScene(const std::vector<node_ptr> &node_tree);
     void removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_tree);
-    
-    void addNodeToRofiWorldNodeTree(node_ptr node, std::vector<node_ptr> &node_tree);
-    // Removes nodes from node tree with children release to top level of rofiworld_node_tree
-    void removeNodeFromRofiWorldNodeTree(const node_ptr node_to_remove, std::vector<node_ptr> &node_tree);
-    void extendRofiWorldNodeTree(const std::vector<node_ptr> &nodes, std::vector<node_ptr> &node_tree);
 
-    void traverseConnectedModules(module_ptr module, std::set<module_ptr> &found_modules);
-
-    void rebuildRofiWorldNodeTree(module_ptr module, std::vector<node_ptr> &node_tree);
-    void destroyRofiWorldNodeTree(const std::set<node_ptr> &module_set_nodes, std::vector<node_ptr> &node_tree);
-    void rebuildRofiWorldNodeTree(node_ptr component_node);
+    void rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld);
 };
 
 }

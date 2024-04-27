@@ -169,11 +169,11 @@ void Editor::enterPhase(const phase previous_phase)
 
 void Editor::enterPhaseOne()
 {
-    if (voxel_graph == rofiworld_voxel_graph)
+    if (voxel_graph == rofiworld->getVoxelGraph())
     {
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
-        removeRofiWorldNodeTreeFromScene(rofiworld_node_tree);
+        removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
         removeModuleFromScene(selected_module);
         voxel_graph = nullptr;
     }
@@ -183,13 +183,13 @@ void Editor::enterPhaseOne()
 
 void Editor::enterPhaseTwo()
 {
-    if (voxel_graph != rofiworld_voxel_graph)
+    if (voxel_graph != rofiworld->getVoxelGraph())
     {
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
         removeVoxelGraphFromScene(voxel_graph);
-        addRofiWorldNodeTreeToScene(rofiworld_node_tree);
-        voxel_graph = rofiworld_voxel_graph;
+        addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
+        voxel_graph = rofiworld->getVoxelGraph();
     }
     selected_module = nullptr;
 }
@@ -2144,9 +2144,8 @@ void Editor::addModule()
 void Editor::placeModule(module_ptr module)
 {
     auto module_copy = rofi::Module::copy(module);
-    rofiworld_voxel_graph->extend(module_copy->getParts());
-    modules_map.emplace(module_copy, modules_map.size());
-    addNodeToRofiWorldNodeTree(module_copy->getNode(), rofiworld_node_tree);
+    rofiworld->addModule(module_copy);
+    
     addModuleToScene(module_copy);
 }
 
@@ -2182,7 +2181,7 @@ void Editor::manipulateModule()
     else
     {
         if (mouse.just_released().contains("MouseLeft"))
-            rebuildRofiWorldNodeTree(selected_module, rofiworld_node_tree);
+            rebuildRofiWorldNodeTree(selected_module, rofiworld);
 
         moveObject(selected_module->getNode());
     }
@@ -2204,7 +2203,7 @@ void Editor::selectModule() // TO DO: Use general selectObject
         node_ptr parent_node = nearest_node->getParent().lock();
         prev_plane_intersect = parent_node->getPositionWorld();
 
-        selected_module = getModuleWithNode(parent_node, modules_map);
+        selected_module = rofiworld->getModuleWithNode(parent_node);
     }
 
     scene->manageSelection(nearest_node);
@@ -2212,12 +2211,7 @@ void Editor::selectModule() // TO DO: Use general selectObject
 
 void Editor::removeModule(module_ptr module)
 {
-    // TO DO: DISCONNECT FROM OTHER MODULES OR REMOVE WITH IT
-    auto parts = module->getParts();
-    parts->disjoinAll();
-    rofiworld_voxel_graph->erase(parts);
-    modules_map.erase(module);
-    removeNodeFromRofiWorldNodeTree(module->getNode(), rofiworld_node_tree);
+    rofiworld->removeModule(module);
     removeModuleFromScene(module);
 
     selected_module = nullptr;
@@ -2242,7 +2236,7 @@ void Editor::connectModule()
 
         // TO DO: set first connector module as root
         // FIX getParent nestačí
-        rebuildRofiWorldNodeTree(getModuleWithNode(selected_connectors.first->getNode()->getParent().lock(), modules_map), rofiworld_node_tree);
+        rebuildRofiWorldNodeTree(rofiworld->getModuleWithNode(selected_connectors.first->getNode()->getParent().lock()), rofiworld);
 
         voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
 
@@ -2284,16 +2278,6 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     first_parent->setPosVec(second_world_pos - first_con_parent_diff);
 }
 
-module_ptr Editor::getModuleWithNode(const node_ptr node, const std::map<module_ptr, uint64_t> &module_map)
-{
-    auto result = std::ranges::find_if(module_map, 
-                                [&node] (const auto &pair) { return pair.first->getNode() == node; });
-
-    if (result == module_map.end())
-        return nullptr;
-    return result->first;
-}
-
 void Editor::linkModulesNodes(const std::vector<module_ptr> &modules)
 {
     for (const auto &module : modules)
@@ -2304,24 +2288,6 @@ void Editor::setModulesMesh(const std::vector<module_ptr> &modules)
 {
     for (const auto &module : modules)
         setRoFIMesh(module->getParts());
-}
-
-void Editor::setModuleMapToScene(const std::map<module_ptr, uint64_t> &prev_module_map, const std::map<module_ptr, uint64_t> &new_module_map)
-{
-    removeModuleMapFromScene(prev_module_map);
-    addModuleMapToScene(new_module_map);
-}
-
-void Editor::addModuleMapToScene(const std::map<module_ptr, uint64_t> &module_map)
-{
-    for (auto &[module, id] : module_map)
-        addModuleToScene(module);
-}
-
-void Editor::removeModuleMapFromScene(const std::map<module_ptr, uint64_t> &module_map)
-{
-    for (auto &[module, id] : module_map)
-        removeModuleFromScene(module);
 }
 
 void Editor::setRofiWorldNodeTreeToScene(const std::vector<node_ptr> &prev_node_tree, const std::vector<node_ptr> &new_node_tree)
@@ -2343,109 +2309,13 @@ void Editor::removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_
                                      { return std::find(node_tree.begin(), node_tree.end(), node) != node_tree.end(); });
 }
 
-void Editor::addNodeToRofiWorldNodeTree(node_ptr node, std::vector<node_ptr> &node_tree)
+void Editor::rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld)
 {
-    node_tree.emplace_back(node);
-}
-void Editor::removeNodeFromRofiWorldNodeTree(const node_ptr node_to_remove, std::vector<node_ptr> &node_tree)
-{
-    if (node_tree.empty())
-        return;
+    removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
 
-    if (std::erase(node_tree, node_to_remove) == 0)
-    {
-        for (const auto &node : node_tree)
-            removeNodeFromRofiWorldNodeTree(node_to_remove, node->getChildren());
-    }
-    else
-    {
-        extendRofiWorldNodeTree(node_to_remove->getChildren(), rofiworld_node_tree);
-    }
-}
+    rofiworld->rebuildNodeTree(module);
 
-void Editor::extendRofiWorldNodeTree(const std::vector<node_ptr> &nodes, std::vector<node_ptr> &node_tree)
-{
-    node_tree.reserve(node_tree.size() + nodes.size());
-    node_tree.insert(node_tree.end(), nodes.begin(), nodes.end());
-}
-
-void Editor::traverseConnectedModules(module_ptr module, std::set<module_ptr> &found_modules)
-{
-    auto module_vg = module->getParts();
-    found_modules.emplace(module);
-
-    for (auto &connector : module_vg->getConnections())
-    {
-        if (!connector->hasModuleLink())
-            continue;
-        
-        auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
-        // FIX: Root Parent by mohl dojít do jiného modulu, Parent nemusi byt node modulu v případě hierarchie komponent
-        auto parent = opposite_connector->getNode()->getParent().lock();
-        auto next_module = getModuleWithNode(parent, modules_map);
-
-        if (!found_modules.contains(next_module))
-            traverseConnectedModules(next_module, found_modules);
-    }
-}
-
-void Editor::rebuildRofiWorldNodeTree(module_ptr module, std::vector<node_ptr> &node_tree)
-{
-    removeRofiWorldNodeTreeFromScene(node_tree);
-
-    std::set<module_ptr> found_modules;
-    traverseConnectedModules(module, found_modules);
-    found_modules.erase(module);
-
-    // Erase all module children in node_tree, children frames are automatically recalculated to world space
-    std::set<node_ptr> module_set_nodes;
-    std::transform(modules_map.begin(), modules_map.end(), std::inserter(module_set_nodes, module_set_nodes.begin()), [](const auto pair) { return pair.first->getNode(); } );
-    destroyRofiWorldNodeTree(module_set_nodes, rofiworld_node_tree);
-    rofiworld_node_tree.clear();
-
-    for (auto &node : module_set_nodes)
-        ASSUMPTION(node->getChildren().size() == 9);
-
-    // found modules are set as children of selected module, their frame is automatically recalculated into selected module base
-    std::vector<node_ptr> found_modules_nodes;
-    std::transform(found_modules.begin(), found_modules.end(), std::back_inserter(found_modules_nodes), [](const auto m) { return m->getNode(); } );
-    module->getNode()->extendChildren(found_modules_nodes, true);
-    
-    // Remaining modules are placed into the tree vector, including the selected module
-    std::set<module_ptr> module_set;
-    std::transform(modules_map.begin(), modules_map.end(), std::inserter(module_set, module_set.begin()), [](const auto &pair) { return pair.first; } );
-    std::set<module_ptr> independent_modules;
-    std::set_difference(module_set.begin(), module_set.end(), found_modules.begin(), found_modules.end(), std::inserter(independent_modules, independent_modules.begin()));
-
-    std::vector<node_ptr> independent_modules_nodes;
-    std::transform(independent_modules.begin(), independent_modules.end(), std::back_inserter(independent_modules_nodes), [](const auto m) { return m->getNode(); } ); 
-    extendRofiWorldNodeTree(independent_modules_nodes, rofiworld_node_tree);
-
-    addRofiWorldNodeTreeToScene(node_tree);
-}
-
-void Editor::destroyRofiWorldNodeTree(const std::set<node_ptr> &module_set_nodes, std::vector<node_ptr> &node_tree)
-{
-    for (auto &node : node_tree)
-    {
-        auto &children = node->getChildren();
-        destroyRofiWorldNodeTree(module_set_nodes, children);
-
-        std::vector<node_ptr> children_to_remove;
-        for (auto child : children)
-        {
-            // if child is a component or other scene element
-            if (!module_set_nodes.contains(child))
-                continue;
-            children_to_remove.emplace_back(child);
-        }
-        node->removeChildren(children_to_remove);
-    }
-}
-
-void Editor::rebuildRofiWorldNodeTree(node_ptr component_node)
-{
-
+    addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
 }
 
 }
