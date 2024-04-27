@@ -298,7 +298,7 @@ void Node::setChildren(std::vector<node_ptr> &_children, bool transform_to_paren
     extendChildren(_children, transform_to_parent_base);
 }
 
-void Node::removeChildren(std::vector<node_ptr> &unwanted_children)
+void Node::removeChildren(const std::vector<node_ptr> &unwanted_children)
 {
     for (const auto &unwanted_child : unwanted_children)
     {

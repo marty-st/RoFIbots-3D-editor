@@ -20,6 +20,8 @@ class RofiWorld
     
     /* Modules present in RofiWorld with assigned id */
     std::map<module_ptr, uint64_t> modules_map;
+    std::set<module_ptr> modules_set;
+    std::set<node_ptr> modules_nodes_set;
     /* Tree of Module nodes that allows for correct render and robot motion */
     std::vector<node_ptr> node_tree;
 
@@ -30,6 +32,7 @@ public:
     module_ptr getModuleWithNode(const node_ptr node) const;
     /* Returns an std::vector of modules connected with given module via a ModuleLink */
     std::vector<module_ptr> getNeighborModules(module_ptr module) const;
+    /* Returns immediate children nodes of the given module_node */
     std::vector<node_ptr> getDependentModulesNodes(node_ptr module_node) const;
 
     void addModule(module_ptr module);

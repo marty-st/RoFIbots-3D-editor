@@ -135,7 +135,7 @@ public:
     void removeChild(std::vector<node_ptr>::iterator it);
     void removeChild(node_ptr child);
     void setChildren(std::vector<node_ptr> &_children, bool transform_to_parent_base = false);
-    void removeChildren(std::vector<node_ptr> &unwanted_children);
+    void removeChildren(const std::vector<node_ptr> &unwanted_children);
     void clearChildren();
     void extendChildren(const std::vector<node_ptr> &extra_children, bool transform_to_parent_base = false);
 

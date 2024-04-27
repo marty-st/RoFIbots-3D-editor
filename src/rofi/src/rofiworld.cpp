@@ -35,14 +35,11 @@ std::vector<module_ptr> RofiWorld::getNeighborModules(module_ptr module) const
 
 std::vector<node_ptr> RofiWorld::getDependentModulesNodes(node_ptr module_node) const
 {
-    std::set<node_ptr> module_set_nodes;
-    std::transform(modules_map.begin(), modules_map.end(), std::inserter(module_set_nodes, module_set_nodes.begin()), [](const auto pair) { return pair.first->getNode(); } );
-
     std::vector<node_ptr> module_type_children;
     for (auto child : module_node->getChildren())
     {
         // if child is a component or other scene element
-        if (!module_set_nodes.contains(child))
+        if (!modules_nodes_set.contains(child))
             continue;
         module_type_children.emplace_back(child);
     }
@@ -53,7 +50,11 @@ std::vector<node_ptr> RofiWorld::getDependentModulesNodes(node_ptr module_node) 
 void RofiWorld::addModule(module_ptr module)
 {
     voxel_graph->extend(module->getParts());
+
     modules_map.emplace(module, modules_map.size());
+    modules_set.emplace(module);
+    modules_nodes_set.emplace(module->getNode());
+
     addNodeToNodeTree(module->getNode());
 }
 
@@ -64,36 +65,31 @@ void RofiWorld::removeModule(module_ptr module)
 
     removeNodeFromNodeTree(module->getNode());
     modules_map.erase(module);
+    modules_set.erase(module);
+    modules_nodes_set.erase(module->getNode());
 }
 
-void RofiWorld::rebuildNodeTree(module_ptr module)
+void RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use views if I knew how to.
 {
     std::set<module_ptr> found_modules;
     traverseConnectedModules(module, found_modules);
     found_modules.erase(module);
 
     // Erase all module children in node_tree, children frames are automatically recalculated to world space
-    std::set<node_ptr> module_set_nodes;
-    std::transform(modules_map.begin(), modules_map.end(), std::inserter(module_set_nodes, module_set_nodes.begin()), [](const auto pair) { return pair.first->getNode(); } );
-    destroyNodeTree(module_set_nodes, node_tree);
+    destroyNodeTree(modules_nodes_set, node_tree);
     node_tree.clear();
-
-    for (auto &node : module_set_nodes)
-        ASSUMPTION(node->getChildren().size() == 9);
 
     // found modules are set as children of selected module, their frame is automatically recalculated into selected module base
     std::vector<node_ptr> found_modules_nodes;
-    std::transform(found_modules.begin(), found_modules.end(), std::back_inserter(found_modules_nodes), [](const auto m) { return m->getNode(); } );
+    std::ranges::transform(found_modules, std::back_inserter(found_modules_nodes), [](const auto m) { return m->getNode(); } );
     module->getNode()->extendChildren(found_modules_nodes, true);
     
     // Remaining modules are placed into the tree vector, including the selected module
-    std::set<module_ptr> module_set;
-    std::transform(modules_map.begin(), modules_map.end(), std::inserter(module_set, module_set.begin()), [](const auto &pair) { return pair.first; } );
     std::set<module_ptr> independent_modules;
-    std::set_difference(module_set.begin(), module_set.end(), found_modules.begin(), found_modules.end(), std::inserter(independent_modules, independent_modules.begin()));
+    std::set_difference(modules_set.begin(), modules_set.end(), found_modules.begin(), found_modules.end(), std::inserter(independent_modules, independent_modules.begin()));
 
     std::vector<node_ptr> independent_modules_nodes;
-    std::transform(independent_modules.begin(), independent_modules.end(), std::back_inserter(independent_modules_nodes), [](const auto m) { return m->getNode(); } ); 
+    std::ranges::transform(independent_modules, std::back_inserter(independent_modules_nodes), [](const auto m) { return m->getNode(); } ); 
     extendNodeTree(independent_modules_nodes);
 }
 
@@ -137,7 +133,6 @@ void RofiWorld::removeNodeFromNodeTreeRec(const node_ptr node_to_remove, std::ve
         node_to_remove->removeChildren(module_type_children);
         extendNodeTree(module_type_children);
     }
-        // extendNodeTree(node_to_remove->getChildren());
 
     for (const auto &node : node_tree)
         removeNodeFromNodeTreeRec(node_to_remove, node->getChildren());
@@ -176,14 +171,7 @@ void RofiWorld::destroyNodeTree(const std::set<node_ptr> &module_set_nodes, std:
         auto &children = node->getChildren();
         destroyNodeTree(module_set_nodes, children);
 
-        std::vector<node_ptr> children_to_remove;
-        for (auto child : children)
-        {
-            // if child is a component or other scene element
-            if (!module_set_nodes.contains(child))
-                continue;
-            children_to_remove.emplace_back(child);
-        }
+        const std::vector<node_ptr> children_to_remove = getDependentModulesNodes(node);
         node->removeChildren(children_to_remove);
     }
 }
