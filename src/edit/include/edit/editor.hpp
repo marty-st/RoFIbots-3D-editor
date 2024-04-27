@@ -369,6 +369,7 @@ private:
     void doAddModuleAction();
     void doConnectModuleAction();
     void updateSelectedConnectors();
+    bool checkSelectedConnectorsValid();
     void doManipulateModuleAction();
     void controlAddModule();
     void controlConnectModule();

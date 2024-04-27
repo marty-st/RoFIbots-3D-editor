@@ -2086,19 +2086,16 @@ void Editor::updateSelectedConnectors()
     if (!selection)
         return;
 
-    if (!isConnector(selection))
+    if (!checkSelectedConnectorsValid())
     {
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
         return;
     }
 
-    // TO DO: check for empty and shared rot connectors
-
     auto connector = getConnector(selection);
 
-    if (connector == selected_connectors.first
-        || selected_connectors.first && selected_connectors.second)
+    if (connector == selected_connectors.first)
     {
         selected_connectors = {nullptr, nullptr};
         first_connector_highlights = {glm::vec3(0.0f), nullptr};
@@ -2109,7 +2106,7 @@ void Editor::updateSelectedConnectors()
     else if (!selected_connectors.first)
     {
         selected_connectors.first = connector;
-        first_connector_highlights = {scene->getHighlightDirection(), scene->getSelection()};
+        first_connector_highlights = {scene->getHighlightDirection(), selection};
     }
     else if (connector == selected_connectors.second)
     {
@@ -2118,14 +2115,32 @@ void Editor::updateSelectedConnectors()
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
     }
-    else if (!selected_connectors.second)
+    else if (!selected_connectors.second || (selected_connectors.first && selected_connectors.second))
     {
         selected_connectors.second = connector;
-        second_connector_highlights = {scene->getHighlightDirection(), scene->getSelection()};
+        second_connector_highlights = {scene->getHighlightDirection(), selection};
     }
 
     scene->manageSecondarySelection({first_connector_highlights.second, second_connector_highlights.second});
     scene->manageSecondaryHighlights({first_connector_highlights});
+}
+
+bool Editor::checkSelectedConnectorsValid()
+{
+    auto selection = scene->getSelection();
+
+    if (!isConnector(selection))
+        return false;
+
+    if (auto con_type = getConnector(selection)->getType(false);
+        con_type == rofi::connector_type::empty || con_type == rofi::connector_type::shared_rotation)
+        return false;
+
+    if (selected_connectors.first && selection != selected_connectors.first->getNode()
+        && rofiworld->getModuleWithNode(selected_connectors.first->getNode()) == rofiworld->getModuleWithNode(selection))
+        return false;
+
+    return true;
 }
 
 void Editor::addModule()
@@ -2209,12 +2224,13 @@ void Editor::selectModule()
 void Editor::removeModule(module_ptr module)
 {
     removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
+
     auto neighbor_modules = rofiworld->getNeighborModules(module);
     rofiworld->removeModule(module);
-    // removeModuleFromScene(module);
+
     addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
 
-    // Previously extruded connectors get reset
+    // Previously extruded connectors get their mesh reset to non-extruded
     for (auto &module : neighbor_modules)
         setRoFIMesh(module->getParts());
     
@@ -2227,17 +2243,14 @@ void Editor::connectModule()
     if (!is_connecting_modules || !selected_connectors.first || !selected_connectors.second)
         return;
 
-    // TO DO: Validate correct rotation and other factors when (dis)connecting connectors
-
+    // Disconnect
     if (rofi::Connector::shares_module_link(selected_connectors.first, selected_connectors.second))
     {
         disconnectModule();
     }
-    else // Connect
+    // Connect
+    else if (checkConnectModuleValid(selected_connectors.first, selected_connectors.second))
     {
-        if (!checkConnectModuleValid(selected_connectors.first, selected_connectors.second))
-            return;
-
         rebuildRofiWorldNodeTree(rofiworld->getModuleWithNode(selected_connectors.first->getNode()), rofiworld);
 
         voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
