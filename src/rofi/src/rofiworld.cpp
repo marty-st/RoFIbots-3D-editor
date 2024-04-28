@@ -1,5 +1,7 @@
 #include <rofi/rofiworld.hpp>
 
+#include <rofi/connector.hpp>
+
 #include <algorithm>
 #include <ranges>
 
@@ -101,9 +103,45 @@ void RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use view
     extendNodeTree(independent_modules_nodes);
 }
 
-void RofiWorld::rebuildNodeTree(node_ptr component_node)
+void RofiWorld::rebuildNodeTree(voxel_ptr voxel)
 {
+    if (!voxel->hasRotationConnector())
+        return;
 
+    auto voxel_node = voxel->getNode();
+    std::set<module_ptr> found_modules;
+    auto module = getModuleWithNode(voxel_node);
+    found_modules.emplace(module);
+
+    auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(voxel->getRotationConnector().lock());
+    std::vector<connector_ptr> connectors = { rot_con, rot_con->getBoundConnectors().first.lock(), rot_con->getBoundConnectors().second.lock() };
+    for (auto & connector : connectors)
+    {
+        if (!connector->hasModuleLink())
+            continue;
+
+        auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
+        traverseConnectedModules(getModuleWithNode(opposite_connector->getNode()), found_modules);
+    }
+    
+    found_modules.erase(module);
+
+    // Erase all module children in node_tree, children frames are automatically recalculated to world space
+    destroyNodeTree(modules_nodes_set, node_tree);
+    node_tree.clear();
+
+    // found modules are set as children of selected module, their frame is automatically recalculated into selected module base
+    std::vector<node_ptr> found_modules_nodes;
+    std::ranges::transform(found_modules, std::back_inserter(found_modules_nodes), [](const auto m) { return m->getNode(); } );
+    voxel_node->extendChildren(found_modules_nodes, true);
+    
+    // Remaining modules are placed into the tree vector, including the selected module
+    std::set<module_ptr> independent_modules;
+    std::set_difference(modules_set.begin(), modules_set.end(), found_modules.begin(), found_modules.end(), std::inserter(independent_modules, independent_modules.begin()));
+
+    std::vector<node_ptr> independent_modules_nodes;
+    std::ranges::transform(independent_modules, std::back_inserter(independent_modules_nodes), [](const auto m) { return m->getNode(); } ); 
+    extendNodeTree(independent_modules_nodes);
 }
 
 /* PRIVATE */

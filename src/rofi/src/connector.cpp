@@ -7,7 +7,7 @@ namespace rofi
 
 Connector::Connector(const Connector &other)
 {
-    node = Node::copy_shallow(other.node);
+    node = Node::copy_deep(other.node);
     voxel_side = other.voxel_side;
 }
 
@@ -19,7 +19,7 @@ Connector::Connector(const Connector &&other)
 
 Connector& Connector::operator=(const Connector &other)
 {
-    node = Node::copy_shallow(other.node);
+    node = Node::copy_deep(other.node);
     voxel_side = other.voxel_side;
 
     return *this;

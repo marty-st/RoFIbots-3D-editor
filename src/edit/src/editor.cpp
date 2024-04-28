@@ -43,6 +43,8 @@ void Editor::manageUI()
             ui.voxel = nullptr;
     }
 
+    bool saved = false;
+    bool exported = false;
     if (ui.save_module_prompt)
     {
         if (voxel_graph->empty())
@@ -53,27 +55,29 @@ void Editor::manageUI()
         }
         else
         {
-            setModuleTypeBuffer(editor_build_mode_I);
-            addToModules(voxel_graph, std::string(ui.name_buffer), std::string(module_type_buffer));
-            resetModuleVoxelGraph(editor_build_mode_I);
+            saved = true;
             ui.save_module_prompt = false;
             ui.save_module_error = false;
-        }
-
-        if (!ui.export_file_prompt && !ui.save_module_error)
-        {
-            ui.name_buffer[0] = '\0';
-            memset(module_type_buffer, '\0', 256);
+            setModuleTypeBuffer(editor_build_mode_I);
+            addToModules(voxel_graph, std::string(ui.name_buffer), std::string(module_type_buffer));
         }
     }
 
     if (ui.export_file_prompt)
     {
+        exported = false;
+        ui.export_file_prompt = false;
+        ui.module_id = 0;
         setModuleTypeBuffer(editor_build_mode_I);
         export_module(voxel_graph, ui.name_buffer, ui.module_id, module_type_buffer);
-        ui.export_file_prompt = false;
+    }
+
+    if (saved)
+        resetModuleVoxelGraph(editor_build_mode_I);
+
+    if (saved || exported)
+    {
         ui.name_buffer[0] = '\0';
-        ui.module_id = 0;
         memset(module_type_buffer, '\0', 256);
     }
 }
@@ -360,7 +364,7 @@ void Editor::changeBuildModeII()
         else if (keyboard.just_pressed().contains("3"))
             editor_build_mode_II = build_mode_II::manipulate_module;
         else if (keyboard.just_pressed().contains("4"))
-            editor_build_mode_II = build_mode_II::rotate_joint;
+            editor_build_mode_II = build_mode_II::rotate_component;
     }
 }
 
@@ -410,8 +414,8 @@ void Editor::selectBuildModeII()
         case build_mode_II::manipulate_module:
             doManipulateModuleAction();
             break;
-        case build_mode_II::rotate_joint:
-            
+        case build_mode_II::rotate_component:
+            doRotateComponentAction();
             break;
         default:
             ASSUMPTION(false);
@@ -1056,11 +1060,36 @@ void Editor::resetModuleVoxelGraph(const build_mode_I type)
     voxel_graph = module_type_voxel_graphs[type];
 }
 
+void Editor::setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type)
+{
+    if (type != "universal")
+        return;
+
+    for (auto &voxel : vg->getVoxels())
+    {
+        if (!voxel->hasRotationConnector())
+            continue;
+
+        auto voxel_node = voxel->getNode();
+
+        auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(voxel->getRotationConnector().lock());
+        auto [fst, snd] = rot_con->getBoundConnectors();
+        std::vector<node_ptr> connector_nodes = { rot_con->getNode(), fst.lock()->getNode(), snd.lock()->getNode() };
+
+        for (auto &connector_node : connector_nodes)
+        {
+            if (!connector_node->getParent().expired())
+                connector_node->getParent().lock()->transferChild(connector_node, voxel_node, true);
+        }
+    }
+}
+
 void Editor::addToModules(voxel_graph_ptr vg, std::string name, std::string type)
 {
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
     module_ptr new_module = std::make_shared<rofi::Module>(vg, name, type);
+    setModuleNodeHierarchy(vg, type);
     modules.emplace_back(new_module);
 }
 
@@ -1983,7 +2012,6 @@ void Editor::doConnectModuleAction()
 {
     controlConnectModule();
     hoverOver();
-    // selectModule();
     selectObject();
     updateSelectedConnectors();
     connectModule();
@@ -1995,6 +2023,13 @@ void Editor::doManipulateModuleAction()
     selection_previous_frame = scene->getSelection();
     selectModule();
     manipulateModule();
+}
+
+void Editor::doRotateComponentAction()
+{
+    selectObject();
+    updateSelectedComponent();
+    rotateComponent();
 }
 
 void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
@@ -2009,6 +2044,8 @@ void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
         exitConnectModule();
     else if (previous_build_mode == manipulate_module)
         exitManipulateModule();
+    else if (previous_build_mode == rotate_component)
+        exitRotateComponent();
 }
 
 void Editor::exitAddModule()
@@ -2035,6 +2072,12 @@ void Editor::exitManipulateModule()
 {
     scene->manageSelection(nullptr);
     selected_module = nullptr;
+}
+
+void Editor::exitRotateComponent()
+{
+    scene->manageSelection(nullptr);
+    prev_rebuild_node = nullptr;
 }
 
 void Editor::controlAddModule()
@@ -2139,6 +2182,44 @@ bool Editor::checkSelectedConnectorsValid()
     if (selected_connectors.first && selection != selected_connectors.first->getNode()
         && rofiworld->getModuleWithNode(selected_connectors.first->getNode()) == rofiworld->getModuleWithNode(selection))
         return false;
+
+    return true;
+}
+
+void Editor::updateSelectedComponent()
+{
+    if (!mouse.just_released().contains("MouseLeft"))
+        return;
+
+    auto selection = scene->getSelection();
+    if (!selection)
+        return;
+
+    if (!checkSelectedComponentValid())
+    {
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
+    }
+}
+
+bool Editor::checkSelectedComponentValid()
+{
+    auto selection = scene->getSelection();
+
+    if (!isConnector(selection) && !isVoxel(selection))
+        return false;
+
+    if (isVoxel(selection) && !getVoxel(selection)->hasSharedRotation())
+        return false;
+
+    if (isConnector(selection))
+    {
+        if (getConnector(selection)->getType(true) != rofi::connector_type::rotation)
+            return false;
+
+        if (!std::dynamic_pointer_cast<rofi::RotationConnector>(getConnector(selection))->isHead())
+            return false;
+    }
 
     return true;
 }
@@ -2294,10 +2375,34 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     first_parent->setPosVec(second_world_pos - first_con_parent_diff);
 }
 
+void Editor::rotateComponent()
+{
+    auto selection = scene->getSelection();
+    if (!selection)
+        return;
+
+    if (!(keyboard.just_released().contains("H") || keyboard.down().contains("H")))
+        return;
+
+    if (selection != prev_rebuild_node)
+        rebuildRofiWorldNodeTree(selection, rofiworld);
+
+    selection->rotateRotationQuat(glm::angleAxis(glm::radians(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
+
+    prev_rebuild_node = selection;
+}
+
+
 void Editor::linkModulesNodes(const std::vector<module_ptr> &modules)
 {
     for (const auto &module : modules)
         linkImportVoxelGraphToNodes(module->getParts());
+}
+
+void Editor::setModulesNodesHierarchy(const std::vector<module_ptr> &modules)
+{
+    for (const auto &module : modules)
+        setModuleNodeHierarchy(module->getParts(), module->getType());
 }
 
 void Editor::setModulesMesh(const std::vector<module_ptr> &modules)
@@ -2330,6 +2435,23 @@ void Editor::rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld
     removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
 
     rofiworld->rebuildNodeTree(module);
+
+    addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
+}
+
+void Editor::rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rofiworld)
+{
+    removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
+
+    if (isConnector(component_node)) // Makes sure rebuild gets called on voxel
+        component_node = getConnector(component_node)->getConnection().first.lock()->getNode();
+
+    auto parent_module = rofiworld->getModuleWithNode(component_node);
+
+    // This could still happen here on demand, not when initializing
+    // setModuleNodeHierarchy(parent_module->getParts(), parent_module->getType());
+
+    rofiworld->rebuildNodeTree(getVoxel(component_node));
 
     addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
 }

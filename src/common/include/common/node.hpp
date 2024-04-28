@@ -60,6 +60,7 @@ public:
 
     /* Creates a copy of node. Only positional attributes get copied. Objects and hierarchy do not. */
     static node_ptr copy_frame(node_ptr other_node);
+    /* NOTE: Can be potentially dangerous */
     static node_ptr copy_shallow(node_ptr other_node);
     static node_ptr copy_deep(node_ptr other_node);
 
@@ -130,6 +131,7 @@ public:
     bool isParentOf(node_ptr other_node);
     node_weak_ptr getRootParent();
     node_weak_ptr getParent() const;
+
     std::vector<node_ptr> &getChildren();
     void addChild(node_ptr child, bool transform_to_parent_base = false);
     void removeChild(std::vector<node_ptr>::iterator it);
@@ -138,6 +140,8 @@ public:
     void removeChildren(const std::vector<node_ptr> &unwanted_children);
     void clearChildren();
     void extendChildren(const std::vector<node_ptr> &extra_children, bool transform_to_parent_base = false);
+
+    void transferChild(node_ptr child, node_weak_ptr new_parent, bool transform_to_parent_base = false);
 
     const std::vector<objectbase_ptr> &getObjects() const;
     std::vector<objectbase_ptr> &getObjects();

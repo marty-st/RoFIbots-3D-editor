@@ -34,7 +34,7 @@ namespace edit
     enum class mode_I { build, spectate, debug };
     enum class build_mode_I { cube, universal, pad, unknown };
     enum class mode_II { build, spectate, debug };
-    enum class build_mode_II { add_module, connect_module, manipulate_module, rotate_joint };
+    enum class build_mode_II { add_module, connect_module, manipulate_module, rotate_component };
     enum class state { select, move, rotate, plus };
 
 class UIData
@@ -159,6 +159,8 @@ class Editor
     module_ptr selected_module;
     module_ptr prev_selected_module;
 
+    node_ptr prev_rebuild_node;
+
     std::pair<connector_ptr, connector_ptr> selected_connectors = {nullptr, nullptr};
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
@@ -198,6 +200,7 @@ public:
         enterPhaseOne();
 
         linkModulesNodes(modules);
+        setModulesNodesHierarchy(modules);
         setModulesMesh(modules);
     }
 
@@ -305,6 +308,7 @@ private:
     void addVoxelGraphToScene(voxel_graph_ptr vg);
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);
     void resetModuleVoxelGraph(const build_mode_I type);
+    void setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type);
     void addToModules(voxel_graph_ptr vg, std::string name, std::string type);
     void removeFromModules(voxel_graph_ptr vg);
     void removeFromModules(module_ptr module);
@@ -368,20 +372,32 @@ private:
     /* DO ACTION */
     void doAddModuleAction();
     void doConnectModuleAction();
+    void doManipulateModuleAction();
+    void doRotateComponentAction();
+
+    /* CONNECT MODULE ACTION HELPERS */
     void updateSelectedConnectors();
     bool checkSelectedConnectorsValid();
-    void doManipulateModuleAction();
+
+    /* CONTROL PHASE II BUILD */
     void controlAddModule();
     void controlConnectModule();
     void controlManipulateModule();
+
+    /* ADD MODULE ACTION HELPERS */
     void updateSelectedModule();
     void setModuleToMouse();
+
+    /* ROTATE COMPONENT ACTION HELPERS */
+    void updateSelectedComponent();
+    bool checkSelectedComponentValid();
 
     /* EXIT */
     void exitBuildModeII(const build_mode_II previous_build_mode);
     void exitAddModule();
     void exitConnectModule();
     void exitManipulateModule();
+    void exitRotateComponent();
 
     /* ADD MODULE */
     void addModule();
@@ -403,7 +419,11 @@ private:
     void removeModule(module_ptr module);
     
     void linkModulesNodes(const std::vector<module_ptr> &modules);
+    void setModulesNodesHierarchy(const std::vector<module_ptr> &modules);
     void setModulesMesh(const std::vector<module_ptr> &modules);
+
+    /* ROTATE COMPONENT */
+    void rotateComponent();
     
     /* NODE TREE REBUILD */
     void setRofiWorldNodeTreeToScene(const std::vector<node_ptr> &prev_node_tree, const std::vector<node_ptr> &new_node_tree);
@@ -411,6 +431,7 @@ private:
     void removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_tree);
 
     void rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld);
+    void rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rofiworld);
 };
 
 }

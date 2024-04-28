@@ -153,7 +153,7 @@ void Voxel::releaseSlotsRotation(const side s, connector_weak_ptr connector)
 Voxel::Voxel(const Voxel &other)
 {
     slots = other.slots;
-    node = Node::copy_shallow(other.node);
+    node = Node::copy_deep(other.node);
 }
 
 Voxel::Voxel(const Voxel &&other)
@@ -165,7 +165,7 @@ Voxel::Voxel(const Voxel &&other)
 Voxel& Voxel::operator=(const Voxel &other)
 {
     slots = other.slots;
-    node = Node::copy_shallow(other.node);
+    node = Node::copy_deep(other.node);
 
     return *this;
 }

@@ -287,8 +287,6 @@ void Node::removeChild(std::vector<node_ptr>::iterator it)
 
 void Node::removeChild(node_ptr child) 
 {
-    // child->removeParent();
-    // children.erase(std::find(children.begin(), children.end(), child)); 
     removeChild(std::find(children.begin(), children.end(), child));
 }
 
@@ -315,8 +313,6 @@ void Node::clearChildren()
     for (auto it = children.begin(); it != children.end(); it = children.begin())
     {
         removeChild(it);
-        // child->removeParent();
-        // children.erase(it);
     }
 }
 
@@ -324,6 +320,12 @@ void Node::extendChildren(const std::vector<node_ptr> &extra_children, bool tran
 {
     for (auto &child : extra_children)
         addChild(child, transform_to_parent_base);
+}
+
+void Node::transferChild(node_ptr child, node_weak_ptr new_parent, bool transform_to_parent_base)
+{
+    children.erase(std::find(children.begin(), children.end(), child));
+    new_parent.lock()->addChild(child, transform_to_parent_base);
 }
 
 const std::vector<objectbase_ptr> &Node::getObjects() const { return objects; }
@@ -342,7 +344,7 @@ void Node::setParent(node_weak_ptr _parent, bool recalculate_basis)
         glm::vec3 position;
         glm::quat rotation; 
         glm::vec3 scale;
-        decomposeModelMat(_parent.lock()->getInverseModelMatLocal() * getModelMatLocal(), position, rotation, scale);
+        decomposeModelMat(_parent.lock()->getInverseModelMatWorld() * getModelMatLocal(), position, rotation, scale);
         
         setPosVec(position);
         setRotationQuat(rotation);

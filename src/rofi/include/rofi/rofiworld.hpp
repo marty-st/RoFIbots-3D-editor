@@ -3,6 +3,7 @@
 
 #include <common/node.hpp>
 #include <rofi/module.hpp>
+#include <rofi/voxel.hpp>
 #include <rofi/voxel_graph.hpp>
 
 #include <memory>
@@ -43,7 +44,7 @@ public:
 
 
     void rebuildNodeTree(module_ptr module);
-    void rebuildNodeTree(node_ptr component_node);
+    void rebuildNodeTree(voxel_ptr voxel);
 
 private:
     void disconnectModule(module_ptr module);
