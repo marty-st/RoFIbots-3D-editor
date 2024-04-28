@@ -2443,15 +2443,16 @@ void Editor::rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rof
 {
     removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
 
-    if (isConnector(component_node)) // Makes sure rebuild gets called on voxel
-        component_node = getConnector(component_node)->getConnection().first.lock()->getNode();
+    auto voxel_node = isVoxel(component_node) 
+                      ? component_node 
+                      : getConnector(component_node)->getConnection().first.lock()->getNode();
 
-    auto parent_module = rofiworld->getModuleWithNode(component_node);
 
     // This could still happen here on demand, not when initializing
+    // auto parent_module = rofiworld->getModuleWithNode(component_node);
     // setModuleNodeHierarchy(parent_module->getParts(), parent_module->getType());
 
-    rofiworld->rebuildNodeTree(getVoxel(component_node));
+    rofiworld->rebuildNodeTree(getVoxel(voxel_node), component_node);
 
     addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
 }

@@ -44,7 +44,7 @@ public:
 
 
     void rebuildNodeTree(module_ptr module);
-    void rebuildNodeTree(voxel_ptr voxel);
+    void rebuildNodeTree(voxel_ptr voxel, node_ptr root_node);
 
 private:
     void disconnectModule(module_ptr module);

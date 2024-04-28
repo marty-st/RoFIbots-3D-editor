@@ -103,7 +103,7 @@ void RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use view
     extendNodeTree(independent_modules_nodes);
 }
 
-void RofiWorld::rebuildNodeTree(voxel_ptr voxel)
+void RofiWorld::rebuildNodeTree(voxel_ptr voxel, node_ptr root_node)
 {
     if (!voxel->hasRotationConnector())
         return;
@@ -123,7 +123,7 @@ void RofiWorld::rebuildNodeTree(voxel_ptr voxel)
         auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
         traverseConnectedModules(getModuleWithNode(opposite_connector->getNode()), found_modules);
     }
-    
+
     found_modules.erase(module);
 
     // Erase all module children in node_tree, children frames are automatically recalculated to world space
@@ -133,7 +133,7 @@ void RofiWorld::rebuildNodeTree(voxel_ptr voxel)
     // found modules are set as children of selected module, their frame is automatically recalculated into selected module base
     std::vector<node_ptr> found_modules_nodes;
     std::ranges::transform(found_modules, std::back_inserter(found_modules_nodes), [](const auto m) { return m->getNode(); } );
-    voxel_node->extendChildren(found_modules_nodes, true);
+    root_node->extendChildren(found_modules_nodes, true);
     
     // Remaining modules are placed into the tree vector, including the selected module
     std::set<module_ptr> independent_modules;
