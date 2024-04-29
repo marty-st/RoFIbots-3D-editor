@@ -2147,7 +2147,9 @@ void Editor::updateSelectedConnectors()
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
     }
-    else if (!selected_connectors.first)
+    else if (!selected_connectors.first 
+             || (selected_connectors.first
+                 && rofiworld->getModuleWithNode(selected_connectors.first->getNode()) == rofiworld->getModuleWithNode(selection)))
     {
         selected_connectors.first = connector;
         first_connector_highlights = {scene->getHighlightDirection(), selection};
@@ -2180,7 +2182,7 @@ bool Editor::checkSelectedConnectorsValid()
         con_type == rofi::connector_type::empty || con_type == rofi::connector_type::shared_rotation)
         return false;
 
-    if (selected_connectors.first && selection != selected_connectors.first->getNode()
+    if (selected_connectors.first && selected_connectors.second && selection != selected_connectors.first->getNode()
         && rofiworld->getModuleWithNode(selected_connectors.first->getNode()) == rofiworld->getModuleWithNode(selection))
         return false;
 
