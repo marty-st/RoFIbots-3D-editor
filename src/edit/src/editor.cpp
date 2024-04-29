@@ -2301,6 +2301,8 @@ void Editor::selectModule()
     else
     {
         selected_module = rofiworld->getModuleWithNode(nearest_node);
+        if (!selected_module)
+            return;
         prev_plane_intersect = selected_module->getNode()->getPositionWorld();
     }
 }
@@ -2363,7 +2365,6 @@ void Editor::disconnectModule()
 
 bool Editor::checkConnectModuleValid(const connector_ptr fst_connector, const connector_ptr snd_connector)
 {
-    // TO DO: check if modules are already connected or not - can lead to incorrect behaviour
     auto fst_node = fst_connector->getNode();
     auto snd_node = snd_connector->getNode();
 
