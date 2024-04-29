@@ -160,6 +160,7 @@ class Editor
     module_ptr prev_selected_module;
 
     node_ptr prev_rebuild_node;
+    bool can_rotate_component = false;
 
     std::pair<connector_ptr, connector_ptr> selected_connectors = {nullptr, nullptr};
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
@@ -430,8 +431,8 @@ private:
     void addRofiWorldNodeTreeToScene(const std::vector<node_ptr> &node_tree);
     void removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_tree);
 
-    void rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld);
-    void rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rofiworld);
+    bool rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld);
+    bool rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rofiworld);
 };
 
 }

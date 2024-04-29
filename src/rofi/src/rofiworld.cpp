@@ -79,10 +79,11 @@ void RofiWorld::removeModule(module_ptr module)
     modules_nodes_set.erase(module->getNode());
 }
 
-void RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use views if I knew how to.
+bool RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use views if I knew how to.
 {
     std::set<module_ptr> found_modules;
-    traverseConnectedModules(module, found_modules);
+    bool has_cycle = false; // Not being detected here
+    traverseConnectedModules(module, nullptr, nullptr, found_modules, has_cycle);
     found_modules.erase(module);
 
     // Erase all module children in node_tree, children frames are automatically recalculated to world space
@@ -101,15 +102,18 @@ void RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use view
     std::vector<node_ptr> independent_modules_nodes;
     std::ranges::transform(independent_modules, std::back_inserter(independent_modules_nodes), [](const auto m) { return m->getNode(); } ); 
     extendNodeTree(independent_modules_nodes);
+
+    return true;
 }
 
-void RofiWorld::rebuildNodeTree(voxel_ptr voxel, node_ptr root_node)
+bool RofiWorld::rebuildNodeTree(voxel_ptr voxel, node_ptr root_node)
 {
     if (!voxel->hasRotationConnector())
-        return;
+        return true;
 
     auto voxel_node = voxel->getNode();
     std::set<module_ptr> found_modules;
+    bool has_cycle = false;
     auto module = getModuleWithNode(voxel_node);
     found_modules.emplace(module);
 
@@ -121,8 +125,11 @@ void RofiWorld::rebuildNodeTree(voxel_ptr voxel, node_ptr root_node)
             continue;
 
         auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
-        traverseConnectedModules(getModuleWithNode(opposite_connector->getNode()), found_modules);
+        traverseConnectedModules(getModuleWithNode(opposite_connector->getNode()), module, rot_con, found_modules, has_cycle);
     }
+
+    if (has_cycle)
+        return false;
 
     found_modules.erase(module);
 
@@ -142,6 +149,8 @@ void RofiWorld::rebuildNodeTree(voxel_ptr voxel, node_ptr root_node)
     std::vector<node_ptr> independent_modules_nodes;
     std::ranges::transform(independent_modules, std::back_inserter(independent_modules_nodes), [](const auto m) { return m->getNode(); } ); 
     extendNodeTree(independent_modules_nodes);
+
+    return true;
 }
 
 /* PRIVATE */
@@ -190,7 +199,7 @@ void RofiWorld::extendNodeTree(const std::vector<node_ptr> &nodes)
     node_tree.insert(node_tree.end(), nodes.begin(), nodes.end());
 }
 
-void RofiWorld::traverseConnectedModules(module_ptr module, std::set<module_ptr> &found_modules)
+void RofiWorld::traverseConnectedModules(module_ptr module, module_ptr initial_module, connector_ptr initial_shoe, std::set<module_ptr> &found_modules, bool &has_cycle)
 {
     auto module_vg = module->getParts();
     found_modules.emplace(module);
@@ -203,9 +212,24 @@ void RofiWorld::traverseConnectedModules(module_ptr module, std::set<module_ptr>
         auto opposite_connector = connector->getModuleLink().lock()->getOppositeConnector(connector).lock();
         auto next_module = getModuleWithNode(opposite_connector->getNode());
 
+        if (initial_module)
+            detectCycle(next_module, initial_module, opposite_connector, initial_shoe, has_cycle);
+
         if (!found_modules.contains(next_module))
-            traverseConnectedModules(next_module, found_modules);
+            traverseConnectedModules(next_module, initial_module, initial_shoe, found_modules, has_cycle);
     }
+}
+
+void RofiWorld::detectCycle(module_ptr next_module, module_ptr initial_module, connector_ptr opposite_connector, connector_ptr initial_shoe, bool &has_cycle)
+{
+    auto opposite_rot_con = std::dynamic_pointer_cast<RotationConnector>(opposite_connector);
+    connector_ptr opposite_head_con;
+
+    if (opposite_rot_con)
+        opposite_head_con = opposite_rot_con->isHead() ? opposite_rot_con : opposite_rot_con->getBoundConnectors().first.lock();
+
+    if (next_module == initial_module && opposite_rot_con && opposite_head_con != initial_shoe)
+        has_cycle = true;
 }
 
 void RofiWorld::destroyNodeTree(const std::set<node_ptr> &module_set_nodes, std::vector<node_ptr> &node_tree)

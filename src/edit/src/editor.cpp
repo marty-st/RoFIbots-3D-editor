@@ -2078,6 +2078,7 @@ void Editor::exitRotateComponent()
 {
     scene->manageSelection(nullptr);
     prev_rebuild_node = nullptr;
+    can_rotate_component = false;
 }
 
 void Editor::controlAddModule()
@@ -2385,9 +2386,10 @@ void Editor::rotateComponent()
         return;
 
     if (selection != prev_rebuild_node)
-        rebuildRofiWorldNodeTree(selection, rofiworld);
+        can_rotate_component = rebuildRofiWorldNodeTree(selection, rofiworld);
 
-    selection->rotateRotationQuat(glm::angleAxis(glm::radians(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
+    if (can_rotate_component)
+        selection->rotateRotationQuat(glm::angleAxis(glm::radians(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
 
     prev_rebuild_node = selection;
 }
@@ -2430,16 +2432,18 @@ void Editor::removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_
                                      { return std::find(node_tree.begin(), node_tree.end(), node) != node_tree.end(); });
 }
 
-void Editor::rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld)
+bool Editor::rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld)
 {
     removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
 
     rofiworld->rebuildNodeTree(module);
 
     addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
+
+    return true;
 }
 
-void Editor::rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rofiworld)
+bool Editor::rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rofiworld)
 {
     removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
 
@@ -2452,9 +2456,16 @@ void Editor::rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rof
     // auto parent_module = rofiworld->getModuleWithNode(component_node);
     // setModuleNodeHierarchy(parent_module->getParts(), parent_module->getType());
 
-    rofiworld->rebuildNodeTree(getVoxel(voxel_node), component_node);
+    if (!rofiworld->rebuildNodeTree(getVoxel(voxel_node), component_node))
+    {
+        std::cout << "Cycle detected" << std::endl;
+        addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
+        return false;
+    }
 
     addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
+
+    return true;
 }
 
 }
