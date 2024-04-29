@@ -166,16 +166,16 @@ class Editor
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
 
-    mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/rofi/cube_scaledown.obj");
-    mesh_ptr body_mesh = Mesh::loadMesh("./data/models/rofi/body_rotated.obj");
+    mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/rofi/cube_new_scale.obj");
+    mesh_ptr body_mesh = Mesh::loadMesh("./data/models/rofi/body_new_scale.obj", false, false);
 
-    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
-    mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
-    mesh_ptr connected_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_connected.obj", false, false);
-    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj");
-    mesh_ptr empty_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector.obj", false, false);
+    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
+    mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
+    mesh_ptr connected_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_connected_new_scale.obj", false, false);
+    mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj");
+    mesh_ptr empty_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
 
-    mesh_ptr empty_shoe_mesh = Mesh::loadMesh("./data/models/rofi/shoe_rotated_offset.obj", false, false);
+    mesh_ptr empty_shoe_mesh = Mesh::loadMesh("./data/models/rofi/shoe_new_scale.obj", false, false);
 
 public:
     Editor(const osi::Keyboard &_keyboard,
