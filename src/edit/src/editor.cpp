@@ -2364,9 +2364,20 @@ void Editor::disconnectModule()
 bool Editor::checkConnectModuleValid(const connector_ptr fst_connector, const connector_ptr snd_connector)
 {
     // TO DO: check if modules are already connected or not - can lead to incorrect behaviour
-    return !fst_connector->isFull() 
-           && !snd_connector->isFull() 
-           && face_each_other(fst_connector->getNode(), snd_connector->getNode(), rofi::enum_to_vec(rofi::side::z_neg));
+    auto fst_node = fst_connector->getNode();
+    auto snd_node = snd_connector->getNode();
+
+    if (fst_connector->isFull() 
+        || snd_connector->isFull() 
+        || !face_each_other(fst_node, snd_node, rofi::enum_to_vec(rofi::side::z_neg)))
+        return false;
+
+    float epsilon = 0.0001f;
+    if (rofiworld->reachable(rofiworld->getModuleWithNode(fst_node), rofiworld->getModuleWithNode(snd_node))
+        && !glm::all(glm::epsilonEqual(fst_node->getPositionWorld(), snd_node->getPositionWorld(), epsilon)))
+        return false;
+
+    return true;
 }
 
 void Editor::teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector)

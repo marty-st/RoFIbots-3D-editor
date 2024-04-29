@@ -42,6 +42,8 @@ public:
     void addModule(module_ptr module);
     void removeModule(module_ptr module);
 
+    bool reachable(module_ptr fst_module, module_ptr snd_module);
+
 
     bool rebuildNodeTree(module_ptr module);
     bool rebuildNodeTree(voxel_ptr voxel, node_ptr root_node);

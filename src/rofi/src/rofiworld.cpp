@@ -79,6 +79,15 @@ void RofiWorld::removeModule(module_ptr module)
     modules_nodes_set.erase(module->getNode());
 }
 
+bool RofiWorld::reachable(module_ptr fst_module, module_ptr snd_module)
+{
+    std::set<module_ptr> found_modules;
+    bool has_cycle = false; // Not being detected here
+    traverseConnectedModules(fst_module, nullptr, nullptr, found_modules, has_cycle);
+
+    return found_modules.contains(snd_module);
+}
+
 bool RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use views if I knew how to.
 {
     std::set<module_ptr> found_modules;
