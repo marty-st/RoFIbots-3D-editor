@@ -2403,7 +2403,17 @@ void Editor::rotateComponent()
         can_rotate_component = rebuildRofiWorldNodeTree(selection, rofiworld);
 
     if (can_rotate_component)
-        selection->rotateRotationQuat(glm::angleAxis(glm::radians(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
+    {
+        if (isVoxel(selection))
+            selection->rotateRotationQuat(glm::angleAxis(glm::radians(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
+        else // isConnector
+        {
+            auto voxel_node = getConnector(selection)->getConnection().first.lock()->getNode();
+            auto rotation_mat = glm::toMat4(glm::angleAxis(glm::radians(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
+            selection->translatePosVec(rotation_mat);
+            selection->rotateRotationQuat(glm::toQuat(rotation_mat));
+        }
+    }
 
     prev_rebuild_node = selection;
 }

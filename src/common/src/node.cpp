@@ -188,6 +188,11 @@ void Node::translatePosVec(glm::vec3 direction)
     position_vec += direction; 
     invalidateModelMatWorld(); 
 }
+void Node::translatePosVec(glm::mat4 matrix)
+{
+    position_vec = matrix * glm::vec4(position_vec, 1.0f);
+    invalidateModelMatWorld();
+}
 void Node::setRotationQuat(glm::vec3 rotation_vec) 
 { 
     rotation_quat = glm::normalize(glm::tquat(glm::radians(rotation_vec))); 

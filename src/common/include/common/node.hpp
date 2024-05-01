@@ -108,6 +108,7 @@ public:
 
     void setPosVec(glm::vec3 _position_vec);
     void translatePosVec(glm::vec3 direction);
+    void translatePosVec(glm::mat4 matrix);
     void setRotationQuat(glm::vec3 rotation_vec);
     void setRotationQuat(glm::quat _rotation_quat);
     void rotateRotationQuat(glm::vec3 added_rotation);
