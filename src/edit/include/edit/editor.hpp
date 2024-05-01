@@ -52,6 +52,9 @@ public:
     bool also_export = false;
     char name_buffer[256] = {0};
     int module_id = 0;
+    int add_module_list_index = -1;
+    float module_rotation_step = 1.0f;
+    float component_rotation_step = 1.0f;
     
     connector_ptr connector;
     voxel_ptr voxel;
@@ -74,12 +77,19 @@ public:
     bool &connector_selected;
     bool &primary_axis;
 
+    bool &is_moving_module;
+    glm::vec3 &module_position;
+    bool &is_rotating_module;
+    glm::vec3 &module_rotation_angles;
+    bool &is_rotating_component;
+    float &component_rotation_angle;
+
     std::string &error_msg;
     double &error_start_second;
 
     UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, build_mode_II &_editor_build_mode_II, state &_control_state, bool &_ui_visible, 
            rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_module,
-           bool &_connector_selected, bool &_voxel_selected,
+           bool &_connector_selected, bool &_voxel_selected, bool &_is_moving_module, glm::vec3 &_module_position, bool &_is_rotating_module, glm::vec3 &_module_rotation_angles, bool &_is_rotating_component, float &_component_rotation_angle,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
     editor_phase{_editor_phase},
@@ -96,6 +106,12 @@ public:
     selected_module{_selected_module},
     connector_selected{_connector_selected},
     voxel_selected{_voxel_selected},
+    is_moving_module{_is_moving_module},
+    module_position{_module_position},
+    is_rotating_module{_is_rotating_module},
+    is_rotating_component{_is_rotating_component},
+    component_rotation_angle{_component_rotation_angle},
+    module_rotation_angles{_module_rotation_angles},
     error_msg{_error_msg},
     error_start_second{_error_start_second},
     primary_axis{_primary_axis}
@@ -121,6 +137,12 @@ class Editor
     bool is_removing_module = false;
     bool is_connecting_modules = false;
     bool is_disconnecting_modules = false;
+    bool is_moving_module = false;
+    bool is_rotating_module = false;
+    bool is_rotating_component = false;
+    glm::vec3 module_position = glm::vec3(0.0f);
+    glm::vec3 module_rotation_angles = glm::vec3(0.0f);
+    float component_rotation_angle = 0.0f;
     state control_state = state::select;
     bool ui_visible = true;
     rofi::component chosen_component = rofi::component::voxel; 
@@ -132,7 +154,7 @@ class Editor
 
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
                        chosen_component, chosen_con_type, allowed_components, modules, selected_module,
-                       connector_selected, voxel_selected, 
+                       connector_selected, voxel_selected, is_moving_module, module_position, is_rotating_module, module_rotation_angles, is_rotating_component, component_rotation_angle,
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;
@@ -425,6 +447,8 @@ private:
     void linkModulesNodes(const std::vector<module_ptr> &modules);
     void setModulesNodesHierarchy(const std::vector<module_ptr> &modules);
     void setModulesMesh(const std::vector<module_ptr> &modules);
+
+    void rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles);
 
     /* ROTATE COMPONENT */
     void rotateComponent();

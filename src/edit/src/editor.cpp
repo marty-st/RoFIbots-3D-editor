@@ -31,17 +31,31 @@ void Editor::manageUI()
 
     ui.face_highlight = scene->getHighlight() != nullptr;
 
-    if (editor_phase == phase::one && editor_mode_I == mode_I::build)
+    if (auto selection = scene->getSelection())
     {
-        if (connector_selected)
-            ui.connector = getConnector(scene->getSelection());
-        else
-            ui.connector = nullptr;
-        if (voxel_selected)
-            ui.voxel = getVoxel(scene->getSelection());
-        else 
-            ui.voxel = nullptr;
+        voxel_selected = isVoxel(selection);
+        connector_selected = isConnector(selection);
+        ui.voxel = voxel_selected ? getVoxel(selection) : nullptr;
+        ui.connector = connector_selected ? getConnector(selection) : nullptr;
     }
+    else
+    {
+        voxel_selected = false;
+        connector_selected = false;
+        ui.voxel = nullptr;
+        ui.connector = nullptr;
+    }
+    // if (editor_phase == phase::one && editor_mode_I == mode_I::build)
+    // {
+    //     if (connector_selected)
+    //         ui.connector = getConnector(scene->getSelection());
+    //     else
+    //         ui.connector = nullptr;
+    //     if (voxel_selected)
+    //         ui.voxel = getVoxel(scene->getSelection());
+    //     else 
+    //         ui.voxel = nullptr;
+    // }
 
     bool saved = false;
     bool exported = false;
@@ -2102,6 +2116,8 @@ void Editor::exitManipulateModule()
 {
     scene->manageSelection(nullptr);
     selected_module = nullptr;
+    is_moving_module = false;
+    is_rotating_module = false;
 }
 
 void Editor::exitRotateComponent()
@@ -2109,6 +2125,7 @@ void Editor::exitRotateComponent()
     scene->manageSelection(nullptr);
     prev_rebuild_node = nullptr;
     can_rotate_component = false;
+    is_rotating_component = false;
 }
 
 void Editor::controlAddModule()
@@ -2119,12 +2136,13 @@ void Editor::controlAddModule()
 
 void Editor::controlConnectModule()
 {
-    is_connecting_modules = keyboard.down().contains("M") ? true : false;
+    is_connecting_modules = keyboard.down().contains("M");
 }
 
 void Editor::controlManipulateModule()
 {
-    is_removing_module = keyboard.just_pressed().contains("Delete") ? true : false;
+    is_removing_module = keyboard.just_pressed().contains("Delete");
+    is_moving_module = mouse.down().contains("MouseLeft") || is_moving_module;
 }
 
 void Editor::updateSelectedModule()
@@ -2307,14 +2325,21 @@ void Editor::manipulateModule()
     if (!selected_module)
         return;
 
+    if (mouse.just_released().contains("MouseLeft"))
+        rebuildRofiWorldNodeTree(selected_module, rofiworld);
+
     if (is_removing_module)
         removeModule(selected_module);
+    else if (is_rotating_module)
+        rotateModule(selected_module, module_rotation_angles);
     else
     {
-        if (mouse.just_released().contains("MouseLeft"))
-            rebuildRofiWorldNodeTree(selected_module, rofiworld);
-
+        // mouse move
         moveObject(selected_module->getNode());
+
+        //ui move
+        if (is_moving_module)
+            selected_module->getNode()->translatePosVecWorld(module_position);
     }
 }
 
@@ -2420,14 +2445,37 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     first_parent->setPosVec(second_world_pos - first_con_parent_diff);
 }
 
+void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles)
+{
+    if (rotation_angles.x != 0.0f)
+    {
+        auto x_rotation = glm::angleAxis(glm::radians(rotation_angles.x), glm::vec3(1.0f, 0.0f, 0.0f));
+        selected_module->getNode()->rotateRotationQuat(x_rotation);
+    }
+    if (rotation_angles.y != 0.0f)
+    {
+        auto y_rotation = glm::angleAxis(glm::radians(rotation_angles.y), glm::vec3(0.0f, 1.0f, 0.0f));
+        selected_module->getNode()->rotateRotationQuat(y_rotation);
+    }
+    if (rotation_angles.z != 0.0f)
+    {
+        auto z_rotation = glm::angleAxis(glm::radians(rotation_angles.z), glm::vec3(0.0f, 0.0f, 1.0f));
+        selected_module->getNode()->rotateRotationQuat(z_rotation);
+    }
+
+    is_rotating_module = false;
+}
+
 void Editor::rotateComponent()
 {
     auto selection = scene->getSelection();
-    if (!selection)
-        return;
+    if (!selection || !is_rotating_component)
+    {
+        // if (!rofi_invalid_state)
+            // toggleRoFIInvalidStateMesh(false);
 
-    if (!(keyboard.just_released().contains("H") || keyboard.down().contains("H")))
         return;
+    }
 
     bool is_voxel = isVoxel(selection);
     auto voxel = is_voxel 
@@ -2442,17 +2490,15 @@ void Editor::rotateComponent()
 
     if (!can_rotate_component)
     {
-        rofi_invalid_state = keyboard.down().contains("H");
-        toggleRoFIInvalidStateMesh(rofi_invalid_state);
+        // toggleRoFIInvalidStateMesh(true);
         return;
     }
 
     // TO DO: add rotation of rest of the module - if user wants to rotate everything but one shoe
     if (is_voxel)
-        rotateVoxel(voxel, 1.0f);
+        rotateVoxel(voxel, component_rotation_angle);
     else
-        rotateConnector(getConnector(selection), 1.0f);
-
+        rotateConnector(getConnector(selection), component_rotation_angle);
 }
 
 void Editor::rotateVoxel(voxel_ptr voxel, float angle)

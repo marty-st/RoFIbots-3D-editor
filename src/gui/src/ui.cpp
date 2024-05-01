@@ -100,7 +100,7 @@ void phase_menu_ui(const osi::Window &window, edit::UIData &data)
         data.editor_phase = one;
     }
 
-    if (ImGui::MenuItem("Robot Phase", "Alt + 2", data.editor_phase == two)) 
+    if (ImGui::MenuItem("RofiWorld Phase", "Alt + 2", data.editor_phase == two)) 
     {
         data.editor_phase = two;
     }
@@ -167,6 +167,10 @@ void module_menu_ui(const osi::Window &window, edit::UIData &data)
 void rofiworld_menu_ui(const osi::Window &window, edit::UIData &data)
 {
     // TO DO
+    if (ImGui::MenuItem("Save RofiWorld")) 
+    {
+        // data.save_rofiworld_visible = true;
+    }
 }
 
 void file_menu_ui(const osi::Window &window, edit::UIData &data)
@@ -238,6 +242,9 @@ void mode_II_build_ui(const osi::Window &window, edit::UIData &data)
 {
     mode_II_build_selection_ui(window, data);
     module_selection_ui(window, data);
+    module_movement_ui(window, data);
+    module_rotation_ui(window, data);
+    component_rotation_ui(window, data);
     export_file_ui(window, data);
 }
 
@@ -463,30 +470,33 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
     // (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
     // stored in the object itself, etc.)
     const std::vector<std::pair<const std::string&, const std::string&>> names_types = get_module_selection_names_types(data);
-    // TO DO: don't use static
-    static int item_current_idx = -1; // Here we store our selection data as an index.
-    if (!data.selected_module)
-        item_current_idx = -1;
 
-    ImGui::Begin("Modules##ModuleSelectionListBox", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize);
+    if (!data.selected_module)
+        data.add_module_list_index = -1;
+
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+
+    ImGui::Begin("Modules##ModuleSelectionListBox", NULL, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize);
     if (ImGui::BeginListBox("##ModuleSelection"))
     {
         for (int n = 0; n < names_types.size(); n++)
         {
             auto & [name, type] = names_types[n];
-            bool is_selected = (item_current_idx == n);
+            bool is_selected = (data.add_module_list_index == n);
             const auto label_string = name + " (" + type + ")";
             const char* label = label_string.c_str();
             if (ImGui::Selectable(label, is_selected))
             {
                 if (!is_selected)
                 {
-                    item_current_idx = n;
+                    data.add_module_list_index = n;
                     data.selected_module = data.modules[n];
                 }
                 else
                 {
-                    item_current_idx = -1;
+                    data.add_module_list_index = -1;
                     is_selected = false;
                     data.selected_module = nullptr;
                 }
@@ -499,6 +509,132 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
         ImGui::EndListBox();
     }
     ImGui::End();
+}
+
+void module_movement_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (data.editor_build_mode_II != edit::build_mode_II::manipulate_module || !data.selected_module)
+        return;
+
+    const char *input_labels[3] = { "X##ModuleMovementInputX", "Y##ModuleMovementInputY", "Z##ModuleMovementInputZ" };
+    auto position = data.selected_module->getNode()->getPositionWorld();
+    const auto prev_position = position;
+
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(0, size_y - 40.0f), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
+
+    ImGui::Begin("Module Position##ModuleMovementMenu", NULL, ImGuiWindowFlags_NoMove 
+                                                              | ImGuiWindowFlags_NoResize 
+                                                              | ImGuiWindowFlags_NoCollapse 
+                                                              | ImGuiWindowFlags_AlwaysAutoResize);
+
+    for (int i = 0; i < 3; ++i)
+        if (ImGui::InputFloat(input_labels[i], &position[i], 1.0f, 1.0f, "%.3f"))
+            continue;
+
+    ImGui::End();
+
+    data.module_position = position - prev_position;
+    data.is_moving_module = data.module_position != glm::vec3(0.0f);
+
+    // data.selected_module->getNode()->setPosVec(position);
+}
+
+
+void module_rotation_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (data.editor_build_mode_II != edit::build_mode_II::manipulate_module || !data.selected_module)
+        return;
+
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+
+    ImGui::Begin("Module Rotation##ModuleRotationMenu", NULL, ImGuiWindowFlags_NoMove 
+                                                              | ImGuiWindowFlags_NoResize 
+                                                              | ImGuiWindowFlags_NoCollapse 
+                                                              | ImGuiWindowFlags_AlwaysAutoResize);
+
+    ImGui::DragFloat("Step", &data.module_rotation_step, 0.25f, 0.0f, 90.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+
+    glm::vec3 euler_angles = glm::degrees(glm::eulerAngles(data.selected_module->getNode()->getRotationLocal()));
+    glm::vec3 prev_euler_angles = euler_angles;
+
+    float min_limit = -180.0f;
+    float max_limit = 180.0f;
+
+    const char *button_labels[6] = { "##Arrow-X", "##Arrow-Y", "##Arrow-Z", "##Arrow+X", "##Arrow+Y", "##Arrow+Z" };
+    const char *drag_labels[3] = { "##ModuleRotationDragX", "##ModuleRotationDragY", "##ModuleRotationDragZ" };
+
+    for (int i = 0; i < 3; ++i)
+    {
+        if (ImGui::ArrowButton(button_labels[i], 0))
+            euler_angles[i] = glm::clamp(euler_angles[i] - data.module_rotation_step, min_limit, max_limit);
+        ImGui::SameLine();
+        ImGui::DragFloat(drag_labels[i], &euler_angles[i], data.module_rotation_step, min_limit, max_limit, "%.3f°", ImGuiSliderFlags_AlwaysClamp);
+        ImGui::SameLine();
+        if (ImGui::ArrowButton(button_labels[i + 3], 1))
+            euler_angles[i] = glm::clamp(euler_angles[i] + data.module_rotation_step, min_limit, max_limit);
+    }
+
+    ImGui::End();
+
+    data.module_rotation_angles = euler_angles - prev_euler_angles;
+    if (data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f))
+        data.is_rotating_module = true;
+}
+
+void component_rotation_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (data.editor_build_mode_II != edit::build_mode_II::rotate_component || !(data.voxel_selected || data.connector_selected))
+        return;
+
+    float min_limit = -180.0f;
+    float max_limit = 180.0f;
+    float current_rotation = 0.0f;
+    float prev_rotation = 0.0f;
+
+    if (data.connector_selected)
+    {
+        auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(data.connector);
+        min_limit = rot_con->getNegRotationLimit();
+        max_limit = rot_con->getPosRotationLimit();
+        current_rotation = rot_con->getCurrentRotation();
+    }
+    else
+    {
+        // current_rotation = glm::degrees(2.0f * acos( data.voxel->getNode()->getRotationLocal().w));
+        current_rotation = glm::degrees(glm::eulerAngles(data.voxel->getNode()->getRotationLocal()).y) - 90.0f;
+    }
+    prev_rotation = current_rotation;
+
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+
+    ImGui::Begin("Component Rotation##ComponentRotationMenu", NULL, ImGuiWindowFlags_NoMove 
+                                                              | ImGuiWindowFlags_NoResize 
+                                                              | ImGuiWindowFlags_NoCollapse 
+                                                              | ImGuiWindowFlags_AlwaysAutoResize);
+
+    ImGui::DragFloat("Step", &data.component_rotation_step, 0.25f, 0.0f, 90.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+
+    if (ImGui::ArrowButton("##ArrowLeftCompRot", 0))
+        current_rotation = glm::clamp(current_rotation - data.component_rotation_step, min_limit, max_limit);
+
+    ImGui::SameLine();
+
+    ImGui::DragFloat("##ComponentRotationDrag", &current_rotation, data.component_rotation_step, min_limit, max_limit, "%.3f°", ImGuiSliderFlags_AlwaysClamp);
+    
+    ImGui::SameLine();
+    
+    if (ImGui::ArrowButton("##ArrowRightCompRot", 1))
+        current_rotation = glm::clamp(current_rotation + data.component_rotation_step, min_limit, max_limit);
+
+    ImGui::End();
+
+    data.component_rotation_angle = current_rotation - prev_rotation;
+    data.is_rotating_component = data.component_rotation_angle != 0 ? true : false;
 }
 
 void save_module_ui(const osi::Window &window, edit::UIData &data)
@@ -582,34 +718,24 @@ void rotation_settings(const osi::Window &window, edit::UIData &data)
 
     /* RoFI */
     auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(data.connector);
+    if (!rot_con->isHead())
+        return;
 
     auto &neg_ref = rot_con->getNegRotationLimit();
     auto &pos_ref = rot_con->getPosRotationLimit();
-    auto neg_val_rad = glm::radians(rot_con->getNegRotationLimit());
-    auto pos_val_rad = glm::radians(rot_con->getPosRotationLimit());
 
-    /* ImGui Window set-up */
-    auto prev_window_dimensions = ImGui::GetWindowSize();
-    auto min_width = ImGui::CalcTextSize("Rotation Limits").x * 1.8f;
-    ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, prev_window_dimensions.y + 200), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y), ImGuiCond_Appearing, ImVec2(1.0f, 1.0f));
 
-    // ImGui::PushStyleVar(ImGuiStyleVar_WindowTitleAlign, ImVec2(0.5f, 0.5f));
+    ImGui::Begin("Rotation Limits", NULL, ImGuiWindowFlags_NoMove 
+                                          | ImGuiWindowFlags_NoResize 
+                                          | ImGuiWindowFlags_NoCollapse 
+                                          | ImGuiWindowFlags_AlwaysAutoResize);
 
-    ImGui::Begin("Rotation Limits", nullptr, ImGuiWindowFlags_NoMove 
-                                                | ImGuiWindowFlags_NoResize 
-                                                | ImGuiWindowFlags_NoCollapse);
-
-    ImGui::SliderAngle("Min##Neg. Limit", &neg_val_rad, -90.0f, pos_ref, "%.3f°", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::SliderAngle("Max##Pos. Limit", &pos_val_rad, neg_ref, 90.0f, "%.3f°", ImGuiSliderFlags_AlwaysClamp);
-
-    // ImGui::PopStyleVar(ImGuiStyleVar_WindowTitleAlign);
-
+    ImGui::DragFloatRange2("##RotationLimitsRange", &neg_ref, &pos_ref, 0.25f, -90.0f, 90.0f, "Min: %.3f°", "Max: %.3f°", ImGuiSliderFlags_AlwaysClamp);
+    
     ImGui::End();
-
-    neg_ref = glm::degrees(neg_val_rad);
-    pos_ref = glm::degrees(pos_val_rad);
 }
 
 void axis_options(const osi::Window &window, edit::UIData &data)
