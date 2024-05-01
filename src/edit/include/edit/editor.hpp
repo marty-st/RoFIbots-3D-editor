@@ -162,6 +162,8 @@ class Editor
     node_ptr prev_rebuild_node;
     bool can_rotate_component = false;
 
+    bool rofi_invalid_state = false;
+
     std::pair<connector_ptr, connector_ptr> selected_connectors = {nullptr, nullptr};
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
@@ -363,6 +365,7 @@ private:
     void seekAndDestroyOrphans();
 
     void updateRoFIMesh(const voxel_graph_ptr vg);
+    void toggleRoFIInvalidStateMesh(bool invalid);
     void setRoFIMesh(const voxel_graph_ptr vg);
     void setVoxelMesh(const voxel_ptr voxel);
     void setConnectorMesh(const connector_ptr connector);

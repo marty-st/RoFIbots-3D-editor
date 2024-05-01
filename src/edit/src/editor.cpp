@@ -1927,6 +1927,36 @@ void Editor::linkImportVoxelGraphToNodes(const voxel_graph_ptr vg)
         connector->getNode()->addObject(connector);
 }
 
+void Editor::toggleRoFIInvalidStateMesh(bool invalid)
+{
+    if (invalid)
+    {
+        voxel_mesh->setMaterial(mat::red_highlight);
+        body_mesh->setMaterial(mat::red_highlight);
+
+        fixed_connector_mesh->setMaterial(mat::red_highlight);
+        open_connector_mesh->setMaterial(mat::red_highlight);
+        connected_connector_mesh->setMaterial(mat::red_highlight);
+        shared_connector_mesh->setMaterial(mat::red_highlight);
+
+        empty_shoe_mesh->setMaterial(mat::red_highlight);
+
+    }
+    else
+    {
+        voxel_mesh->setMaterial(mat::yellow_plastic);
+        body_mesh->setMaterial(mat::black_plastic);
+
+        fixed_connector_mesh->setMaterial(mat::red_plastic);
+        open_connector_mesh->setMaterial(mat::blue_plastic);
+        connected_connector_mesh->setMaterial(mat::red_plastic);
+        shared_connector_mesh->setMaterial(mat::black_plastic);
+        empty_connector_mesh->setMaterial(mat::empty_material);
+
+        empty_shoe_mesh->setMaterial(mat::yellow_plastic);
+    }
+}
+
 void Editor::setRoFIMesh(const voxel_graph_ptr vg)
 {
     for (const auto &voxel : vg->getVoxels())
@@ -2094,7 +2124,7 @@ void Editor::controlConnectModule()
 
 void Editor::controlManipulateModule()
 {
-    is_removing_module = keyboard.down().contains("LeftShift") ? true : false;
+    is_removing_module = keyboard.just_pressed().contains("Delete") ? true : false;
 }
 
 void Editor::updateSelectedModule()
@@ -2277,7 +2307,7 @@ void Editor::manipulateModule()
     if (!selected_module)
         return;
 
-    if (is_removing_module && mouse.just_released().contains("MouseLeft") && selection_previous_frame == scene->getSelection())
+    if (is_removing_module)
         removeModule(selected_module);
     else
     {
@@ -2405,17 +2435,24 @@ void Editor::rotateComponent()
                  : getConnector(selection)->getConnection().first.lock();
                       
     if (selection != prev_rebuild_node)
-        can_rotate_component = rebuildRofiWorldNodeTree(voxel, selection, rofiworld);
-
-    if (can_rotate_component)
     {
-        if (is_voxel)
-            rotateVoxel(voxel, 1.0f);
-        else
-            rotateConnector(getConnector(selection), 1.0f);
+        can_rotate_component = rebuildRofiWorldNodeTree(voxel, selection, rofiworld);
+        prev_rebuild_node = selection;
     }
 
-    prev_rebuild_node = selection;
+    if (!can_rotate_component)
+    {
+        rofi_invalid_state = keyboard.down().contains("H");
+        toggleRoFIInvalidStateMesh(rofi_invalid_state);
+        return;
+    }
+
+    // TO DO: add rotation of rest of the module - if user wants to rotate everything but one shoe
+    if (is_voxel)
+        rotateVoxel(voxel, 1.0f);
+    else
+        rotateConnector(getConnector(selection), 1.0f);
+
 }
 
 void Editor::rotateVoxel(voxel_ptr voxel, float angle)
