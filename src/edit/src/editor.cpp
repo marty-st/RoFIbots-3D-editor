@@ -2399,23 +2399,48 @@ void Editor::rotateComponent()
     if (!(keyboard.just_released().contains("H") || keyboard.down().contains("H")))
         return;
 
+    bool is_voxel = isVoxel(selection);
+    auto voxel = is_voxel 
+                 ? getVoxel(selection)
+                 : getConnector(selection)->getConnection().first.lock();
+                      
     if (selection != prev_rebuild_node)
-        can_rotate_component = rebuildRofiWorldNodeTree(selection, rofiworld);
+        can_rotate_component = rebuildRofiWorldNodeTree(voxel, selection, rofiworld);
 
     if (can_rotate_component)
     {
-        if (isVoxel(selection))
-            selection->rotateRotationQuat(glm::angleAxis(glm::radians(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
-        else // isConnector
-        {
-            auto voxel_node = getConnector(selection)->getConnection().first.lock()->getNode();
-            auto rotation_mat = glm::toMat4(glm::angleAxis(glm::radians(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
-            selection->translatePosVec(rotation_mat);
-            selection->rotateRotationQuat(glm::toQuat(rotation_mat));
-        }
+        if (is_voxel)
+            rotateVoxel(voxel, 1.0f);
+        else
+            rotateConnector(getConnector(selection), 1.0f);
     }
 
     prev_rebuild_node = selection;
+}
+
+void Editor::rotateVoxel(voxel_ptr voxel, float angle)
+{
+    voxel->getNode()->rotateRotationQuat(glm::angleAxis(glm::radians(angle), glm::vec3(1.0f, 0.0f, 0.0f)));
+}
+
+void Editor::rotateConnector(connector_ptr connector, float angle)
+{
+    using namespace rofi;
+    auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+    ASSUMPTION(rot_con);
+
+    float current_rotation = rot_con->getCurrentRotation();
+
+    angle = glm::clamp(angle, 
+                       rot_con->getNegRotationLimit() - current_rotation, 
+                       rot_con->getPosRotationLimit() - current_rotation);
+
+    rot_con->setCurrentRotation(current_rotation + angle);
+
+    auto connector_node = rot_con->getNode();
+    auto rotation_mat = glm::toMat4(glm::angleAxis(glm::radians(angle), glm::vec3(1.0f, 0.0f, 0.0f)));
+    connector_node->translatePosVec(rotation_mat);
+    connector_node->rotateRotationQuat(glm::toQuat(rotation_mat));
 }
 
 
@@ -2467,20 +2492,15 @@ bool Editor::rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld
     return true;
 }
 
-bool Editor::rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rofiworld)
+bool Editor::rebuildRofiWorldNodeTree(voxel_ptr voxel, node_ptr root_component_node, rofiworld_ptr rofiworld)
 {
     removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
-
-    auto voxel_node = isVoxel(component_node) 
-                      ? component_node 
-                      : getConnector(component_node)->getConnection().first.lock()->getNode();
-
 
     // This could still happen here on demand, not when initializing
     // auto parent_module = rofiworld->getModuleWithNode(component_node);
     // setModuleNodeHierarchy(parent_module->getParts(), parent_module->getType());
 
-    if (!rofiworld->rebuildNodeTree(getVoxel(voxel_node), component_node))
+    if (!rofiworld->rebuildNodeTree(voxel, root_component_node))
     {
         std::cout << "Cycle detected" << std::endl;
         addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());

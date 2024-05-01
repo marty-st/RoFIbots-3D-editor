@@ -425,6 +425,8 @@ private:
 
     /* ROTATE COMPONENT */
     void rotateComponent();
+    void rotateVoxel(voxel_ptr voxel, float angle);
+    void rotateConnector(connector_ptr connector, float angle);
     
     /* NODE TREE REBUILD */
     void setRofiWorldNodeTreeToScene(const std::vector<node_ptr> &prev_node_tree, const std::vector<node_ptr> &new_node_tree);
@@ -432,7 +434,7 @@ private:
     void removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_tree);
 
     bool rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld);
-    bool rebuildRofiWorldNodeTree(node_ptr component_node, rofiworld_ptr rofiworld);
+    bool rebuildRofiWorldNodeTree(voxel_ptr voxel, node_ptr root_component_node, rofiworld_ptr rofiworld);
 };
 
 }

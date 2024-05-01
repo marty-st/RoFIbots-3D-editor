@@ -113,6 +113,7 @@ class RotationConnector : public Connector
     enum class connector_type semantic_type = connector_type::empty;
     float neg_rotation_limit = -90.0f;
     float pos_rotation_limit = 90.0f;
+    float current_rotation = 0.0f;
 
     RotationConnector(const RotationConnector &other);
     RotationConnector(const RotationConnector &&other);
@@ -145,6 +146,12 @@ public:
 
     float &getNegRotationLimit() { return neg_rotation_limit; }
     float &getPosRotationLimit() { return pos_rotation_limit; }
+
+    void setNegRotationLimit(float degree_angle) { neg_rotation_limit = degree_angle; }
+    void setPosRotationLimit(float degree_angle) { pos_rotation_limit = degree_angle; }
+
+    float &getCurrentRotation() { return current_rotation; }
+    void setCurrentRotation(float degree_angle) { current_rotation = degree_angle; }
 
     bool isStranded() const override { return connection.first.expired(); }
 
