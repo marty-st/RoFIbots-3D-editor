@@ -557,11 +557,15 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
 
     ImGui::DragFloat("Step", &data.module_rotation_step, 0.25f, 0.0f, 90.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
 
-    glm::vec3 euler_angles = glm::degrees(glm::eulerAngles(data.selected_module->getNode()->getRotationLocal()));
+    glm::vec3 euler_angles;
+    euler_angles.x = glm::orientedAngle(glm::vec3(0.0f, 0.0f, 1.0f), data.selected_module->getNode()->getRotationAxisZLocal(), glm::vec3(1.0f, 0.0f, 0.0f));
+    euler_angles.y = glm::orientedAngle(glm::vec3(1.0f, 0.0f, 0.0f), data.selected_module->getNode()->getRotationAxisXLocal(), glm::vec3(0.0f, 1.0f, 0.0f));
+    euler_angles.z = glm::orientedAngle(glm::vec3(1.0f, 0.0f, 0.0f), data.selected_module->getNode()->getRotationAxisXLocal(), glm::vec3(0.0f, 0.0f, 1.0f));
+    euler_angles = glm::degrees(euler_angles);
     glm::vec3 prev_euler_angles = euler_angles;
 
-    float min_limit = -180.0f;
-    float max_limit = 180.0f;
+    float min_limit = -360.0f;
+    float max_limit = 360.0f;
 
     const char *button_labels[6] = { "##Arrow-X", "##Arrow-Y", "##Arrow-Z", "##Arrow+X", "##Arrow+Y", "##Arrow+Z" };
     const char *drag_labels[3] = { "##ModuleRotationDragX", "##ModuleRotationDragY", "##ModuleRotationDragZ" };
@@ -589,8 +593,8 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
     if (data.editor_build_mode_II != edit::build_mode_II::rotate_component || !(data.voxel_selected || data.connector_selected))
         return;
 
-    float min_limit = -180.0f;
-    float max_limit = 180.0f;
+    float min_limit = -360.0f;
+    float max_limit = 360.0f;
     float current_rotation = 0.0f;
     float prev_rotation = 0.0f;
 
@@ -603,8 +607,10 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
     }
     else
     {
-        // current_rotation = glm::degrees(2.0f * acos( data.voxel->getNode()->getRotationLocal().w));
-        current_rotation = glm::degrees(glm::eulerAngles(data.voxel->getNode()->getRotationLocal()).y) - 90.0f;
+        auto voxel_y_axis = data.voxel->getNode()->getRotationAxisYLocal();
+        auto rotated_angle_rad = glm::orientedAngle(glm::vec3(0.0f, 1.0f, 0.0f), voxel_y_axis, glm::vec3(0.0f, 0.0f, 1.0f));
+
+        current_rotation = voxel_y_axis.z < 0.0f ? -glm::degrees(rotated_angle_rad) : glm::degrees(rotated_angle_rad);
     }
     prev_rotation = current_rotation;
 

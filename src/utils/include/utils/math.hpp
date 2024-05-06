@@ -16,5 +16,6 @@
 #include <glm/gtx/quaternion.hpp>
 #include "glm/gtx/string_cast.hpp"
 #include "glm/gtc/epsilon.hpp"
+#include <glm/gtx/vector_angle.hpp>
 
 #endif

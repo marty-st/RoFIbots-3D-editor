@@ -2449,17 +2449,17 @@ void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles
 {
     if (rotation_angles.x != 0.0f)
     {
-        auto x_rotation = glm::angleAxis(glm::radians(rotation_angles.x), glm::vec3(1.0f, 0.0f, 0.0f));
+        auto x_rotation = glm::angleAxis(glm::radians(rotation_angles.x),  selected_module->getNode()->getRotationAxisXLocal());
         selected_module->getNode()->rotateRotationQuat(x_rotation);
     }
     if (rotation_angles.y != 0.0f)
     {
-        auto y_rotation = glm::angleAxis(glm::radians(rotation_angles.y), glm::vec3(0.0f, 1.0f, 0.0f));
+        auto y_rotation = glm::angleAxis(glm::radians(rotation_angles.y), selected_module->getNode()->getRotationAxisYLocal());
         selected_module->getNode()->rotateRotationQuat(y_rotation);
     }
     if (rotation_angles.z != 0.0f)
     {
-        auto z_rotation = glm::angleAxis(glm::radians(rotation_angles.z), glm::vec3(0.0f, 0.0f, 1.0f));
+        auto z_rotation = glm::angleAxis(glm::radians(rotation_angles.z), selected_module->getNode()->getRotationAxisZLocal());
         selected_module->getNode()->rotateRotationQuat(z_rotation);
     }
 

@@ -905,6 +905,9 @@ const std::map<uint64_t, objectbase_ptr> import_um_shoes(voxel_graph_ptr vg,
             shoe_node = Node::create(glm::vec3(1.5f, 0.0f, 0.0f), get_connector_face_rotation(enum_to_vec(side::x_pos)));
 
         auto connector = vg->addConnector(shoe_node, connector_type::rotation, enum_to_vec(side::x_pos), enum_to_vec(side::z_neg));
+        auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+        rot_con->setNegRotationLimit(min);
+        rot_con->setPosRotationLimit(max);
 
         vg->join(connector, body, enum_to_vec(side::z_neg));
         id_shoe_pairs.emplace(to, connector);
