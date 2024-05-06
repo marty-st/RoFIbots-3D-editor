@@ -134,6 +134,7 @@ class Editor
     mode_II prev_mode_II = editor_mode_II;
     build_mode_I prev_build_mode_I = editor_build_mode_I;
     build_mode_II prev_build_mode_II = editor_build_mode_II;
+
     bool is_placing_module = false;
     bool is_removing_module = false;
     bool is_connecting_modules = false;
@@ -141,11 +142,14 @@ class Editor
     bool is_moving_module = false;
     bool is_rotating_module = false;
     bool is_rotating_component = false;
+
     glm::vec3 module_position = glm::vec3(0.0f);
     glm::vec3 module_rotation_angles = glm::vec3(0.0f);
     float component_rotation_angle = 0.0f;
+
     state control_state = state::select;
     bool ui_visible = true;
+
     rofi::component chosen_component = rofi::component::voxel; 
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
     std::vector<rofi::component> allowed_components = { rofi::component::voxel };
@@ -183,7 +187,7 @@ class Editor
     module_ptr prev_selected_module;
 
     node_ptr prev_rebuild_node;
-    bool can_rotate_component = false;
+    bool can_rotate_component = true;
 
     bool rofi_invalid_state = false;
 
@@ -418,6 +422,7 @@ private:
     /* ROTATE COMPONENT ACTION HELPERS */
     void updateSelectedComponent();
     bool checkSelectedComponentValid();
+    void updateRotationHint();
 
     /* EXIT */
     void exitBuildModeII(const build_mode_II previous_build_mode);

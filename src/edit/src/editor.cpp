@@ -45,17 +45,6 @@ void Editor::manageUI()
         ui.voxel = nullptr;
         ui.connector = nullptr;
     }
-    // if (editor_phase == phase::one && editor_mode_I == mode_I::build)
-    // {
-    //     if (connector_selected)
-    //         ui.connector = getConnector(scene->getSelection());
-    //     else
-    //         ui.connector = nullptr;
-    //     if (voxel_selected)
-    //         ui.voxel = getVoxel(scene->getSelection());
-    //     else 
-    //         ui.voxel = nullptr;
-    // }
 
     bool saved = false;
     bool exported = false;
@@ -2079,8 +2068,10 @@ void Editor::doRotateComponentAction()
 {
     selectObject();
     updateSelectedComponent();
+    updateRotationHint();
     rotateComponent();
-    // detectCollision(is_rotating_component, rofiworld);
+    // TO DO: This detects collision between 30 and 60 degrees when rotating shoes
+    detectCollision(can_rotate_component, rofiworld);
 }
 
 void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
@@ -2136,8 +2127,14 @@ void Editor::exitRotateComponent()
 {
     scene->manageSelection(nullptr);
     prev_rebuild_node = nullptr;
-    can_rotate_component = false;
+    can_rotate_component = true;
     is_rotating_component = false;
+
+    if (!detectCollision(true, rofiworld))
+    {
+        toggleRoFIInvalidStateMesh(false);
+        rofi_invalid_state = false;
+    }
 }
 
 void Editor::controlAddModule()
@@ -2287,6 +2284,20 @@ bool Editor::checkSelectedComponentValid()
     }
 
     return true;
+}
+
+void Editor::updateRotationHint()
+{
+    if (timer.passed_seconds() - error_start_second > 1)
+    {
+        toggleRoFIInvalidStateMesh(false);
+        rofi_invalid_state = false;
+    }
+    else
+    {
+        toggleRoFIInvalidStateMesh(true);
+        rofi_invalid_state = true;
+    }
 }
 
 void Editor::addModule()
@@ -2482,12 +2493,7 @@ void Editor::rotateComponent()
 {
     auto selection = scene->getSelection();
     if (!selection || !is_rotating_component)
-    {
-        // if (!rofi_invalid_state)
-            // toggleRoFIInvalidStateMesh(false);
-
         return;
-    }
 
     bool is_voxel = isVoxel(selection);
     auto voxel = is_voxel 
@@ -2502,11 +2508,10 @@ void Editor::rotateComponent()
 
     if (!can_rotate_component)
     {
-        // toggleRoFIInvalidStateMesh(true);
+        setError("Cycle detected, rotation not permited.");
         return;
     }
 
-    // TO DO: add rotation of rest of the module - if user wants to rotate everything but one shoe
     if (is_voxel)
         rotateVoxel(voxel, component_rotation_angle);
     else

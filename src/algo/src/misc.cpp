@@ -60,7 +60,7 @@ bool face_each_other(node_ptr fst_node, node_ptr snd_node, glm::vec3 axis)
     ASSUMPTION(glm::length(axis) == 1.0f);
 
     auto abs_axis = glm::abs(axis);
-    float epsilon = 0.0001f;
+    float epsilon = 0.001f;
 
     if (abs_axis == glm::vec3(1.0f, 0.0f, 0.0f))
         return glm::all(glm::epsilonEqual(fst_node->getRotationAxisXWorld(), -snd_node->getRotationAxisXWorld(), epsilon));
