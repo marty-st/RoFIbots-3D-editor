@@ -73,16 +73,26 @@ std::vector<unsigned int> AABB::getIndices() const
 std::pair<glm::vec3, glm::vec3> AABB::getLHWorld(node_ptr node) const
 {
     std::pair<glm::vec3, glm::vec3> LH_world;
+    auto node_model_world = node->getModelMatWorld();
 
-    auto node_trans = node->getTranslationMatWorld();
-    auto node_rotate = node->getRotationMatWorld();
-    auto node_scale = node->getScaleMatWorld();
-
-    LH_world.first = node_trans * node_rotate * node_scale * glm::vec4(LH.first, 1);
-    LH_world.second = node_trans * node_rotate * node_scale * glm::vec4(LH.second, 1);
+    LH_world.first = node_model_world * glm::vec4(LH.first, 1);
+    LH_world.second = node_model_world * glm::vec4(LH.second, 1);
 
     return LH_world;
 }
+
+std::pair<glm::vec3, glm::vec3> AABB::getAALHWorld(node_ptr node) const
+{
+    std::pair<glm::vec3, glm::vec3> AALH_world;
+    auto node_translation = node->getTranslationMatWorld();
+    auto node_scale = node->getScaleMatWorld();
+
+    AALH_world.first = node_translation * node_scale * glm::vec4(LH.first, 1);
+    AALH_world.second = node_translation * node_scale * glm::vec4(LH.second, 1);
+
+    return AALH_world;
+}
+
 std::array<glm::vec3, 8> AABB::getAABBWorld(node_ptr node) const
 {
     std::array<glm::vec3, 8> AABB_world;

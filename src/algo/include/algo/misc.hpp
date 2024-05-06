@@ -1,6 +1,7 @@
 #ifndef MISC_INCLUDED
 #define MISC_INCLUDED
 
+#include <common/aabb.hpp>
 #include <common/node.hpp>
 #include <common/objectbase.hpp>
 #include <utils/math.hpp>
@@ -16,5 +17,7 @@ glm::quat get_connector_face_rotation(glm::vec3 local_direction);
 glm::quat get_shared_voxel_face_rotation(glm::vec3 local_direction);
 /* Returns true when two nodes face each other on a given orthonormal axis ( first axis = -second axis ) */
 bool face_each_other(node_ptr fst_node, node_ptr snd_node, glm::vec3 axis); 
+
+bool AABB_intersect(const AABB &fst_aabb, const AABB &snd_aabb, const node_ptr &fst_node, const node_ptr &snd_node);
 
 #endif

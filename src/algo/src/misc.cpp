@@ -71,3 +71,19 @@ bool face_each_other(node_ptr fst_node, node_ptr snd_node, glm::vec3 axis)
 
     return false;
 }
+
+bool AABB_intersect_axis(const std::pair<glm::vec3, glm::vec3> &fst_LH, const std::pair<glm::vec3, glm::vec3> &snd_LH, int axis)
+{
+    // isOverlapping1D(box1,box2) = xmax1 >= xmin2 and xmax2 >= xmin1
+    return fst_LH.second[axis] >= snd_LH.first[axis] && snd_LH.second[axis] >= fst_LH.first[axis];
+}
+
+bool AABB_intersect(const AABB &fst_aabb, const AABB &snd_aabb, const node_ptr &fst_node, const node_ptr &snd_node)
+{
+    auto fst_LH = fst_aabb.getAALHWorld(fst_node);
+    auto snd_LH = snd_aabb.getAALHWorld(snd_node);
+
+    return AABB_intersect_axis(fst_LH, snd_LH, 0)
+           && AABB_intersect_axis(fst_LH, snd_LH, 1)
+           && AABB_intersect_axis(fst_LH, snd_LH, 2);
+}

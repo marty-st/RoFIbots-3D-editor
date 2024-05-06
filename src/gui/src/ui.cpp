@@ -584,8 +584,7 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
     ImGui::End();
 
     data.module_rotation_angles = euler_angles - prev_euler_angles;
-    if (data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f))
-        data.is_rotating_module = true;
+    data.is_rotating_module = data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f);
 }
 
 void component_rotation_ui(const osi::Window &window, edit::UIData &data)
@@ -640,7 +639,7 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
     ImGui::End();
 
     data.component_rotation_angle = current_rotation - prev_rotation;
-    data.is_rotating_component = data.component_rotation_angle != 0 ? true : false;
+    data.is_rotating_component = data.component_rotation_angle != 0;
 }
 
 void save_module_ui(const osi::Window &window, edit::UIData &data)

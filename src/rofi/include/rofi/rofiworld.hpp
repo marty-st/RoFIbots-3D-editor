@@ -42,11 +42,13 @@ public:
     void addModule(module_ptr module);
     void removeModule(module_ptr module);
 
-    bool reachable(module_ptr fst_module, module_ptr snd_module);
+    bool reachable(module_ptr fst_module, module_ptr snd_module) const;
 
 
     bool rebuildNodeTree(module_ptr module);
     bool rebuildNodeTree(voxel_ptr voxel, node_ptr root_node);
+
+    bool detectCollision() const;
 
 private:
     void disconnectModule(module_ptr module);
@@ -57,8 +59,8 @@ private:
     void removeNodeFromNodeTreeRec(const node_ptr node_to_remove, std::vector<node_ptr> &node_tree);
     void extendNodeTree(const std::vector<node_ptr> &nodes);
 
-    void traverseConnectedModules(module_ptr module, module_ptr initial_module, connector_ptr initial_shoe, std::set<module_ptr> &found_modules, bool &has_cycle);
-    void detectCycle(module_ptr next_module, module_ptr initial_module, connector_ptr opposite_connector, connector_ptr initial_shoe, bool &has_cycle);
+    void traverseConnectedModules(module_ptr module, module_ptr initial_module, connector_ptr initial_shoe, std::set<module_ptr> &found_modules, bool &has_cycle) const;
+    void detectCycle(module_ptr next_module, module_ptr initial_module, connector_ptr opposite_connector, connector_ptr initial_shoe, bool &has_cycle) const;
 
     void destroyNodeTree(const std::set<node_ptr> &module_set_nodes, std::vector<node_ptr> &node_tree);
 };

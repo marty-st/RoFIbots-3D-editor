@@ -1,5 +1,7 @@
 #include <rofi/rofiworld.hpp>
 
+#include <algo/misc.hpp>
+#include <gfx/mesh.hpp>
 #include <rofi/connector.hpp>
 
 #include <algorithm>
@@ -79,7 +81,7 @@ void RofiWorld::removeModule(module_ptr module)
     modules_nodes_set.erase(module->getNode());
 }
 
-bool RofiWorld::reachable(module_ptr fst_module, module_ptr snd_module)
+bool RofiWorld::reachable(module_ptr fst_module, module_ptr snd_module) const
 {
     std::set<module_ptr> found_modules;
     bool has_cycle = false; // Not being detected here
@@ -162,6 +164,44 @@ bool RofiWorld::rebuildNodeTree(voxel_ptr voxel, node_ptr root_node)
     return true;
 }
 
+bool RofiWorld::detectCollision() const
+{
+    for (const auto &[module_node, module] : nodes_map)
+    {
+        for (const auto &voxel : module->getParts()->getVoxels())
+        {
+            for (const auto &object : voxel->getNode()->getObjects())
+            {
+                auto mesh = std::dynamic_pointer_cast<Mesh>(object);
+                if (!mesh)
+                    continue;
+
+                for (const auto &[module_node2, module2] : nodes_map)
+                {
+                    if (module_node == module_node2)
+                        continue;
+
+                    for (const auto &voxel2 : module2->getParts()->getVoxels())
+                    {
+                        for (const auto &object2 : voxel2->getNode()->getObjects())
+                        {
+                            auto mesh2 = std::dynamic_pointer_cast<Mesh>(object2);
+                            if (!mesh2)
+                                continue;
+
+                            if (AABB_intersect(mesh->getAABB(), mesh2->getAABB(), voxel->getNode(), voxel2->getNode()))
+                                return true;
+                            
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
 /* PRIVATE */
 
 void RofiWorld::disconnectModule(module_ptr module)
@@ -208,7 +248,7 @@ void RofiWorld::extendNodeTree(const std::vector<node_ptr> &nodes)
     node_tree.insert(node_tree.end(), nodes.begin(), nodes.end());
 }
 
-void RofiWorld::traverseConnectedModules(module_ptr module, module_ptr initial_module, connector_ptr initial_shoe, std::set<module_ptr> &found_modules, bool &has_cycle)
+void RofiWorld::traverseConnectedModules(module_ptr module, module_ptr initial_module, connector_ptr initial_shoe, std::set<module_ptr> &found_modules, bool &has_cycle) const
 {
     auto module_vg = module->getParts();
     found_modules.emplace(module);
@@ -229,7 +269,7 @@ void RofiWorld::traverseConnectedModules(module_ptr module, module_ptr initial_m
     }
 }
 
-void RofiWorld::detectCycle(module_ptr next_module, module_ptr initial_module, connector_ptr opposite_connector, connector_ptr initial_shoe, bool &has_cycle)
+void RofiWorld::detectCycle(module_ptr next_module, module_ptr initial_module, connector_ptr opposite_connector, connector_ptr initial_shoe, bool &has_cycle) const
 {
     auto opposite_rot_con = std::dynamic_pointer_cast<RotationConnector>(opposite_connector);
     connector_ptr opposite_head_con;

@@ -1943,6 +1943,9 @@ void Editor::linkImportVoxelGraphToNodes(const voxel_graph_ptr vg)
 
 void Editor::toggleRoFIInvalidStateMesh(bool invalid)
 {
+    if (invalid == rofi_invalid_state)
+        return;
+        
     if (invalid)
     {
         voxel_mesh->setMaterial(mat::red_highlight);
@@ -2050,6 +2053,7 @@ void Editor::doAddModuleAction()
     controlAddModule();
     updateSelectedModule();
     addModule();
+    detectCollision(is_placing_module, rofiworld);
 }
 
 void Editor::doConnectModuleAction()
@@ -2059,6 +2063,7 @@ void Editor::doConnectModuleAction()
     selectObject();
     updateSelectedConnectors();
     connectModule();
+    detectCollision(is_connecting_modules || is_disconnecting_modules, rofiworld);
 }
 
 void Editor::doManipulateModuleAction()
@@ -2067,6 +2072,7 @@ void Editor::doManipulateModuleAction()
     selection_previous_frame = scene->getSelection();
     selectModule();
     manipulateModule();
+    detectCollision(is_moving_module || is_rotating_module || is_removing_module,  rofiworld);
 }
 
 void Editor::doRotateComponentAction()
@@ -2074,6 +2080,7 @@ void Editor::doRotateComponentAction()
     selectObject();
     updateSelectedComponent();
     rotateComponent();
+    // detectCollision(is_rotating_component, rofiworld);
 }
 
 void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
@@ -2095,6 +2102,7 @@ void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
 void Editor::exitAddModule()
 {
     removeModuleFromScene(selected_module);
+    is_placing_module = false;
     selected_module = nullptr;
     prev_selected_module = nullptr;
 }
@@ -2110,6 +2118,9 @@ void Editor::exitConnectModule()
     selected_connectors = {nullptr, nullptr};
     first_connector_highlights = {glm::vec3(0.0f), nullptr};
     second_connector_highlights = {glm::vec3(0.0f), nullptr};
+
+    is_connecting_modules = false;
+    is_disconnecting_modules = false;
 }
 
 void Editor::exitManipulateModule()
@@ -2118,6 +2129,7 @@ void Editor::exitManipulateModule()
     selected_module = nullptr;
     is_moving_module = false;
     is_rotating_module = false;
+    is_removing_module = false;
 }
 
 void Editor::exitRotateComponent()
@@ -2132,6 +2144,8 @@ void Editor::controlAddModule()
 {
     if (keyboard.just_pressed().contains("Escape"))
         selected_module = nullptr;
+
+    is_placing_module = object_moving && mouse.just_pressed().contains("MouseLeft");
 }
 
 void Editor::controlConnectModule()
@@ -2280,7 +2294,7 @@ void Editor::addModule()
     if (!selected_module)
         return;
 
-    if (object_moving && mouse.just_pressed().contains("MouseLeft"))
+    if (is_placing_module)
     {
         object_moving = false;
         placeModule(selected_module);
@@ -2462,8 +2476,6 @@ void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles
         auto z_rotation = glm::angleAxis(glm::radians(rotation_angles.z), selected_module->getNode()->getRotationAxisZLocal());
         selected_module->getNode()->rotateRotationQuat(z_rotation);
     }
-
-    is_rotating_module = false;
 }
 
 void Editor::rotateComponent()
@@ -2593,6 +2605,21 @@ bool Editor::rebuildRofiWorldNodeTree(voxel_ptr voxel, node_ptr root_component_n
     addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
 
     return true;
+}
+
+/* COLLISION DETECTION */
+
+bool Editor::detectCollision(bool something_changed, rofiworld_ptr rofiworld)
+{
+    if (!something_changed)
+        return false;
+    
+    auto collision_detected = rofiworld->detectCollision();
+
+    toggleRoFIInvalidStateMesh(collision_detected);
+    rofi_invalid_state = collision_detected;
+
+    return collision_detected;
 }
 
 }

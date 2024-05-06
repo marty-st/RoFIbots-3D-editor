@@ -25,6 +25,7 @@ public:
     std::vector<unsigned int> getIndices() const;
 
     std::pair<glm::vec3, glm::vec3> getLHWorld(node_ptr node) const;
+    std::pair<glm::vec3, glm::vec3> getAALHWorld(node_ptr node) const;
     std::array<glm::vec3, 8> getAABBWorld(node_ptr node) const;
 };
 

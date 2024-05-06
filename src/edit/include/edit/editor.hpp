@@ -134,6 +134,7 @@ class Editor
     mode_II prev_mode_II = editor_mode_II;
     build_mode_I prev_build_mode_I = editor_build_mode_I;
     build_mode_II prev_build_mode_II = editor_build_mode_II;
+    bool is_placing_module = false;
     bool is_removing_module = false;
     bool is_connecting_modules = false;
     bool is_disconnecting_modules = false;
@@ -462,6 +463,9 @@ private:
 
     bool rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld);
     bool rebuildRofiWorldNodeTree(voxel_ptr voxel, node_ptr root_component_node, rofiworld_ptr rofiworld);
+
+    /* COLLISION DETECTION */
+    bool detectCollision(bool something_changed, rofiworld_ptr rofiworld);
 };
 
 }
