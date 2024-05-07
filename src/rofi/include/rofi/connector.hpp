@@ -203,6 +203,8 @@ public:
 
 enum class side vec_to_enum(glm::vec3 local_direction);
 glm::vec3 enum_to_vec(enum class side s);
+cardinal degree_to_cardinal(float degree_angle);
+float cardinal_to_degree(cardinal orientation);
 
 }
 

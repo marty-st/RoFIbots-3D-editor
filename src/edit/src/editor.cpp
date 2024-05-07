@@ -2483,9 +2483,17 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     auto first_con_parent_diff = first_con_node->getPositionWorld() - first_parent->getPositionWorld();
     first_parent->setPosVec(second_world_pos - first_con_parent_diff);
 
-    // auto destination_facing = -destination_connector->getNode()->getRotationAxisZWorld();
-    // auto source_facing = -first_con_node->getRotationAxisZWorld();
+    auto destination_facing = -destination_connector->getNode()->getRotationAxisZWorld();
+    auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
+    auto source_facing = -first_con_node->getRotationAxisZWorld();
+    auto source_north = source_connector->getNode()->getRotationAxisXWorld();
+
+    // rotate to face each other
+    // first_parent->rotateRotationQuat(glm::angleAxis)
     
+    // rotate to selected cardinality
+    // auto north_delta = glm::orientedAngle(source_north, destination_north, )
+    // first_parent->rotateRotationQuat(glm::angleAxis())
 }
 
 void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles)

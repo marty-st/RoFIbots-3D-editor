@@ -2,8 +2,6 @@
 
 #include <rofi/voxel.hpp>
 
-#include <iostream>
-
 namespace rofi
 {
 
@@ -79,25 +77,15 @@ bool Connector::shares_module_link(connector_ptr fst_connector, connector_ptr sn
 
 cardinal Connector::get_mutual_orientation(connector_ptr fst_connector, connector_ptr snd_connector)
 {
+    ASSUMPTION(Connector::shares_module_link(fst_connector, snd_connector));
+
     auto fst_north = fst_connector->getNode()->getRotationAxisXWorld();
     auto snd_north = snd_connector->getNode()->getRotationAxisXWorld();
     auto oriented_angle = glm::degrees(glm::orientedAngle(fst_north, 
                                                           snd_north, 
                                                           fst_connector->getNode()->getRotationAxisZWorld()));
 
-    std::cout << "oriented angle: " << oriented_angle << std::endl;
-
-    float epsilon = 0.001f;
-    if (glm::epsilonEqual(oriented_angle, 0.0f, epsilon))
-        return North;
-    if (glm::epsilonEqual(oriented_angle, -90.0f, epsilon))
-        return East;
-    if (glm::epsilonEqual(oriented_angle, 180.0f, epsilon))
-        return South;
-    if (glm::epsilonEqual(oriented_angle, 90.0f, epsilon))
-        return West;
-
-    ASSUMPTION(false);    
+    return degree_to_cardinal(oriented_angle);
 }
 
 bool Connector::hasModuleLink() const
@@ -391,6 +379,39 @@ glm::vec3 enum_to_vec(side s)
             ASSUMPTION(false);
             // MSVC throws warning otherwise
             return glm::vec3();
+    }
+}
+
+cardinal degree_to_cardinal(float degree_angle)
+{
+    float epsilon = 0.001f;
+    if (glm::epsilonEqual(degree_angle, 0.0f, epsilon))
+        return North;
+    if (glm::epsilonEqual(degree_angle, -90.0f, epsilon))
+        return East;
+    if (glm::epsilonEqual(degree_angle, 180.0f, epsilon))
+        return South;
+    if (glm::epsilonEqual(degree_angle, 90.0f, epsilon))
+        return West;
+
+    ASSUMPTION(false);    
+}
+float cardinal_to_degree(cardinal orientation)
+{
+    switch(orientation)
+    {
+        using enum cardinal;
+        case North:
+            return 0.0f;
+        case East:
+            return -90.0f;
+        case South:
+            return 180.0f;
+        case West:
+            return 90.0f;
+        default:
+            ASSUMPTION(false);
+            return 0.0f;
     }
 }
 
