@@ -1077,12 +1077,14 @@ void Editor::setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type)
 
         auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(voxel->getRotationConnector().lock());
         auto [fst, snd] = rot_con->getBoundConnectors();
-        std::vector<node_ptr> connector_nodes = { rot_con->getNode(), fst.lock()->getNode(), snd.lock()->getNode() };
+        auto rot_con_node = rot_con->getNode();
+        std::vector<node_ptr> connector_nodes = { rot_con_node, fst.lock()->getNode(), snd.lock()->getNode() };
+        std::vector<node_ptr> parent_nodes = { voxel_node, rot_con_node, rot_con_node };
 
-        for (auto &connector_node : connector_nodes)
+        for (int i = 0; i < 3; ++i)
         {
-            if (!connector_node->getParent().expired())
-                connector_node->getParent().lock()->transferChild(connector_node, voxel_node, true);
+            if (!connector_nodes[i]->getParent().expired())
+                connector_nodes[i]->getParent().lock()->transferChild(connector_nodes[i], parent_nodes[i], true);
         }
     }
 }
@@ -2147,7 +2149,19 @@ void Editor::controlAddModule()
 
 void Editor::controlConnectModule()
 {
-    is_connecting_modules = keyboard.down().contains("M");
+    if (keyboard.just_pressed().contains("Escape"))
+    {
+        selected_connectors = {nullptr, nullptr};
+        first_connector_highlights = {glm::vec3(0.0f), nullptr};
+        second_connector_highlights = {glm::vec3(0.0f), nullptr};
+        scene->manageSelection(nullptr);
+        scene->manageHighlight(glm::vec3(0.0f), nullptr);
+        scene->manageSecondarySelection({first_connector_highlights.second, second_connector_highlights.second});
+        scene->manageSecondaryHighlights({first_connector_highlights});
+        return;
+    }
+    
+    is_connecting_modules = keyboard.down().contains("M") || is_connecting_modules;
 }
 
 void Editor::controlManipulateModule()
@@ -2468,13 +2482,17 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     auto second_world_pos = destination_connector->getNode()->getPositionWorld();
     auto first_con_parent_diff = first_con_node->getPositionWorld() - first_parent->getPositionWorld();
     first_parent->setPosVec(second_world_pos - first_con_parent_diff);
+
+    // auto destination_facing = -destination_connector->getNode()->getRotationAxisZWorld();
+    // auto source_facing = -first_con_node->getRotationAxisZWorld();
+    
 }
 
 void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles)
 {
     if (rotation_angles.x != 0.0f)
     {
-        auto x_rotation = glm::angleAxis(glm::radians(rotation_angles.x),  selected_module->getNode()->getRotationAxisXLocal());
+        auto x_rotation = glm::angleAxis(glm::radians(rotation_angles.x), selected_module->getNode()->getRotationAxisXLocal());
         selected_module->getNode()->rotateRotationQuat(x_rotation);
     }
     if (rotation_angles.y != 0.0f)

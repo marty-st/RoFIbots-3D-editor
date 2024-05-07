@@ -19,6 +19,7 @@ using connector_weak_ptr = std::weak_ptr<rofi::Connector>;
 
     enum class side { x_pos, x_neg, y_pos, y_neg, z_pos, z_neg, undefined };
     enum class connector_type {fixed, open, rotation, shared_rotation, empty};
+    enum cardinal { North, East, South, West };
 
 class Connector : public ObjectBase
 {
@@ -46,6 +47,7 @@ public:
 
     static connector_ptr copy(connector_ptr other_connector);
     static bool shares_module_link(connector_ptr fst_connector, connector_ptr snd_connector);
+    static cardinal get_mutual_orientation(connector_ptr fst_connector, connector_ptr snd_connector);
 
     bool isFull() const { return !connection.first.expired() && !connection.second.expired(); }
     bool isEmpty() const { return connection.first.expired() && connection.second.expired(); }

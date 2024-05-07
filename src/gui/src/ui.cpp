@@ -242,6 +242,7 @@ void mode_II_build_ui(const osi::Window &window, edit::UIData &data)
 {
     mode_II_build_selection_ui(window, data);
     module_selection_ui(window, data);
+    module_connection_ui(window, data);
     module_movement_ui(window, data);
     module_rotation_ui(window, data);
     component_rotation_ui(window, data);
@@ -508,6 +509,73 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
         }
         ImGui::EndListBox();
     }
+    ImGui::End();
+}
+
+void module_connection_ui(const osi::Window &window, edit::UIData &data)
+{
+    using namespace rofi;
+    if (data.editor_build_mode_II != edit::build_mode_II::connect_module 
+        || data.selected_connectors.first == nullptr 
+        || data.selected_connectors.second == nullptr)
+    {
+        data.is_connecting_modules = false;
+        return;
+    }
+
+    auto fst_connector = data.selected_connectors.first;
+    auto snd_connector = data.selected_connectors.second;
+
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+
+    ImGui::Begin("Connect##ModuleConnectionMenu", NULL, ImGuiWindowFlags_NoMove 
+                                                              | ImGuiWindowFlags_NoResize 
+                                                              | ImGuiWindowFlags_NoCollapse 
+                                                              | ImGuiWindowFlags_AlwaysAutoResize);
+
+    using enum cardinal;
+    
+    if (Connector::shares_module_link(fst_connector, snd_connector))
+    {
+        ImGui::Text("Mutual Orientation:");
+        std::string orientation;
+        switch(Connector::get_mutual_orientation(fst_connector, snd_connector))
+        {
+            case North: 
+                orientation = "North";
+                break;
+            case East:  
+                orientation = "East";
+                break;
+            case South:  
+                orientation = "South";
+                break;
+            case West:  
+                orientation = "West";
+                break;
+        }
+        ImGui::Text(orientation.c_str());
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.7f, 0.0f, 0.0f, 1.0f));
+        data.is_connecting_modules = ImGui::Button("Disconnect");
+        ImGui::PopStyleColor();
+    }
+    else
+    {
+        int selection = static_cast<int>(data.selected_cardinality);
+        ImGui::RadioButton("North", &selection, 0);                       
+        ImGui::RadioButton("East", &selection, 1);                       
+        ImGui::RadioButton("South", &selection, 2);                       
+        ImGui::RadioButton("West", &selection, 3);
+        data.selected_cardinality = selection == 0 ? North : selection == 1 ? East : selection == 2 ? South : West;
+        
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.7f, 1.0f));
+        data.is_connecting_modules = ImGui::Button("Connect");
+        ImGui::PopStyleColor();
+    }
+
+
     ImGui::End();
 }
 

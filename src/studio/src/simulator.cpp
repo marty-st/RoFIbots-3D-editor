@@ -38,8 +38,7 @@ void Simulator::update()
 
 void Simulator::present()
 {
-    /* Present the state to the user (i.e., render objects)
-     * For now, we just clear screen buffers and show some gui widget. */
+    /* Present the state to the user (i.e., render objects) */
 
     show_ui(window(), editor->getUIData());
     show_edit_error_msg(window(), editor->getUIData(), timer().passed_seconds());

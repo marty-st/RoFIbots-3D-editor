@@ -43,6 +43,7 @@ void build_toolbar_ui(const osi::Window &window, edit::UIData &data);
 void build_toolbar_buttons(edit::UIData &data);
 void set_build_toolbar_button_colors(edit::UIData &data);
 void module_selection_ui(const osi::Window &window, edit::UIData &data);
+void module_connection_ui(const osi::Window &window, edit::UIData &data);
 void module_movement_ui(const osi::Window &window, edit::UIData &data);
 void module_rotation_ui(const osi::Window &window, edit::UIData &data);
 void component_rotation_ui(const osi::Window &window, edit::UIData &data);

@@ -2,6 +2,8 @@
 
 #include <rofi/voxel.hpp>
 
+#include <iostream>
+
 namespace rofi
 {
 
@@ -73,6 +75,29 @@ bool Connector::shares_module_link(connector_ptr fst_connector, connector_ptr sn
         return true;
 
     return false;
+}
+
+cardinal Connector::get_mutual_orientation(connector_ptr fst_connector, connector_ptr snd_connector)
+{
+    auto fst_north = fst_connector->getNode()->getRotationAxisXWorld();
+    auto snd_north = snd_connector->getNode()->getRotationAxisXWorld();
+    auto oriented_angle = glm::degrees(glm::orientedAngle(fst_north, 
+                                                          snd_north, 
+                                                          fst_connector->getNode()->getRotationAxisZWorld()));
+
+    std::cout << "oriented angle: " << oriented_angle << std::endl;
+
+    float epsilon = 0.001f;
+    if (glm::epsilonEqual(oriented_angle, 0.0f, epsilon))
+        return North;
+    if (glm::epsilonEqual(oriented_angle, -90.0f, epsilon))
+        return East;
+    if (glm::epsilonEqual(oriented_angle, 180.0f, epsilon))
+        return South;
+    if (glm::epsilonEqual(oriented_angle, 90.0f, epsilon))
+        return West;
+
+    ASSUMPTION(false);    
 }
 
 bool Connector::hasModuleLink() const

@@ -77,6 +77,9 @@ public:
     bool &connector_selected;
     bool &primary_axis;
 
+    bool &is_connecting_modules;
+    rofi::cardinal &selected_cardinality;
+    std::pair<connector_ptr, connector_ptr> &selected_connectors;
     bool &is_moving_module;
     glm::vec3 &module_position;
     bool &is_rotating_module;
@@ -87,9 +90,12 @@ public:
     std::string &error_msg;
     double &error_start_second;
 
-    UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, build_mode_II &_editor_build_mode_II, state &_control_state, bool &_ui_visible, 
-           rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_module,
-           bool &_connector_selected, bool &_voxel_selected, bool &_is_moving_module, glm::vec3 &_module_position, bool &_is_rotating_module, glm::vec3 &_module_rotation_angles, bool &_is_rotating_component, float &_component_rotation_angle,
+    UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, build_mode_II &_editor_build_mode_II, 
+           state &_control_state, bool &_ui_visible, rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, 
+           std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_module, bool &_is_connecting_modules,
+           rofi::cardinal &_selected_cardinality, std::pair<connector_ptr, connector_ptr> &_selected_connectors, bool &_connector_selected, bool &_voxel_selected, 
+           bool &_is_moving_module, glm::vec3 &_module_position, bool &_is_rotating_module, glm::vec3 &_module_rotation_angles, 
+           bool &_is_rotating_component, float &_component_rotation_angle,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
     editor_phase{_editor_phase},
@@ -104,6 +110,9 @@ public:
     allowed_components{_allowed_components},
     modules{_modules},
     selected_module{_selected_module},
+    is_connecting_modules{_is_connecting_modules},
+    selected_cardinality{_selected_cardinality},
+    selected_connectors{_selected_connectors},
     connector_selected{_connector_selected},
     voxel_selected{_voxel_selected},
     is_moving_module{_is_moving_module},
@@ -158,7 +167,7 @@ class Editor
     char module_type_buffer[256] = {0};
 
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
-                       chosen_component, chosen_con_type, allowed_components, modules, selected_module,
+                       chosen_component, chosen_con_type, allowed_components, modules, selected_module, is_connecting_modules, selected_cardinality, selected_connectors,
                        connector_selected, voxel_selected, is_moving_module, module_position, is_rotating_module, module_rotation_angles, is_rotating_component, component_rotation_angle,
                        error_msg, error_start_second, primary_axis};
 
@@ -191,6 +200,7 @@ class Editor
 
     bool rofi_invalid_state = false;
 
+    rofi::cardinal selected_cardinality = rofi::cardinal::North;
     std::pair<connector_ptr, connector_ptr> selected_connectors = {nullptr, nullptr};
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};

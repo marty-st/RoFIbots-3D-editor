@@ -13,6 +13,8 @@
 namespace rofi
 {
 
+enum class slot { ApX, AnX, AnZ, BpX, BnX, BnZ };
+
 class RofiWorld
 {
     std::string name;
