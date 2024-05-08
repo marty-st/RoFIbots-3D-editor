@@ -52,7 +52,7 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data);
 void save_module_ui(const osi::Window &window, edit::UIData &data);
 void export_file_ui(const osi::Window &window, edit::UIData &data);
 void rotation_settings(const osi::Window &window, edit::UIData &data);
-void axis_options(const osi::Window &window, edit::UIData &data);
+void experimental_warning(const osi::Window &window, edit::UIData &data);
 
 /* SPECTATE */
 void spectate_ui(const osi::Window &window);

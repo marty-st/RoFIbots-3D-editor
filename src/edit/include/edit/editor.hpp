@@ -49,7 +49,6 @@ public:
     bool save_module_prompt = false;
     bool save_module_visible = false;
     bool save_module_error = false;
-    bool also_export = false;
     char name_buffer[256] = {0};
     int module_id = 0;
     int add_module_list_index = -1;
@@ -394,7 +393,7 @@ private:
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);
     void resetModuleVoxelGraph(const build_mode_I type);
     void setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type);
-    void addToModules(voxel_graph_ptr vg, std::string name, std::string type);
+    void addToModules(std::string name, std::string type);
     void removeFromModules(voxel_graph_ptr vg);
     void removeFromModules(module_ptr module);
 

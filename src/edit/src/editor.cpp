@@ -61,16 +61,18 @@ void Editor::manageUI()
             saved = true;
             ui.save_module_prompt = false;
             ui.save_module_error = false;
+            ui.export_file_prompt = false;
             setModuleTypeBuffer(editor_build_mode_I);
-            addToModules(voxel_graph, std::string(ui.name_buffer), std::string(module_type_buffer));
+            export_module(voxel_graph, ui.name_buffer, ui.module_id, module_type_buffer);
+            addToModules(std::string(ui.name_buffer), std::string(module_type_buffer));
         }
     }
 
     if (ui.export_file_prompt)
     {
-        exported = false;
+        exported = true;
         ui.export_file_prompt = false;
-        ui.module_id = 0;
+        
         setModuleTypeBuffer(editor_build_mode_I);
         export_module(voxel_graph, ui.name_buffer, ui.module_id, module_type_buffer);
     }
@@ -80,6 +82,7 @@ void Editor::manageUI()
 
     if (saved || exported)
     {
+        ui.module_id = 0;
         ui.name_buffer[0] = '\0';
         memset(module_type_buffer, '\0', 256);
     }
@@ -1089,13 +1092,17 @@ void Editor::setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type)
     }
 }
 
-void Editor::addToModules(voxel_graph_ptr vg, std::string name, std::string type)
+void Editor::addToModules(std::string name, std::string type)
 {
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
-    auto component_ids = std::map<uint64_t, objectbase_ptr>{};
-    module_ptr new_module = std::make_shared<rofi::Module>(vg, name, type, component_ids);
-    setModuleNodeHierarchy(vg, type);
+    const std::string modules_directory = "./data/rofi/modules/";
+    const std::string module_file = name + std::string(".json");
+    const std::filesystem::path module_path = modules_directory + module_file;
+    module_ptr new_module = import_module(module_path);
+    linkImportVoxelGraphToNodes(new_module->getParts());
+    setModuleNodeHierarchy(new_module->getParts(), type);
+    setRoFIMesh(new_module->getParts());
     modules.emplace_back(new_module);
 }
 

@@ -235,7 +235,7 @@ void mode_I_build_ui(const osi::Window &window, edit::UIData &data)
     export_file_ui(window, data);
 
     rotation_settings(window, data);
-    // axis_options(window, data);
+    experimental_warning(window, data);
 }
 
 void mode_II_build_ui(const osi::Window &window, edit::UIData &data)
@@ -762,28 +762,20 @@ void save_module_ui(const osi::Window &window, edit::UIData &data)
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite);
 
-    if (data.also_export)
-    {
-        ImGui::InputInt("Module ID##SaveModuleIDInput", &data.module_id, 
-                        ImGuiInputTextFlags_AutoSelectAll
-                        | ImGuiInputTextFlags_AlwaysOverwrite
-                        | ImGuiInputTextFlags_CharsDecimal);
-    }
-    else
-        ImGui::NewLine();
+    ImGui::InputInt("Module ID##SaveModuleIDInput", &data.module_id, 
+                    ImGuiInputTextFlags_AutoSelectAll
+                    | ImGuiInputTextFlags_AlwaysOverwrite
+                    | ImGuiInputTextFlags_CharsDecimal);
 
     if (data.save_module_error)
         ImGui::Text("Error: Empty Module");
     else
         ImGui::NewLine();
     
-    ImGui::Checkbox("Export Module", &data.also_export);
-
     if (ImGui::Button("Submit")) {
         data.save_module_prompt = true;
+        data.export_file_prompt = true;
         data.save_module_visible = false;
-        if (data.also_export)
-            data.export_file_prompt = true;
     }
 
     ImGui::End();
@@ -836,7 +828,7 @@ void rotation_settings(const osi::Window &window, edit::UIData &data)
 
     float size_x = static_cast<float>(window.size().x);
     float size_y = static_cast<float>(window.size().y);
-    ImGui::SetNextWindowPos(ImVec2(size_x, size_y), ImGuiCond_Appearing, ImVec2(1.0f, 1.0f));
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Appearing, ImVec2(1.0f, 1.0f));
 
     ImGui::Begin("Rotation Limits", NULL, ImGuiWindowFlags_NoMove 
                                           | ImGuiWindowFlags_NoResize 
@@ -848,27 +840,16 @@ void rotation_settings(const osi::Window &window, edit::UIData &data)
     ImGui::End();
 }
 
-void axis_options(const osi::Window &window, edit::UIData &data)
+void experimental_warning(const osi::Window &window, edit::UIData &data)
 {
-    if (!data.voxel_selected 
-        || data.chosen_con_type != rofi::connector_type::rotation)
+    if (data.editor_build_mode_I != edit::build_mode_I::unknown)
         return;
 
-    auto prev_window_dimensions = ImGui::GetWindowSize();
-    auto min_width = ImGui::CalcTextSize("Axis Options").x * 2.0f;
-    ImGui::SetNextWindowPos(ImVec2(window.size().x - min_width, prev_window_dimensions.y + 200), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Appearing);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(min_width, 0), ImVec2(FLT_MAX, FLT_MAX));
-
-    ImGui::Begin("Axis Options", nullptr, ImGuiWindowFlags_NoMove 
-                                                | ImGuiWindowFlags_NoResize 
-                                                | ImGuiWindowFlags_NoCollapse);
-
-    if(ImGui::RadioButton("Primary", data.primary_axis == true))
-        data.primary_axis = true;
-    if(ImGui::RadioButton("Secondary", data.primary_axis == false))
-        data.primary_axis = false;
-
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(size_x * 0.5f, size_y * 0.25f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImGui::Begin("##ExperimentalWarning", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoMove);
+    ImGui::Text("WARNING: Experimental Mode! Use at own risk.");
     ImGui::End();
 }
 
@@ -953,7 +934,7 @@ void show_help_minimized(const osi::Window &window)
     ImGui::SetNextWindowPos(ImVec2(window.size().x - text_size.x, 
                                    window.size().y - text_size.y - 15.0f), 
                             ImGuiCond_Always);
-    ImGui::Begin("Help_Minimized", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground);
+    ImGui::Begin("Help_Minimized", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoMove);
     ImGui::Text(message);
     ImGui::End();
 }
