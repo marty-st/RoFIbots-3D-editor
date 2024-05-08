@@ -560,7 +560,6 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.7f, 0.0f, 0.0f, 1.0f));
         data.is_connecting_modules = ImGui::Button("Disconnect");
         
-        ImGui::SetTooltip("Disconnect (M)");
         if (ImGui::IsItemHovered())
             ImGui::SetTooltip("Disconnect (M)");
         ImGui::PopStyleColor();

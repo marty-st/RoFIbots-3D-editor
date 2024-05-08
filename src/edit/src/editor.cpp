@@ -1934,36 +1934,6 @@ void Editor::linkImportVoxelGraphToNodes(const voxel_graph_ptr vg)
 
 void Editor::toggleRoFIInvalidStateMesh(bool invalid, const std::set<module_ptr> &modules)
 {
-    // if (invalid == rofi_invalid_state)
-    //     return;
-        
-    // if (invalid)
-    // {
-    //     voxel_mesh->setMaterial(mat::red_highlight);
-    //     body_mesh->setMaterial(mat::red_highlight);
-
-    //     fixed_connector_mesh->setMaterial(mat::red_highlight);
-    //     open_connector_mesh->setMaterial(mat::red_highlight);
-    //     connected_connector_mesh->setMaterial(mat::red_highlight);
-    //     shared_connector_mesh->setMaterial(mat::red_highlight);
-
-    //     empty_shoe_mesh->setMaterial(mat::red_highlight);
-
-    // }
-    // else
-    // {
-    //     voxel_mesh->setMaterial(mat::yellow_plastic);
-    //     body_mesh->setMaterial(mat::black_plastic);
-
-    //     fixed_connector_mesh->setMaterial(mat::red_plastic);
-    //     open_connector_mesh->setMaterial(mat::blue_plastic);
-    //     connected_connector_mesh->setMaterial(mat::red_plastic);
-    //     shared_connector_mesh->setMaterial(mat::black_plastic);
-    //     empty_connector_mesh->setMaterial(mat::empty_material);
-
-    //     empty_shoe_mesh->setMaterial(mat::yellow_plastic);
-    // }
-
     for (auto &module : modules)
         setRoFIMesh(module->getParts(), invalid);
 }
@@ -2136,13 +2106,12 @@ void Editor::exitRotateComponent()
     prev_rebuild_node = nullptr;
     can_rotate_component = true;
     is_rotating_component = false;
-    rotation_locked_module = nullptr;
 
-    if (!detectCollision(true, rofiworld))
+    if (rotation_locked_module)
     {
-        toggleRoFIInvalidStateMesh(false, collided_modules);
-        rofi_invalid_state = false;
+        toggleRoFIInvalidStateMesh(false, {rotation_locked_module});
     }
+    rotation_locked_module = nullptr;
 }
 
 void Editor::controlAddModule()
@@ -2314,15 +2283,9 @@ void Editor::updateRotationHint()
         return;
 
     if (timer.passed_seconds() - error_start_second > 1)
-    {
         toggleRoFIInvalidStateMesh(false, {rotation_locked_module});
-        rofi_invalid_state = false;
-    }
     else
-    {
         toggleRoFIInvalidStateMesh(true, {rotation_locked_module});
-        rofi_invalid_state = true;
-    }
 }
 
 void Editor::addModule()
@@ -2563,7 +2526,11 @@ void Editor::rotateComponent()
         return;
     }
     else
+    {
+        if (rotation_locked_module)
+            setRoFIMesh(rotation_locked_module->getParts(), false);
         rotation_locked_module = nullptr;
+    }
 
     if (is_voxel)
         rotateVoxel(voxel, component_rotation_angle);
