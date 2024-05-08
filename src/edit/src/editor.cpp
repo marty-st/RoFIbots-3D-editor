@@ -1093,7 +1093,8 @@ void Editor::addToModules(voxel_graph_ptr vg, std::string name, std::string type
 {
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
-    module_ptr new_module = std::make_shared<rofi::Module>(vg, name, type);
+    auto component_ids = std::map<uint64_t, objectbase_ptr>{};
+    module_ptr new_module = std::make_shared<rofi::Module>(vg, name, type, component_ids);
     setModuleNodeHierarchy(vg, type);
     modules.emplace_back(new_module);
 }

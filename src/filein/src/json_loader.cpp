@@ -642,23 +642,24 @@ module_ptr import_module(const std::filesystem::path file_path)
     boost::json::array joints_array;
     boost::json::value id_value;
     boost::json::string type_string;
+    std::map<uint64_t, objectbase_ptr> component_ids = std::map<uint64_t, objectbase_ptr>{};
     get_module_data(json_object, components_array, id_value, joints_array, type_string);
 
     if (type_string == "passive cube")
-        return std::make_shared<rofi::Module>(import_passive_cube(components_array, joints_array), 
-                                              std::move(file_path.stem().string()), std::move(std::string(type_string)));
+        return std::make_shared<rofi::Module>(import_passive_cube(components_array, joints_array, component_ids), 
+                                              std::move(file_path.stem().string()), std::move(std::string(type_string)), std::move(component_ids));
     if (type_string == "universal")
-        return std::make_shared<rofi::Module>(import_universal(components_array, joints_array), 
-                                              std::move(file_path.stem().string()), std::move(std::string(type_string)));
+        return std::make_shared<rofi::Module>(import_universal(components_array, joints_array, component_ids), 
+                                              std::move(file_path.stem().string()), std::move(std::string(type_string)), std::move(component_ids));
     if (type_string == "pad")
-        return std::make_shared<rofi::Module>(import_pad(components_array, joints_array), 
-                                              std::move(file_path.stem().string()), std::move(std::string(type_string)));
+        return std::make_shared<rofi::Module>(import_pad(components_array, joints_array, component_ids), 
+                                              std::move(file_path.stem().string()), std::move(std::string(type_string)), std::move(component_ids));
     // if (type_string == "unknown")
     //     return std::make_shared<rofi::Module>(import_unknown(components_array, joints_array), 
                                                 //  std::move(file_path.string()), std::move(std::string(type_string)));
 
     ASSUMPTION(false);
-    return std::make_shared<rofi::Module>(std::make_shared<rofi::VoxelGraph>(), "Not", "Reachable");
+    return std::make_shared<rofi::Module>(std::make_shared<rofi::VoxelGraph>(), "Not", "Reachable", std::move(component_ids));
 }
 
 const boost::json::value read_file(const std::filesystem::path &filename)
@@ -685,7 +686,7 @@ void get_module_data(const boost::json::object &json_object, boost::json::array 
     type_string = module_object.at("type").as_string();
 }
 
-voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, const boost::json::array &joints_array)
+voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids)
 {
     auto vg = std::make_shared<rofi::VoxelGraph>();
 
@@ -694,34 +695,43 @@ voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, 
 
     // import the cube
     auto body = vg->addVoxel(Node::create());
+    component_ids.emplace(*body_ids.begin(), body);
 
     auto from_to_std = get_rigid_joints(joints_array, body_ids, roficom_ids);
-    import_rigid_joints(vg, from_to_std, {{*body_ids.begin(), body}});
+    auto id_roficom_pairs = import_rigid_joints(vg, from_to_std, {{*body_ids.begin(), body}});
+    for (auto &id_roficom : id_roficom_pairs)
+        component_ids.emplace(id_roficom);
 
     return vg;
     
 }
 
-voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array)
+voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids)
 {
     auto vg = std::make_shared<rofi::VoxelGraph>();
 
     auto body_ids = get_component_ids(components_array, "UM body");
-    auto shoe_ids = get_component_ids(components_array, "UM shoe"); // Not needed now, will likely be needed for RofiWorld config
+    auto shoe_ids = get_component_ids(components_array, "UM shoe");
     auto roficom_ids = get_component_ids(components_array, "roficom");
 
     auto id_body_pairs = import_um_bodies(vg, body_ids);
+    for (auto &id_body : id_body_pairs)
+        component_ids.emplace(id_body);
 
     auto from_to_min_max = get_rotation_joints(joints_array, body_ids);
     auto id_shoe_pairs = import_um_shoes(vg, from_to_min_max, id_body_pairs);
+    for (auto &id_shoe : id_shoe_pairs)
+        component_ids.emplace(id_shoe);
 
     auto from_to_std = get_rigid_joints(joints_array, shoe_ids, roficom_ids);
-    import_rigid_joints(vg, from_to_std, id_shoe_pairs);
+    auto id_roficom_pairs = import_rigid_joints(vg, from_to_std, id_shoe_pairs);
+    for (auto &id_roficom : id_roficom_pairs)
+        component_ids.emplace(id_roficom);
 
     return vg;
 }
 
-voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array)
+voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids)
 {
     auto vg = std::make_shared<rofi::VoxelGraph>();
     return vg;
@@ -793,24 +803,30 @@ glm::mat4 get_transformation_matrix(const boost::json::value &matrix)
     return mat;
 }
 
-void import_rigid_joints(voxel_graph_ptr vg, const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std, const std::map<uint64_t, objectbase_ptr> &id_component_pairs)
+std::map<uint64_t, objectbase_ptr> import_rigid_joints(voxel_graph_ptr vg, 
+                                                       const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std, 
+                                                       const std::map<uint64_t, objectbase_ptr> &from_components)
 {
     using namespace rofi;
+
+    std::map<uint64_t, objectbase_ptr> id_roficom_pairs;
+
     for (const auto [from, to, std] : from_to_std)
     {
-        if (!id_component_pairs.contains(from))
+        if (!from_components.contains(from))
             continue;
 
         const auto at_voxel_side = std_to_side(std);
 
-        if (auto voxel = std::dynamic_pointer_cast<Voxel>(id_component_pairs.at(from))) // Voxel ID
+        if (auto voxel = std::dynamic_pointer_cast<Voxel>(from_components.at(from))) // Voxel ID
         {
             const auto voxel_side_direction = enum_to_vec(at_voxel_side);
             auto node = Node::create(voxel_side_direction * 0.5f, get_connector_face_rotation(voxel_side_direction));
             auto connector = vg->addConnector(node, connector_type::open);
-            vg->join(connector, std::dynamic_pointer_cast<Voxel>(id_component_pairs.at(from)), voxel_side_direction);
+            id_roficom_pairs.emplace(to, connector);
+            vg->join(connector, std::dynamic_pointer_cast<Voxel>(from_components.at(from)), voxel_side_direction);
         }
-        else if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(id_component_pairs.at(from))) // Shoe ID
+        else if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(from_components.at(from))) // Shoe ID
         {
             connector_ptr con;
             if (at_voxel_side == side::z_neg)
@@ -823,10 +839,13 @@ void import_rigid_joints(voxel_graph_ptr vg, const std::vector<std::tuple<uint64
                 ASSUMPTION(false);
             
             std::dynamic_pointer_cast<RotationConnector>(con)->setSemanticType(connector_type::open);
+            id_roficom_pairs.emplace(to, con);
         }
         else
             ASSUMPTION(false);
     }
+
+    return id_roficom_pairs;
 }
 
 rofi::side std_to_side(const glm::mat4 &std_matrix)

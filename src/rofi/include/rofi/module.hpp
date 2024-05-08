@@ -4,6 +4,7 @@
 #include <common/node.hpp>
 #include <rofi/voxel_graph.hpp>
 
+#include <map>
 #include <memory>
 #include <string>
 
@@ -22,6 +23,8 @@ class Module
     std::string name;
     std::string type;
 
+    std::map<uint64_t, objectbase_ptr> component_ids;
+
     void makeNodeTree();
 
     Module(const Module &other);
@@ -31,8 +34,8 @@ class Module
     Module& operator=(const Module &&other);
 
 public:
-    Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type);
-    Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type);
+    Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, std::map<uint64_t, objectbase_ptr> &_component_ids);
+    Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type, std::map<uint64_t, objectbase_ptr> &&_component_ids);
     ~Module() = default;
 
     static module_ptr copy(const module_ptr other_module);

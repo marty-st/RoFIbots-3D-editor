@@ -17,6 +17,7 @@ Module::Module(const Module &other)
     parts = VoxelGraph::copy(other.parts, node->getChildren());
     name = other.name;
     type = other.type;
+    component_ids = other.component_ids;
 }
 Module::Module(const Module &&other)
 {
@@ -24,6 +25,7 @@ Module::Module(const Module &&other)
     parts = std::move(other.parts);
     name = std::move(other.name);
     type = std::move(other.type);
+    component_ids = std::move(other.component_ids);
 }
 Module& Module::operator=(const Module &other)
 {
@@ -31,6 +33,7 @@ Module& Module::operator=(const Module &other)
     parts = VoxelGraph::copy(other.parts, node->getChildren());
     name = other.name;
     type = other.type;
+    component_ids = other.component_ids;
 
     return *this;
 }
@@ -40,19 +43,20 @@ Module& Module::operator=(const Module &&other)
     parts = std::move(other.parts);
     name = std::move(other.name);
     type = std::move(other.type);
+    component_ids = std::move(other.component_ids);
 
     return *this;
 }
 
-Module::Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type)
-: node{Node::create()}, parts{_parts}, name{_name}, type{_type}
+Module::Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, std::map<uint64_t, objectbase_ptr> &_component_ids)
+: node{Node::create()}, parts{_parts}, name{_name}, type{_type}, component_ids{_component_ids}
 {
     ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
     makeNodeTree();
 }
 
-Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type)
-: node{Node::create()}, parts{_parts}, name{std::move(_name)}, type{std::move(_type)}
+Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type, std::map<uint64_t, objectbase_ptr> &&_component_ids)
+: node{Node::create()}, parts{_parts}, name{std::move(_name)}, type{std::move(_type)}, component_ids{std::move(_component_ids)}
 {
     ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
     makeNodeTree();
