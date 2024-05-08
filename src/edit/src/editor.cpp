@@ -2072,7 +2072,6 @@ void Editor::doRotateComponentAction()
     updateSelectedComponent();
     updateRotationHint();
     rotateComponent();
-    // TO DO: This detects collision between 30 and 60 degrees when rotating shoes
     detectCollision(can_rotate_component, rofiworld);
 }
 
@@ -2167,8 +2166,8 @@ void Editor::controlConnectModule()
 void Editor::controlManipulateModule()
 {
     is_removing_module = keyboard.just_pressed().contains("Delete");
-    is_moving_module = mouse.down().contains("MouseLeft") /*&& 
-                        (keyboard.down().contains("LeftCtrl")) || keyboard.down().contains("LeftShift")) */
+    is_moving_module = (mouse.down().contains("MouseLeft") && 
+                        (keyboard.down().contains("LeftCtrl")) || keyboard.down().contains("LeftShift"))
                        || is_moving_module;
 }
 
@@ -2373,14 +2372,14 @@ void Editor::manipulateModule()
         removeModule(selected_module);
     else if (is_rotating_module)
         rotateModule(selected_module, module_rotation_angles);
-    else
+    else if (is_moving_module)
     {
         moveObject(selected_module->getNode());
-
         //ui move
-        if (is_moving_module)
-            selected_module->getNode()->translatePosVecWorld(module_position);
+        selected_module->getNode()->translatePosVecWorld(module_position);
     }
+    else
+        object_moving = false;
 }
 
 void Editor::selectModule()

@@ -559,6 +559,10 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
         ImGui::Text(orientation.c_str());
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.7f, 0.0f, 0.0f, 1.0f));
         data.is_connecting_modules = ImGui::Button("Disconnect");
+        
+        ImGui::SetTooltip("Disconnect (M)");
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("Disconnect (M)");
         ImGui::PopStyleColor();
     }
     else
@@ -572,6 +576,8 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
         
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.7f, 1.0f));
         data.is_connecting_modules = ImGui::Button("Connect");
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("Connect (M)");
         ImGui::PopStyleColor();
     }
 
@@ -618,12 +624,12 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
 
     float size_x = static_cast<float>(window.size().x);
     float size_y = static_cast<float>(window.size().y);
-    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Appearing, ImVec2(1.0f, 1.0f));
 
     ImGui::Begin("Module Rotation##ModuleRotationMenu", NULL, ImGuiWindowFlags_NoMove 
                                                               | ImGuiWindowFlags_NoResize 
                                                               | ImGuiWindowFlags_NoCollapse 
-                                                              | ImGuiWindowFlags_AlwaysAutoResize);
+                                                              | ImGuiWindowFlags_NoScrollbar);
 
     ImGui::DragFloat("Step", &data.module_rotation_step, 0.25f, 0.0f, 90.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
 
@@ -631,18 +637,40 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
     euler_angles = glm::degrees(euler_angles);
     glm::vec3 prev_euler_angles = euler_angles;
 
-    float min_limit = -360.0f;
-    float max_limit = 360.0f;
+
 
     ImGui::Text("Rotation Axes:");
     ImGui::RadioButton("Local", &data.coordinate_space_selection, 0); 
     ImGui::SameLine();
     ImGui::RadioButton("World", &data.coordinate_space_selection, 1);
 
+    ImGui::Text("Input:");
+    ImGui::RadioButton("Drag", &data.module_rotation_input, 0); 
+    ImGui::SameLine();
+    ImGui::RadioButton("Manual", &data.module_rotation_input, 1);
+
+    ImGui::Separator();
+
+    ImGui::Text("World Space Angles");
+    if (data.module_rotation_input == 0)
+        module_rotation_drag(data, euler_angles);
+    else
+        module_rotation_manual(data, euler_angles);
+
+    ImGui::End();
+
+    data.module_rotation_angles = euler_angles - prev_euler_angles;
+    data.is_rotating_module = data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f);
+}
+
+void module_rotation_drag(edit::UIData &data, glm::vec3 &euler_angles)
+{
     const char *button_labels[6] = { "##Arrow-X", "##Arrow-Y", "##Arrow-Z", "##Arrow+X", "##Arrow+Y", "##Arrow+Z" };
     const char *drag_labels[3] = { "X##ModuleRotationDragX", "Y##ModuleRotationDragY", "Z##ModuleRotationDragZ" };
 
-    ImGui::Text("World Space Angles");
+    float min_limit = -360.0f;
+    float max_limit = 360.0f;
+
     for (int i = 0; i < 3; ++i)
     {
         if (ImGui::ArrowButton(button_labels[i], 0))
@@ -653,11 +681,15 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
         if (ImGui::ArrowButton(button_labels[i + 3], 1))
             euler_angles[i] = glm::clamp(euler_angles[i] + data.module_rotation_step, min_limit, max_limit);
     }
-
-    ImGui::End();
-
-    data.module_rotation_angles = euler_angles - prev_euler_angles;
-    data.is_rotating_module = data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f);
+}
+void module_rotation_manual(edit::UIData &data, glm::vec3 &euler_angles)
+{
+    const char *input_labels[3] = { "X##ModuleRotationInputX", "Y##ModuleRotationInputY", "Z##ModuleRotationInputZ" };
+    for (int i = 0; i < 3; ++i)
+    {
+        ImGui::InputFloat(input_labels[i], &euler_angles[i], data.module_rotation_step, data.module_rotation_step, "%.3f°", 
+                          ImGuiInputTextFlags_AutoSelectAll | ImGuiInputTextFlags_EnterReturnsTrue);
+    }
 }
 
 void component_rotation_ui(const osi::Window &window, edit::UIData &data)

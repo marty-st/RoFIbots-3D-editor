@@ -46,6 +46,8 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data);
 void module_connection_ui(const osi::Window &window, edit::UIData &data);
 void module_movement_ui(const osi::Window &window, edit::UIData &data);
 void module_rotation_ui(const osi::Window &window, edit::UIData &data);
+void module_rotation_drag(edit::UIData &data, glm::vec3 &euler_angles);
+void module_rotation_manual(edit::UIData &data, glm::vec3 &euler_angles);
 void component_rotation_ui(const osi::Window &window, edit::UIData &data);
 void save_module_ui(const osi::Window &window, edit::UIData &data);
 void export_file_ui(const osi::Window &window, edit::UIData &data);

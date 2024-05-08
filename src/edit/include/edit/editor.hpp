@@ -55,6 +55,7 @@ public:
     int add_module_list_index = -1;
     float module_translation_step = 1.0f;
     float module_rotation_step = 1.0f;
+    int module_rotation_input = 0;
     float component_rotation_step = 1.0f;
     
     connector_ptr connector;
