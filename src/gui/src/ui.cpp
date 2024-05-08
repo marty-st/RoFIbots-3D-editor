@@ -676,7 +676,8 @@ void module_rotation_drag(edit::UIData &data, glm::vec3 &euler_angles)
         if (ImGui::ArrowButton(button_labels[i], 0))
             euler_angles[i] = glm::clamp(euler_angles[i] - data.module_rotation_step, min_limit, max_limit);
         ImGui::SameLine();
-        ImGui::DragFloat(drag_labels[i], &euler_angles[i], data.module_rotation_step, min_limit, max_limit, "%.3f°", ImGuiSliderFlags_AlwaysClamp);
+        ImGui::DragFloat(drag_labels[i], &euler_angles[i], data.module_rotation_step, min_limit, max_limit, "%.3f°", 
+                         ImGuiSliderFlags_AlwaysClamp | ImGuiSliderFlags_NoInput);
         ImGui::SameLine();
         if (ImGui::ArrowButton(button_labels[i + 3], 1))
             euler_angles[i] = glm::clamp(euler_angles[i] + data.module_rotation_step, min_limit, max_limit);

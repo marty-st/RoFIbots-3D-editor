@@ -203,13 +203,17 @@ class Editor
 
     node_ptr prev_rebuild_node;
     bool can_rotate_component = true;
+    module_ptr rotation_locked_module;
 
     bool rofi_invalid_state = false;
+    std::set<module_ptr> collided_modules;
 
     rofi::cardinal selected_cardinality = rofi::cardinal::North;
     std::pair<connector_ptr, connector_ptr> selected_connectors = {nullptr, nullptr};
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
+
+    // Default Mesh
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/rofi/cube_new_scale.obj");
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/rofi/body_new_scale.obj", false, false);
@@ -222,6 +226,28 @@ class Editor
 
     mesh_ptr empty_shoe_mesh = Mesh::loadMesh("./data/models/rofi/shoe_new_scale.obj", false, false);
 
+    // Invalid Mesh
+
+    mesh_ptr voxel_mesh_invalid = Mesh::loadMesh("./data/models/rofi/cube_new_scale.obj");
+    mesh_ptr body_mesh_invalid = Mesh::loadMesh("./data/models/rofi/body_new_scale.obj", false, false);
+
+    mesh_ptr fixed_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
+    mesh_ptr open_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
+    mesh_ptr connected_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_connected_new_scale.obj", false, false);
+    mesh_ptr shared_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj");
+    mesh_ptr empty_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
+
+    mesh_ptr empty_shoe_mesh_invalid = Mesh::loadMesh("./data/models/rofi/shoe_new_scale.obj", false, false);
+
+    const std::vector<mesh_ptr> voxel_meshes = { voxel_mesh, voxel_mesh_invalid };
+    const std::vector<mesh_ptr> body_meshes = { body_mesh, body_mesh_invalid };
+    const std::vector<mesh_ptr> fixed_connector_meshes = { fixed_connector_mesh, fixed_connector_mesh_invalid };
+    const std::vector<mesh_ptr> open_connector_meshes = { open_connector_mesh, open_connector_mesh_invalid };
+    const std::vector<mesh_ptr> connected_connector_meshes = { connected_connector_mesh, connected_connector_mesh_invalid };
+    const std::vector<mesh_ptr> shared_connector_meshes = { shared_connector_mesh, shared_connector_mesh_invalid };
+    const std::vector<mesh_ptr> empty_connector_meshes = { empty_connector_mesh, empty_connector_mesh_invalid };
+    const std::vector<mesh_ptr> empty_shoe_meshes = { empty_shoe_mesh, empty_shoe_mesh_invalid };
+
 public:
     Editor(const osi::Keyboard &_keyboard,
            const osi::Mouse &_mouse,
@@ -232,6 +258,7 @@ public:
             : keyboard{_keyboard}, mouse{_mouse}, timer{_timer}, window{_window}, 
               scene{_scene}, controls{_controls}
     { 
+        // Default Mesh
         voxel_mesh->setMaterial(mat::yellow_plastic);
         body_mesh->setMaterial(mat::black_plastic);
 
@@ -242,6 +269,18 @@ public:
         empty_connector_mesh->setMaterial(mat::empty_material);
 
         empty_shoe_mesh->setMaterial(mat::yellow_plastic);
+
+        //Invalid Mesh
+        voxel_mesh_invalid->setMaterial(mat::red_highlight);
+        body_mesh_invalid->setMaterial(mat::red_highlight);
+
+        fixed_connector_mesh_invalid->setMaterial(mat::red_highlight);
+        open_connector_mesh_invalid->setMaterial(mat::red_highlight);
+        connected_connector_mesh_invalid->setMaterial(mat::red_highlight);
+        shared_connector_mesh_invalid->setMaterial(mat::red_highlight);
+        empty_connector_mesh_invalid->setMaterial(mat::red_highlight);
+
+        empty_shoe_mesh_invalid->setMaterial(mat::red_highlight);
 
         enterPhaseOne();
 
@@ -408,10 +447,10 @@ private:
     void seekAndDestroyOrphans();
 
     void updateRoFIMesh(const voxel_graph_ptr vg);
-    void toggleRoFIInvalidStateMesh(bool invalid);
-    void setRoFIMesh(const voxel_graph_ptr vg);
-    void setVoxelMesh(const voxel_ptr voxel);
-    void setConnectorMesh(const connector_ptr connector);
+    void toggleRoFIInvalidStateMesh(bool invalid, const std::set<module_ptr> &_modules);
+    void setRoFIMesh(const voxel_graph_ptr vg, bool invalid_state = false);
+    void setVoxelMesh(const voxel_ptr voxel, bool invalid_state = false);
+    void setConnectorMesh(const connector_ptr connector, bool invalid_state = false);
     void linkImportVoxelGraphToNodes(const voxel_graph_ptr vg);
 
     /* ROFI -- PHASE TWO */

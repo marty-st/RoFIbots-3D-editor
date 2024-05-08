@@ -50,7 +50,7 @@ public:
     bool rebuildNodeTree(module_ptr module, node_ptr root_node);
     bool rebuildNodeTree(voxel_ptr voxel, node_ptr root_node);
 
-    bool detectCollision() const;
+    bool detectCollision(std::set<module_ptr> &collided_modules) const;
 
 private:
     void disconnectModule(module_ptr module);

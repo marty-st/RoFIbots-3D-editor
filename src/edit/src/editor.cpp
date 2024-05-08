@@ -1932,76 +1932,82 @@ void Editor::linkImportVoxelGraphToNodes(const voxel_graph_ptr vg)
         connector->getNode()->addObject(connector);
 }
 
-void Editor::toggleRoFIInvalidStateMesh(bool invalid)
+void Editor::toggleRoFIInvalidStateMesh(bool invalid, const std::set<module_ptr> &modules)
 {
-    if (invalid == rofi_invalid_state)
-        return;
+    // if (invalid == rofi_invalid_state)
+    //     return;
         
-    if (invalid)
-    {
-        voxel_mesh->setMaterial(mat::red_highlight);
-        body_mesh->setMaterial(mat::red_highlight);
+    // if (invalid)
+    // {
+    //     voxel_mesh->setMaterial(mat::red_highlight);
+    //     body_mesh->setMaterial(mat::red_highlight);
 
-        fixed_connector_mesh->setMaterial(mat::red_highlight);
-        open_connector_mesh->setMaterial(mat::red_highlight);
-        connected_connector_mesh->setMaterial(mat::red_highlight);
-        shared_connector_mesh->setMaterial(mat::red_highlight);
+    //     fixed_connector_mesh->setMaterial(mat::red_highlight);
+    //     open_connector_mesh->setMaterial(mat::red_highlight);
+    //     connected_connector_mesh->setMaterial(mat::red_highlight);
+    //     shared_connector_mesh->setMaterial(mat::red_highlight);
 
-        empty_shoe_mesh->setMaterial(mat::red_highlight);
+    //     empty_shoe_mesh->setMaterial(mat::red_highlight);
 
-    }
-    else
-    {
-        voxel_mesh->setMaterial(mat::yellow_plastic);
-        body_mesh->setMaterial(mat::black_plastic);
+    // }
+    // else
+    // {
+    //     voxel_mesh->setMaterial(mat::yellow_plastic);
+    //     body_mesh->setMaterial(mat::black_plastic);
 
-        fixed_connector_mesh->setMaterial(mat::red_plastic);
-        open_connector_mesh->setMaterial(mat::blue_plastic);
-        connected_connector_mesh->setMaterial(mat::red_plastic);
-        shared_connector_mesh->setMaterial(mat::black_plastic);
-        empty_connector_mesh->setMaterial(mat::empty_material);
+    //     fixed_connector_mesh->setMaterial(mat::red_plastic);
+    //     open_connector_mesh->setMaterial(mat::blue_plastic);
+    //     connected_connector_mesh->setMaterial(mat::red_plastic);
+    //     shared_connector_mesh->setMaterial(mat::black_plastic);
+    //     empty_connector_mesh->setMaterial(mat::empty_material);
 
-        empty_shoe_mesh->setMaterial(mat::yellow_plastic);
-    }
+    //     empty_shoe_mesh->setMaterial(mat::yellow_plastic);
+    // }
+
+    for (auto &module : modules)
+        setRoFIMesh(module->getParts(), invalid);
 }
 
-void Editor::setRoFIMesh(const voxel_graph_ptr vg)
+void Editor::setRoFIMesh(const voxel_graph_ptr vg, bool invalid_state)
 {
     for (const auto &voxel : vg->getVoxels())
-        setVoxelMesh(voxel);
+        setVoxelMesh(voxel, invalid_state);
 
     for (const auto &connector : vg->getConnections())
-        setConnectorMesh(connector);
+        setConnectorMesh(connector, invalid_state);
 }
 
-void Editor::setVoxelMesh(const voxel_ptr voxel)
+void Editor::setVoxelMesh(const voxel_ptr voxel, bool invalid_state)
 {
     if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
         return;
 
+    int i = invalid_state ? 1 : 0;
+
     scene->removeAllMesh(voxel->getNode());
-    const auto mesh = voxel->hasSharedRotation() ? body_mesh : voxel_mesh;
+    const auto mesh = voxel->hasSharedRotation() ? body_meshes[i] : voxel_meshes[i];
     scene->addMesh(voxel->getNode(), mesh);
 }
 
-void Editor::setConnectorMesh(const connector_ptr connector)
+void Editor::setConnectorMesh(const connector_ptr connector, bool invalid_state)
 {
     scene->removeAllMesh(connector->getNode());
 
     mesh_ptr mesh;
     bool is_full = connector->isFull();
+    int i = invalid_state ? 1 : 0;
 
     switch (connector->getType(true))
     {
         using enum rofi::connector_type;
         case fixed:
-            mesh = is_full ? connected_connector_mesh : fixed_connector_mesh;
+            mesh = is_full ? connected_connector_meshes[i] : fixed_connector_meshes[i];
             break;
         case open:
-            mesh = is_full ? connected_connector_mesh : open_connector_mesh;
+            mesh = is_full ? connected_connector_meshes[i] : open_connector_meshes[i];
             break;
         case shared_rotation:
-            mesh = shared_connector_mesh;
+            mesh = shared_connector_meshes[i];
             break;
         case rotation:
         {
@@ -2011,17 +2017,17 @@ void Editor::setConnectorMesh(const connector_ptr connector)
             switch(connector->getType(false))
             {
                 case empty:
-                    mesh = is_head ? empty_shoe_mesh : empty_connector_mesh;
+                    mesh = is_head ? empty_shoe_meshes[i] : empty_connector_meshes[i];
                     break;
                 case fixed:
-                    mesh = is_full ? connected_connector_mesh : fixed_connector_mesh;
+                    mesh = is_full ? connected_connector_meshes[i] : fixed_connector_meshes[i];
                     if (is_head)
-                        scene->addMesh(connector->getNode(), empty_shoe_mesh);
+                        scene->addMesh(connector->getNode(), empty_shoe_meshes[i]);
                     break;
                 case open:
-                    mesh = is_full ? connected_connector_mesh : open_connector_mesh;
+                    mesh = is_full ? connected_connector_meshes[i] : open_connector_meshes[i];
                     if (is_head)
-                        scene->addMesh(connector->getNode(), empty_shoe_mesh);
+                        scene->addMesh(connector->getNode(), empty_shoe_meshes[i]);
                     break;
                 default:
                     ASSUMPTION(false);
@@ -2130,10 +2136,11 @@ void Editor::exitRotateComponent()
     prev_rebuild_node = nullptr;
     can_rotate_component = true;
     is_rotating_component = false;
+    rotation_locked_module = nullptr;
 
     if (!detectCollision(true, rofiworld))
     {
-        toggleRoFIInvalidStateMesh(false);
+        toggleRoFIInvalidStateMesh(false, collided_modules);
         rofi_invalid_state = false;
     }
 }
@@ -2303,14 +2310,17 @@ bool Editor::checkSelectedComponentValid()
 
 void Editor::updateRotationHint()
 {
+    if (!rotation_locked_module)
+        return;
+
     if (timer.passed_seconds() - error_start_second > 1)
     {
-        toggleRoFIInvalidStateMesh(false);
+        toggleRoFIInvalidStateMesh(false, {rotation_locked_module});
         rofi_invalid_state = false;
     }
     else
     {
-        toggleRoFIInvalidStateMesh(true);
+        toggleRoFIInvalidStateMesh(true, {rotation_locked_module});
         rofi_invalid_state = true;
     }
 }
@@ -2549,8 +2559,11 @@ void Editor::rotateComponent()
     if (!can_rotate_component)
     {
         setError("Cycle detected, rotation not permited.");
+        rotation_locked_module = rofiworld->getModuleWithNode(selection);
         return;
     }
+    else
+        rotation_locked_module = nullptr;
 
     if (is_voxel)
         rotateVoxel(voxel, component_rotation_angle);
@@ -2659,9 +2672,25 @@ bool Editor::detectCollision(bool something_changed, rofiworld_ptr rofiworld)
     if (!something_changed)
         return false;
     
-    auto collision_detected = rofiworld->detectCollision();
+    // toggleRoFIInvalidStateMesh(false, collided_modules);
+    std::set<module_ptr> curr_collided_modules;
 
-    toggleRoFIInvalidStateMesh(collision_detected);
+    auto collision_detected = rofiworld->detectCollision(curr_collided_modules);
+
+    std::set<module_ptr> no_longer_collided_modules;
+    std::set_difference(collided_modules.begin(), collided_modules.end(), curr_collided_modules.begin(), curr_collided_modules.end(), 
+                        std::inserter(no_longer_collided_modules, no_longer_collided_modules.begin()));
+
+    toggleRoFIInvalidStateMesh(false, no_longer_collided_modules);
+
+    std::set<module_ptr> newly_collided_modules;
+    std::set_difference(curr_collided_modules.begin(), curr_collided_modules.end(), collided_modules.begin(), collided_modules.end(),
+                        std::inserter(newly_collided_modules, newly_collided_modules.begin()));
+
+    toggleRoFIInvalidStateMesh(true, newly_collided_modules);
+
+    collided_modules = curr_collided_modules;
+
     rofi_invalid_state = collision_detected;
 
     return collision_detected;

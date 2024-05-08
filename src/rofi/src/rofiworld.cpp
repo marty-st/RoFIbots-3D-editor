@@ -164,8 +164,10 @@ bool RofiWorld::rebuildNodeTree(voxel_ptr voxel, node_ptr root_node)
     return true;
 }
 
-bool RofiWorld::detectCollision() const
+bool RofiWorld::detectCollision(std::set<module_ptr> &collided_modules) const
 {
+    bool retval = false;
+
     for (const auto &[module_node, module] : nodes_map)
     {
         for (const auto &voxel : module->getParts()->getVoxels())
@@ -178,14 +180,19 @@ bool RofiWorld::detectCollision() const
 
                 for (const auto &voxel2 : module2->getParts()->getVoxels())
                 {
+                    // 0.86 is the length of the longest side of UM body mesh
                     if (glm::distance(voxel->getNode()->getPositionWorld(), voxel2->getNode()->getPositionWorld()) < 0.86f)
-                        return true;
+                    {
+                        collided_modules.emplace(module);
+                        collided_modules.emplace(module2);
+                        retval = true;
+                    }
                 }
             }
         }
     }
 
-    return false;
+    return retval;
 }
 
 /* PRIVATE */
