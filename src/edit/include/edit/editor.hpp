@@ -53,6 +53,7 @@ public:
     char name_buffer[256] = {0};
     int module_id = 0;
     int add_module_list_index = -1;
+    float module_translation_step = 1.0f;
     float module_rotation_step = 1.0f;
     float component_rotation_step = 1.0f;
     
@@ -83,6 +84,7 @@ public:
     bool &is_moving_module;
     glm::vec3 &module_position;
     bool &is_rotating_module;
+    int &coordinate_space_selection;
     glm::vec3 &module_rotation_angles;
     bool &is_rotating_component;
     float &component_rotation_angle;
@@ -94,7 +96,7 @@ public:
            state &_control_state, bool &_ui_visible, rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, 
            std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_module, bool &_is_connecting_modules,
            rofi::cardinal &_selected_cardinality, std::pair<connector_ptr, connector_ptr> &_selected_connectors, bool &_connector_selected, bool &_voxel_selected, 
-           bool &_is_moving_module, glm::vec3 &_module_position, bool &_is_rotating_module, glm::vec3 &_module_rotation_angles, 
+           bool &_is_moving_module, glm::vec3 &_module_position, int &_coordinate_space_selection, bool &_is_rotating_module, glm::vec3 &_module_rotation_angles, 
            bool &_is_rotating_component, float &_component_rotation_angle,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
@@ -117,6 +119,7 @@ public:
     voxel_selected{_voxel_selected},
     is_moving_module{_is_moving_module},
     module_position{_module_position},
+    coordinate_space_selection{_coordinate_space_selection},
     is_rotating_module{_is_rotating_module},
     is_rotating_component{_is_rotating_component},
     component_rotation_angle{_component_rotation_angle},
@@ -150,6 +153,7 @@ class Editor
     bool is_disconnecting_modules = false;
     bool is_moving_module = false;
     bool is_rotating_module = false;
+    int coordinate_space_selection = 0;
     bool is_rotating_component = false;
 
     glm::vec3 module_position = glm::vec3(0.0f);
@@ -168,7 +172,8 @@ class Editor
 
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
                        chosen_component, chosen_con_type, allowed_components, modules, selected_module, is_connecting_modules, selected_cardinality, selected_connectors,
-                       connector_selected, voxel_selected, is_moving_module, module_position, is_rotating_module, module_rotation_angles, is_rotating_component, component_rotation_angle,
+                       connector_selected, voxel_selected, is_moving_module, module_position, coordinate_space_selection, is_rotating_module, module_rotation_angles, 
+                       is_rotating_component, component_rotation_angle,
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;

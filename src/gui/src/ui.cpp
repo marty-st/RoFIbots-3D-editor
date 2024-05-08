@@ -596,8 +596,10 @@ void module_movement_ui(const osi::Window &window, edit::UIData &data)
                                                               | ImGuiWindowFlags_NoCollapse 
                                                               | ImGuiWindowFlags_AlwaysAutoResize);
 
+    ImGui::DragFloat("Step", &data.module_translation_step, 0.25f, 0.0f, 100.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+
     for (int i = 0; i < 3; ++i)
-        if (ImGui::InputFloat(input_labels[i], &position[i], 1.0f, 1.0f, "%.3f"))
+        if (ImGui::InputFloat(input_labels[i], &position[i], data.module_translation_step, 1.0f, "%.3f"))
             continue;
 
     ImGui::End();
@@ -626,18 +628,21 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
     ImGui::DragFloat("Step", &data.module_rotation_step, 0.25f, 0.0f, 90.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
 
     glm::vec3 euler_angles = glm::eulerAngles(data.selected_module->getNode()->getRotationWorld());
-    // euler_angles.x = glm::orientedAngle(glm::vec3(0.0f, 0.0f, 1.0f), data.selected_module->getNode()->getRotationAxisZLocal(), glm::vec3(1.0f, 0.0f, 0.0f));
-    // euler_angles.y = glm::orientedAngle(glm::vec3(1.0f, 0.0f, 0.0f), data.selected_module->getNode()->getRotationAxisXLocal(), glm::vec3(0.0f, 1.0f, 0.0f));
-    // euler_angles.z = glm::orientedAngle(glm::vec3(1.0f, 0.0f, 0.0f), data.selected_module->getNode()->getRotationAxisXLocal(), glm::vec3(0.0f, 0.0f, 1.0f));
     euler_angles = glm::degrees(euler_angles);
     glm::vec3 prev_euler_angles = euler_angles;
 
     float min_limit = -360.0f;
     float max_limit = 360.0f;
 
-    const char *button_labels[6] = { "##Arrow-X", "##Arrow-Y", "##Arrow-Z", "##Arrow+X", "##Arrow+Y", "##Arrow+Z" };
-    const char *drag_labels[3] = { "##ModuleRotationDragX", "##ModuleRotationDragY", "##ModuleRotationDragZ" };
+    ImGui::Text("Rotation Axes:");
+    ImGui::RadioButton("Local", &data.coordinate_space_selection, 0); 
+    ImGui::SameLine();
+    ImGui::RadioButton("World", &data.coordinate_space_selection, 1);
 
+    const char *button_labels[6] = { "##Arrow-X", "##Arrow-Y", "##Arrow-Z", "##Arrow+X", "##Arrow+Y", "##Arrow+Z" };
+    const char *drag_labels[3] = { "X##ModuleRotationDragX", "Y##ModuleRotationDragY", "Z##ModuleRotationDragZ" };
+
+    ImGui::Text("World Space Angles");
     for (int i = 0; i < 3; ++i)
     {
         if (ImGui::ArrowButton(button_labels[i], 0))

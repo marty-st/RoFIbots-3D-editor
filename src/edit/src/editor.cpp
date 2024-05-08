@@ -2167,7 +2167,9 @@ void Editor::controlConnectModule()
 void Editor::controlManipulateModule()
 {
     is_removing_module = keyboard.just_pressed().contains("Delete");
-    is_moving_module = mouse.down().contains("MouseLeft") || is_moving_module;
+    is_moving_module = mouse.down().contains("MouseLeft") /*&& 
+                        (keyboard.down().contains("LeftCtrl")) || keyboard.down().contains("LeftShift")) */
+                       || is_moving_module;
 }
 
 void Editor::updateSelectedModule()
@@ -2373,7 +2375,6 @@ void Editor::manipulateModule()
         rotateModule(selected_module, module_rotation_angles);
     else
     {
-        // mouse move
         moveObject(selected_module->getNode());
 
         //ui move
@@ -2506,19 +2507,25 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
 
 void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles)
 {
+    const auto rotation_axes = coordinate_space_selection == 0 
+                         ? std::vector<glm::vec3>{ selected_module->getNode()->getRotationAxisXLocal(), 
+                                                   selected_module->getNode()->getRotationAxisYLocal(), 
+                                                   selected_module->getNode()->getRotationAxisZLocal() }
+                         : std::vector<glm::vec3>{ glm::vec3(1.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f) };
+
     if (rotation_angles.x != 0.0f)
     {
-        auto x_rotation = glm::angleAxis(glm::radians(rotation_angles.x), selected_module->getNode()->getRotationAxisXLocal());
+        auto x_rotation = glm::angleAxis(glm::radians(rotation_angles.x), rotation_axes[0]);
         selected_module->getNode()->rotateRotationQuat(x_rotation);
     }
     if (rotation_angles.y != 0.0f)
     {
-        auto y_rotation = glm::angleAxis(glm::radians(rotation_angles.y), selected_module->getNode()->getRotationAxisYLocal());
+        auto y_rotation = glm::angleAxis(glm::radians(rotation_angles.y), rotation_axes[1]);
         selected_module->getNode()->rotateRotationQuat(y_rotation);
     }
     if (rotation_angles.z != 0.0f)
     {
-        auto z_rotation = glm::angleAxis(glm::radians(rotation_angles.z), selected_module->getNode()->getRotationAxisZLocal());
+        auto z_rotation = glm::angleAxis(glm::radians(rotation_angles.z), rotation_axes[2]);
         selected_module->getNode()->rotateRotationQuat(z_rotation);
     }
 }
