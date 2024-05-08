@@ -90,7 +90,7 @@ bool RofiWorld::reachable(module_ptr fst_module, module_ptr snd_module) const
     return found_modules.contains(snd_module);
 }
 
-bool RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use views if I knew how to.
+bool RofiWorld::rebuildNodeTree(module_ptr module, node_ptr root_node) // NOTE: Maybe could use views if I knew how to.
 {
     std::set<module_ptr> found_modules;
     bool has_cycle = false; // Not being detected here
@@ -104,7 +104,7 @@ bool RofiWorld::rebuildNodeTree(module_ptr module) // NOTE: Maybe could use view
     // found modules are set as children of selected module, their frame is automatically recalculated into selected module base
     std::vector<node_ptr> found_modules_nodes;
     std::ranges::transform(found_modules, std::back_inserter(found_modules_nodes), [](const auto m) { return m->getNode(); } );
-    module->getNode()->extendChildren(found_modules_nodes, true);
+    root_node->extendChildren(found_modules_nodes, true);
     
     // Remaining modules are placed into the tree vector, including the selected module
     std::set<module_ptr> independent_modules;
@@ -170,30 +170,16 @@ bool RofiWorld::detectCollision() const
     {
         for (const auto &voxel : module->getParts()->getVoxels())
         {
-            for (const auto &object : voxel->getNode()->getObjects())
+            
+            for (const auto &[module_node2, module2] : nodes_map)
             {
-                auto mesh = std::dynamic_pointer_cast<Mesh>(object);
-                if (!mesh)
+                if (module_node == module_node2)
                     continue;
 
-                for (const auto &[module_node2, module2] : nodes_map)
+                for (const auto &voxel2 : module2->getParts()->getVoxels())
                 {
-                    if (module_node == module_node2)
-                        continue;
-
-                    for (const auto &voxel2 : module2->getParts()->getVoxels())
-                    {
-                        for (const auto &object2 : voxel2->getNode()->getObjects())
-                        {
-                            auto mesh2 = std::dynamic_pointer_cast<Mesh>(object2);
-                            if (!mesh2)
-                                continue;
-
-                            if (AABB_intersect(mesh->getAABB(), mesh2->getAABB(), voxel->getNode(), voxel2->getNode()))
-                                return true;
-                            
-                        }
-                    }
+                    if (glm::distance(voxel->getNode()->getPositionWorld(), voxel2->getNode()->getPositionWorld()) < 0.86f)
+                        return true;
                 }
             }
         }

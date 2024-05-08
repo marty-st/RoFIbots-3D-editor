@@ -476,7 +476,7 @@ private:
     void addRofiWorldNodeTreeToScene(const std::vector<node_ptr> &node_tree);
     void removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_tree);
 
-    bool rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld);
+    bool rebuildRofiWorldNodeTree(module_ptr module, node_ptr root_node, rofiworld_ptr rofiworld);
     bool rebuildRofiWorldNodeTree(voxel_ptr voxel, node_ptr root_component_node, rofiworld_ptr rofiworld);
 
     /* COLLISION DETECTION */

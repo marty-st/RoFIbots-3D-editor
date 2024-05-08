@@ -18,4 +18,6 @@
 #include "glm/gtc/epsilon.hpp"
 #include <glm/gtx/vector_angle.hpp>
 
+#include <cmath>
+
 #endif

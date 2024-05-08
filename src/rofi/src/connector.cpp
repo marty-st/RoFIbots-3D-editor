@@ -75,15 +75,15 @@ bool Connector::shares_module_link(connector_ptr fst_connector, connector_ptr sn
     return false;
 }
 
-cardinal Connector::get_mutual_orientation(connector_ptr fst_connector, connector_ptr snd_connector)
+cardinal Connector::get_mutual_orientation(connector_ptr source_connector, connector_ptr destination_connector)
 {
-    ASSUMPTION(Connector::shares_module_link(fst_connector, snd_connector));
+    ASSUMPTION(Connector::shares_module_link(source_connector, destination_connector));
 
-    auto fst_north = fst_connector->getNode()->getRotationAxisXWorld();
-    auto snd_north = snd_connector->getNode()->getRotationAxisXWorld();
-    auto oriented_angle = glm::degrees(glm::orientedAngle(fst_north, 
-                                                          snd_north, 
-                                                          fst_connector->getNode()->getRotationAxisZWorld()));
+    auto source_north = source_connector->getNode()->getRotationAxisXWorld();
+    auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
+    auto oriented_angle = glm::degrees(glm::orientedAngle(destination_north, 
+                                                          source_north, 
+                                                          destination_connector->getNode()->getRotationAxisZWorld()));
 
     return degree_to_cardinal(oriented_angle);
 }
@@ -387,14 +387,15 @@ cardinal degree_to_cardinal(float degree_angle)
     float epsilon = 0.001f;
     if (glm::epsilonEqual(degree_angle, 0.0f, epsilon))
         return North;
-    if (glm::epsilonEqual(degree_angle, -90.0f, epsilon))
+    if (glm::epsilonEqual(degree_angle, 90.0f, epsilon))
         return East;
     if (glm::epsilonEqual(degree_angle, 180.0f, epsilon))
         return South;
-    if (glm::epsilonEqual(degree_angle, 90.0f, epsilon))
+    if (glm::epsilonEqual(degree_angle, -90.0f, epsilon))
         return West;
 
-    ASSUMPTION(false);    
+    ASSUMPTION(false);
+    return North;
 }
 float cardinal_to_degree(cardinal orientation)
 {
@@ -404,11 +405,11 @@ float cardinal_to_degree(cardinal orientation)
         case North:
             return 0.0f;
         case East:
-            return -90.0f;
+            return 90.0f;
         case South:
             return 180.0f;
         case West:
-            return 90.0f;
+            return -90.0f;
         default:
             ASSUMPTION(false);
             return 0.0f;

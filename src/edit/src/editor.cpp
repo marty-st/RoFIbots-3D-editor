@@ -2365,7 +2365,7 @@ void Editor::manipulateModule()
         return;
 
     if (mouse.just_released().contains("MouseLeft"))
-        rebuildRofiWorldNodeTree(selected_module, rofiworld);
+        rebuildRofiWorldNodeTree(selected_module, selected_module->getNode(), rofiworld);
 
     if (is_removing_module)
         removeModule(selected_module);
@@ -2431,7 +2431,8 @@ void Editor::connectModule()
     // Connect
     else if (checkConnectModuleValid(selected_connectors.first, selected_connectors.second))
     {
-        rebuildRofiWorldNodeTree(rofiworld->getModuleWithNode(selected_connectors.first->getNode()), rofiworld);
+        auto source_node = selected_connectors.first->getNode();
+        rebuildRofiWorldNodeTree(rofiworld->getModuleWithNode(source_node), source_node, rofiworld);
 
         voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
 
@@ -2463,8 +2464,7 @@ bool Editor::checkConnectModuleValid(const connector_ptr fst_connector, const co
     auto snd_node = snd_connector->getNode();
 
     if (fst_connector->isFull() 
-        || snd_connector->isFull() 
-        || !face_each_other(fst_node, snd_node, rofi::enum_to_vec(rofi::side::z_neg)))
+        || snd_connector->isFull())
         return false;
 
     float epsilon = 0.0001f;
@@ -2477,23 +2477,31 @@ bool Editor::checkConnectModuleValid(const connector_ptr fst_connector, const co
 
 void Editor::teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector)
 {
-    auto first_con_node = source_connector->getNode();
-    auto first_parent = first_con_node->getRootParent().lock();
-    auto second_world_pos = destination_connector->getNode()->getPositionWorld();
-    auto first_con_parent_diff = first_con_node->getPositionWorld() - first_parent->getPositionWorld();
-    first_parent->setPosVec(second_world_pos - first_con_parent_diff);
+    const auto source_node = source_connector->getNode();
+    const auto destination_node = destination_connector->getNode();
+    const auto source_parent = source_node->getRootParent().lock();
 
-    auto destination_facing = -destination_connector->getNode()->getRotationAxisZWorld();
-    auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
-    auto source_facing = -first_con_node->getRotationAxisZWorld();
-    auto source_north = source_connector->getNode()->getRotationAxisXWorld();
+    //Rotation
 
-    // rotate to face each other
-    // first_parent->rotateRotationQuat(glm::angleAxis)
-    
-    // rotate to selected cardinality
-    // auto north_delta = glm::orientedAngle(source_north, destination_north, )
-    // first_parent->rotateRotationQuat(glm::angleAxis())
+    // Rotate to equal plane
+    const auto &source_facing = source_node->getRotationAxisZWorld();
+    const auto &destination_facing = destination_node->getRotationAxisZWorld();
+    source_parent->rotateRotationQuat(glm::rotation(source_facing, -destination_facing));
+    // Rotate North to North
+    const auto &source_north = source_connector->getNode()->getRotationAxisXWorld();
+    const auto &destination_north = destination_node->getRotationAxisXWorld();
+    const auto oriented_angle = glm::orientedAngle(source_north, destination_north, destination_facing);
+
+    source_parent->rotateRotationQuat(glm::angleAxis(oriented_angle, destination_facing));
+    // Rotate to selected cardinality
+    // Have to use -radians because carinality is from destination to source and this needs to rotate the source to the destination
+    source_parent->rotateRotationQuat(glm::angleAxis(-glm::radians(rofi::cardinal_to_degree(selected_cardinality)), destination_facing));
+
+    // Translation
+
+    const auto &destination_world_pos = destination_node->getPositionWorld();
+    const auto &source_world_pos = source_node->getPositionWorld();
+    source_parent->translatePosVec(destination_world_pos - source_world_pos);
 }
 
 void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles)
@@ -2607,11 +2615,11 @@ void Editor::removeRofiWorldNodeTreeFromScene(const std::vector<node_ptr> &node_
                                      { return std::find(node_tree.begin(), node_tree.end(), node) != node_tree.end(); });
 }
 
-bool Editor::rebuildRofiWorldNodeTree(module_ptr module, rofiworld_ptr rofiworld)
+bool Editor::rebuildRofiWorldNodeTree(module_ptr module, node_ptr root_node, rofiworld_ptr rofiworld)
 {
     removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
 
-    rofiworld->rebuildNodeTree(module);
+    rofiworld->rebuildNodeTree(module, root_node);
 
     addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
 

@@ -47,7 +47,7 @@ public:
     bool reachable(module_ptr fst_module, module_ptr snd_module) const;
 
 
-    bool rebuildNodeTree(module_ptr module);
+    bool rebuildNodeTree(module_ptr module, node_ptr root_node);
     bool rebuildNodeTree(voxel_ptr voxel, node_ptr root_node);
 
     bool detectCollision() const;
