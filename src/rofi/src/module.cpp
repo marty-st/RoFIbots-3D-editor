@@ -11,6 +11,40 @@ void Module::makeNodeTree()
         node->addChild(connector->getNode());
 }
 
+void Module::setConnectorDocks() // TO DO: change if connector placement gets changed
+{
+    if (type != "universal")
+        return;
+
+    using enum side;
+    std::string dock;
+    auto a_pos = glm::vec3(0.0f);
+
+    for (const auto &connector : parts->getConnections())
+    {
+        if (connector->getType(false) == connector_type::shared_rotation)
+            continue;
+
+        auto con_side = connector->getVoxelSide().first;
+        auto voxel_pos = connector->getConnection().first.lock()->getNode()->getPositionLocal();
+        switch(con_side)
+        {
+            case x_neg:
+                dock = voxel_pos == a_pos ? "A+X" : "B+X";
+                break;
+            case x_pos:
+                dock = voxel_pos == a_pos ? "A-X" : "B-X";
+                break;
+            case z_neg:
+                dock = voxel_pos == a_pos ? "A-Z" : "B-Z";
+                break;
+            default:
+                ASSUMPTION(false);
+        }
+        connector_docks.emplace(connector, dock);
+    }
+}
+
 Module::Module(const Module &other)
 {
     node = Node::copy_deep(other.node);
@@ -18,6 +52,7 @@ Module::Module(const Module &other)
     name = other.name;
     type = other.type;
     component_ids = other.component_ids;
+    setConnectorDocks();
 }
 Module::Module(const Module &&other)
 {
@@ -26,6 +61,7 @@ Module::Module(const Module &&other)
     name = std::move(other.name);
     type = std::move(other.type);
     component_ids = std::move(other.component_ids);
+    setConnectorDocks();
 }
 Module& Module::operator=(const Module &other)
 {
@@ -34,6 +70,7 @@ Module& Module::operator=(const Module &other)
     name = other.name;
     type = other.type;
     component_ids = other.component_ids;
+    setConnectorDocks();
 
     return *this;
 }
@@ -44,6 +81,7 @@ Module& Module::operator=(const Module &&other)
     name = std::move(other.name);
     type = std::move(other.type);
     component_ids = std::move(other.component_ids);
+    setConnectorDocks();
 
     return *this;
 }
@@ -53,6 +91,7 @@ Module::Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, s
 {
     ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
     makeNodeTree();
+    setConnectorDocks();
 }
 
 Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type, std::map<uint64_t, objectbase_ptr> &&_component_ids)
@@ -60,6 +99,7 @@ Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type,
 {
     ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
     makeNodeTree();
+    setConnectorDocks();
 }
 
 module_ptr Module::copy(const module_ptr other_module)

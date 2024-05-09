@@ -23,9 +23,13 @@ class Module
     std::string name;
     std::string type;
 
+    // uint64_t module_id;
     std::map<uint64_t, objectbase_ptr> component_ids;
 
+    std::map<connector_ptr, std::string> connector_docks;
+
     void makeNodeTree();
+    void setConnectorDocks();
 
     Module(const Module &other);
     Module(const Module &&other);
@@ -45,6 +49,11 @@ public:
 
     const std::string &getName() const { return name; }
     const std::string &getType() const { return type; }
+
+    const std::map<uint64_t, objectbase_ptr> &getComponentIDs() const { return component_ids; }
+    const std::map<connector_ptr, std::string> &getConnectorDocks() const { return connector_docks; }
+    const objectbase_ptr &getComponentByID(uint64_t id) const { return component_ids.at(id); }
+    const std::string &getConnectorDock(connector_ptr connector) const { return connector_docks.at(connector); }
 };
 
 }
