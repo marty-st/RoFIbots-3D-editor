@@ -395,6 +395,9 @@ void Editor::selectBuildModeI()
             break;
     }
 
+    if (scene->getHighlight())
+        std::cout << "local highlight" << glm::to_string(scene->getHighlightDirection()) << std::endl;
+
     connector_selected = isConnector(scene->getSelection());
     voxel_selected = isVoxel(scene->getSelection());
 }
@@ -2469,14 +2472,26 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     const auto &destination_facing = destination_node->getRotationAxisZWorld();
     source_parent->rotateRotationQuat(glm::rotation(source_facing, -destination_facing));
     // Rotate North to North
-    const auto &source_north = source_connector->getNode()->getRotationAxisXWorld();
-    const auto &destination_north = destination_node->getRotationAxisXWorld();
+    // auto source_north = source_connector->getNode()->getRotationAxisXWorld();
+    // auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
+    auto source_rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(source_connector);
+    bool source_is_head = source_rot_con && source_rot_con->isHead();
+    auto destination_rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(destination_connector);
+    bool destination_is_head = destination_rot_con && destination_rot_con->isHead();
+    const auto source_north = source_is_head 
+                               ? -source_connector->getNode()->getRotationAxisXWorld()
+                               : source_connector->getNode()->getRotationAxisXWorld();
+    const auto destination_north = destination_is_head 
+                                    ? -destination_connector->getNode()->getRotationAxisXWorld()
+                                    : destination_connector->getNode()->getRotationAxisXWorld();
+                                    
     const auto oriented_angle = glm::orientedAngle(source_north, destination_north, destination_facing);
 
     source_parent->rotateRotationQuat(glm::angleAxis(oriented_angle, destination_facing));
     // Rotate to selected cardinality
-    // Have to use -radians because carinality is from destination to source and this needs to rotate the source to the destination
-    source_parent->rotateRotationQuat(glm::angleAxis(-glm::radians(rofi::cardinal_to_degree(selected_cardinality)), destination_facing));
+    // Have to use -radians because cardinality is from destination to source and this needs to rotate the source to the destination
+    auto orientation = source_rot_con || destination_rot_con ? glm::radians(rofi::cardinal_to_degree(selected_cardinality)) : -glm::radians(rofi::cardinal_to_degree(selected_cardinality));
+    source_parent->rotateRotationQuat(glm::angleAxis(orientation, destination_facing));
 
     // Translation
 

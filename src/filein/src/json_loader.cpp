@@ -405,10 +405,10 @@ boost::json::array create_STD_matrix(const connector_ptr &connector, bool &is_id
     switch(connected_at_side)
     {
         using enum side;
-        case x_neg:
+        case x_pos: // in reality x_neg, switched due to opposite shoe y-axis in the editor
             rotation = glm::quat(1.0f, glm::vec3(0.0f));
             break;
-        case x_pos:
+        case x_neg: // in reality x_pos, switched due to opposite shoe y-axis in the editor
             rotation = glm::angleAxis(glm::radians(180.0f), enum_to_vec(y_pos));
             break;
         case z_neg:

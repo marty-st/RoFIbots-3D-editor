@@ -55,7 +55,7 @@ glm::quat get_connector_face_rotation(glm::vec3 local_direction)
 glm::quat get_shared_voxel_face_rotation(glm::vec3 local_direction)
 {
     ASSUMPTION(glm::length(local_direction) == 1.0f);
-    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), -local_direction); //* glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), -local_direction); // * glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 }
 
 bool face_each_other(node_ptr fst_node, node_ptr snd_node, glm::vec3 axis)

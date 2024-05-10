@@ -79,11 +79,25 @@ cardinal Connector::get_mutual_orientation(connector_ptr source_connector, conne
 {
     ASSUMPTION(Connector::shares_module_link(source_connector, destination_connector));
 
-    auto source_north = source_connector->getNode()->getRotationAxisXWorld();
-    auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
+    // auto source_north = source_connector->getNode()->getRotationAxisXWorld();
+    // auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
+    auto source_rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(source_connector);
+    bool source_is_head = source_rot_con && source_rot_con->isHead();
+    auto destination_rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(destination_connector);
+    bool destination_is_head = destination_rot_con && destination_rot_con->isHead();
+    const auto source_north = source_is_head 
+                               ? -source_connector->getNode()->getRotationAxisXWorld()
+                               : source_connector->getNode()->getRotationAxisXWorld();
+    const auto destination_north = destination_is_head 
+                                    ? -destination_connector->getNode()->getRotationAxisXWorld()
+                                    : destination_connector->getNode()->getRotationAxisXWorld();
+
     auto oriented_angle = glm::degrees(glm::orientedAngle(destination_north, 
                                                           source_north, 
                                                           source_connector->getNode()->getRotationAxisZWorld()));
+
+    if (source_is_head || destination_is_head)
+        oriented_angle = -oriented_angle;                                                    
 
     return degree_to_cardinal(oriented_angle);
 }
@@ -389,7 +403,7 @@ cardinal degree_to_cardinal(float degree_angle)
         return North;
     if (glm::epsilonEqual(degree_angle, 90.0f, epsilon))
         return East;
-    if (glm::epsilonEqual(degree_angle, 180.0f, epsilon))
+    if (glm::epsilonEqual(degree_angle, 180.0f, epsilon) || glm::epsilonEqual(degree_angle, -180.0f, epsilon))
         return South;
     if (glm::epsilonEqual(degree_angle, -90.0f, epsilon))
         return West;
