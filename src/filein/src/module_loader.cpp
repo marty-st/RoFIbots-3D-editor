@@ -1,4 +1,4 @@
-#include <filein/json_loader.hpp>
+#include <filein/module_loader.hpp>
 
 #include <algo/misc.hpp>
 #include <utils/math.hpp>

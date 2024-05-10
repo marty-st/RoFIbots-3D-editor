@@ -3,7 +3,7 @@
 
 #include <controls/control_hub.hpp>
 #include <edit/scene.hpp>
-#include <filein/json_loader.hpp>
+#include <filein/module_loader.hpp>
 #include <gfx/mesh.hpp>
 #include <osi/keyboard.hpp>
 #include <osi/mouse.hpp>

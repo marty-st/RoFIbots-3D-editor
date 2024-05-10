@@ -4,9 +4,6 @@ add_library(${THIS_TARGET_NAME}
     ./include/common/aabb.hpp
     ./src/aabb.cpp
 
-    # ./include/common/frame.hpp
-    # ./src/frame.cpp
-
     ./include/common/node.hpp
     ./src/node.cpp
 

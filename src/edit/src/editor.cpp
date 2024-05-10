@@ -2,7 +2,7 @@
 #include <algo/raycast.hpp>
 #include <algo/misc.hpp>
 #include <gfx/shapes.hpp>
-#include <filein/json_loader.hpp>
+#include <filein/module_loader.hpp>
 
 #include <iostream>
 #include <iterator>

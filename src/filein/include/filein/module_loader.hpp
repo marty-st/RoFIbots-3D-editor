@@ -1,5 +1,5 @@
-#ifndef JSON_LOADER_INCLUDED
-#define JSON_LOADER_INCLUDED
+#ifndef MODULE_LOADER_INCLUDED
+#define MODULE_LOADER_INCLUDED
 
 #include <rofi/connector.hpp>
 #include <rofi/module.hpp>
