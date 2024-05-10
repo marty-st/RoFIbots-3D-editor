@@ -24,7 +24,7 @@ class Module
     std::string type;
 
     // uint64_t module_id;
-    std::map<uint64_t, objectbase_ptr> component_ids;
+    std::map<objectbase_ptr, uint64_t> component_ids;
 
     std::map<connector_ptr, std::string> connector_docks;
 
@@ -38,8 +38,8 @@ class Module
     Module& operator=(const Module &&other);
 
 public:
-    Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, std::map<uint64_t, objectbase_ptr> &_component_ids);
-    Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type, std::map<uint64_t, objectbase_ptr> &&_component_ids);
+    Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, std::map<objectbase_ptr, uint64_t> &_component_ids);
+    Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type, std::map<objectbase_ptr, uint64_t> &&_component_ids);
     ~Module() = default;
 
     static module_ptr copy(const module_ptr other_module);
@@ -50,9 +50,9 @@ public:
     const std::string &getName() const { return name; }
     const std::string &getType() const { return type; }
 
-    const std::map<uint64_t, objectbase_ptr> &getComponentIDs() const { return component_ids; }
+    const std::map<objectbase_ptr, uint64_t> &getComponentIDs() const { return component_ids; }
     const std::map<connector_ptr, std::string> &getConnectorDocks() const { return connector_docks; }
-    const objectbase_ptr &getComponentByID(uint64_t id) const { return component_ids.at(id); }
+    const uint64_t &getComponentID(objectbase_ptr component) const { return component_ids.at(component); }
     const std::string &getConnectorDock(connector_ptr connector) const { return connector_docks.at(connector); }
 };
 

@@ -113,6 +113,8 @@ public:
     using Voxel::Voxel;
 
     static std::shared_ptr<ModuleLink> copy(const std::shared_ptr<ModuleLink> other_module_link); 
+
+    std::pair<connector_weak_ptr, connector_weak_ptr> getInterModuleConnectors() const { return {connections.begin()->second, std::next(connections.begin())->second}; }
 };
 
 }

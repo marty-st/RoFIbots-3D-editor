@@ -40,9 +40,6 @@ boost::json::array create_STD_matrix(const connector_ptr &connector, bool &is_id
 boost::json::array create_shared_rotation_postMatrix(const connector_ptr &connector);
 void export_joint_type(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 
-void save_configuration(const boost::json::value &value, const char* file_name);
-void pretty_print( std::ostream& os, boost::json::value const& jv, std::string* indent = nullptr );
-
 /* IMPORT */
 
 std::vector<module_ptr> import_saved_configurations();
@@ -51,9 +48,9 @@ const boost::json::value read_file(const std::filesystem::path &filename);
 void get_module_data(const boost::json::object &json_object, boost::json::array &components_array, boost::json::value &id_value, 
                      boost::json::array &joints_array, boost::json::string &type_string);
 
-voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids);
-voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids);
-voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids);
+voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<objectbase_ptr, uint64_t> &component_ids);
+voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<objectbase_ptr, uint64_t> &component_ids);
+voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<objectbase_ptr, uint64_t> &component_ids);
 
 std::set<uint64_t> get_component_ids(const boost::json::array &components_array, const std::string &&component_type);
 std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> get_rigid_joints(const boost::json::array &joints_array, 

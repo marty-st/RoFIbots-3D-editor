@@ -1,7 +1,6 @@
 #include <rofi/rofiworld.hpp>
 
 #include <algo/misc.hpp>
-#include <gfx/mesh.hpp>
 #include <rofi/connector.hpp>
 
 #include <algorithm>

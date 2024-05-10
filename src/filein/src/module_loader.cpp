@@ -1,6 +1,7 @@
 #include <filein/module_loader.hpp>
 
 #include <algo/misc.hpp>
+#include <filein/json_loader.hpp>
 #include <utils/math.hpp>
 
 #include <array>
@@ -34,7 +35,7 @@ void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, c
 
     module_object.emplace("type", type_name ? boost::json::string(type_name) : nullptr);
 
-    save_configuration(module_object, file_name);
+    save_configuration(module_object, "./data/rofi/modules", file_name);
 }
 
 void export_components(boost::json::array &components, voxel_graph_ptr &voxel_graph, int parent_id, 
@@ -504,117 +505,6 @@ void export_joint_type(boost::json::object &joint, const connector_ptr &connecto
     joint.emplace("type", type);
 }
 
-void save_configuration(const boost::json::value &value, const char* file_name)
-{
-    std::filesystem::path modules_directory = "./data/rofi/modules";
-    std::filesystem::path file_path = modules_directory / std::filesystem::path(file_name);
-    file_path.replace_extension("json");
-
-    std::ofstream out_file(file_path);
-
-    if (!out_file.is_open())
-        std::cerr << "Error opening the file: " << file_path << std::endl;
-    else
-    {
-        std::string indent = "    "; // 4-space-indent
-        pretty_print(out_file, value, &indent);
-
-        if(out_file.fail()) 
-            std::cout << "Error writing into export file" << std::endl;
-
-        std::cout << "File created successfully: " << file_path << std::endl;       
-    }
-}
-
-// Code from:
-// https://www.boost.org/doc/libs/1_76_0/libs/json/doc/html/json/examples.html
-void pretty_print( std::ostream& os, boost::json::value const& jv, std::string* indent)
-{
-    std::string indent_;
-    if(! indent)
-        indent = &indent_;
-    switch(jv.kind())
-    {
-    case boost::json::kind::object:
-    {
-        os << "{\n";
-        indent->append(4, ' ');
-        auto const& obj = jv.get_object();
-        if(! obj.empty())
-        {
-            auto it = obj.begin();
-            for(;;)
-            {
-                os << *indent << boost::json::serialize(it->key()) << " : ";
-                pretty_print(os, it->value(), indent);
-                if(++it == obj.end())
-                    break;
-                os << ",\n";
-            }
-        }
-        os << "\n";
-        indent->resize(indent->size() - 4);
-        os << *indent << "}";
-        break;
-    }
-
-    case boost::json::kind::array:
-    {
-        os << "[\n";
-        indent->append(4, ' ');
-        auto const& arr = jv.get_array();
-        if(! arr.empty())
-        {
-            auto it = arr.begin();
-            for(;;)
-            {
-                os << *indent;
-                pretty_print( os, *it, indent);
-                if(++it == arr.end())
-                    break;
-                os << ",\n";
-            }
-        }
-        os << "\n";
-        indent->resize(indent->size() - 4);
-        os << *indent << "]";
-        break;
-    }
-
-    case boost::json::kind::string:
-    {
-        os << boost::json::serialize(jv.get_string());
-        break;
-    }
-
-    case boost::json::kind::uint64:
-        os << jv.get_uint64();
-        break;
-
-    case boost::json::kind::int64:
-        os << jv.get_int64();
-        break;
-
-    case boost::json::kind::double_:
-        os << jv.get_double();
-        break;
-
-    case boost::json::kind::bool_:
-        if(jv.get_bool())
-            os << "true";
-        else
-            os << "false";
-        break;
-
-    case boost::json::kind::null:
-        os << "null";
-        break;
-    }
-
-    if(indent->empty())
-        os << "\n";
-}
-
 /* ------------------------------------- */
 /* IMPORT */
 /* ------------------------------------- */
@@ -642,7 +532,7 @@ module_ptr import_module(const std::filesystem::path file_path)
     boost::json::array joints_array;
     boost::json::value id_value;
     boost::json::string type_string;
-    std::map<uint64_t, objectbase_ptr> component_ids = std::map<uint64_t, objectbase_ptr>{};
+    std::map<objectbase_ptr, uint64_t> component_ids = std::map<objectbase_ptr, uint64_t>{};
     get_module_data(json_object, components_array, id_value, joints_array, type_string);
 
     if (type_string == "passive cube")
@@ -686,7 +576,7 @@ void get_module_data(const boost::json::object &json_object, boost::json::array 
     type_string = module_object.at("type").as_string();
 }
 
-voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids)
+voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<objectbase_ptr, uint64_t> &component_ids)
 {
     auto vg = std::make_shared<rofi::VoxelGraph>();
 
@@ -695,18 +585,18 @@ voxel_graph_ptr import_passive_cube(const boost::json::array &components_array, 
 
     // import the cube
     auto body = vg->addVoxel(Node::create());
-    component_ids.emplace(*body_ids.begin(), body);
+    component_ids.emplace(body, *body_ids.begin());
 
     auto from_to_std = get_rigid_joints(joints_array, body_ids, roficom_ids);
     auto id_roficom_pairs = import_rigid_joints(vg, from_to_std, {{*body_ids.begin(), body}});
     for (auto &id_roficom : id_roficom_pairs)
-        component_ids.emplace(id_roficom);
+        component_ids.emplace(id_roficom.second, id_roficom.first);
 
     return vg;
     
 }
 
-voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids)
+voxel_graph_ptr import_universal(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<objectbase_ptr, uint64_t> &component_ids)
 {
     auto vg = std::make_shared<rofi::VoxelGraph>();
 
@@ -716,22 +606,22 @@ voxel_graph_ptr import_universal(const boost::json::array &components_array, con
 
     auto id_body_pairs = import_um_bodies(vg, body_ids);
     for (auto &id_body : id_body_pairs)
-        component_ids.emplace(id_body);
+        component_ids.emplace(id_body.second, id_body.first);
 
     auto from_to_min_max = get_rotation_joints(joints_array, body_ids);
     auto id_shoe_pairs = import_um_shoes(vg, from_to_min_max, id_body_pairs);
     for (auto &id_shoe : id_shoe_pairs)
-        component_ids.emplace(id_shoe);
+        component_ids.emplace(id_shoe.second, id_shoe.first);
 
     auto from_to_std = get_rigid_joints(joints_array, shoe_ids, roficom_ids);
     auto id_roficom_pairs = import_rigid_joints(vg, from_to_std, id_shoe_pairs);
     for (auto &id_roficom : id_roficom_pairs)
-        component_ids.emplace(id_roficom);
+        component_ids.emplace(id_roficom.second, id_roficom.first);
 
     return vg;
 }
 
-voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<uint64_t, objectbase_ptr> &component_ids)
+voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<objectbase_ptr, uint64_t> &component_ids)
 {
     auto vg = std::make_shared<rofi::VoxelGraph>();
     return vg;

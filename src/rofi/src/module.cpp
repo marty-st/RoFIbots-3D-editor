@@ -86,7 +86,7 @@ Module& Module::operator=(const Module &&other)
     return *this;
 }
 
-Module::Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, std::map<uint64_t, objectbase_ptr> &_component_ids)
+Module::Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, std::map<objectbase_ptr, uint64_t> &_component_ids)
 : node{Node::create()}, parts{_parts}, name{_name}, type{_type}, component_ids{_component_ids}
 {
     ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
@@ -94,7 +94,7 @@ Module::Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, s
     setConnectorDocks();
 }
 
-Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type, std::map<uint64_t, objectbase_ptr> &&_component_ids)
+Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type, std::map<objectbase_ptr, uint64_t> &&_component_ids)
 : node{Node::create()}, parts{_parts}, name{std::move(_name)}, type{std::move(_type)}, component_ids{std::move(_component_ids)}
 {
     ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
