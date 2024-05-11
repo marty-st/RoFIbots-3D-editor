@@ -117,6 +117,32 @@ public:
     std::pair<connector_weak_ptr, connector_weak_ptr> getInterModuleConnectors() const { return {connections.begin()->second, std::next(connections.begin())->second}; }
 };
 
+class PadBoard : public Voxel
+{
+    using enum connector_type;
+    std::map<const enum class side, std::map<const enum class rofi::connector_type, bool>> slots = {
+    {side::x_pos, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}},
+    {side::x_neg, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}},
+    {side::y_pos, {{fixed, false}, {open, true}, {rotation, false}, {shared_rotation, false}}},
+    {side::y_neg, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}},
+    {side::z_pos, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}},
+    {side::z_neg, {{fixed, false}, {open, false}, {rotation, false}, {shared_rotation, false}}}
+    };
+
+
+    PadBoard(const PadBoard &other);
+    PadBoard(const PadBoard &&other);
+
+    PadBoard& operator=(const PadBoard &other);
+    PadBoard& operator=(const PadBoard &&other);
+
+public:
+    friend class VoxelGraph;
+    using Voxel::Voxel;
+
+    static std::shared_ptr<PadBoard> copy(const std::shared_ptr<PadBoard> other_module_link); 
+};
+
 }
 
 using voxel_ptr = std::shared_ptr<rofi::Voxel>;

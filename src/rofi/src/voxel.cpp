@@ -184,6 +184,9 @@ voxel_ptr Voxel::copy(voxel_ptr other_voxel)
 {
     if (auto module_link = std::dynamic_pointer_cast<ModuleLink>(other_voxel))
         return ModuleLink::copy(module_link);
+
+    if (auto pad_board = std::dynamic_pointer_cast<PadBoard>(other_voxel))
+        return PadBoard::copy(pad_board);
         
     return voxel_ptr{ new Voxel(*other_voxel) };
 }
@@ -323,6 +326,7 @@ void Voxel::releaseSlots(const side s, connector_weak_ptr connector)
 }
 
 /* MODULE LINK */
+
 ModuleLink::ModuleLink(const ModuleLink &other)
 : Voxel{other} {}
 
@@ -344,6 +348,31 @@ ModuleLink& ModuleLink::operator=(const ModuleLink &&other)
 std::shared_ptr<ModuleLink> ModuleLink::copy(const std::shared_ptr<ModuleLink> other_module_link)
 {
     return std::shared_ptr<ModuleLink>{ new ModuleLink(*other_module_link) };
+}
+
+/* PAD BOARD */
+
+PadBoard::PadBoard(const PadBoard &other)
+: Voxel{other} {}
+
+PadBoard::PadBoard(const PadBoard &&other)
+: Voxel{other} {}
+
+PadBoard& PadBoard::operator=(const PadBoard &other)
+{
+    Voxel::operator=(other);
+    return *this;
+}
+
+PadBoard& PadBoard::operator=(const PadBoard &&other)
+{
+    Voxel::operator=(other);
+    return *this;
+}
+
+std::shared_ptr<PadBoard> PadBoard::copy(const std::shared_ptr<PadBoard> other_module_link)
+{
+    return std::shared_ptr<PadBoard>{ new PadBoard(*other_module_link) };
 }
 
 }
