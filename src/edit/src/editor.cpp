@@ -284,6 +284,7 @@ void Editor::exitBuildModeI(const build_mode_I previous_build_mode)
     {
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
+        hover_nearest_node = nullptr;
         setVoxelGraphToScene(voxel_graph, module_type_voxel_graphs[editor_build_mode_I]);
         voxel_graph = module_type_voxel_graphs[editor_build_mode_I];
     }
@@ -458,11 +459,12 @@ void Editor::doBuildUniversalAction()
 
 void Editor::doBuildPadAction()
 {
-    hoverOver();
+    // hoverOver();
     selectObject();
     updateAllowedComponents();
-    updateBuildHint();
-    controlBuild();
+    // updateBuildHint();
+    // controlBuild();
+    // createPad();
     selection_previous_frame = scene->getSelection();
 }
 
@@ -489,8 +491,8 @@ void Editor::updateAllowedComponents()
             allowed_components = { voxel, open_con, rotation_con, shared_rotation_con };
             break;
         case pad:
-            allowed_components = { open_con };
-            break;
+            allowed_components = {};
+            return;
         case unknown:
             allowed_components = { voxel, fixed_con, open_con, rotation_con, shared_rotation_con };
             break;
@@ -555,7 +557,6 @@ bool Editor::checkUniversalBuildValid()
 
 bool Editor::checkPadBuildValid()
 {
-    // TO DO
     return true;
 }
 
@@ -997,10 +998,17 @@ void Editor::initializePad()
     using namespace rofi;
 
     module_type_voxel_graphs[pad] = std::make_shared<VoxelGraph>();
-    auto open_con_node = Node::create(glm::vec3(0.0f, -0.5f, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 1.0f, 0.0f)));
+    auto open_con_node = Node::create(glm::vec3(0.0f, 0.0f, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 1.0f, 0.0f)));
     auto open_connector = module_type_voxel_graphs[pad]->addConnector(open_con_node, connector_type::open);
-    addConnectorMesh(open_con_node, connector_type::open);
+    addConnectorMesh(open_con_node, connector_type::fixed);
     open_con_node->addObject(open_connector);
+
+    auto pad_board_node = Node::create(glm::vec3(0.0f, -0.5f, 0.0f));
+    auto pad_board = module_type_voxel_graphs[pad]->addPadBoard(pad_board_node);
+    scene->addMesh(pad_board_node, pad_board_mesh);
+    pad_board_node->addObject(pad_board);
+
+    module_type_voxel_graphs[pad]->join(open_connector, pad_board, enum_to_vec(side::y_pos));
 }
 
 void Editor::initializeUnknown()
@@ -1920,14 +1928,14 @@ void Editor::updateRoFIMesh(const voxel_graph_ptr vg)
             scene->removeAllMesh(voxel->getNode());
             scene->addMesh(voxel->getNode(), body_mesh);
         }
-        else if (!voxel->hasSharedRotation() && !scene->containsMesh(voxel->getNode(), voxel_mesh))
+        else if (!voxel->hasSharedRotation() && (!scene->containsMesh(voxel->getNode(), voxel_mesh) && !scene->containsMesh(voxel->getNode(), pad_board_mesh)))
         {
             changed = true;
             scene->removeAllMesh(voxel->getNode());
             scene->addMesh(voxel->getNode(), voxel_mesh);
         }
 
-        if (changed  && voxel->getNode() == scene->getSelection())
+        if (changed && voxel->getNode() == scene->getSelection())
         {
             scene->manageSelection(voxel->getNode());
         }
@@ -1964,9 +1972,10 @@ void Editor::setVoxelMesh(const voxel_ptr voxel, bool invalid_state)
         return;
 
     int i = invalid_state ? 1 : 0;
+    auto voxel_meshes_local = std::dynamic_pointer_cast<rofi::PadBoard>(voxel) ? pad_board_meshes : voxel_meshes;
 
     scene->removeAllMesh(voxel->getNode());
-    const auto mesh = voxel->hasSharedRotation() ? body_meshes[i] : voxel_meshes[i];
+    const auto mesh = voxel->hasSharedRotation() ? body_meshes[i] : voxel_meshes_local[i];
     scene->addMesh(voxel->getNode(), mesh);
 }
 

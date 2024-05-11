@@ -221,6 +221,12 @@ voxel_ptr VoxelGraph::addModuleLink(node_ptr node)
     return voxels.back();
 }
 
+voxel_ptr VoxelGraph::addPadBoard(node_ptr node)
+{
+    voxels.emplace_back(std::make_shared<PadBoard>(node));
+    return voxels.back();
+}
+
 connector_ptr VoxelGraph::addConnector(node_ptr node, connector_type t)
 {
     using enum connector_type;

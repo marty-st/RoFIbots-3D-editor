@@ -82,9 +82,13 @@ namespace mat
                                                glm::vec4(1.0f),
                                                glm::vec4(0.9f, 0.9f, 0.9f, 256.0f));
                                                
-    static const Material black_rubber = Material(glm::vec4(0.0f),
-                                                  glm::vec4(1.0f),
-                                                  glm::vec4(0.0f));
+    static const Material black_rubber = Material(glm::vec4(0.02f, 0.02f, 0.02f, 1.0f),
+                                                  glm::vec4(0.01f, 0.01f, 0.01f, 1.0f),
+                                                  glm::vec4(0.4f, 0.4f, 0.4f, 10.0f));
+
+    static const Material brown_rubber = Material(glm::vec4(0.02f, 0.02f, 0.02f, 0.0f),
+                                                  glm::vec4(0.647f, 0.365f, 0.165f, 1.0f),
+                                                  glm::vec4(glm::vec3(0.647f, 0.365f, 0.165f) * 0.4f, 10.0f));
 
     static const Material green_highlight = Material(glm::vec4(0.0f),
                                                   glm::vec4(0.0f, 1.0f, 0.0f, 0.05f),

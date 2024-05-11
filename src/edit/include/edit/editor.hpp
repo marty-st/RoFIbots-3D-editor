@@ -216,8 +216,9 @@ class Editor
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/rofi/cube_new_scale.obj");
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/rofi/body_new_scale.obj", false, false);
+    mesh_ptr pad_board_mesh = Mesh::loadMesh("./data/models/rofi/pad_board.obj", true, false);
 
-    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
+    mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/rofi/pad_connector.obj", false, false);
     mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
     mesh_ptr connected_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_connected_new_scale.obj", false, false);
     mesh_ptr shared_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj");
@@ -229,8 +230,9 @@ class Editor
 
     mesh_ptr voxel_mesh_invalid = Mesh::loadMesh("./data/models/rofi/cube_new_scale.obj");
     mesh_ptr body_mesh_invalid = Mesh::loadMesh("./data/models/rofi/body_new_scale.obj", false, false);
+    mesh_ptr pad_board_mesh_invalid = Mesh::loadMesh("./data/models/rofi/pad_board.obj", true, false);
 
-    mesh_ptr fixed_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
+    mesh_ptr fixed_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/pad_connector.obj", false, false);
     mesh_ptr open_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
     mesh_ptr connected_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_connected_new_scale.obj", false, false);
     mesh_ptr shared_connector_mesh_invalid = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj");
@@ -240,6 +242,7 @@ class Editor
 
     const std::vector<mesh_ptr> voxel_meshes = { voxel_mesh, voxel_mesh_invalid };
     const std::vector<mesh_ptr> body_meshes = { body_mesh, body_mesh_invalid };
+    const std::vector<mesh_ptr> pad_board_meshes = { pad_board_mesh, pad_board_mesh_invalid };
     const std::vector<mesh_ptr> fixed_connector_meshes = { fixed_connector_mesh, fixed_connector_mesh_invalid };
     const std::vector<mesh_ptr> open_connector_meshes = { open_connector_mesh, open_connector_mesh_invalid };
     const std::vector<mesh_ptr> connected_connector_meshes = { connected_connector_mesh, connected_connector_mesh_invalid };
@@ -260,6 +263,7 @@ public:
         // Default Mesh
         voxel_mesh->setMaterial(mat::yellow_plastic);
         body_mesh->setMaterial(mat::black_plastic);
+        pad_board_mesh->setMaterial(mat::brown_rubber);
 
         fixed_connector_mesh->setMaterial(mat::red_plastic);
         open_connector_mesh->setMaterial(mat::blue_plastic);
@@ -272,6 +276,7 @@ public:
         //Invalid Mesh
         voxel_mesh_invalid->setMaterial(mat::red_highlight);
         body_mesh_invalid->setMaterial(mat::red_highlight);
+        pad_board_mesh_invalid->setMaterial(mat::red_highlight);
 
         fixed_connector_mesh_invalid->setMaterial(mat::red_highlight);
         open_connector_mesh_invalid->setMaterial(mat::red_highlight);
@@ -388,6 +393,7 @@ private:
     void initializeUniversal();
     void initializePad();
     void initializeUnknown();
+    void createPad(std::size_t width, std::size_t height);
     void setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg);
     void addVoxelGraphToScene(voxel_graph_ptr vg);
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);

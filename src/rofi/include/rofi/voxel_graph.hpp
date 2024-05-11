@@ -55,6 +55,7 @@ public:
 
     voxel_ptr addVoxel(node_ptr node);
     voxel_ptr addModuleLink(node_ptr node);
+    voxel_ptr addPadBoard(node_ptr node);
     connector_ptr addConnector(node_ptr node, enum class connector_type t);
     connector_ptr addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis);
     connector_ptr addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction);
