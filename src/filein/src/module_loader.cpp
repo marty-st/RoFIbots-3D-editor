@@ -30,7 +30,10 @@ void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, c
     module_object.emplace("id", id);
 
     boost::json::array joints_array;
-    export_joints(joints_array, voxel_graph, voxel_index, connector_index);
+    if (std::string(type_name) == "pad")
+        export_joints_pad(joints_array, voxel_graph, connector_index);
+    else
+        export_joints(joints_array, voxel_graph, voxel_index, connector_index);
     module_object.emplace("joints", joints_array);
 
     module_object.emplace("type", type_name ? boost::json::string(type_name) : nullptr);
@@ -48,7 +51,7 @@ void export_components(boost::json::array &components, voxel_graph_ptr &voxel_gr
     }
     for (const auto &voxel : voxel_graph->getVoxels())
     {
-        if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel))
+        if (std::dynamic_pointer_cast<rofi::ModuleLink>(voxel) || std::dynamic_pointer_cast<rofi::PadBoard>(voxel))
             continue;
 
         export_component_voxel(components, voxel, parent_id); 
@@ -98,6 +101,85 @@ bool export_component_connector(boost::json::array &components, const connector_
     }
 
     return retval.is_object();
+}
+
+void export_joints_pad(boost::json::array &joints, voxel_graph_ptr &voxel_graph, 
+                   const std::map<connector_ptr, std::size_t> &connector_index)
+{
+    const auto &connections = voxel_graph->getConnections();
+    connector_ptr fake_connector = std::make_shared<rofi::OpenConnector>(Node::create());
+    auto [width, height] = get_width_height(connections);
+
+    for ( int i = 0; i < width; i++ )
+    {
+        for ( int j = 0; j < height; j++ )
+        {
+            if ( i > 0 ) 
+                export_joint_pad(joints, fake_connector, (i - 1) * height + j, i * height + j, glm::vec3(0.0f, 1.0f, 0.0f));
+
+            if ( j > 0 ) 
+                export_joint_pad(joints, fake_connector, i * height + j - 1, i * height + j, glm::vec3(0.0f, 0.0f, 1.0f));
+        }
+    }
+}
+
+void export_joint_pad(boost::json::array &joints, connector_ptr connector, std::size_t from_id, std::size_t to_id, const glm::vec3 translation)
+{
+    boost::json::object array_element;
+
+    array_element.emplace("from", from_id);
+
+    boost::json::object joint_object;
+
+    export_joint_positions(joint_object, connector, rofi::connector_type::open);
+
+    boost::json::array sourceToDestination_array = create_STD_matrix_pad(translation);
+    joint_object.emplace("sourceToDestination", sourceToDestination_array);
+
+    joint_object.emplace("type", "rigid");
+
+    array_element.emplace("joint", joint_object);
+
+    array_element.emplace("to", to_id);
+
+    joints.emplace_back(array_element);
+}
+
+std::pair<std::size_t, std::size_t> get_width_height(const std::vector<connector_ptr> &connectors)
+{
+    float max_x_pos = 0;
+    float max_z_pos = 0;
+    for (const auto &connector : connectors)
+    {
+        const auto &con_node = connector->getNode();
+        const auto x_pos = con_node->getPositionWorld().x;
+        const auto z_pos = con_node->getPositionWorld().z;
+        if (x_pos > max_x_pos)
+            max_x_pos = x_pos;
+        if (z_pos > max_z_pos)
+            max_z_pos = z_pos;
+    }
+
+    return { static_cast<std::size_t>(max_x_pos) + 1, static_cast<std::size_t>(max_z_pos) + 1 };
+}
+
+boost::json::array create_STD_matrix_pad(const glm::vec3 translation)
+{
+    boost::json::array sourceToDestination_array;
+
+    auto translation_mat = glm::translate(glm::mat4(1.0f), translation);
+
+    for (int i = 0; i < 4; ++i)
+    {
+        boost::json::array row_array;
+        row_array.emplace_back(glm::row(translation_mat, i).x);
+        row_array.emplace_back(glm::row(translation_mat, i).y);
+        row_array.emplace_back(glm::row(translation_mat, i).z);
+        row_array.emplace_back(glm::row(translation_mat, i).w);
+        sourceToDestination_array.emplace_back(row_array);
+    }
+    
+    return sourceToDestination_array;
 }
 
 void export_joints(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
@@ -623,7 +705,41 @@ voxel_graph_ptr import_universal(const boost::json::array &components_array, con
 
 voxel_graph_ptr import_pad(const boost::json::array &components_array, const boost::json::array &joints_array, std::map<objectbase_ptr, uint64_t> &component_ids)
 {
-    auto vg = std::make_shared<rofi::VoxelGraph>();
+    using namespace rofi;
+    auto vg = std::make_shared<VoxelGraph>();
+
+    auto roficom_ids = get_component_ids(components_array, "roficom");
+
+    std::set<uint64_t> pad_board_ids;
+    for (std::size_t i = 0; i < roficom_ids.size(); ++i)
+        pad_board_ids.emplace_hint(pad_board_ids.end(), i);
+
+    
+    auto from_to_std = get_rigid_joints(joints_array, pad_board_ids, roficom_ids);
+
+    const auto [width, height] = get_pad_width_height(from_to_std);
+
+    for ( int x = 0; x < width; ++x ) 
+    {
+        for ( int z = 0; z < height; ++z ) 
+        {
+            float x_pos = static_cast<float>(x);
+            float z_pos = static_cast<float>(z);
+
+            auto open_con_node = Node::create(glm::vec3(x_pos, 0.0f, z_pos), get_connector_face_rotation(glm::vec3(0.0f, 1.0f, 0.0f)));
+            auto open_connector = vg->addConnector(open_con_node, connector_type::open);
+            // addConnectorMesh(open_con_node, connector_type::fixed);
+            // open_con_node->addObject(open_connector);
+
+            auto pad_board_node = Node::create(glm::vec3(x_pos, -0.5f, z_pos));
+            auto pad_board = vg->addPadBoard(pad_board_node);
+            // scene->addMesh(pad_board_node, pad_board_mesh);
+            // pad_board_node->addObject(pad_board);
+
+            vg->join(open_connector, pad_board, enum_to_vec(side::y_pos));
+        }
+    }
+
     return vg;
 }
 
@@ -858,4 +974,17 @@ float get_limit(const boost::json::value &limit_value)
         ASSUMPTION(false);
 
     return 0.0f;
+}
+
+std::pair<uint64_t, uint64_t> get_pad_width_height(const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std)
+{
+    if (from_to_std.empty())
+        return {1, 1};
+
+    auto [from, to, std] = from_to_std.at(1);
+    uint64_t height = to;
+    std::tie(from, to, std) = from_to_std.back();
+    uint64_t width = (to + 1) / height;
+
+    return {width, height};
 }

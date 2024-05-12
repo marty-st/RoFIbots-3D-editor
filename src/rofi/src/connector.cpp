@@ -108,6 +108,12 @@ bool Connector::hasModuleLink() const
            || (!connection.second.expired() && std::dynamic_pointer_cast<ModuleLink>(connection.second.lock()));
 }
 
+bool Connector::isOnPad() const
+{
+    return (!connection.first.expired() && std::dynamic_pointer_cast<PadBoard>(connection.first.lock()))
+           || (!connection.second.expired() && std::dynamic_pointer_cast<PadBoard>(connection.second.lock()));
+}
+
 voxel_weak_ptr Connector::getModuleLink() const
 {
     ASSUMPTION(hasModuleLink());

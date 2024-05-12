@@ -234,6 +234,7 @@ void mode_I_build_ui(const osi::Window &window, edit::UIData &data)
     save_module_ui(window, data);
     export_file_ui(window, data);
 
+    create_pad_ui(window, data);
     rotation_settings(window, data);
     experimental_warning(window, data);
 }
@@ -460,6 +461,34 @@ const std::vector<std::pair<const std::string&, const std::string&>> get_module_
         names_types.emplace_back(std::pair<const std::string&, const std::string&>{mod->getName(), mod->getType()});
     
     return names_types;
+}
+
+void create_pad_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (data.editor_build_mode_I != edit::build_mode_I::pad)
+        return;
+
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+
+    ImGui::Begin("Choose Pad Dimensions##PadCreateMenu", NULL, ImGuiWindowFlags_NoMove 
+                                                              | ImGuiWindowFlags_NoResize 
+                                                              | ImGuiWindowFlags_NoCollapse 
+                                                              | ImGuiWindowFlags_AlwaysAutoResize);
+
+    int width = static_cast<int>(data.selected_pad_width);
+    int height = static_cast<int>(data.selected_pad_height);
+    ImGui::InputInt("Width", &width, 1, 1);
+    ImGui::InputInt("Height", &height, 1, 1);
+
+    if (ImGui::Button("Create"))
+        data.is_creating_pad = true;
+
+    ImGui::End();
+
+    data.selected_pad_width = width > 0 ? static_cast<std::size_t>(width) : 1;                        
+    data.selected_pad_height = height > 0 ? static_cast<std::size_t>(height) : 1;                        
 }
 
 void module_selection_ui(const osi::Window &window, edit::UIData &data)

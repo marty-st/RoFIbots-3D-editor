@@ -54,6 +54,7 @@ public:
     virtual bool isStranded() const { return isEmpty(); }
 
     bool hasModuleLink() const;
+    bool isOnPad() const;
 
     node_ptr getNode() { return node; }
     voxel_weak_ptr getOppositeConnection();

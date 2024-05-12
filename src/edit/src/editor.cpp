@@ -464,7 +464,7 @@ void Editor::doBuildPadAction()
     updateAllowedComponents();
     // updateBuildHint();
     // controlBuild();
-    // createPad();
+    createPad(selected_pad_width, selected_pad_height);
     selection_previous_frame = scene->getSelection();
 }
 
@@ -1021,6 +1021,45 @@ void Editor::initializeUnknown()
     auto unknown_cube_voxel = module_type_voxel_graphs[unknown]->addVoxel(unknown_cube_node);
     addVoxelMesh(unknown_cube_node);
     unknown_cube_node->addObject(unknown_cube_voxel);
+}
+
+void Editor::createPad(std::size_t &width, std::size_t &height)
+{
+    using enum build_mode_I;
+    using namespace rofi;
+
+    if (!is_creating_pad)
+        return;
+
+    removeVoxelGraphFromScene(module_type_voxel_graphs[pad]);
+
+    module_type_voxel_graphs[pad] = std::make_shared<VoxelGraph>();
+
+    for ( int x = 0; x < width; ++x ) 
+    {
+        for ( int z = 0; z < height; ++z ) 
+        {
+            float x_pos = static_cast<float>(x);
+            float z_pos = static_cast<float>(z);
+
+            auto open_con_node = Node::create(glm::vec3(x_pos, 0.0f, z_pos), get_connector_face_rotation(glm::vec3(0.0f, 1.0f, 0.0f)));
+            auto open_connector = module_type_voxel_graphs[pad]->addConnector(open_con_node, connector_type::open);
+            addConnectorMesh(open_con_node, connector_type::fixed);
+            open_con_node->addObject(open_connector);
+
+            auto pad_board_node = Node::create(glm::vec3(x_pos, -0.5f, z_pos));
+            auto pad_board = module_type_voxel_graphs[pad]->addPadBoard(pad_board_node);
+            scene->addMesh(pad_board_node, pad_board_mesh);
+            pad_board_node->addObject(pad_board);
+
+            module_type_voxel_graphs[pad]->join(open_connector, pad_board, enum_to_vec(side::y_pos));
+        }
+    }
+
+    is_creating_pad = false;
+
+    voxel_graph = module_type_voxel_graphs[pad];
+    addVoxelGraphToScene(voxel_graph);
 }
 
 void Editor::setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg)
@@ -1994,7 +2033,7 @@ void Editor::setConnectorMesh(const connector_ptr connector, bool invalid_state)
             mesh = is_full ? connected_connector_meshes[i] : fixed_connector_meshes[i];
             break;
         case open:
-            mesh = is_full ? connected_connector_meshes[i] : open_connector_meshes[i];
+            mesh = is_full ? connected_connector_meshes[i] : connector->isOnPad() ? fixed_connector_meshes[i] : open_connector_meshes[i];
             break;
         case shared_rotation:
             mesh = shared_connector_meshes[i];

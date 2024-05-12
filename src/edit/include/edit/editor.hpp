@@ -89,6 +89,10 @@ public:
     bool &is_rotating_component;
     float &component_rotation_angle;
 
+    bool &is_creating_pad;
+    std::size_t &selected_pad_width;
+    std::size_t &selected_pad_height;
+
     std::string &error_msg;
     double &error_start_second;
 
@@ -97,7 +101,7 @@ public:
            std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_module, bool &_is_connecting_modules,
            rofi::cardinal &_selected_cardinality, std::pair<connector_ptr, connector_ptr> &_selected_connectors, bool &_connector_selected, bool &_voxel_selected, 
            bool &_is_moving_module, glm::vec3 &_module_position, int &_coordinate_space_selection, bool &_is_rotating_module, glm::vec3 &_module_rotation_angles, 
-           bool &_is_rotating_component, float &_component_rotation_angle,
+           bool &_is_rotating_component, float &_component_rotation_angle, bool &_is_creating_pad, std::size_t &_selected_pad_width, std::size_t &_selected_pad_height,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
     editor_phase{_editor_phase},
@@ -124,6 +128,9 @@ public:
     is_rotating_component{_is_rotating_component},
     component_rotation_angle{_component_rotation_angle},
     module_rotation_angles{_module_rotation_angles},
+    is_creating_pad{_is_creating_pad},
+    selected_pad_width{_selected_pad_width},
+    selected_pad_height{_selected_pad_height},
     error_msg{_error_msg},
     error_start_second{_error_start_second},
     primary_axis{_primary_axis}
@@ -166,6 +173,9 @@ class Editor
     rofi::component chosen_component = rofi::component::voxel; 
     rofi::connector_type chosen_con_type = rofi::connector_type::fixed;
     std::vector<rofi::component> allowed_components = { rofi::component::voxel };
+    bool is_creating_pad = false;
+    std::size_t selected_pad_width = 1;
+    std::size_t selected_pad_height = 1;
     std::string error_msg;
     double error_start_second;
     char module_type_buffer[256] = {0};
@@ -173,7 +183,7 @@ class Editor
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
                        chosen_component, chosen_con_type, allowed_components, modules, selected_module, is_connecting_modules, selected_cardinality, selected_connectors,
                        connector_selected, voxel_selected, is_moving_module, module_position, coordinate_space_selection, is_rotating_module, module_rotation_angles, 
-                       is_rotating_component, component_rotation_angle,
+                       is_rotating_component, component_rotation_angle, is_creating_pad, selected_pad_width, selected_pad_height,
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;
@@ -265,7 +275,7 @@ public:
         body_mesh->setMaterial(mat::black_plastic);
         pad_board_mesh->setMaterial(mat::brown_rubber);
 
-        fixed_connector_mesh->setMaterial(mat::red_plastic);
+        fixed_connector_mesh->setMaterial(mat::blue_plastic);
         open_connector_mesh->setMaterial(mat::blue_plastic);
         connected_connector_mesh->setMaterial(mat::red_plastic);
         shared_connector_mesh->setMaterial(mat::black_plastic);
@@ -393,7 +403,7 @@ private:
     void initializeUniversal();
     void initializePad();
     void initializeUnknown();
-    void createPad(std::size_t width, std::size_t height);
+    void createPad(std::size_t &width, std::size_t &height);
     void setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg);
     void addVoxelGraphToScene(voxel_graph_ptr vg);
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);

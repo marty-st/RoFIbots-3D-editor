@@ -21,6 +21,12 @@ void export_components(boost::json::array &components, voxel_graph_ptr &voxel_gr
 bool export_component_voxel(boost::json::array &components, const voxel_ptr &voxel, int parent_id);
 bool export_component_connector(boost::json::array &components, const connector_ptr &connector, int parent_id);
 
+void export_joints_pad(boost::json::array &joints, voxel_graph_ptr &voxel_graph, 
+                   const std::map<connector_ptr, std::size_t> &connector_index);
+void export_joint_pad(boost::json::array &joints, connector_ptr connector, std::size_t from_id, std::size_t to_id, const glm::vec3 translation);
+std::pair<std::size_t, std::size_t> get_width_height(const std::vector<connector_ptr> &connectors);
+boost::json::array create_STD_matrix_pad(const glm::vec3 translation);
+
 void export_joints(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
                    const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index);
 void export_joints_rotation(boost::json::array &joints, const std::vector<voxel_ptr> &voxels,
@@ -29,6 +35,7 @@ void export_joints_shared_rotation(boost::json::array &joints, const std::vector
                    const std::map<voxel_ptr, std::size_t> &voxel_index);
 void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
                    const std::map<voxel_ptr, std::size_t> &voxel_index, const std::map<connector_ptr, std::size_t> &connector_index);
+
 
 void export_joint(boost::json::object &array_element, const connector_ptr &connector, rofi::connector_type expected_type);
 void export_joint_axis(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
@@ -72,5 +79,7 @@ const std::map<uint64_t, objectbase_ptr> import_um_shoes(voxel_graph_ptr vg,
 
 std::vector<std::tuple<uint64_t, uint64_t, float, float>> get_rotation_joints(const boost::json::array &joints_array, const std::set<uint64_t> &body_ids);
 float get_limit(const boost::json::value &limit_value);
+
+std::pair<uint64_t, uint64_t> get_pad_width_height(const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std);
 
 #endif
