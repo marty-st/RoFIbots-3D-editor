@@ -2668,6 +2668,7 @@ void Editor::rotateComponent()
 void Editor::rotateVoxel(voxel_ptr voxel, float angle)
 {
     voxel->getNode()->rotateRotationQuat(glm::angleAxis(glm::radians(angle), glm::vec3(1.0f, 0.0f, 0.0f)));
+    // voxel->getNode()->rotateRotationQuat(glm::angleAxis(glm::radians(angle), -voxel->getNode()->getRotationAxisZLocal()));
 }
 
 void Editor::rotateConnector(connector_ptr connector, float angle)

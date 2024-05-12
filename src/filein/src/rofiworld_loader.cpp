@@ -62,14 +62,19 @@ void export_module_universal(boost::json::array &modules_array, const module_ptr
 void export_alpha_beta(boost::json::object &module_object, const module_ptr module)
 {
     using namespace rofi;
+    float alpha = 0;
+    float beta = 0;
 
     for (const auto&[connector, dock] : module->getConnectorDocks())
     {
         if (dock == "A-Z")
-            module_object.emplace("alpha", std::dynamic_pointer_cast<RotationConnector>(connector)->getCurrentRotation());
+            alpha = std::dynamic_pointer_cast<RotationConnector>(connector)->getCurrentRotation();
         else if (dock == "B-Z")
-            module_object.emplace("beta", std::dynamic_pointer_cast<RotationConnector>(connector)->getCurrentRotation());
+            beta = std::dynamic_pointer_cast<RotationConnector>(connector)->getCurrentRotation();
     }
+
+    module_object.emplace("alpha", alpha);
+    module_object.emplace("beta", beta);
 }
 
 void export_gamma(boost::json::object &module_object, const module_ptr module)
@@ -77,7 +82,7 @@ void export_gamma(boost::json::object &module_object, const module_ptr module)
     const auto fst_orientation = module->getParts()->getVoxels().front()->getNode()->getRotationAxisYWorld();
     const auto snd_orientation = module->getParts()->getVoxels().back()->getNode()->getRotationAxisYWorld();
     const auto ref_axis = module->getParts()->getVoxels().front()->getNode()->getRotationAxisZWorld();
-    auto gamma = glm::orientedAngle(fst_orientation, snd_orientation, ref_axis);
+    auto gamma = glm::degrees(glm::orientedAngle(fst_orientation, snd_orientation, ref_axis));
     module_object.emplace("gamma", gamma);
 }
 
