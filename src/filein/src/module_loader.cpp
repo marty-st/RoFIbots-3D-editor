@@ -108,7 +108,7 @@ void export_joints_pad(boost::json::array &joints, voxel_graph_ptr &voxel_graph,
 {
     const auto &connections = voxel_graph->getConnections();
     connector_ptr fake_connector = std::make_shared<rofi::OpenConnector>(Node::create());
-    auto [width, height] = get_width_height(connections);
+    auto [width, height] = get_pad_width_height(connections);
 
     for ( int i = 0; i < width; i++ )
     {
@@ -143,24 +143,6 @@ void export_joint_pad(boost::json::array &joints, connector_ptr connector, std::
     array_element.emplace("to", to_id);
 
     joints.emplace_back(array_element);
-}
-
-std::pair<std::size_t, std::size_t> get_width_height(const std::vector<connector_ptr> &connectors)
-{
-    float max_x_pos = 0;
-    float max_z_pos = 0;
-    for (const auto &connector : connectors)
-    {
-        const auto &con_node = connector->getNode();
-        const auto x_pos = con_node->getPositionWorld().x;
-        const auto z_pos = con_node->getPositionWorld().z;
-        if (x_pos > max_x_pos)
-            max_x_pos = x_pos;
-        if (z_pos > max_z_pos)
-            max_z_pos = z_pos;
-    }
-
-    return { static_cast<std::size_t>(max_x_pos) + 1, static_cast<std::size_t>(max_z_pos) + 1 };
 }
 
 boost::json::array create_STD_matrix_pad(const glm::vec3 translation)

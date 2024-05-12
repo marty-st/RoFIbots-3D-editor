@@ -90,3 +90,21 @@ bool AABB_intersect(const AABB &fst_aabb, const AABB &snd_aabb, const node_ptr &
            && AABB_intersect_axis(fst_LH, snd_LH, 1)
            && AABB_intersect_axis(fst_LH, snd_LH, 2);
 }
+
+std::pair<std::size_t, std::size_t> get_pad_width_height(const std::vector<connector_ptr> &connectors)
+{
+    float max_x_pos = 0;
+    float max_z_pos = 0;
+    for (const auto &connector : connectors)
+    {
+        const auto &con_node = connector->getNode();
+        const auto x_pos = con_node->getPositionWorld().x;
+        const auto z_pos = con_node->getPositionWorld().z;
+        if (x_pos > max_x_pos)
+            max_x_pos = x_pos;
+        if (z_pos > max_z_pos)
+            max_z_pos = z_pos;
+    }
+
+    return { static_cast<std::size_t>(max_x_pos) + 1, static_cast<std::size_t>(max_z_pos) + 1 };
+}

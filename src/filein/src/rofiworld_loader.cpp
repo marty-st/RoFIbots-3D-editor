@@ -1,5 +1,6 @@
 #include <filein/rofiworld_loader.hpp>
 
+#include <algo/misc.hpp>
 #include <filein/json_loader.hpp>
 
 void export_rofiworld(const rofiworld_ptr rofiworld, const std::vector<objectbase_ptr> &selected_spaceJoints, const char* file_name)
@@ -34,7 +35,7 @@ void export_modules(boost::json::array &modules_array, const std::map<module_ptr
         if (module_type == "universal")
             export_module_universal(modules_array, module, id);
         if (module_type == "pad")
-            export_module_pad(modules_array, module, id); // TO DO
+            export_module_pad(modules_array, module, id);
         if (module_type == "unknown")
             export_module_unknown(modules_array, module, id); // TO DO
     }
@@ -82,7 +83,17 @@ void export_gamma(boost::json::object &module_object, const module_ptr module)
 
 void export_module_pad(boost::json::array &modules_array, const module_ptr module, const uint64_t &id)
 {
-    // TO DO
+    boost::json::object module_object;
+
+    const auto [width, height] = get_pad_width_height(module->getParts()->getConnections());
+
+    module_object.emplace("width", width);
+    module_object.emplace("height", height);
+
+    module_object.emplace("id", id);
+    module_object.emplace("type", "pad");
+
+    modules_array.emplace_back(module_object);
 }
 
 void export_module_unknown(boost::json::array &modules_array, const module_ptr module, const uint64_t &id)
