@@ -717,7 +717,7 @@ voxel_graph_ptr import_pad(const boost::json::array &components_array, const boo
     
     auto from_to_std = get_rigid_joints(joints_array, pad_board_ids, roficom_ids);
 
-    const auto [width, height] = get_pad_width_height(from_to_std);
+    const auto [width, height] = get_pad_width_height(roficom_ids.size(), from_to_std);
 
     for ( int x = 0; x < width; ++x ) 
     {
@@ -976,10 +976,13 @@ float get_limit(const boost::json::value &limit_value)
     return 0.0f;
 }
 
-std::pair<uint64_t, uint64_t> get_pad_width_height(const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std)
+std::pair<uint64_t, uint64_t> get_pad_width_height(const std::size_t roficom_count, const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std)
 {
-    if (from_to_std.empty())
+    if (roficom_count == 1)
         return {1, 1};
+
+    if (roficom_count > from_to_std.size())
+        return {roficom_count, 1};
 
     auto [from, to, std] = from_to_std.at(1);
     uint64_t height = to;
