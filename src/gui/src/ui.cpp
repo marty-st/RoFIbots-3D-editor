@@ -584,6 +584,9 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
             case West:  
                 orientation = "West";
                 break;
+            case Invalid:
+                orientation = "Invalid";
+                break;
         }
         ImGui::Text(orientation.c_str());
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.7f, 0.0f, 0.0f, 1.0f));

@@ -77,7 +77,7 @@ bool Connector::shares_module_link(connector_ptr fst_connector, connector_ptr sn
 
 cardinal Connector::get_mutual_orientation(connector_ptr source_connector, connector_ptr destination_connector)
 {
-    ASSUMPTION(Connector::shares_module_link(source_connector, destination_connector));
+    // ASSUMPTION(Connector::shares_module_link(source_connector, destination_connector));
 
     // auto source_north = source_connector->getNode()->getRotationAxisXWorld();
     // auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
@@ -413,9 +413,8 @@ cardinal degree_to_cardinal(float degree_angle)
         return South;
     if (glm::epsilonEqual(degree_angle, -90.0f, epsilon))
         return West;
-
-    ASSUMPTION(false);
-    return North;
+    
+    return Invalid;
 }
 float cardinal_to_degree(cardinal orientation)
 {

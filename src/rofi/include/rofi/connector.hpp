@@ -19,7 +19,7 @@ using connector_weak_ptr = std::weak_ptr<rofi::Connector>;
 
     enum class side { x_pos, x_neg, y_pos, y_neg, z_pos, z_neg, undefined };
     enum class connector_type {fixed, open, rotation, shared_rotation, empty};
-    enum cardinal { North, East, South, West };
+    enum cardinal { North, East, South, West, Invalid };
 
 class Connector : public ObjectBase
 {

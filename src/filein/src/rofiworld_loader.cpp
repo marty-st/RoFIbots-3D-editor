@@ -272,6 +272,8 @@ void export_moduleJoint_orientation(boost::json::object &moduleJoint_object, con
         case West:  
             orientation = "West";
             break;
+        default:
+            ASSUMPTION(false);
     }
 
     moduleJoint_object.emplace("orientation", orientation);
