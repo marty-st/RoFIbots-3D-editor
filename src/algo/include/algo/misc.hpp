@@ -4,9 +4,11 @@
 #include <common/aabb.hpp>
 #include <common/node.hpp>
 #include <common/objectbase.hpp>
+#include <rofi/connector.hpp>
 #include <utils/math.hpp>
 
 #include <cmath>
+#include <vector>
 
 bool check_grid_alignment(node_ptr node);
 node_ptr find_node_with_rofi_object(const std::vector<node_ptr> &nodes, objectbase_ptr object);
@@ -20,6 +22,6 @@ bool face_each_other(node_ptr fst_node, node_ptr snd_node, glm::vec3 axis);
 
 bool AABB_intersect(const AABB &fst_aabb, const AABB &snd_aabb, const node_ptr &fst_node, const node_ptr &snd_node);
 
-std::pair<std::size_t, std::size_t> get_pad_width_height(const std::vector<connector_ptr> &connectors);
+std::pair<std::size_t, std::size_t> get_pad_width_height_from_connector_count(const std::vector<connector_ptr> &connectors);
 
 #endif

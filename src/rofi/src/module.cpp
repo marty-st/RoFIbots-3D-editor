@@ -45,13 +45,33 @@ void Module::setConnectorDocks() // TO DO: change if connector placement gets ch
     }
 }
 
+void Module::setComponentIDs()
+{
+    for (const auto connector : parts->getConnections())
+    {
+        if (connector->getType(true) == connector_type::open)
+            component_ids.emplace(connector, component_ids.size());
+    }
+    for (const auto connector : parts->getConnections())
+    {
+        if (connector->getType(true) == connector_type::rotation)
+            component_ids.emplace(connector, component_ids.size());
+    }
+
+    for (const auto voxel : parts->getVoxels())
+    {
+        if (!std::dynamic_pointer_cast<ModuleLink>(voxel) && !std::dynamic_pointer_cast<PadBoard>(voxel))
+            component_ids.emplace(voxel, component_ids.size());
+    }
+}
+
 Module::Module(const Module &other)
 {
     node = Node::copy_deep(other.node);
     parts = VoxelGraph::copy(other.parts, node->getChildren());
     name = other.name;
     type = other.type;
-    component_ids = other.component_ids;
+    setComponentIDs();
     setConnectorDocks();
 }
 Module::Module(const Module &&other)
@@ -60,7 +80,7 @@ Module::Module(const Module &&other)
     parts = std::move(other.parts);
     name = std::move(other.name);
     type = std::move(other.type);
-    component_ids = std::move(other.component_ids);
+    setComponentIDs();
     setConnectorDocks();
 }
 Module& Module::operator=(const Module &other)
@@ -80,7 +100,7 @@ Module& Module::operator=(const Module &&other)
     parts = std::move(other.parts);
     name = std::move(other.name);
     type = std::move(other.type);
-    component_ids = std::move(other.component_ids);
+    setComponentIDs();
     setConnectorDocks();
 
     return *this;

@@ -52,6 +52,8 @@ void module_rotation_manual(edit::UIData &data, glm::vec3 &euler_angles);
 void component_rotation_ui(const osi::Window &window, edit::UIData &data);
 void save_module_ui(const osi::Window &window, edit::UIData &data);
 void export_file_ui(const osi::Window &window, edit::UIData &data);
+void export_module_file_ui(const osi::Window &window, edit::UIData &data);
+void export_rofiworld_file_ui(const osi::Window &window, edit::UIData &data);
 void rotation_settings(const osi::Window &window, edit::UIData &data);
 void experimental_warning(const osi::Window &window, edit::UIData &data);
 

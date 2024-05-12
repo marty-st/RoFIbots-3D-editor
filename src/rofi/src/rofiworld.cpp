@@ -89,6 +89,23 @@ bool RofiWorld::reachable(module_ptr fst_module, module_ptr snd_module) const
     return found_modules.contains(snd_module);
 }
 
+std::set<module_ptr> RofiWorld::reachableModules(objectbase_ptr component) const
+{
+    node_ptr start_node;
+    if (auto voxel = std::dynamic_pointer_cast<Voxel>(component))
+        start_node = voxel->getNode();
+    else if (auto connector = std::dynamic_pointer_cast<Connector>(component))
+        start_node = connector->getNode();
+
+    auto start_module = getModuleWithNode(start_node);
+
+    bool has_cycle = false; // Not being detected here
+    std::set<module_ptr> found_modules;
+    traverseConnectedModules(start_module, nullptr, nullptr, found_modules, has_cycle);
+    
+    return found_modules;
+}
+
 bool RofiWorld::rebuildNodeTree(module_ptr module, node_ptr root_node) // NOTE: Maybe could use views if I knew how to.
 {
     std::set<module_ptr> found_modules;

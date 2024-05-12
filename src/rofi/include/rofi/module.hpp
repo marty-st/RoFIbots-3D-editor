@@ -30,6 +30,7 @@ class Module
 
     void makeNodeTree();
     void setConnectorDocks();
+    void setComponentIDs();
 
     Module(const Module &other);
     Module(const Module &&other);

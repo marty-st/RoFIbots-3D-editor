@@ -179,10 +179,10 @@ void file_menu_ui(const osi::Window &window, edit::UIData &data)
     {
         data.export_file_visible = true;
     }
-    if (ImGui::MenuItem("Import Configuration", NULL, false, data.editor_mode_I == edit::mode_I::build)) 
-    {
-        // TO DO
-    }
+    // if (ImGui::MenuItem("Import Configuration", NULL, false, data.editor_mode_I == edit::mode_I::build)) 
+    // {
+    //     // TO DO
+    // }
 }
 
 void help_menu_ui(const osi::Window &window, edit::UIData &data)
@@ -815,7 +815,19 @@ void export_file_ui(const osi::Window &window, edit::UIData &data)
     if (!data.export_file_visible)
         return;
 
-    if (!ImGui::Begin("Export Module Configuration", &data.export_file_visible, ImGuiWindowFlags_NoCollapse))
+    ImGui::SetNextWindowPos(ImVec2(0, mode_toolbar_height * 3), ImGuiCond_Appearing, ImVec2(0.0f, 0.0f));
+
+    if (data.editor_phase == edit::phase::one)
+        export_module_file_ui(window, data);
+    else if (data.editor_phase == edit::phase::two)
+        export_rofiworld_file_ui(window, data);
+
+}
+
+void export_module_file_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (!ImGui::Begin("Export Module Configuration", &data.export_file_visible, 
+                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize))
     {
         ImGui::End();
         return;
@@ -832,6 +844,33 @@ void export_file_ui(const osi::Window &window, edit::UIData &data)
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite
                      | ImGuiInputTextFlags_CharsDecimal);
+
+    if (ImGui::Button("Submit")) {
+        data.export_file_prompt = true;
+        data.export_file_visible = false;
+    }
+
+    ImGui::End();
+}
+
+void export_rofiworld_file_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (!ImGui::Begin("Export RofiWorld Configuration", &data.export_file_visible, 
+                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize))
+    {
+        ImGui::End();
+        return;
+    }
+
+    ImGui::Text("Enter Text:");
+    
+    // InputText takes a pointer to a buffer, a maximum buffer size, and optional flags
+    ImGui::InputText("File Name##RofiWorldFileNameInput", data.name_buffer, sizeof(data.name_buffer), 
+                     ImGuiInputTextFlags_AutoSelectAll
+                     | ImGuiInputTextFlags_AlwaysOverwrite);
+
+
+    // NECO SE SPACE JOINTS
 
     if (ImGui::Button("Submit")) {
         data.export_file_prompt = true;

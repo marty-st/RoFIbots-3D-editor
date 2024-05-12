@@ -80,4 +80,6 @@ const std::map<uint64_t, objectbase_ptr> import_um_shoes(voxel_graph_ptr vg,
 std::vector<std::tuple<uint64_t, uint64_t, float, float>> get_rotation_joints(const boost::json::array &joints_array, const std::set<uint64_t> &body_ids);
 float get_limit(const boost::json::value &limit_value);
 
+std::pair<uint64_t, uint64_t> get_pad_width_height_from_joints(const std::size_t roficom_count, const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std);
+
 #endif

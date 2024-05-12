@@ -49,6 +49,9 @@ public:
     bool save_module_prompt = false;
     bool save_module_visible = false;
     bool save_module_error = false;
+    bool save_rofiworld_prompt = false;
+    bool save_rofiworld_visible = false;
+    bool save_rofiworld_error = false;
     char name_buffer[256] = {0};
     int module_id = 0;
     int add_module_list_index = -1;
@@ -222,11 +225,13 @@ class Editor
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
 
+    std::vector<objectbase_ptr> selected_space_joints;
+
     // Default Mesh
 
     mesh_ptr voxel_mesh = Mesh::loadMesh("./data/models/rofi/cube_new_scale.obj");
     mesh_ptr body_mesh = Mesh::loadMesh("./data/models/rofi/body_new_scale.obj", false, false);
-    mesh_ptr pad_board_mesh = Mesh::loadMesh("./data/models/rofi/pad_board.obj", true, false);
+    mesh_ptr pad_board_mesh = Mesh::loadMesh("./data/models/rofi/pad_board.obj", false, false);
 
     mesh_ptr fixed_connector_mesh = Mesh::loadMesh("./data/models/rofi/pad_connector.obj", false, false);
     mesh_ptr open_connector_mesh = Mesh::loadMesh("./data/models/rofi/connector_new_scale.obj", false, false);
@@ -321,6 +326,8 @@ public:
     void setError(std::string message);
 
     void manageUI();
+    void manageUISaveModule();
+    void manageUISaveRofiWorld();
 
     state &getControlState() { return control_state; }
 
@@ -541,6 +548,9 @@ private:
 
     /* COLLISION DETECTION */
     bool detectCollision(bool something_changed, rofiworld_ptr rofiworld);
+
+    /* ROFIWORLD EXPORT */
+    void pickSpaceJoints(rofiworld_ptr rofiworld, bool automatic);
 };
 
 }

@@ -40,8 +40,8 @@ public:
     bool contains(connector_ptr connector);
 
     static voxel_graph_ptr copy(const voxel_graph_ptr other_voxel_graph, const std::vector<node_ptr> &new_nodes);
-    static void copy_nodes(const std::map<voxel_ptr, voxel_ptr> &voxel_pairs, 
-                           const std::map<connector_ptr, connector_ptr> &connection_pairs, 
+    static void copy_nodes(const std::vector<std::pair<voxel_ptr, voxel_ptr>> &voxel_pairs, 
+                           const std::vector<std::pair<connector_ptr, connector_ptr>> &connection_pairs, 
                            const std::vector<node_ptr> &new_nodes);
 
     void extend(const voxel_graph_ptr other_voxel_graph);

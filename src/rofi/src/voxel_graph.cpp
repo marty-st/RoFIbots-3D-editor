@@ -85,22 +85,31 @@ bool VoxelGraph::contains(connector_ptr connector)
     return std::find(connections.begin(), connections.end(), connector) != connections.end();
 }
 
+auto find_new_from_orig(auto orig_new_pairs, auto orig_component)
+{
+    return std::find_if(orig_new_pairs.begin(), orig_new_pairs.end(), [&orig_component](const auto & pair) { return pair.first == orig_component; } )->second;
+}
+
 voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const std::vector<node_ptr> &new_nodes)
 {
-    std::map<voxel_ptr, voxel_ptr> voxel_pairs;
-    std::map<connector_ptr, connector_ptr> connection_pairs;
+    std::vector<std::pair<voxel_ptr, voxel_ptr>> voxel_pairs;
+    std::vector<std::pair<connector_ptr, connector_ptr>> connection_pairs;
 
     for (const auto &orig_voxel : other_voxel_graph->voxels)
-        voxel_pairs[orig_voxel] = Voxel::copy(orig_voxel);
+        voxel_pairs.emplace_back(orig_voxel, Voxel::copy(orig_voxel));
+        // voxel_pairs[orig_voxel] = Voxel::copy(orig_voxel);
     for (const auto &orig_connector : other_voxel_graph->connections)
-        connection_pairs[orig_connector] = Connector::copy(orig_connector);
+        connection_pairs.emplace_back(orig_connector, Connector::copy(orig_connector));
+        // connection_pairs[orig_connector] = Connector::copy(orig_connector);
 
     for (const auto &orig_voxel : other_voxel_graph->voxels)
     {
         for (const auto &[side, weak_con] : orig_voxel->connections)
         {
             auto orig_connector = weak_con.lock();
-            voxel_pairs[orig_voxel]->connections[side] = connection_pairs[orig_connector];
+            auto new_voxel = find_new_from_orig(voxel_pairs, orig_voxel);
+            new_voxel->connections[side] = find_new_from_orig(connection_pairs, orig_connector);
+            // voxel_pairs[orig_voxel]->connections[side] = connection_pairs[orig_connector];
         }
     }
 
@@ -109,20 +118,22 @@ voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const 
         if (!orig_connector->connection.first.expired())
         {
             const auto orig_voxel = orig_connector->connection.first.lock();
-            connection_pairs[orig_connector]->connection.first = voxel_pairs[orig_voxel];
+            find_new_from_orig(connection_pairs, orig_connector)->connection.first = find_new_from_orig(voxel_pairs, orig_voxel);
+            // connection_pairs[orig_connector]->connection.first = find_new_from_orig(voxel_pairs, orig_voxel);
         }
 
         if (!orig_connector->connection.second.expired())
         {
             const auto orig_voxel = orig_connector->connection.second.lock();
-            connection_pairs[orig_connector]->connection.second = voxel_pairs[orig_voxel];
+            find_new_from_orig(connection_pairs, orig_connector)->connection.second = find_new_from_orig(voxel_pairs, orig_voxel);
+            // connection_pairs[orig_connector]->connection.second = find_new_from_orig(voxel_pairs, orig_voxel);
         }
 
         if (const auto orig_rot_con = std::dynamic_pointer_cast<RotationConnector>(orig_connector))
         {
-            auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connection_pairs[orig_connector]);
-            auto fst = connection_pairs[orig_rot_con->getBoundConnectors().first.lock()];
-            auto snd = connection_pairs[orig_rot_con->getBoundConnectors().second.lock()];
+            auto rot_con = std::dynamic_pointer_cast<RotationConnector>(find_new_from_orig(connection_pairs, orig_connector));
+            auto fst = find_new_from_orig(connection_pairs, orig_rot_con->getBoundConnectors().first.lock());
+            auto snd = find_new_from_orig(connection_pairs, orig_rot_con->getBoundConnectors().second.lock());
             rot_con->setBoundConnectors(fst, snd);
         }
     }
@@ -139,7 +150,9 @@ voxel_graph_ptr VoxelGraph::copy(const voxel_graph_ptr other_voxel_graph, const 
     return std::make_shared<VoxelGraph>(copy_voxels, copy_connections);
 }
 
-void VoxelGraph::copy_nodes(const std::map<voxel_ptr, voxel_ptr> &voxel_pairs, const std::map<connector_ptr, connector_ptr> &connection_pairs, const std::vector<node_ptr> &new_nodes)
+void VoxelGraph::copy_nodes(const std::vector<std::pair<voxel_ptr, voxel_ptr>> &voxel_pairs, 
+                            const std::vector<std::pair<connector_ptr, connector_ptr>> &connection_pairs, 
+                            const std::vector<node_ptr> &new_nodes)
 {
     for (auto &[orig_voxel, new_voxel] : voxel_pairs)
     {

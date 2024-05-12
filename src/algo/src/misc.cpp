@@ -91,7 +91,7 @@ bool AABB_intersect(const AABB &fst_aabb, const AABB &snd_aabb, const node_ptr &
            && AABB_intersect_axis(fst_LH, snd_LH, 2);
 }
 
-std::pair<std::size_t, std::size_t> get_pad_width_height(const std::vector<connector_ptr> &connectors)
+std::pair<std::size_t, std::size_t> get_pad_width_height_from_connector_count(const std::vector<connector_ptr> &connectors)
 {
     float max_x_pos = 0;
     float max_z_pos = 0;

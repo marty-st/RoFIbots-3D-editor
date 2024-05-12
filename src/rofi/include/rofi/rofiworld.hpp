@@ -46,6 +46,7 @@ public:
     void removeModule(module_ptr module);
 
     bool reachable(module_ptr fst_module, module_ptr snd_module) const;
+    std::set<module_ptr> reachableModules(objectbase_ptr component) const;
 
 
     bool rebuildNodeTree(module_ptr module, node_ptr root_node);

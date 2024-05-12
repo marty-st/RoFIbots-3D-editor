@@ -3,6 +3,7 @@
 #include <algo/misc.hpp>
 #include <gfx/shapes.hpp>
 #include <filein/module_loader.hpp>
+#include <filein/rofiworld_loader.hpp>
 
 #include <iostream>
 #include <iterator>
@@ -46,6 +47,15 @@ void Editor::manageUI()
         ui.connector = nullptr;
     }
 
+    manageUISaveModule();
+    manageUISaveRofiWorld();
+}
+
+void Editor::manageUISaveModule()
+{
+    if (editor_phase != phase::one)
+        return;
+    
     bool saved = false;
     bool exported = false;
     if (ui.save_module_prompt)
@@ -85,6 +95,52 @@ void Editor::manageUI()
         ui.module_id = 0;
         ui.name_buffer[0] = '\0';
         memset(module_type_buffer, '\0', 256);
+    }
+}
+
+void Editor::manageUISaveRofiWorld()
+{
+    if (editor_phase != phase::two)
+        return;
+    
+    bool saved = false;
+    bool exported = false;
+    if (ui.save_rofiworld_prompt)
+    {
+        // check valid
+        if (voxel_graph->empty() || detectCollision(true, rofiworld))
+        {
+            ui.save_rofiworld_error = true;
+            ui.save_rofiworld_visible = true;
+            ui.export_file_prompt = false;
+        }
+        else
+        {
+            saved = true;
+            ui.save_rofiworld_prompt = false;
+            ui.save_rofiworld_error = false;
+            ui.export_file_prompt = false;
+            pickSpaceJoints(rofiworld, true);
+            export_rofiworld(rofiworld, selected_space_joints, ui.name_buffer);
+            // addToModules(std::string(ui.name_buffer), std::string(module_type_buffer));
+        }
+    }
+
+    if (ui.export_file_prompt)
+    {
+        exported = true;
+        ui.export_file_prompt = false;
+        pickSpaceJoints(rofiworld, true);
+        export_rofiworld(rofiworld, selected_space_joints, ui.name_buffer);
+    }
+
+    // if (saved)
+    //     resetModuleVoxelGraph(editor_build_mode_I);
+
+    if (saved || exported)
+    {
+        selected_space_joints.clear();
+        ui.name_buffer[0] = '\0';
     }
 }
 
@@ -2732,6 +2788,46 @@ bool Editor::detectCollision(bool something_changed, rofiworld_ptr rofiworld)
     rofi_invalid_state = collision_detected;
 
     return collision_detected;
+}
+
+/* ROFIWORLD EXPORT */
+
+void Editor::pickSpaceJoints(rofiworld_ptr rofiworld, bool automatic)
+{
+    if (automatic)
+    {
+        std::set<module_ptr> found_modules;
+        for (const auto [module, id] : rofiworld->getModulesMap())
+        {
+            if (found_modules.contains(module))
+                continue;
+
+            std::set<module_ptr> reachable_modules;
+            auto module_vg = module->getParts();
+            if (module_vg->getConnections().empty())
+            {
+                const auto voxel = module_vg->getVoxels().front();
+                reachable_modules = rofiworld->reachableModules(voxel);
+                selected_space_joints.emplace_back(voxel);
+            }
+            else
+            {
+                connector_ptr connector = nullptr;
+                for (const auto &con : module_vg->getConnections())
+                {
+                    if (con->getType(false) != rofi::connector_type::shared_rotation)
+                        connector = con;
+                }
+                ASSUMPTION(connector);
+                
+                reachable_modules = rofiworld->reachableModules(connector);
+                selected_space_joints.emplace_back(connector);
+            }
+
+            found_modules.insert(reachable_modules.begin(), reachable_modules.end()); 
+        }
+    }
+
 }
 
 }

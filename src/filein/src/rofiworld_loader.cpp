@@ -18,7 +18,7 @@ void export_rofiworld(const rofiworld_ptr rofiworld, const std::vector<objectbas
     rofiworld_object.emplace("spaceJoints", spaceJoints_array);
 
     boost::json::array moduleJoints_array;
-    // TO DO
+    export_moduleJoints(moduleJoints_array, rofiworld);
     rofiworld_object.emplace("moduleJoints", moduleJoints_array);
 
     save_configuration(rofiworld_object, "./data/rofi/rofiworlds", file_name);
@@ -85,7 +85,7 @@ void export_module_pad(boost::json::array &modules_array, const module_ptr modul
 {
     boost::json::object module_object;
 
-    const auto [width, height] = get_pad_width_height(module->getParts()->getConnections());
+    const auto [width, height] = get_pad_width_height_from_connector_count(module->getParts()->getConnections());
 
     module_object.emplace("width", width);
     module_object.emplace("height", height);
