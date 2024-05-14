@@ -2142,7 +2142,8 @@ void Editor::doConnectModuleAction()
 {
     controlConnectModule();
     hoverOver();
-    selectObject();
+    // selectObject();
+    selectModule();
     updateSelectedConnectors();
     connectModule();
     detectCollision(is_connecting_modules || is_disconnecting_modules, rofiworld);
@@ -2159,7 +2160,8 @@ void Editor::doManipulateModuleAction()
 
 void Editor::doRotateComponentAction()
 {
-    selectObject();
+    // selectObject();
+    selectModule();
     updateSelectedComponent();
     updateRotationHint();
     rotateComponent();
@@ -2244,6 +2246,7 @@ void Editor::controlConnectModule()
         selected_connectors = {nullptr, nullptr};
         first_connector_highlights = {glm::vec3(0.0f), nullptr};
         second_connector_highlights = {glm::vec3(0.0f), nullptr};
+        selected_modules_connect = { nullptr, nullptr };
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
         scene->manageSecondarySelection({first_connector_highlights.second, second_connector_highlights.second});
@@ -2307,6 +2310,7 @@ void Editor::updateSelectedConnectors()
     if (connector == selected_connectors.first)
     {
         selected_connectors = {nullptr, nullptr};
+        selected_modules_connect = { nullptr, nullptr };
         first_connector_highlights = {glm::vec3(0.0f), nullptr};
         second_connector_highlights = {glm::vec3(0.0f), nullptr};
         scene->manageSelection(nullptr);
@@ -2317,11 +2321,13 @@ void Editor::updateSelectedConnectors()
                  && rofiworld->getModuleWithNode(selected_connectors.first->getNode()) == rofiworld->getModuleWithNode(selection)))
     {
         selected_connectors.first = connector;
+        selected_modules_connect.first = selected_module;
         first_connector_highlights = {scene->getHighlightDirection(), selection};
     }
     else if (connector == selected_connectors.second)
     {
         selected_connectors.second = nullptr;
+        selected_modules_connect.second = nullptr;
         second_connector_highlights = {glm::vec3(0.0f), nullptr};
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
@@ -2329,6 +2335,7 @@ void Editor::updateSelectedConnectors()
     else if (!selected_connectors.second || (selected_connectors.first && selected_connectors.second))
     {
         selected_connectors.second = connector;
+        selected_modules_connect.second = selected_module;
         second_connector_highlights = {scene->getHighlightDirection(), selection};
     }
 
@@ -2531,6 +2538,7 @@ void Editor::connectModule()
     }
 
     selected_connectors = {nullptr, nullptr};
+    selected_modules_connect = {nullptr, nullptr};
     first_connector_highlights = {glm::vec3(0.0f), nullptr};
     second_connector_highlights = {glm::vec3(0.0f), nullptr};
     scene->manageSelection(nullptr);

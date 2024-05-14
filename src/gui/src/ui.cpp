@@ -545,15 +545,20 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
 {
     using namespace rofi;
     if (data.editor_build_mode_II != edit::build_mode_II::connect_module 
-        || data.selected_connectors.first == nullptr 
-        || data.selected_connectors.second == nullptr)
-    {
-        data.is_connecting_modules = false;
+        || (data.selected_connectors.first == nullptr 
+            && data.selected_connectors.second == nullptr))
         return;
-    }
 
-    auto fst_connector = data.selected_connectors.first;
-    auto snd_connector = data.selected_connectors.second;
+    bool both_connectors_selected = data.selected_connectors.first != nullptr 
+                                    && data.selected_connectors.second != nullptr;
+    if (!both_connectors_selected)
+        data.is_connecting_modules = false;
+
+
+    const auto fst_connector = data.selected_connectors.first;
+    const auto snd_connector = data.selected_connectors.second;
+    const auto fst_module = data.selected_modules_connect.first;
+    const auto snd_module = data.selected_modules_connect.second;
 
     float size_x = static_cast<float>(window.size().x);
     float size_y = static_cast<float>(window.size().y);
@@ -563,6 +568,38 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
                                                               | ImGuiWindowFlags_NoResize 
                                                               | ImGuiWindowFlags_NoCollapse 
                                                               | ImGuiWindowFlags_AlwaysAutoResize);
+
+    if (fst_connector)
+    {
+        ImGui::Text("Source Connector: ");
+        ImGui::SameLine();
+        std::string s_con = fst_module->getType() == "universal" 
+                            ? fst_module->getConnectorDock(fst_connector)
+                            : std::to_string(fst_module->getComponentID(fst_connector));
+        ImGui::Text(s_con.c_str());                                    
+    }
+    else
+        ImGui::NewLine();
+
+    if (snd_connector)
+    {
+        ImGui::Text("Target Connector: ");
+        ImGui::SameLine();
+        std::string t_con = snd_module->getType() == "universal" 
+                            ? snd_module->getConnectorDock(snd_connector)
+                            : std::to_string(snd_module->getComponentID(snd_connector));
+        ImGui::Text(t_con.c_str());
+    }
+    else    
+        ImGui::NewLine();
+
+    if (!both_connectors_selected)
+    {
+        for (int i = 0; i < 6; ++i)
+            ImGui::NewLine();
+        ImGui::End();
+        return;
+    }
 
     using enum cardinal;
     
@@ -733,9 +770,11 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
     float max_limit = 360.0f;
     float current_rotation = 0.0f;
     float prev_rotation = 0.0f;
+    std::string component_info;
 
     if (data.connector_selected)
     {
+        component_info = data.selected_module->getConnectorDock(data.connector) == "A-Z" ? "Shoe A" : "Shoe B";
         auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(data.connector);
         min_limit = rot_con->getNegRotationLimit();
         max_limit = rot_con->getPosRotationLimit();
@@ -743,6 +782,7 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
     }
     else
     {
+        component_info = data.voxel->getNode()->getPositionLocal() == glm::vec3(0.0f) ? "Body A" : "Body B";
         auto voxel_y_axis = data.voxel->getNode()->getRotationAxisYLocal();
         auto rotated_angle_rad = glm::orientedAngle(glm::vec3(0.0f, 1.0f, 0.0f), voxel_y_axis, glm::vec3(0.0f, 0.0f, 1.0f));
 
@@ -758,6 +798,8 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
                                                               | ImGuiWindowFlags_NoResize 
                                                               | ImGuiWindowFlags_NoCollapse 
                                                               | ImGuiWindowFlags_AlwaysAutoResize);
+
+    ImGui::Text(component_info.c_str());                                                          
 
     ImGui::DragFloat("Step", &data.component_rotation_step, 0.25f, 0.0f, 90.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
 
