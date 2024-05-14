@@ -82,6 +82,7 @@ public:
     bool &primary_axis;
 
     bool &is_connecting_modules;
+    bool &can_connect_modules;
     rofi::cardinal &selected_cardinality;
     std::pair<connector_ptr, connector_ptr> &selected_connectors;
     std::pair<module_ptr, module_ptr> &selected_modules_connect;
@@ -102,7 +103,8 @@ public:
 
     UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, build_mode_II &_editor_build_mode_II, 
            state &_control_state, bool &_ui_visible, rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, 
-           std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_module, bool &_is_connecting_modules,
+           std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_module, 
+           bool &_is_connecting_modules, bool &_can_connect_modules,
            rofi::cardinal &_selected_cardinality, std::pair<connector_ptr, connector_ptr> &_selected_connectors, std::pair<module_ptr, module_ptr> &_selected_modules_connect, 
            bool &_connector_selected, bool &_voxel_selected, 
            bool &_is_moving_module, glm::vec3 &_module_position, int &_coordinate_space_selection, bool &_is_rotating_module, glm::vec3 &_module_rotation_angles, 
@@ -122,6 +124,7 @@ public:
     modules{_modules},
     selected_module{_selected_module},
     is_connecting_modules{_is_connecting_modules},
+    can_connect_modules{_can_connect_modules},
     selected_cardinality{_selected_cardinality},
     selected_connectors{_selected_connectors},
     selected_modules_connect{_selected_modules_connect},
@@ -187,8 +190,9 @@ class Editor
     char module_type_buffer[256] = {0};
 
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
-                       chosen_component, chosen_con_type, allowed_components, modules, selected_module, is_connecting_modules, selected_cardinality, selected_connectors,
-                       selected_modules_connect, connector_selected, voxel_selected, is_moving_module, module_position, coordinate_space_selection, 
+                       chosen_component, chosen_con_type, allowed_components, modules, selected_module, is_connecting_modules, can_connect_modules, 
+                       selected_cardinality, selected_connectors, selected_modules_connect, 
+                       connector_selected, voxel_selected, is_moving_module, module_position, coordinate_space_selection, 
                        is_rotating_module, module_rotation_angles, is_rotating_component, component_rotation_angle, is_creating_pad, selected_pad_width, selected_pad_height,
                        error_msg, error_start_second, primary_axis};
 
@@ -228,6 +232,7 @@ class Editor
     std::pair<glm::vec3, node_ptr> first_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<glm::vec3, node_ptr> second_connector_highlights = {glm::vec3(0.0f), nullptr};
     std::pair<module_ptr, module_ptr> selected_modules_connect = { nullptr, nullptr };
+    bool can_connect_modules = true;
 
     std::vector<objectbase_ptr> selected_space_joints;
 
@@ -489,6 +494,7 @@ private:
 
     /* CONNECT MODULE ACTION HELPERS */
     void updateSelectedConnectors();
+    void updateConnectionHint();
     bool checkSelectedConnectorsValid();
 
     /* CONTROL PHASE II BUILD */

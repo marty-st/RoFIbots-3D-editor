@@ -2145,6 +2145,7 @@ void Editor::doConnectModuleAction()
     // selectObject();
     selectModule();
     updateSelectedConnectors();
+    updateConnectionHint();
     connectModule();
     detectCollision(is_connecting_modules || is_disconnecting_modules, rofiworld);
 }
@@ -2343,6 +2344,15 @@ void Editor::updateSelectedConnectors()
     scene->manageSecondaryHighlights({first_connector_highlights});
 }
 
+void Editor::updateConnectionHint()
+{
+    if (can_connect_modules)
+        return;
+
+    if (timer.passed_seconds() - error_start_second > 1)
+        can_connect_modules = true;
+}
+
 bool Editor::checkSelectedConnectorsValid()
 {
     auto selection = scene->getSelection();
@@ -2524,7 +2534,7 @@ void Editor::connectModule()
         disconnectModule();
     }
     // Connect
-    else if (checkConnectModuleValid(selected_connectors.first, selected_connectors.second))
+    else if (can_connect_modules = checkConnectModuleValid(selected_connectors.first, selected_connectors.second))
     {
         auto source_node = selected_connectors.first->getNode();
         rebuildRofiWorldNodeTree(rofiworld->getModuleWithNode(source_node), source_node, rofiworld);
@@ -2535,6 +2545,13 @@ void Editor::connectModule()
 
         setConnectorMesh(selected_connectors.first);
         setConnectorMesh(selected_connectors.second);
+    }
+    
+    if (!can_connect_modules)
+    {
+        setError("Invalid mutual orientation, cannot connect modules.");
+        is_connecting_modules = false;
+        return;
     }
 
     selected_connectors = {nullptr, nullptr};

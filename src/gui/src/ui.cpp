@@ -642,11 +642,18 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
         ImGui::RadioButton("West", &selection, 3);
         data.selected_cardinality = selection == 0 ? North : selection == 1 ? East : selection == 2 ? South : West;
         
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.7f, 1.0f));
-        data.is_connecting_modules = ImGui::Button("Connect");
-        if (ImGui::IsItemHovered())
-            ImGui::SetTooltip("Connect (M)");
-        ImGui::PopStyleColor();
+        if (!data.can_connect_modules)
+        {
+            ImGui::Text("Invalid Orientation");
+        }
+        else
+        {
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.7f, 1.0f));
+            data.is_connecting_modules = ImGui::Button("Connect");
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Connect (M)");
+            ImGui::PopStyleColor();
+        }
     }
 
 
