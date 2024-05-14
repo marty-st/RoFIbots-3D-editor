@@ -644,7 +644,7 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
         
         if (!data.can_connect_modules)
         {
-            ImGui::Text("Invalid Orientation");
+            ImGui::Text("Cannot Connect.");
         }
         else
         {
