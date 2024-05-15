@@ -420,6 +420,7 @@ private:
     void initializePad();
     void initializeUnknown();
     void createPad(std::size_t &width, std::size_t &height);
+    void generatePad(std::size_t &width, std::size_t &height);
     void setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg);
     void addVoxelGraphToScene(voxel_graph_ptr vg);
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);

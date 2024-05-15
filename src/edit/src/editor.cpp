@@ -1054,17 +1054,9 @@ void Editor::initializePad()
     using namespace rofi;
 
     module_type_voxel_graphs[pad] = std::make_shared<VoxelGraph>();
-    auto open_con_node = Node::create(glm::vec3(0.0f, 0.0f, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 1.0f, 0.0f)));
-    auto open_connector = module_type_voxel_graphs[pad]->addConnector(open_con_node, connector_type::open);
-    addConnectorMesh(open_con_node, connector_type::fixed);
-    open_con_node->addObject(open_connector);
-
-    auto pad_board_node = Node::create(glm::vec3(0.0f, -0.5f, 0.0f));
-    auto pad_board = module_type_voxel_graphs[pad]->addPadBoard(pad_board_node);
-    scene->addMesh(pad_board_node, pad_board_mesh);
-    pad_board_node->addObject(pad_board);
-
-    module_type_voxel_graphs[pad]->join(open_connector, pad_board, enum_to_vec(side::y_pos));
+    std::size_t initial_width = 1;
+    std::size_t initial_height = 1;
+    generatePad(initial_width, initial_height);
 }
 
 void Editor::initializeUnknown()
@@ -1091,19 +1083,32 @@ void Editor::createPad(std::size_t &width, std::size_t &height)
 
     module_type_voxel_graphs[pad] = std::make_shared<VoxelGraph>();
 
+    generatePad(width, height);
+
+    is_creating_pad = false;
+
+    voxel_graph = module_type_voxel_graphs[pad];
+    addVoxelGraphToScene(voxel_graph);
+}
+
+void Editor::generatePad(std::size_t &width, std::size_t &height)
+{
+    using enum build_mode_I;
+    using namespace rofi;
+
     for ( int x = 0; x < width; ++x ) 
     {
-        for ( int z = 0; z < height; ++z ) 
+        for ( int y = 0; y < height; ++y ) 
         {
             float x_pos = static_cast<float>(x);
-            float z_pos = static_cast<float>(z);
+            float y_pos = static_cast<float>(y);
 
-            auto open_con_node = Node::create(glm::vec3(x_pos, 0.0f, z_pos), get_connector_face_rotation(glm::vec3(0.0f, 1.0f, 0.0f)));
+            auto open_con_node = Node::create(glm::vec3(x_pos, y_pos, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 0.0f, 1.0f)));
             auto open_connector = module_type_voxel_graphs[pad]->addConnector(open_con_node, connector_type::open);
             addConnectorMesh(open_con_node, connector_type::fixed);
             open_con_node->addObject(open_connector);
 
-            auto pad_board_node = Node::create(glm::vec3(x_pos, -0.5f, z_pos));
+            auto pad_board_node = Node::create(glm::vec3(x_pos, y_pos, -0.5f), glm::angleAxis(glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
             auto pad_board = module_type_voxel_graphs[pad]->addPadBoard(pad_board_node);
             scene->addMesh(pad_board_node, pad_board_mesh);
             pad_board_node->addObject(pad_board);
@@ -1111,11 +1116,6 @@ void Editor::createPad(std::size_t &width, std::size_t &height)
             module_type_voxel_graphs[pad]->join(open_connector, pad_board, enum_to_vec(side::y_pos));
         }
     }
-
-    is_creating_pad = false;
-
-    voxel_graph = module_type_voxel_graphs[pad];
-    addVoxelGraphToScene(voxel_graph);
 }
 
 void Editor::setVoxelGraphToScene(voxel_graph_ptr prev_vg, voxel_graph_ptr new_vg)
@@ -2621,7 +2621,10 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     source_parent->rotateRotationQuat(glm::angleAxis(oriented_angle, destination_facing));
     // Rotate to selected cardinality
     // Have to use -radians because cardinality is from destination to source and this needs to rotate the source to the destination
-    auto orientation = source_is_head || destination_is_head ? glm::radians(rofi::cardinal_to_degree(selected_cardinality)) : -glm::radians(rofi::cardinal_to_degree(selected_cardinality));
+    auto orientation = source_is_head || destination_is_head 
+                       ? glm::radians(rofi::cardinal_to_degree(selected_cardinality)) 
+                       : -glm::radians(rofi::cardinal_to_degree(selected_cardinality));
+
     source_parent->rotateRotationQuat(glm::angleAxis(orientation, destination_facing));
 
     // Translation

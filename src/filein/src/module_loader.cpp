@@ -703,17 +703,17 @@ voxel_graph_ptr import_pad(const boost::json::array &components_array, const boo
 
     for ( int x = 0; x < width; ++x ) 
     {
-        for ( int z = 0; z < height; ++z ) 
+        for ( int y = 0; y < height; ++y ) 
         {
             float x_pos = static_cast<float>(x);
-            float z_pos = static_cast<float>(z);
+            float y_pos = static_cast<float>(y);
 
-            auto open_con_node = Node::create(glm::vec3(x_pos, 0.0f, z_pos), get_connector_face_rotation(glm::vec3(0.0f, 1.0f, 0.0f)));
+            auto open_con_node = Node::create(glm::vec3(x_pos, y_pos, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 0.0f, 1.0f)));
             auto open_connector = vg->addConnector(open_con_node, connector_type::open);
             // addConnectorMesh(open_con_node, connector_type::fixed);
             // open_con_node->addObject(open_connector);
 
-            auto pad_board_node = Node::create(glm::vec3(x_pos, -0.5f, z_pos));
+            auto pad_board_node = Node::create(glm::vec3(x_pos, y_pos, -0.5f), glm::angleAxis(glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
             auto pad_board = vg->addPadBoard(pad_board_node);
             // scene->addMesh(pad_board_node, pad_board_mesh);
             // pad_board_node->addObject(pad_board);
@@ -964,7 +964,11 @@ std::pair<uint64_t, uint64_t> get_pad_width_height_from_joints(const std::size_t
         return {1, 1};
 
     if (roficom_count > from_to_std.size())
-        return {roficom_count, 1};
+    {
+       return std::get<2>(from_to_std.back())[3].z == 1.0f 
+              ? std::pair<uint64_t, uint64_t>{roficom_count, 1} 
+              : std::pair<uint64_t, uint64_t>{ 1, roficom_count };
+    }
 
     uint64_t max_to_from_0 = 0;
 
