@@ -9,11 +9,13 @@ namespace studio {
 Simulator::Simulator()
     : osi::Simulator()
     , my_shaders{{"lit", std::make_shared<Shader>("./data/shaders/lightshader.vert",
-                                                 "./data/shaders/lightshader.frag", shader_type::basic),},
+                                                 "./data/shaders/lightshader.frag", shader_type::lit),},
                 {"basic", std::make_shared<Shader>("./data/shaders/basicshader.vert",
-                                                   "./data/shaders/basicshader.frag", shader_type::lit)},
+                                                   "./data/shaders/basicshader.frag", shader_type::basic)},
                 {"skybox", std::make_shared<Shader>("./data/shaders/skybox.vert",
-                                                   "./data/shaders/skybox.frag", shader_type::skybox)}}
+                                                   "./data/shaders/skybox.frag", shader_type::skybox)},
+                {"interface", std::make_shared<Shader>("./data/shaders/basicshader.vert",
+                                                   "./data/shaders/basicshader.frag", shader_type::interface)}}
 {
     /* SET ACTIVE CAMERA AND CONTROLLER TYPE 
      * ADD ACTIVE CAMERAS HERE. */
@@ -30,8 +32,9 @@ void Simulator::update()
     
     // scene->findCameras(scene->getScene());
     scene->findLights(scene->getScene());
+    scene->updateCameraAxesPosition();
     controls->processInput(scene, keyboard(), timer(), window());
-    controls->processMouse(mouse(), window(), editor->getEditorRunning()); 
+    controls->processMouse(mouse(), window(), editor->getEditorRunning());
 
     editor->update();
 }

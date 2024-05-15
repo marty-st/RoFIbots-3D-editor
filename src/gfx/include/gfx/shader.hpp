@@ -12,7 +12,7 @@
 // for now I decided not to apply naming_conventions here.
 
 /* Enum value decides the order in which shader programs are used to render the scene */
-enum shader_type { skybox, basic, lit};
+enum shader_type { skybox, basic, lit, interface};
 
 class Shader
 {

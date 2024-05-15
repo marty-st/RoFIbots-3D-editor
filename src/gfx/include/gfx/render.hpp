@@ -14,7 +14,6 @@
 #include <vector>
 
 using mesh_ptr = std::shared_ptr<Mesh>;
-using camera_ptr = std::shared_ptr<Camera>;
 using shader_ptr = std::shared_ptr<Shader>;
 using light_ptr = std::shared_ptr<Light>;
 
@@ -56,9 +55,6 @@ struct OpenGLContext
     OpenGLContext();
     ~OpenGLContext();
 };
-
-glm::mat4 get_view_matrix(camera_ptr camera);
-glm::mat4 get_projection_matrix(camera_ptr camera);
 
 void gfx_draw(std::map<std::string, shader_ptr> &my_shaders, 
               std::vector<light_ptr> &lights,

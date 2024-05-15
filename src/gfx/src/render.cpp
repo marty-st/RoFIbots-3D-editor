@@ -1,5 +1,6 @@
 #include <gfx/render.hpp>
 
+#include <algo/matrix.hpp>
 #include <gfx/camera.hpp>
 #include <gfx/constants.hpp>
 #include <gfx/mesh.hpp>
@@ -43,27 +44,6 @@ OpenGLContext::~OpenGLContext()
     glDeleteBuffers(1, &camera_buffer);
     glDeleteBuffers(1, &material_buffer);
     glDeleteBuffers(1, &lights_buffer);
-}
-
-glm::mat4 get_view_matrix(camera_ptr camera)
-{
-    return glm::lookAt(camera->getNode()->getPositionWorld(), 
-                       camera->getNode()->getPositionWorld() + -camera->getNode()->getRotationAxisZWorld(), 
-                       glm::vec3(0.0f, 1.0f, 0.0f));
-}
-
-glm::mat4 get_projection_matrix(camera_ptr camera)
-{
-    return camera->isPerspective() ? 
-            glm::perspective(glm::radians(camera->getFOV()), 
-                             camera->getWindowSize().x / camera->getWindowSize().y, 
-                             0.1f, 
-                             100.0f) 
-            : 
-            glm::ortho(-camera->getWindowSize().x / 2.0f / 128.0f, camera->getWindowSize().x / 2.0f / 128.0f, 
-                       -camera->getWindowSize().y / 2.0f / 128.0f, camera->getWindowSize().y / 2.0f / 128.0f,
-                       0.1f,
-                       100.0f);
 }
 
 std::vector<std::pair<std::string, shader_ptr>> sort_shaders(const std::map<std::string, shader_ptr> &my_shaders)
@@ -190,6 +170,15 @@ void setup_shader_skybox(shader_ptr shader_program, const OpenGLContext &gfx_con
     shader_program->setUBO(SHD_CAMERA, gfx_context.camera_buffer);
 }
 
+void setup_shader_interface(shader_ptr shader_program, const OpenGLContext &gfx_context)
+{
+    glDisable(GL_DEPTH_TEST);
+    // glEnable(GL_CULL_FACE);
+
+    shader_program->setMat4(SHD_VIEW_MAT, gfx_context.camera_ubo.view);
+    shader_program->setMat4(SHD_PROJ_MAT, gfx_context.camera_ubo.projection);
+}
+
 void setup_shader(std::map<std::string, shader_ptr> &my_shaders, const std::string &name, const OpenGLContext &gfx_context)
 {
     ASSUMPTION(my_shaders.contains(name));
@@ -200,6 +189,8 @@ void setup_shader(std::map<std::string, shader_ptr> &my_shaders, const std::stri
         setup_shader_lit(my_shaders["lit"], gfx_context);
     else if (name == "skybox")
         setup_shader_skybox(my_shaders["skybox"], gfx_context);
+    else if (name == "interface")
+        setup_shader_interface(my_shaders["interface"], gfx_context);
 }
 
 void send_mesh_data_basic_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh)
@@ -222,6 +213,12 @@ void send_mesh_data_skybox_shader(const shader_ptr &shader_program, const OpenGL
     shader_program->setTU(SHD_SKYBOX_TEX, mesh->getTexture()->getID());
 }
 
+void send_mesh_data_interface_shader(const shader_ptr &shader_program, const OpenGLContext &gfx_context, mesh_ptr mesh)
+{
+    shader_program->setMat4(SHD_MODEL_MAT, gfx_context.model_mat_holder);
+    shader_program->setVec4(SHD_OBJECT_COLOR, mesh->getColor());
+}
+
 void send_mesh_data(const std::pair<std::string, shader_ptr> &shader, const OpenGLContext &gfx_context, mesh_ptr mesh)
 {
     const auto &[shader_name, shader_program] = shader;
@@ -231,6 +228,8 @@ void send_mesh_data(const std::pair<std::string, shader_ptr> &shader, const Open
         send_mesh_data_lit_shader(shader_program, gfx_context, mesh);
     else if (shader_name == "skybox")
         send_mesh_data_skybox_shader(shader_program, gfx_context, mesh);
+    else if (shader_name == "interface")
+        send_mesh_data_interface_shader(shader_program, gfx_context, mesh);
 }
 
 void draw_objects(const std::pair<std::string, shader_ptr> &shader, std::vector<light_ptr> lights,

@@ -5,6 +5,8 @@
 #include <common/objectbase.hpp>
 #include <utils/math.hpp>
 
+#include <memory>
+
 class Camera : public ObjectBase
 {
     float FOV = 45.0f;
@@ -31,5 +33,7 @@ public:
         return f;
     }
 };
+
+using camera_ptr = std::shared_ptr<Camera>;
 
 #endif

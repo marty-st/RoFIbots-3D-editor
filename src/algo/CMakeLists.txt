@@ -6,6 +6,9 @@ add_library(${THIS_TARGET_NAME}
 
     ./include/algo/misc.hpp
     ./src/misc.cpp
+
+    ./include/algo/matrix.hpp
+    ./src/matrix.cpp
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES

@@ -130,6 +130,14 @@ static std::vector<float> axis_y_vertices = { 0.0f, 0.0f, 0.0f,
 static std::vector<float> axis_z_vertices = { 0.0f, 0.001f, 0.0f, 
                                               0.0f, 0.001f, 1.0f, }; // moved up a lil - avoids z-fighting with grid lines
 static std::vector<unsigned int> axis_indices = { 0, 1, 2 };
+
+static std::vector<float> rofi_axis_y_vertices = { 0.0f, 0.0f, 0.0f, 
+                                                   0.01f, 0.0f, 0.0f, };
+static std::vector<float> rofi_axis_z_vertices = { 0.0f, 0.0f, 0.0f, 
+                                                   0.0f, 0.01f, 0.0f, };
+static std::vector<float> rofi_axis_x_vertices = { 0.0f, 0.0f, 0.0f, 
+                                                   0.0f, 0.0f, 0.01f, };
+static std::vector<unsigned int> rofi_axis_indices = { 0, 1, 2 };
 }
 
 #endif

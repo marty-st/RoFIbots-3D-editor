@@ -108,3 +108,15 @@ std::pair<std::size_t, std::size_t> get_pad_width_height_from_connector_count(co
 
     return { static_cast<std::size_t>(max_x_pos) + 1, static_cast<std::size_t>(max_y_pos) + 1 };
 }
+
+glm::vec3 convertToRoFICoordinates(const glm::vec3 &position)
+{
+    return glm::vec3(position.z, position.x, position.y);
+}
+
+glm::mat4 convertToRoFICoordinates(const glm::mat4 &matrix)
+{
+    return glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f))) 
+           * glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(-1.0f, 0.0f, 0.0f)))
+           * matrix;
+}

@@ -201,7 +201,12 @@ void Node::setRotationQuat(glm::vec3 rotation_vec)
 void Node::setRotationQuat(glm::quat _rotation_quat) 
 { 
     rotation_quat = glm::normalize(_rotation_quat); 
-    invalidateModelMatWorld(); 
+    invalidateModelMatWorld();
+}
+void Node::setRotationQuat(const glm::mat4 &rotation_matrix)
+{
+    rotation_quat = getRotationFromMat(rotation_matrix);
+    invalidateModelMatWorld();
 }
 void Node::rotateRotationQuat(glm::vec3 added_rotation) 
 { 

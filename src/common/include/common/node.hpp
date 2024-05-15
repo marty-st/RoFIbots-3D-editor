@@ -111,6 +111,7 @@ public:
     void translatePosVec(glm::mat4 matrix);
     void setRotationQuat(glm::vec3 rotation_vec);
     void setRotationQuat(glm::quat _rotation_quat);
+    void setRotationQuat(const glm::mat4 &rotation_matrix);
     void rotateRotationQuat(glm::vec3 added_rotation);
     void rotateRotationQuat(glm::quat added_rotation);
     void setScale(glm::vec3 _scale_vec);

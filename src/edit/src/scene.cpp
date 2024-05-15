@@ -1,4 +1,6 @@
 #include <edit/scene.hpp>
+
+#include <algo/matrix.hpp>
 #include <algo/raycast.hpp>
 #include <gfx/material.hpp>
 #include <gfx/shapes.hpp>
@@ -400,6 +402,34 @@ void Scene::addObjectAxes(node_ptr node)
     object_axes->addObject(debug_z_axis);
 }
 
+void Scene::createCameraAxes()
+{
+    camera_axes = Node::create();
+
+    mesh_ptr rofi_x_axis = std::make_shared<Mesh>(shapes::rofi_axis_x_vertices, std::vector<float>{}, shapes::rofi_axis_indices);
+    mesh_ptr rofi_y_axis = std::make_shared<Mesh>(shapes::rofi_axis_y_vertices, std::vector<float>{}, shapes::rofi_axis_indices);
+    mesh_ptr rofi_z_axis = std::make_shared<Mesh>(shapes::rofi_axis_z_vertices, std::vector<float>{}, shapes::rofi_axis_indices);
+
+    rofi_x_axis->setMaterial(Material(color::red));
+    rofi_y_axis->setMaterial(Material(color::green));
+    rofi_z_axis->setMaterial(Material(color::blue));
+
+    rofi_x_axis->setShaderType("interface");
+    rofi_y_axis->setShaderType("interface");
+    rofi_z_axis->setShaderType("interface");
+
+    rofi_x_axis->setDrawMode(GL_LINES);
+    rofi_y_axis->setDrawMode(GL_LINES);
+    rofi_z_axis->setDrawMode(GL_LINES);
+
+    camera_axes->addObject(rofi_x_axis);
+    camera_axes->addObject(rofi_y_axis);
+    camera_axes->addObject(rofi_z_axis);
+
+    ASSUMPTION(!active_cameras.empty());
+    active_cameras.front().lock()->getNode()->addChild(camera_axes);
+}
+
 bool Scene::containsMesh(node_ptr node, mesh_ptr mesh)
 {
     auto node_mesh = getNodeMesh(node);
@@ -554,6 +584,40 @@ void Scene::manageSecondaryHighlights(std::vector<std::pair<glm::vec3, node_ptr>
 
         addSideHighlight(node, side_direction, side_vertices, index + 1);
     }
+}
+
+void Scene::manageCameraAxes(bool enabled)
+{
+    if (!enabled)
+    {
+        removeNode(camera_axes);
+    }
+    else
+    {
+        if (!camera_axes)
+            createCameraAxes();
+
+        addNode(camera_axes);
+    }
+    camera_axes_enabled = enabled;
+}
+
+void Scene::updateCameraAxesPosition()
+{
+    if (!camera_axes_enabled)
+        return;
+
+    ASSUMPTION(!active_cameras.empty());
+
+    const auto active_cam = active_cameras.front().lock();
+    const auto window_size = active_cam->getWindowSize();
+    const auto ratio = window_size.x / window_size.y; 
+    const auto screen_offset = 0.06f;
+    const auto x_compensation = 0.01f;
+    camera_axes->setPosVec(glm::vec3(screen_offset * ratio + (x_compensation * ratio), screen_offset, -0.15f));
+
+    const auto camera_rotation = active_cameras.front().lock()->getNode()->getRotationMatWorld();
+    camera_axes->setRotationQuat(glm::inverse(camera_rotation));
 }
 
 void Scene::toggleVisibility(node_ptr node, bool visible)

@@ -239,6 +239,7 @@ void Editor::enterPhaseOne()
     {
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
+        scene->manageCameraAxes(false);
         removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
         removeModuleFromScene(selected_module);
         voxel_graph = nullptr;
@@ -253,6 +254,7 @@ void Editor::enterPhaseTwo()
     {
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
+        scene->manageCameraAxes(true);
         removeVoxelGraphFromScene(voxel_graph);
         addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
         voxel_graph = rofiworld->getVoxelGraph();
