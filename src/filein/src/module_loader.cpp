@@ -36,7 +36,7 @@ void export_module(voxel_graph_ptr voxel_graph, const char* file_name, int id, c
         export_joints(joints_array, voxel_graph, voxel_index, connector_index);
     module_object.emplace("joints", joints_array);
 
-    module_object.emplace("type", type_name ? boost::json::string(type_name) : nullptr);
+    export_module_type(module_object, voxel_graph, type_name);
 
     save_configuration(module_object, "./data/rofi/modules", file_name);
 }
@@ -569,6 +569,46 @@ void export_joint_type(boost::json::object &joint, const connector_ptr &connecto
     joint.emplace("type", type);
 }
 
+bool check_universal_module_voxel_graph(voxel_graph_ptr &voxel_graph)
+{
+    if (voxel_graph->getConnections().size() != 7)
+        return false;
+
+    std::size_t open_con_count = 0;
+    for (const auto &connector : voxel_graph->getConnections())
+        if (connector->getType(false) == rofi::connector_type::open)
+            ++open_con_count;
+
+    return open_con_count == 6;
+}
+
+void export_module_type(boost::json::object &module_object, voxel_graph_ptr &voxel_graph, const char* type_name)
+{
+    std::string type;
+    std::string type_name_s = std::string(type_name);
+
+    if (type_name_s == "cube")
+    {
+        if (voxel_graph->getConnections().size() != 6)
+            type = "unknown";
+        else
+            type = "cube";
+    }
+    else if (type_name_s == "universal")
+    {
+        if (!check_universal_module_voxel_graph(voxel_graph))
+            type = "unknown";
+        else
+            type = "universal";
+    }
+    else if (type_name == "pad")
+        type = "pad";
+    else
+        type = "unknown";
+
+    module_object.emplace("type", type);
+}
+
 /* ------------------------------------- */
 /* IMPORT */
 /* ------------------------------------- */
@@ -582,7 +622,10 @@ std::vector<module_ptr> import_saved_configurations()
     {
         if (dir_entry.path().filename().string() == "." || dir_entry.path().filename().string() == "..")
             continue;
-        imported_configurations.emplace_back(import_module(dir_entry));
+
+        const auto module = import_module(dir_entry);
+        if (module)
+            imported_configurations.emplace_back(module);
     }
 
     return imported_configurations;
@@ -599,7 +642,10 @@ module_ptr import_module(const std::filesystem::path file_path)
     std::map<objectbase_ptr, uint64_t> component_ids = std::map<objectbase_ptr, uint64_t>{};
     get_module_data(json_object, components_array, id_value, joints_array, type_string);
 
-    if (type_string == "passive cube")
+    if (type_string == "unknown")
+        return nullptr;
+
+    if (type_string == "cube")
         return std::make_shared<rofi::Module>(import_passive_cube(components_array, joints_array, component_ids), 
                                               std::move(file_path.stem().string()), std::move(std::string(type_string)), std::move(component_ids));
     if (type_string == "universal")
@@ -609,8 +655,8 @@ module_ptr import_module(const std::filesystem::path file_path)
         return std::make_shared<rofi::Module>(import_pad(components_array, joints_array, component_ids), 
                                               std::move(file_path.stem().string()), std::move(std::string(type_string)), std::move(component_ids));
     // if (type_string == "unknown")
-    //     return std::make_shared<rofi::Module>(import_unknown(components_array, joints_array), 
-                                                //  std::move(file_path.string()), std::move(std::string(type_string)));
+    //     return std::make_shared<rofi::Module>(import_unknown(components_array, joints_array, component_ids), 
+                                                //  std::move(file_path.string()), std::move(std::string(type_string)), std::move(component_ids));
 
     ASSUMPTION(false);
     return std::make_shared<rofi::Module>(std::make_shared<rofi::VoxelGraph>(), "Not", "Reachable", std::move(component_ids));
@@ -708,15 +754,11 @@ voxel_graph_ptr import_pad(const boost::json::array &components_array, const boo
             float x_pos = static_cast<float>(x);
             float y_pos = static_cast<float>(y);
 
-            auto open_con_node = Node::create(glm::vec3(x_pos, y_pos, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 0.0f, 1.0f)));
+            auto open_con_node = Node::create(glm::vec3(x_pos, y_pos, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 0.0f, -1.0f)));
             auto open_connector = vg->addConnector(open_con_node, connector_type::open);
-            // addConnectorMesh(open_con_node, connector_type::fixed);
-            // open_con_node->addObject(open_connector);
 
-            auto pad_board_node = Node::create(glm::vec3(x_pos, y_pos, -0.5f), glm::angleAxis(glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
+            auto pad_board_node = Node::create(glm::vec3(x_pos, y_pos, 0.5f), glm::angleAxis(glm::radians(90.0f), glm::vec3(-1.0f, 0.0f, 0.0f)));
             auto pad_board = vg->addPadBoard(pad_board_node);
-            // scene->addMesh(pad_board_node, pad_board_mesh);
-            // pad_board_node->addObject(pad_board);
 
             vg->join(open_connector, pad_board, enum_to_vec(side::y_pos));
         }

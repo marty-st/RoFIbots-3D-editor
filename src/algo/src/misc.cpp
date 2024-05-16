@@ -116,7 +116,10 @@ glm::vec3 convertToRoFICoordinates(const glm::vec3 &position)
 
 glm::mat4 convertToRoFICoordinates(const glm::mat4 &matrix)
 {
-    return glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f))) 
+    auto m = glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f))) 
            * glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(-1.0f, 0.0f, 0.0f)))
            * matrix;
+
+    m[3] = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    return m;
 }

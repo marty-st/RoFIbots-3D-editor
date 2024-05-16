@@ -47,6 +47,9 @@ boost::json::array create_STD_matrix(const connector_ptr &connector, bool &is_id
 boost::json::array create_shared_rotation_postMatrix(const connector_ptr &connector);
 void export_joint_type(boost::json::object &joint, const connector_ptr &connector, rofi::connector_type expected_type);
 
+bool check_universal_module_voxel_graph(voxel_graph_ptr &voxel_graph);
+void export_module_type(boost::json::object &module_object, voxel_graph_ptr &voxel_graph, const char* type_name);
+
 /* IMPORT */
 
 std::vector<module_ptr> import_saved_configurations();
