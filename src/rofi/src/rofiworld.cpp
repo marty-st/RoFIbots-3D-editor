@@ -58,7 +58,9 @@ void RofiWorld::addModule(module_ptr module)
 {
     voxel_graph->extend(module->getParts());
 
-    modules_map.emplace(module, modules_map.size());
+    const auto id = findAvailableID(ids_set);
+    ids_set.emplace(id);
+    modules_map.emplace(module, id);
     nodes_map.emplace(module->getNode(), module);
 
     modules_set.emplace(module);
@@ -73,6 +75,7 @@ void RofiWorld::removeModule(module_ptr module)
     voxel_graph->erase(module->getParts());
 
     removeNodeFromNodeTree(module->getNode());
+    ids_set.erase(modules_map[module]);
     modules_map.erase(module);
     nodes_map.erase(module->getNode());
 
@@ -212,6 +215,21 @@ bool RofiWorld::detectCollision(std::set<module_ptr> &collided_modules) const
 }
 
 /* PRIVATE */
+
+uint64_t RofiWorld::findAvailableID(const std::set<uint64_t> &ids_set)
+{
+    uint64_t id = 0;
+
+    while (true)
+    {
+        if (!ids_set.contains(id))
+            return id;
+        ++id;
+    }
+
+    ASSUMPTION(false);
+    return id;
+}
 
 void RofiWorld::disconnectModule(module_ptr module)
 {

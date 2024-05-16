@@ -25,6 +25,7 @@ class RofiWorld
     std::map<module_ptr, uint64_t> modules_map;
     std::map<node_ptr, module_ptr> nodes_map;
     std::set<module_ptr> modules_set;
+    std::set<uint64_t> ids_set;
     std::set<node_ptr> modules_nodes_set;
     /* Tree of Module nodes that allows for correct render and robot motion */
     std::vector<node_ptr> node_tree;
@@ -55,6 +56,8 @@ public:
     bool detectCollision(std::set<module_ptr> &collided_modules) const;
 
 private:
+    uint64_t findAvailableID(const std::set<uint64_t> &ids_set);
+
     void disconnectModule(module_ptr module);
 
     void addNodeToNodeTree(node_ptr node);
