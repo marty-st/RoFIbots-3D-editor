@@ -41,4 +41,10 @@ void export_moduleJoint(boost::json::array &moduleJoints_array, const rofiworld_
 void export_moduleJoint_fromto(boost::json::object &moduleJoint_object, const module_ptr module, const uint64_t module_id, const connector_ptr connector, const std::string &&where);
 void export_moduleJoint_orientation(boost::json::object &moduleJoint_object, const connector_ptr from_con, const connector_ptr to_con);
 
+
+/* IMPORT */
+std::vector<rofiworld_ptr> import_saved_configurations();
+rofiworld_ptr import_rofiworld(const std::filesystem::path file_path);
+void get_rofiworld_data(const boost::json::array &modules_array, const boost::json::array &spaceJoints_array, const boost::json::array &moduleJoints_array);
+
 #endif

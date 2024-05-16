@@ -142,6 +142,8 @@ void export_spaceJoint_point(boost::json::object &spaceJoint_object, const node_
 {
     boost::json::array point_array;
     const auto position = convertToRoFICoordinates(node->getPositionWorld());
+    // const auto position = node->getPositionWorld();
+
     for (int i = 0; i < 3; ++i)
         point_array.emplace_back(position[i]);
 
@@ -165,6 +167,7 @@ void export_spaceJoint_joint(boost::json::object &spaceJoint_object, const node_
 void export_spaceJoint_joint_matrix(boost::json::object &joint_object, const node_ptr node)
 {
     auto world_mat = convertToRoFICoordinates(node->getModelMatWorld());
+    // auto world_mat = node->getModelMatWorld();
     float epsilon = 0.00001f;
     bool is_identity = true;
 
@@ -277,4 +280,36 @@ void export_moduleJoint_orientation(boost::json::object &moduleJoint_object, con
     }
 
     moduleJoint_object.emplace("orientation", orientation);
+}
+
+std::vector<rofiworld_ptr> import_saved_configurations()
+{
+    const std::filesystem::path rofiworlds_directory = "./data/rofi/rofiworlds";
+    std::vector<rofiworld_ptr> imported_configurations;
+
+    for (auto const& dir_entry : std::filesystem::directory_iterator{rofiworlds_directory})
+    {
+        if (dir_entry.path().filename().string() == "." || dir_entry.path().filename().string() == "..")
+            continue;
+
+        const auto rofiworld = import_rofiworld(dir_entry);
+        if (rofiworld)
+            imported_configurations.emplace_back(rofiworld);
+    }
+
+    return imported_configurations;
+}
+
+rofiworld_ptr import_rofiworld(const std::filesystem::path file_path)
+{
+    boost::json::array modules_array;
+    boost::json::array spaceJoints_array;
+    boost::json::array moduleJoints_array;
+
+    get_rofiworld_data(modules_array, spaceJoints_array, moduleJoints_array);
+}
+
+void get_rofiworld_data(const boost::json::array &modules_array, const boost::json::array &spaceJoints_array, const boost::json::array &moduleJoints_array)
+{
+    
 }

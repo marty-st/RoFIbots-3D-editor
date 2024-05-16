@@ -662,17 +662,6 @@ module_ptr import_module(const std::filesystem::path file_path)
     return std::make_shared<rofi::Module>(std::make_shared<rofi::VoxelGraph>(), "Not", "Reachable", std::move(component_ids));
 }
 
-const boost::json::value read_file(const std::filesystem::path &filename)
-{
-    // This option needs newer version of boost json library
-    // boost::json::parse_options opt;
-    // opt.numbers = boost::json::number_precision::precise;
-    std::ifstream t(filename);
-    std::stringstream buffer;
-    buffer << t.rdbuf();
-    return boost::json::parse(buffer /*, opt */);
-}
-
 void get_module_data(const boost::json::object &json_object, boost::json::array &components_array, boost::json::value &id_value,
                        boost::json::array &joints_array, boost::json::string &type_string)
 {

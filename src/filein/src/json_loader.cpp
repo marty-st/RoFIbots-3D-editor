@@ -23,6 +23,17 @@ void save_configuration(const boost::json::value &value, const std::filesystem::
     }
 }
 
+const boost::json::value read_file(const std::filesystem::path &filename)
+{
+    // This option needs newer version of boost json library
+    // boost::json::parse_options opt;
+    // opt.numbers = boost::json::number_precision::precise;
+    std::ifstream t(filename);
+    std::stringstream buffer;
+    buffer << t.rdbuf();
+    return boost::json::parse(buffer /*, opt */);
+}
+
 // Code from:
 // https://www.boost.org/doc/libs/1_76_0/libs/json/doc/html/json/examples.html
 void pretty_print(std::ostream& os, boost::json::value const& jv, std::string* indent)

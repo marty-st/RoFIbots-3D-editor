@@ -54,7 +54,6 @@ void export_module_type(boost::json::object &module_object, voxel_graph_ptr &vox
 
 std::vector<module_ptr> import_saved_configurations();
 module_ptr import_module(const std::filesystem::path file_path);
-const boost::json::value read_file(const std::filesystem::path &filename);
 void get_module_data(const boost::json::object &json_object, boost::json::array &components_array, boost::json::value &id_value, 
                      boost::json::array &joints_array, boost::json::string &type_string);
 
