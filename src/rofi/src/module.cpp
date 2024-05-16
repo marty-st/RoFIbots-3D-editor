@@ -13,9 +13,12 @@ void Module::makeNodeTree()
 
 void Module::setConnectorDocks() // TO DO: change if connector placement gets changed
 {
-    if (type != "universal")
-        return;
+    if (type == "universal")
+        setConnectorDocksUniversal();
+}
 
+void Module::setConnectorDocksUniversal()
+{
     using enum side;
     std::string dock;
     auto a_pos = glm::vec3(0.0f);
@@ -47,6 +50,64 @@ void Module::setConnectorDocks() // TO DO: change if connector placement gets ch
 
 void Module::setComponentIDs()
 {
+    component_ids.clear();
+
+    if (type == "universal")
+        setComponentIDsUniversal();
+    else
+        setComponentIDsGeneric();
+}
+
+void Module::setComponentIDsUniversal()
+{
+    ASSUMPTION(connector_docks.size() == 6);
+
+    // RoFICoMs
+    for (const auto &[connector, dock] : connector_docks)
+    {
+        if (dock == "A-X")
+            component_ids.emplace(connector, 0);
+        else if (dock == "A+X")
+            component_ids.emplace(connector, 1);
+        else if (dock == "A-Z")
+            component_ids.emplace(connector, 2);
+        else if (dock == "B-X")
+            component_ids.emplace(connector, 3);
+        else if (dock == "B+X")
+            component_ids.emplace(connector, 4);
+        else if (dock == "B-Z")
+            component_ids.emplace(connector, 5);
+    }
+
+    // Bodies
+    auto a_pos = glm::vec3(0.0f);
+    voxel_ptr a_voxel;
+
+    for (const auto &voxel : parts->getVoxels())
+    {
+        if (voxel->getNode()->getPositionLocal() == a_pos)
+        {
+            component_ids.emplace(voxel, 8);
+            a_voxel = voxel;
+        }
+        else
+            component_ids.emplace(voxel, 9);
+    }
+
+    // Shoes // Shoes do not get placed into the map as the key - connector is already placed as roficom
+    // for (const auto &connector : parts->getConnections())
+    // {
+    //     if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+    //         rot_con && rot_con->isHead())
+    //     {
+    //         component_ids.emplace(connector, connector->getConnection().first.lock() == a_voxel ? 6 : 7);
+    //     }
+    // }
+
+}
+
+void Module::setComponentIDsGeneric()
+{
     for (const auto connector : parts->getConnections())
     {
         if (connector->getType(true) == connector_type::open)
@@ -71,8 +132,8 @@ Module::Module(const Module &other)
     parts = VoxelGraph::copy(other.parts, node->getChildren());
     name = other.name;
     type = other.type;
-    setComponentIDs();
     setConnectorDocks();
+    setComponentIDs();
 }
 Module::Module(const Module &&other)
 {
@@ -80,8 +141,8 @@ Module::Module(const Module &&other)
     parts = std::move(other.parts);
     name = std::move(other.name);
     type = std::move(other.type);
-    setComponentIDs();
     setConnectorDocks();
+    setComponentIDs();
 }
 Module& Module::operator=(const Module &other)
 {
@@ -91,6 +152,7 @@ Module& Module::operator=(const Module &other)
     type = other.type;
     component_ids = other.component_ids;
     setConnectorDocks();
+    setComponentIDs();
 
     return *this;
 }
@@ -100,8 +162,8 @@ Module& Module::operator=(const Module &&other)
     parts = std::move(other.parts);
     name = std::move(other.name);
     type = std::move(other.type);
-    setComponentIDs();
     setConnectorDocks();
+    setComponentIDs();
 
     return *this;
 }
@@ -112,6 +174,7 @@ Module::Module(voxel_graph_ptr _parts, std::string &_name, std::string &_type, s
     ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
     makeNodeTree();
     setConnectorDocks();
+    setComponentIDs();
 }
 
 Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type, std::map<objectbase_ptr, uint64_t> &&_component_ids)
@@ -120,6 +183,7 @@ Module::Module(voxel_graph_ptr _parts, std::string &&_name, std::string &&_type,
     ASSUMPTION(!_parts->getVoxels().empty() || !_parts->getConnections().empty());
     makeNodeTree();
     setConnectorDocks();
+    setComponentIDs();
 }
 
 module_ptr Module::copy(const module_ptr other_module)

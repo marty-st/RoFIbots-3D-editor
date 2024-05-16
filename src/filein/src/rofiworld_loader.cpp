@@ -112,22 +112,18 @@ void export_spaceJoints(boost::json::array &spaceJoints_array, const rofiworld_p
 
     for (const auto &component : selected_space_joints)
     {
-        if (const auto voxel = std::dynamic_pointer_cast<Voxel>(component))
-        {
-            auto voxel_node = voxel->getNode();
-            auto voxel_id = rofiworld->getModuleWithNode(voxel_node)->getComponentID(voxel);
-            export_spaceJoint(spaceJoints_array, rofiworld, voxel_node, voxel_id);
-        }
-        else if (const auto connector = std::dynamic_pointer_cast<Connector>(component))
-        {
-            auto connector_node = connector->getNode();
-            auto connector_id = rofiworld->getModuleWithNode(connector_node)->getComponentID(connector);
-            export_spaceJoint(spaceJoints_array, rofiworld, connector_node, connector_id);
-        }
+        const auto connector = std::dynamic_pointer_cast<Connector>(component);
+        ASSUMPTION(connector);
+        auto connector_node = connector->getNode();
+        const auto module = rofiworld->getModuleWithNode(connector_node);
+        auto connector_id = module->getComponentID(connector);
+        const auto module_type = module->getType();
+        export_spaceJoint(spaceJoints_array, rofiworld, connector_node, connector_id, module_type);
+        
     }
 }
 
-void export_spaceJoint(boost::json::array &spaceJoints_array, const rofiworld_ptr rofiworld, const node_ptr node, const uint64_t component_id)
+void export_spaceJoint(boost::json::array &spaceJoints_array, const rofiworld_ptr rofiworld, const node_ptr node, const uint64_t component_id, const std::string &module_type)
 {
     boost::json::object spaceJoint_object;
 
@@ -166,8 +162,9 @@ void export_spaceJoint_joint(boost::json::object &spaceJoint_object, const node_
 
 void export_spaceJoint_joint_matrix(boost::json::object &joint_object, const node_ptr node)
 {
-    auto world_mat = convertToRoFICoordinates(node->getModelMatWorld());
-    // auto world_mat = node->getModelMatWorld();
+    auto component_coord_convert = glm::toMat4(glm::rotation(glm::vec3(0.0f, 0.0f, -1.0f), -node->getRotationAxisZWorld()));
+    // auto rotation_mat = convertToRoFICoordinates(component_coord_convert);
+    auto rotation_mat = component_coord_convert;
     float epsilon = 0.00001f;
     bool is_identity = true;
 
@@ -175,7 +172,7 @@ void export_spaceJoint_joint_matrix(boost::json::object &joint_object, const nod
     {
         auto id_column = glm::vec4(0.0f);
         id_column[i] = 1.0f;
-        if (!glm::all(glm::epsilonEqual(world_mat[i], id_column, epsilon)))
+        if (!glm::all(glm::epsilonEqual(rotation_mat[i], id_column, epsilon)))
             is_identity = false;
     }
     if (is_identity)
@@ -189,10 +186,10 @@ void export_spaceJoint_joint_matrix(boost::json::object &joint_object, const nod
     for (int i = 0; i < 4; ++i)
     {
         boost::json::array row_array;
-        row_array.emplace_back(glm::row(world_mat, i).x);
-        row_array.emplace_back(glm::row(world_mat, i).y);
-        row_array.emplace_back(glm::row(world_mat, i).z);
-        row_array.emplace_back(glm::row(world_mat, i).w);
+        row_array.emplace_back(glm::row(rotation_mat, i).x);
+        row_array.emplace_back(glm::row(rotation_mat, i).y);
+        row_array.emplace_back(glm::row(rotation_mat, i).z);
+        row_array.emplace_back(glm::row(rotation_mat, i).w);
         sourceToDestination_array.emplace_back(row_array);
     }
 
@@ -282,23 +279,23 @@ void export_moduleJoint_orientation(boost::json::object &moduleJoint_object, con
     moduleJoint_object.emplace("orientation", orientation);
 }
 
-std::vector<rofiworld_ptr> import_saved_configurations()
-{
-    const std::filesystem::path rofiworlds_directory = "./data/rofi/rofiworlds";
-    std::vector<rofiworld_ptr> imported_configurations;
+// std::vector<rofiworld_ptr> import_saved_configurations()
+// {
+//     const std::filesystem::path rofiworlds_directory = "./data/rofi/rofiworlds";
+//     std::vector<rofiworld_ptr> imported_configurations;
 
-    for (auto const& dir_entry : std::filesystem::directory_iterator{rofiworlds_directory})
-    {
-        if (dir_entry.path().filename().string() == "." || dir_entry.path().filename().string() == "..")
-            continue;
+//     for (auto const& dir_entry : std::filesystem::directory_iterator{rofiworlds_directory})
+//     {
+//         if (dir_entry.path().filename().string() == "." || dir_entry.path().filename().string() == "..")
+//             continue;
 
-        const auto rofiworld = import_rofiworld(dir_entry);
-        if (rofiworld)
-            imported_configurations.emplace_back(rofiworld);
-    }
+//         const auto rofiworld = import_rofiworld(dir_entry);
+//         if (rofiworld)
+//             imported_configurations.emplace_back(rofiworld);
+//     }
 
-    return imported_configurations;
-}
+//     return imported_configurations;
+// }
 
 rofiworld_ptr import_rofiworld(const std::filesystem::path file_path)
 {
@@ -307,6 +304,8 @@ rofiworld_ptr import_rofiworld(const std::filesystem::path file_path)
     boost::json::array moduleJoints_array;
 
     get_rofiworld_data(modules_array, spaceJoints_array, moduleJoints_array);
+
+    return nullptr;
 }
 
 void get_rofiworld_data(const boost::json::array &modules_array, const boost::json::array &spaceJoints_array, const boost::json::array &moduleJoints_array)

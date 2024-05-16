@@ -2866,31 +2866,60 @@ void Editor::pickSpaceJoints(rofiworld_ptr rofiworld, bool automatic)
                 continue;
 
             std::set<module_ptr> reachable_modules;
-            auto module_vg = module->getParts();
-            if (module_vg->getConnections().empty())
-            {
-                const auto voxel = module_vg->getVoxels().front();
-                reachable_modules = rofiworld->reachableModules(voxel);
-                selected_space_joints.emplace_back(voxel);
-            }
+
+            connector_ptr connector = nullptr;
+
+            if (module->getType() == "universal")
+                connector = pickSpaceJointUniversal(module);
             else
-            {
-                connector_ptr connector = nullptr;
-                for (const auto &con : module_vg->getConnections())
-                {
-                    if (con->getType(false) != rofi::connector_type::shared_rotation)
-                        connector = con;
-                }
-                ASSUMPTION(connector);
-                
-                reachable_modules = rofiworld->reachableModules(connector);
-                selected_space_joints.emplace_back(connector);
-            }
+                connector = pickSpaceJointGeneric(module);
+
+            reachable_modules = rofiworld->reachableModules(connector);
+            selected_space_joints.emplace_back(connector);
+
 
             found_modules.insert(reachable_modules.begin(), reachable_modules.end()); 
         }
     }
 
 }
+
+connector_ptr Editor::pickSpaceJointUniversal(const module_ptr module)
+{
+    connector_ptr connector = nullptr;
+
+    for (const auto &[component, id] : module->getComponentIDs())
+    {
+        if (id == 0)
+        {
+            connector = std::dynamic_pointer_cast<rofi::Connector>(component);
+            break;
+        }
+    }
+
+    ASSUMPTION(connector);
+    return connector;
+}
+
+connector_ptr Editor::pickSpaceJointGeneric(const module_ptr module)
+{
+    auto module_vg = module->getParts();
+    ASSUMPTION(!module_vg->getConnections().empty());
+
+    connector_ptr connector = nullptr;
+
+    for (const auto &[component, id] : module->getComponentIDs())
+    {
+        if (id == 0)
+        {
+            connector = std::dynamic_pointer_cast<rofi::Connector>(component);
+            break;
+        }
+    }
+
+    ASSUMPTION(connector);
+    return connector;
+}
+
 
 }

@@ -566,6 +566,8 @@ private:
 
     /* ROFIWORLD EXPORT */
     void pickSpaceJoints(rofiworld_ptr rofiworld, bool automatic);
+    connector_ptr pickSpaceJointUniversal(const module_ptr module);
+    connector_ptr pickSpaceJointGeneric(const module_ptr module);
 };
 
 }
