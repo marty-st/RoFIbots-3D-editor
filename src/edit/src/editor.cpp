@@ -60,31 +60,42 @@ void Editor::manageUISaveModule()
     bool exported = false;
     if (ui.save_module_prompt)
     {
-        if (voxel_graph->empty())
+        if (!checkModuleExport(voxel_graph, editor_build_mode_I))
         {
             ui.save_module_error = true;
             ui.save_module_visible = true;
-            ui.export_file_prompt = false;
+            
+            setError("Error: Invalid Configuration");
         }
         else
         {
             saved = true;
-            ui.save_module_prompt = false;
             ui.save_module_error = false;
-            ui.export_file_prompt = false;
+            
             setModuleTypeBuffer(editor_build_mode_I);
             export_module(voxel_graph, ui.name_buffer, ui.module_id, module_type_buffer);
             addToModules(std::string(ui.name_buffer), std::string(module_type_buffer));
         }
+        ui.save_module_prompt = false;
+        ui.export_file_prompt = false;
     }
 
     if (ui.export_file_prompt)
     {
-        exported = true;
+        if (!checkModuleExport(voxel_graph, editor_build_mode_I))
+        {
+            ui.export_file_error = true;
+            ui.export_file_visible = true;
+            setError("Error: Invalid Configuration");
+        }
+        else
+        {
+            exported = true;
+            ui.export_file_error = false;
+            setModuleTypeBuffer(editor_build_mode_I);
+            export_module(voxel_graph, ui.name_buffer, ui.module_id, module_type_buffer);
+        }
         ui.export_file_prompt = false;
-        
-        setModuleTypeBuffer(editor_build_mode_I);
-        export_module(voxel_graph, ui.name_buffer, ui.module_id, module_type_buffer);
     }
 
     if (saved)
@@ -142,6 +153,25 @@ void Editor::manageUISaveRofiWorld()
         selected_space_joints.clear();
         ui.name_buffer[0] = '\0';
     }
+}
+
+bool Editor::checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_mode_I build_mode)
+{
+    using enum build_mode_I;
+
+    switch(build_mode)
+    {
+        case cube:
+            return !voxel_graph->getVoxels().empty();
+        case universal:
+            return !voxel_graph->getVoxels().empty() && voxel_graph->getVoxels().front()->hasSharedRotation();
+        case pad:
+            return true;
+        case unknown:
+            return !voxel_graph->empty();
+    }
+    ASSUMPTION(false);
+    return false;
 }
 
 void Editor::update()

@@ -3,10 +3,12 @@
 #include <iostream>
 #include <utils/math.hpp>
 
-void show_ui(const osi::Window &window, edit::UIData &data)
+void show_ui(const osi::Window &window, edit::UIData &data, const double &current_second)
 {
     using namespace edit;
     using enum phase;
+
+    data.current_second = current_second;
 
     if (!data.ui_visible)
         return;
@@ -848,10 +850,13 @@ void save_module_ui(const osi::Window &window, edit::UIData &data)
                     | ImGuiInputTextFlags_AlwaysOverwrite
                     | ImGuiInputTextFlags_CharsDecimal);
 
-    if (data.save_module_error)
-        ImGui::Text("Error: Empty Module");
+    if (data.save_module_error && data.current_second - data.error_start_second < 2)
+        ImGui::Text(data.error_msg.c_str());
     else
+    {
+        data.save_module_error = false;
         ImGui::NewLine();
+    }
     
     if (ImGui::Button("Submit")) {
         data.save_module_prompt = true;
@@ -896,6 +901,14 @@ void export_module_file_ui(const osi::Window &window, edit::UIData &data)
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_AlwaysOverwrite
                      | ImGuiInputTextFlags_CharsDecimal);
+
+    if (data.export_file_error && data.current_second - data.error_start_second < 2)
+        ImGui::Text(data.error_msg.c_str());
+    else
+    {
+        data.export_file_error = false;
+        ImGui::NewLine();
+    }
 
     if (ImGui::Button("Submit")) {
         data.export_file_prompt = true;

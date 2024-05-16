@@ -40,12 +40,14 @@ namespace edit
 class UIData
 {
 public:
+    double current_second = 0;
     bool help_controls = false;
     bool face_highlight = false;
     bool vocal_error = false;
     double vocal_error_start_second;
     bool export_file_prompt = false;
     bool export_file_visible = false;
+    bool export_file_error = false;
     bool save_module_prompt = false;
     bool save_module_visible = false;
     bool save_module_error = false;
@@ -337,6 +339,8 @@ public:
     void manageUI();
     void manageUISaveModule();
     void manageUISaveRofiWorld();
+
+    bool checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_mode_I build_mode);
 
     state &getControlState() { return control_state; }
 

@@ -43,7 +43,7 @@ void Simulator::present()
 {
     /* Present the state to the user (i.e., render objects) */
 
-    show_ui(window(), editor->getUIData());
+    show_ui(window(), editor->getUIData(), timer().passed_seconds());
     show_edit_error_msg(window(), editor->getUIData(), timer().passed_seconds());
 
     for (auto &active_cam : scene->getActiveCameras())

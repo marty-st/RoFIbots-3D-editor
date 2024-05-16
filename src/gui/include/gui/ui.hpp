@@ -18,7 +18,7 @@ static const float mode_toolbar_height = 40.0f;
 static const float build_toolbar_width = 400.0f;
 static const float build_toolbar_height = 40.0f;
 
-void show_ui(const osi::Window &window, edit::UIData &data);
+void show_ui(const osi::Window &window, edit::UIData &data, const double &current_second);
 void show_edit_error_msg(const osi::Window &window, edit::UIData &data, const double current_second);
 
 /* MAIN MENU BAR */
