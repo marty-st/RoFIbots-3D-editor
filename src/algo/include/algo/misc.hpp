@@ -24,7 +24,7 @@ bool AABB_intersect(const AABB &fst_aabb, const AABB &snd_aabb, const node_ptr &
 
 std::pair<std::size_t, std::size_t> get_pad_width_height_from_connector_count(const std::vector<connector_ptr> &connectors);
 
-glm::vec3 convertToRoFICoordinates(const glm::vec3 &position);
+glm::vec3 convertToRoFICoordinates(const glm::vec3 &position, const glm::vec3 &to_voxel_center);
 glm::mat4 convertToRoFICoordinates(const glm::mat4 &matrix);
 
 #endif

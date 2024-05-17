@@ -109,16 +109,38 @@ std::pair<std::size_t, std::size_t> get_pad_width_height_from_connector_count(co
     return { static_cast<std::size_t>(max_x_pos) + 1, static_cast<std::size_t>(max_y_pos) + 1 };
 }
 
-glm::vec3 convertToRoFICoordinates(const glm::vec3 &position)
+glm::vec3 convertToRoFICoordinates(const glm::vec3 &position, const glm::vec3 &to_voxel_center)
 {
-    return glm::vec3(position.z, position.x, position.y);
+    const auto voxel_position = position + to_voxel_center * 0.5f;
+    return glm::vec3(voxel_position.z, voxel_position.x, voxel_position.y);
 }
 
 glm::mat4 convertToRoFICoordinates(const glm::mat4 &matrix)
 {
-    auto m = glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f))) 
-           * glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f)))
-           * matrix;
+    // E -> E'
+
+    // auto m = // glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f))) 
+    //          glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f)))
+    //        * glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(-1.0f, 0.0f, 0.0f)))
+    //     //    * matrix 
+    //     //    * r_matrix;
+    //        * corrected_matrix;
+
+    const auto A_neg_X_local_correction_matrix = glm::mat4(0, 0, 1, 0, // col X
+                                    0, -1, 0, 0, // col Y
+                                    1, 0, 0, 0, // col Z
+                                    0, 0, 0, 1 // col W
+                                    );
+
+    const auto corrected_component_matrix = matrix * A_neg_X_local_correction_matrix;
+
+    const auto magic_matrix = glm::mat4(0, 1, 0, 0, // col X
+                                        0, 0, 1, 0, // col Y
+                                        1, 0, 0, 0, // col Z
+                                        0, 0, 0, 1  // col W
+                                        );
+        
+    auto m = magic_matrix * corrected_component_matrix;
 
     m[3] = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
     return m;
