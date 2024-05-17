@@ -1,0 +1,227 @@
+{
+        "components" : [
+            {
+                "parent" : 6,
+                "type" : "roficom"
+            },
+            {
+                "parent" : 6,
+                "type" : "roficom"
+            },
+            {
+                "parent" : 6,
+                "type" : "roficom"
+            },
+            {
+                "parent" : 6,
+                "type" : "roficom"
+            },
+            {
+                "parent" : 6,
+                "type" : "roficom"
+            },
+            {
+                "parent" : 6,
+                "type" : "roficom"
+            },
+            {
+                "parent" : 6,
+                "type" : "Cube body"
+            }
+        ],
+        "id" : 6,
+        "joints" : [
+            {
+                "from" : 6,
+                "joint" : {
+                    "positions" : [
+
+                    ],
+                    "sourceToDestination" : "identity",
+                    "type" : "rigid"
+                },
+                "to" : 0
+            },
+            {
+                "from" : 6,
+                "joint" : {
+                    "positions" : [
+
+                    ],
+                    "sourceToDestination" : [
+                        [
+                            -1,
+                            0,
+                            -8.74228e-08,
+                            0
+                        ],
+                        [
+                            0,
+                            1,
+                            0,
+                            0
+                        ],
+                        [
+                            8.74228e-08,
+                            0,
+                            -1,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "type" : "rigid"
+                },
+                "to" : 1
+            },
+            {
+                "from" : 6,
+                "joint" : {
+                    "positions" : [
+
+                    ],
+                    "sourceToDestination" : [
+                        [
+                            5.96046e-08,
+                            8.74228e-08,
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            -1,
+                            8.74228e-08,
+                            0
+                        ],
+                        [
+                            1,
+                            0,
+                            5.96046e-08,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "type" : "rigid"
+                },
+                "to" : 2
+            },
+            {
+                "from" : 6,
+                "joint" : {
+                    "positions" : [
+
+                    ],
+                    "sourceToDestination" : [
+                        [
+                            5.96046e-08,
+                            0,
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            1,
+                            0,
+                            0
+                        ],
+                        [
+                            -1,
+                            0,
+                            5.96046e-08,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "type" : "rigid"
+                },
+                "to" : 3
+            },
+            {
+                "from" : 6,
+                "joint" : {
+                    "positions" : [
+
+                    ],
+                    "sourceToDestination" : [
+                        [
+                            1.19209e-07,
+                            0,
+                            1,
+                            0
+                        ],
+                        [
+                            1,
+                            1.19209e-07,
+                            0,
+                            0
+                        ],
+                        [
+                            0,
+                            1,
+                            1.19209e-07,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "type" : "rigid"
+                },
+                "to" : 4
+            },
+            {
+                "from" : 6,
+                "joint" : {
+                    "positions" : [
+
+                    ],
+                    "sourceToDestination" : [
+                        [
+                            1.19209e-07,
+                            0,
+                            1,
+                            0
+                        ],
+                        [
+                            -1,
+                            1.19209e-07,
+                            0,
+                            0
+                        ],
+                        [
+                            0,
+                            -1,
+                            1.19209e-07,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "type" : "rigid"
+                },
+                "to" : 5
+            }
+        ],
+        "type" : "cube"
+    }
