@@ -1,7 +1,5 @@
 #include <filein/json_loader.hpp>
 
-#include <filesystem>
-
 void save_configuration(const boost::json::value &value, const std::filesystem::path directory, const char* file_name)
 {
     std::filesystem::path file_path = directory / std::filesystem::path(file_name);

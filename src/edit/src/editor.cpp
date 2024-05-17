@@ -1326,7 +1326,7 @@ void Editor::setModuleTypeBuffer(const build_mode_I build_mode)
     }
 
     auto type_c_str = type.c_str();
-    strncpy_s(module_type_buffer, type_c_str, type.length());
+    strncpy(module_type_buffer, type_c_str, type.length());
 }
 
 bool Editor::isConType(rofi::component component)
@@ -1546,6 +1546,7 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
     {
         using enum rofi::connector_type;
         case rotation:
+        {
             if (!voxel->hasSharedRotation())
                 return false;
 
@@ -1562,7 +1563,9 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
             }
 
             break;
+        }
         case shared_rotation:
+        {
             if (!voxel->hasNoConnections())
             {
                 setError("Add Connector Error: Voxel already connected, cannot add Shared Connector");
@@ -1582,6 +1585,7 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
                 }
             }
             // No break here is correct
+        }
         case fixed:
         {
             auto world_direction = voxel->getNode()->getRotationMatWorld() * glm::vec4(voxel_local_direction, 1.0f);
@@ -1602,12 +1606,14 @@ bool Editor::checkConnectorRequestOnVoxel(node_ptr selection)
         }
         // No break here is correct
         case open:
+        {
             if (voxel->hasSharedRotation() && !voxel->hasRotationConnector())
             {
                 setError("Add Connector Error: Voxel of Body type has no Connector Shoe");
                 return false;
             }
             break;
+        }
         default:
             ASSUMPTION(false);
             break;
