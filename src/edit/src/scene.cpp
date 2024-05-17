@@ -6,6 +6,7 @@
 #include <gfx/shapes.hpp>
 
 #include <iostream>
+#include <ranges>
 
 Scene::Scene()
 {

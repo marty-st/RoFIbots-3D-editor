@@ -1,5 +1,7 @@
 #include <rofi/voxel.hpp>
 
+#include <ranges>
+
 namespace rofi
 {
 

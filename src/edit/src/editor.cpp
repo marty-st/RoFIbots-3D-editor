@@ -9,6 +9,8 @@
 #include <iterator>
 #include <ranges>
 
+#include <string.h>
+
 namespace edit
 {
 
