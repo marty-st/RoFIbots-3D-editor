@@ -127,7 +127,7 @@ voxel_weak_ptr Connector::getModuleLink() const
     return connection.first;
 }
 
-void Connector::connectVoxel(enum class side s, voxel_weak_ptr voxel)
+void Connector::connectVoxel(side s, voxel_weak_ptr voxel)
 {
     ASSUMPTION(!isFull());
 
@@ -355,7 +355,7 @@ std::shared_ptr<SharedRotationConnector> SharedRotationConnector::copy(std::shar
     return std::shared_ptr<SharedRotationConnector>{ new SharedRotationConnector(*other_shared_rotation_connector) };
 }
 
-enum class side vec_to_enum(glm::vec3 local_direction)
+side vec_to_enum(glm::vec3 local_direction)
 {
     using enum side;
     float epsilon = 0.0001f;

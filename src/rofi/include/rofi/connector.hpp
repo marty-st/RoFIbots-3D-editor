@@ -29,11 +29,11 @@ class Connector : public ObjectBase
     friend class VoxelGraph;
 protected:
     std::pair<voxel_weak_ptr, voxel_weak_ptr> connection = std::pair(voxel_weak_ptr(), voxel_weak_ptr());
-    std::pair<enum class side, enum class side> voxel_side = std::pair(side::undefined, side::undefined);
+    std::pair<side, side> voxel_side = std::pair(side::undefined, side::undefined);
 
-    virtual void connectVoxel(enum class side s, voxel_weak_ptr voxel);
+    virtual void connectVoxel(side s, voxel_weak_ptr voxel);
     virtual void disconnectVoxel(voxel_weak_ptr voxel);
-    virtual void disconnectVoxel(enum class side s);
+    virtual void disconnectVoxel(side s);
 
     Connector(const Connector &other);
     Connector(const Connector &&other);
@@ -58,9 +58,9 @@ public:
 
     node_ptr getNode() { return node; }
     voxel_weak_ptr getOppositeConnection();
-    voxel_weak_ptr getOppositeConnection(enum class side s);
+    voxel_weak_ptr getOppositeConnection(side s);
     const std::pair<voxel_weak_ptr, voxel_weak_ptr> &getConnection() { return connection; }
-    const std::pair<enum class side, enum class side> &getVoxelSide() { return voxel_side; }
+    const std::pair<side, side> &getVoxelSide() { return voxel_side; }
     voxel_weak_ptr getModuleLink() const;
 
     virtual const connector_type getType(voxel_weak_ptr) const = 0;
@@ -113,7 +113,7 @@ class RotationConnector : public Connector
     bool is_head;
     std::pair<connector_weak_ptr, connector_weak_ptr> bound_connectors = std::pair(connector_weak_ptr(), connector_weak_ptr());
 
-    enum class connector_type semantic_type = connector_type::empty;
+    connector_type semantic_type = connector_type::empty;
     float neg_rotation_limit = -90.0f;
     float pos_rotation_limit = 90.0f;
     float current_rotation = 0.0f;
@@ -133,7 +133,7 @@ public:
 
     static std::shared_ptr<RotationConnector> copy(std::shared_ptr<RotationConnector> other_rotation_connector);
 
-    const enum class connector_type getType(voxel_weak_ptr from_voxel) const override
+    const connector_type getType(voxel_weak_ptr from_voxel) const override
     {
         if (connection.first.expired())
         return connector_type::rotation;
@@ -202,8 +202,8 @@ public:
     void setRotationAxis(glm::vec3 _rotation_axis) { rotation_axis = _rotation_axis; }
 };
 
-enum class side vec_to_enum(glm::vec3 local_direction);
-glm::vec3 enum_to_vec(enum class side s);
+side vec_to_enum(glm::vec3 local_direction);
+glm::vec3 enum_to_vec(side s);
 cardinal degree_to_cardinal(float degree_angle);
 float cardinal_to_degree(cardinal orientation);
 

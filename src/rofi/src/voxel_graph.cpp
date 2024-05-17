@@ -256,7 +256,7 @@ connector_ptr VoxelGraph::addConnector(node_ptr node, connector_type t)
     return connections.back();
 }
 
-connector_ptr VoxelGraph::addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis)
+connector_ptr VoxelGraph::addConnector(node_ptr node, connector_type t, glm::vec3 rotation_axis)
 {
     using enum connector_type;
     ASSUMPTION(t == shared_rotation);
@@ -266,7 +266,7 @@ connector_ptr VoxelGraph::addConnector(node_ptr node, enum class connector_type 
     return connections.back();
 }
 
-connector_ptr VoxelGraph::addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction)
+connector_ptr VoxelGraph::addConnector(node_ptr node, connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction)
 {
     using enum connector_type;
     ASSUMPTION(t == rotation);
@@ -503,7 +503,7 @@ void VoxelGraph::joinImplicit()
     }
 }
 
-enum class side in_proximity(connector_ptr connector, voxel_ptr voxel)
+side in_proximity(connector_ptr connector, voxel_ptr voxel)
 {   
     // TO DO: adjust for rotations
     auto con_position = connector->getNode()->getPositionWorld();

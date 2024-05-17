@@ -56,9 +56,9 @@ public:
     voxel_ptr addVoxel(node_ptr node);
     voxel_ptr addModuleLink(node_ptr node);
     voxel_ptr addPadBoard(node_ptr node);
-    connector_ptr addConnector(node_ptr node, enum class connector_type t);
-    connector_ptr addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis);
-    connector_ptr addConnector(node_ptr node, enum class connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction);
+    connector_ptr addConnector(node_ptr node, connector_type t);
+    connector_ptr addConnector(node_ptr node, connector_type t, glm::vec3 rotation_axis);
+    connector_ptr addConnector(node_ptr node, connector_type t, glm::vec3 rotation_axis, glm::vec3 highlight_direction);
 
     void removeVoxel(voxel_ptr voxel);
     void removeConnector(connector_ptr connector);
@@ -86,7 +86,7 @@ public:
 };
 
 // NOTE: now only by position, no rotation taken into account
-enum class side in_proximity(connector_ptr connector, voxel_ptr voxel); 
+side in_proximity(connector_ptr connector, voxel_ptr voxel); 
 
 }
 
