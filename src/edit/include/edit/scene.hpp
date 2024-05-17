@@ -39,6 +39,8 @@ private:
     bool camera_axes_enabled = false;
     node_ptr camera_axes;
 
+    node_ptr camera_axes_debug;
+
     node_ptr grid;
 
     std::vector<light_ptr> lights;
@@ -123,6 +125,7 @@ public:
     void addRotationAxis(glm::vec3 axis_direction, node_ptr selected_node);
     void addObjectAxes(node_ptr node);
     void createCameraAxes();
+    void createCameraAxesDebug();
 
     bool containsMesh(node_ptr node, mesh_ptr mesh);
     void findLights(const std::vector<node_ptr> &nodes);
@@ -139,7 +142,9 @@ public:
     void manageSecondaryHighlights(std::vector<std::pair<glm::vec3, node_ptr>> hit_node_pairs);
 
     void manageCameraAxes(bool enabled);
+    void manageCameraAxesDebug(bool enabled);
     void updateCameraAxesPosition();
+    void updateCameraAxesDebugPosition();
 
     void toggleVisibility(node_ptr node, bool visible);
 };
