@@ -430,6 +430,8 @@ private:
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);
     void resetModuleVoxelGraph(const build_mode_I type);
     void setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type);
+    void setModuleNodeHierarchyCube(voxel_graph_ptr vg);
+    void setModuleNodeHierarchyUniversal(voxel_graph_ptr vg);
     void addToModules(std::string name, std::string type);
     void removeFromModules(voxel_graph_ptr vg);
     void removeFromModules(module_ptr module);

@@ -30,6 +30,7 @@ class Module
 
     void makeNodeTree();
     void setConnectorDocks();
+    void setConnectorDocksCube();
     void setConnectorDocksUniversal();
     void setComponentIDs();
     void setComponentIDsUniversal();

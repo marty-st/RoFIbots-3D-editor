@@ -1136,6 +1136,7 @@ void Editor::generatePad(std::size_t &width, std::size_t &height)
             float y_pos = static_cast<float>(y);
 
             auto open_con_node = Node::create(glm::vec3(x_pos, y_pos, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 0.0f, -1.0f)));
+            open_con_node->rotateRotationQuat(glm::rotation(open_con_node->getRotationAxisXLocal(), glm::vec3(0.0f, 1.0f, 0.0f)));
             auto open_connector = module_type_voxel_graphs[pad]->addConnector(open_con_node, connector_type::open);
             addConnectorMesh(open_con_node, connector_type::fixed);
             open_con_node->addObject(open_connector);
@@ -1206,9 +1207,29 @@ void Editor::resetModuleVoxelGraph(const build_mode_I type)
 
 void Editor::setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type)
 {
-    if (type != "universal")
-        return;
+    if (type == "cube")
+        setModuleNodeHierarchyCube(vg);
+    else if (type == "universal")
+        setModuleNodeHierarchyUniversal(vg);
+}
 
+void Editor::setModuleNodeHierarchyCube(voxel_graph_ptr vg)
+{
+    ASSUMPTION(!vg->getVoxels().empty());
+    auto body_node = vg->getVoxels().front()->getNode();
+
+    for (auto connector : vg->getConnections())
+    {
+        auto con_node = connector->getNode();
+        if (!con_node->getParent().expired())
+            con_node->getParent().lock()->transferChild(con_node, body_node, true);
+    }
+
+    body_node->rotateRotationQuat(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f)));
+}
+
+void Editor::setModuleNodeHierarchyUniversal(voxel_graph_ptr vg)
+{
     for (auto &voxel : vg->getVoxels())
     {
         if (!voxel->hasRotationConnector())
@@ -2173,7 +2194,7 @@ void Editor::doAddModuleAction()
 void Editor::doConnectModuleAction()
 {
     controlConnectModule();
-    hoverOver();
+    // hoverOver();
     // selectObject();
     selectModule();
     updateSelectedConnectors();

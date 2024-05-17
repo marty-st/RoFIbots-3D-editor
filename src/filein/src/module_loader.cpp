@@ -744,6 +744,7 @@ voxel_graph_ptr import_pad(const boost::json::array &components_array, const boo
             float y_pos = static_cast<float>(y);
 
             auto open_con_node = Node::create(glm::vec3(x_pos, y_pos, 0.0f), get_connector_face_rotation(glm::vec3(0.0f, 0.0f, -1.0f)));
+            open_con_node->rotateRotationQuat(glm::rotation(open_con_node->getRotationAxisXLocal(), glm::vec3(0.0f, 1.0f, 0.0f)));
             auto open_connector = vg->addConnector(open_con_node, connector_type::open);
 
             auto pad_board_node = Node::create(glm::vec3(x_pos, y_pos, 0.5f), glm::angleAxis(glm::radians(90.0f), glm::vec3(-1.0f, 0.0f, 0.0f)));
@@ -841,6 +842,15 @@ std::map<uint64_t, objectbase_ptr> import_rigid_joints(voxel_graph_ptr vg,
         {
             const auto voxel_side_direction = enum_to_vec(at_voxel_side);
             auto node = Node::create(voxel_side_direction * 0.5f, get_connector_face_rotation(voxel_side_direction));
+
+            // adjust cube North
+            // if (node->getRotationAxisZLocal() == enum_to_vec(side::z_neg))
+            //     node->rotateRotationQuat(glm::rotation(node->getRotationAxisXLocal(), enum_to_vec(side::y_neg)));
+            // else if (node->getRotationAxisZLocal() == enum_to_vec(side::z_pos))
+            //     node->rotateRotationQuat(glm::rotation(node->getRotationAxisXLocal(), enum_to_vec(side::y_pos)));
+            // else
+            //     node->rotateRotationQuat(glm::rotation(node->getRotationAxisXLocal(), enum_to_vec(side::x_pos)));
+
             auto connector = vg->addConnector(node, connector_type::open);
             id_roficom_pairs.emplace(to, connector);
             vg->join(connector, std::dynamic_pointer_cast<Voxel>(from_components.at(from)), voxel_side_direction);

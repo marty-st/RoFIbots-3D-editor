@@ -31,7 +31,7 @@ void export_modules(boost::json::array &modules_array, const std::map<module_ptr
         const auto &module_type = module->getType();
 
         if (module_type == "cube")
-            export_module_cube(modules_array, module, id); // TO DO
+            export_module_cube(modules_array, module, id);
         if (module_type == "universal")
             export_module_universal(modules_array, module, id);
         if (module_type == "pad")
@@ -43,7 +43,12 @@ void export_modules(boost::json::array &modules_array, const std::map<module_ptr
 
 void export_module_cube(boost::json::array &modules_array, const module_ptr module, const uint64_t &id)
 {
-    // TO DO
+    boost::json::object module_object;
+
+    module_object.emplace("id", id);
+    module_object.emplace("type", "cube");
+
+    modules_array.emplace_back(module_object);
 }
 void export_module_universal(boost::json::array &modules_array, const module_ptr module, const uint64_t &id)
 {

@@ -13,8 +13,47 @@ void Module::makeNodeTree()
 
 void Module::setConnectorDocks() // TO DO: change if connector placement gets changed
 {
+    if (type == "cube")
+        setConnectorDocksCube();
     if (type == "universal")
         setConnectorDocksUniversal();
+}
+
+void Module::setConnectorDocksCube()
+{
+
+    // if (component_ids.empty())
+    //     setComponentIDs();
+
+    // auto body_node = parts->getVoxels().front()->getNode();
+    // body_node->rotateRotationQuat(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f)));
+
+    // using enum side;
+    // for (const auto &connector : parts->getConnections())
+    // {
+    //     const auto roficom_id = component_ids.at(connector);
+    //     auto con_node = connector->getNode();
+    //     glm::quat rotation;
+    //     switch(roficom_id)
+    //     {
+    //         case 0:
+    //             rotation = (glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_pos)));
+    //             break;
+    //         case 1:
+    //             rotation = (glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_neg)));
+    //             break;
+    //         case 3:
+    //             rotation = (glm::angleAxis(glm::radians(180.0f), enum_to_vec(z_pos)));
+    //             break;
+    //         case 2:
+    //         case 4:
+    //         case 5:
+    //             rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+    //             break;
+    //     }
+
+    //     con_node->rotateRotationQuat(rotation);
+    // }
 }
 
 void Module::setConnectorDocksUniversal()
