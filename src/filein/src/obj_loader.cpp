@@ -3,7 +3,7 @@
 #ifndef TINYOBJLOADER_IMPLEMENTATION
 #define TINYOBJLOADER_IMPLEMENTATION
 #endif
-#include <tiny_obj_loader.h>
+#include <filein/tiny_obj_loader.h>
 
 #include <iostream>
 

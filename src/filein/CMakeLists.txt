@@ -15,6 +15,10 @@ add_library(${THIS_TARGET_NAME}
 
     ./include/filein/json_loader.hpp
     ./src/json_loader.cpp
+
+    ./include/filein/tiny_obj_loader.h
+    
+    ./include/filein/stb_image.h
     )
 
 set_target_properties(${THIS_TARGET_NAME} PROPERTIES

@@ -1,8 +1,10 @@
 #include <filein/texture_loader.hpp>
 
+#ifndef STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_IMPLEMENTATION
-#include <stb_image.h>
+#endif
 
+#include <filein/stb_image.h>
 #include <utils/assumptions.hpp>
 
 #include <filesystem>
