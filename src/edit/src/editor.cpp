@@ -2282,6 +2282,7 @@ void Editor::exitManipulateModule()
 void Editor::exitRotateComponent()
 {
     scene->manageSelection(nullptr);
+    selected_module = nullptr;
     prev_rebuild_node = nullptr;
     can_rotate_component = true;
     is_rotating_component = false;
@@ -2680,7 +2681,7 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     const auto oriented_angle = glm::orientedAngle(source_north, destination_north, destination_facing);
 
     source_parent->rotateRotationQuat(glm::angleAxis(oriented_angle, destination_facing));
-    
+
     // Rotate to selected cardinality
     auto orientation = glm::radians(rofi::cardinal_to_degree(selected_cardinality));
 

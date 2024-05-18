@@ -736,6 +736,10 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
 
     ImGui::End();
 
+    // DragFloat still changes value when step is set to 0
+    if (data.module_rotation_step == 0)
+            euler_angles = prev_euler_angles;
+
     data.module_rotation_angles = euler_angles - prev_euler_angles;
     data.is_rotating_module = data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f);
 }
@@ -826,6 +830,10 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
         current_rotation = glm::clamp(current_rotation + data.component_rotation_step, min_limit, max_limit);
 
     ImGui::End();
+
+    // DragFloat still changes value when step is set to 0
+    if (data.component_rotation_step == 0)
+        current_rotation = prev_rotation;
 
     data.component_rotation_angle = component_info == "Body A" ? prev_rotation - current_rotation : current_rotation - prev_rotation;
     data.is_rotating_component = data.component_rotation_angle != 0;
