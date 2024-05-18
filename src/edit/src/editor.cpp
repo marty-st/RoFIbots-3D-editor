@@ -2777,7 +2777,7 @@ void Editor::rotateConnector(connector_ptr connector, float angle)
     rot_con->setCurrentRotation(current_rotation + angle);
 
     auto connector_node = rot_con->getNode();
-    auto rotation_mat = glm::toMat4(glm::angleAxis(glm::radians(angle), glm::vec3(1.0f, 0.0f, 0.0f)));
+    auto rotation_mat = glm::toMat4(glm::angleAxis(glm::radians(-angle), glm::vec3(1.0f, 0.0f, 0.0f)));
     connector_node->translatePosVec(rotation_mat);
     connector_node->rotateRotationQuat(glm::toQuat(rotation_mat));
 }
