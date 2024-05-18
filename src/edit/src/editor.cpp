@@ -1017,7 +1017,9 @@ void Editor::initializeCube()
     using namespace rofi;
 
     module_type_voxel_graphs[cube] = std::make_shared<VoxelGraph>();
-    auto cube_node = Node::create();
+    const auto rot = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f)) 
+                     * glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
+    auto cube_node = Node::create(glm::vec3(0.0f), rot);
     auto cube_voxel = module_type_voxel_graphs[cube]->addVoxel(cube_node);
     addVoxelMesh(cube_node);
     cube_node->addObject(cube_voxel);
@@ -1227,7 +1229,9 @@ void Editor::setModuleNodeHierarchyCube(voxel_graph_ptr vg)
             con_node->getParent().lock()->transferChild(con_node, body_node, true);
     }
 
-    body_node->rotateRotationQuat(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f)));
+    const auto rot = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f)) 
+                     * glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
+    body_node->rotateRotationQuat(rot);
 }
 
 void Editor::setModuleNodeHierarchyUniversal(voxel_graph_ptr vg)

@@ -844,12 +844,8 @@ std::map<uint64_t, objectbase_ptr> import_rigid_joints(voxel_graph_ptr vg,
             auto node = Node::create(voxel_side_direction * 0.5f, get_connector_face_rotation(voxel_side_direction));
 
             // adjust cube North
-            // if (node->getRotationAxisZLocal() == enum_to_vec(side::z_neg))
-            //     node->rotateRotationQuat(glm::rotation(node->getRotationAxisXLocal(), enum_to_vec(side::y_neg)));
-            // else if (node->getRotationAxisZLocal() == enum_to_vec(side::z_pos))
-            //     node->rotateRotationQuat(glm::rotation(node->getRotationAxisXLocal(), enum_to_vec(side::y_pos)));
-            // else
-            //     node->rotateRotationQuat(glm::rotation(node->getRotationAxisXLocal(), enum_to_vec(side::x_pos)));
+            if (at_voxel_side == side::x_neg || at_voxel_side == side::x_pos || at_voxel_side == side::z_pos)
+                node->rotateRotationQuat(glm::angleAxis(glm::radians(180.0f), node->getRotationAxisZLocal()));
 
             auto connector = vg->addConnector(node, connector_type::open);
             id_roficom_pairs.emplace(to, connector);
