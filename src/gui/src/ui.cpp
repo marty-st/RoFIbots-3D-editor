@@ -796,6 +796,7 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
         auto rotated_angle_rad = glm::orientedAngle(glm::vec3(0.0f, 1.0f, 0.0f), voxel_y_axis, glm::vec3(0.0f, 0.0f, 1.0f));
 
         current_rotation = voxel_y_axis.z < 0.0f ? -glm::degrees(rotated_angle_rad) : glm::degrees(rotated_angle_rad);
+        current_rotation = component_info == "Body A" ? -current_rotation : current_rotation;
     }
     prev_rotation = current_rotation;
 
@@ -826,7 +827,7 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
 
     ImGui::End();
 
-    data.component_rotation_angle = current_rotation - prev_rotation;
+    data.component_rotation_angle = component_info == "Body A" ? prev_rotation - current_rotation : current_rotation - prev_rotation;
     data.is_rotating_component = data.component_rotation_angle != 0;
 }
 
