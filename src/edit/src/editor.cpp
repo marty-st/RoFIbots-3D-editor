@@ -2680,11 +2680,9 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
     const auto oriented_angle = glm::orientedAngle(source_north, destination_north, destination_facing);
 
     source_parent->rotateRotationQuat(glm::angleAxis(oriented_angle, destination_facing));
+    
     // Rotate to selected cardinality
-    // Have to use -radians because cardinality is from destination to source and this needs to rotate the source to the destination
-    auto orientation = source_is_head || destination_is_head 
-                       ? glm::radians(rofi::cardinal_to_degree(selected_cardinality)) 
-                       : -glm::radians(rofi::cardinal_to_degree(selected_cardinality));
+    auto orientation = glm::radians(rofi::cardinal_to_degree(selected_cardinality));
 
     source_parent->rotateRotationQuat(glm::angleAxis(orientation, destination_facing));
 

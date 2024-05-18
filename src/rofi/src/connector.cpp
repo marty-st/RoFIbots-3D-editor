@@ -94,10 +94,7 @@ cardinal Connector::get_mutual_orientation(connector_ptr source_connector, conne
 
     auto oriented_angle = glm::degrees(glm::orientedAngle(destination_north, 
                                                           source_north, 
-                                                          source_connector->getNode()->getRotationAxisZWorld()));
-
-    if (source_is_head || destination_is_head)
-        oriented_angle = -oriented_angle;                                                    
+                                                          destination_connector->getNode()->getRotationAxisZWorld()));                                                 
 
     return degree_to_cardinal(oriented_angle);
 }
