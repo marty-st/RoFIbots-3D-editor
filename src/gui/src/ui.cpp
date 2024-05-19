@@ -1,7 +1,9 @@
 #include <gui/ui.hpp>
 
-#include <iostream>
+#include <algo/misc.hpp>
 #include <utils/math.hpp>
+
+#include <iostream>
 
 void show_ui(const osi::Window &window, edit::UIData &data, const double &current_second)
 {
@@ -668,7 +670,7 @@ void module_movement_ui(const osi::Window &window, edit::UIData &data)
         return;
 
     const char *input_labels[3] = { "X##ModuleMovementInputX", "Y##ModuleMovementInputY", "Z##ModuleMovementInputZ" };
-    auto position = data.selected_module->getNode()->getPositionWorld();
+    auto position = convert_to_rofi_coordinates(data.selected_module->getNode()->getPositionWorld());
     const auto prev_position = position;
 
     float size_y = static_cast<float>(window.size().y);
@@ -687,7 +689,7 @@ void module_movement_ui(const osi::Window &window, edit::UIData &data)
 
     ImGui::End();
 
-    data.module_position = position - prev_position;
+    data.module_position = convert_to_editor_coordinates(position - prev_position);
     data.is_moving_module = data.module_position != glm::vec3(0.0f);
 
     // data.selected_module->getNode()->setPosVec(position);
@@ -710,7 +712,8 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
 
     ImGui::DragFloat("Step", &data.module_rotation_step, 0.25f, 0.0f, 90.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
 
-    glm::vec3 euler_angles = glm::eulerAngles(data.selected_module->getNode()->getRotationWorld());
+    // const auto module_rotation = glm::toQuat(convert_to_rofi_coordinates(data.selected_module->getNode()->getRotationMatWorld()));
+    glm::vec3 euler_angles = convert_to_rofi_coordinates(glm::eulerAngles(data.selected_module->getNode()->getRotationWorld()));
     euler_angles = glm::degrees(euler_angles);
     glm::vec3 prev_euler_angles = euler_angles;
 
@@ -740,7 +743,7 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
     if (data.module_rotation_step == 0)
             euler_angles = prev_euler_angles;
 
-    data.module_rotation_angles = euler_angles - prev_euler_angles;
+    data.module_rotation_angles = convert_to_editor_coordinates(euler_angles - prev_euler_angles);
     data.is_rotating_module = data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f);
 }
 

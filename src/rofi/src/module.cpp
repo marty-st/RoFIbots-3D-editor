@@ -1,4 +1,5 @@
 #include <rofi/module.hpp>
+
 namespace rofi
 {
 

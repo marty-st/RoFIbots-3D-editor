@@ -49,12 +49,12 @@ Node& Node::operator=(const Node &&other)
     return *this;
 }
 
-glm::vec3 Node::getPositionFromMat(glm::mat4 mat) const 
+glm::vec3 Node::get_position_from_mat(glm::mat4 mat)
 { 
     return mat[3]; 
 }
 
-glm::vec3 Node::getScaleFromMat(glm::mat4 mat) const
+glm::vec3 Node::get_scale_from_mat(glm::mat4 mat)
 { 
     glm::vec3 scale;
     for (int i = 0; i < 3; ++i)
@@ -62,9 +62,9 @@ glm::vec3 Node::getScaleFromMat(glm::mat4 mat) const
     return scale;
 }
 
-glm::quat Node::getRotationFromMat(glm::mat4 mat) const
+glm::quat Node::get_rotation_from_mat(glm::mat4 mat)
 {
-    auto scale = getScaleFromMat(mat);
+    auto scale = get_scale_from_mat(mat);
     const glm::mat3 rotation_mat(
         glm::vec3(mat[0]) / scale[0],
         glm::vec3(mat[1]) / scale[1],
@@ -72,7 +72,7 @@ glm::quat Node::getRotationFromMat(glm::mat4 mat) const
     return glm::quat_cast(rotation_mat);
 }
 
-void Node::decomposeModelMat(const glm::mat4& mat, glm::vec3& position, glm::quat& rotation, glm::vec3& scale)
+void Node::decompose_model_mat(const glm::mat4& mat, glm::vec3& position, glm::quat& rotation, glm::vec3& scale)
 {
     position = mat[3];
     for(int i = 0; i < 3; ++i)
@@ -94,6 +94,26 @@ node_ptr Node::create(glm::vec3 _position_vec, glm::vec3 rotation_vec, glm::vec3
 node_ptr Node::create(glm::vec3 _position_vec, glm::quat _rotation_quat, glm::vec3 _scale_vec)
 {
     return node_ptr{ new Node(_position_vec, _rotation_quat, _scale_vec) };
+}
+
+node_ptr Node::create(const glm::mat4 &matrix)
+{
+    glm::vec3 position;
+    glm::quat rotation; 
+    glm::vec3 scale;
+    decompose_model_mat(matrix, position, rotation, scale);
+
+    return Node::create(position, rotation, scale);
+}
+
+node_ptr Node::create(const glm::mat4 &&matrix)
+{
+    glm::vec3 position;
+    glm::quat rotation; 
+    glm::vec3 scale;
+    decompose_model_mat(matrix, position, rotation, scale);
+    
+    return Node::create(position, rotation, scale);
 }
 
 node_ptr Node::copy_frame(node_ptr other_node)
@@ -142,18 +162,18 @@ glm::mat4 Node::getModelMatLocal() const { return getTranslationMatLocal() * get
 glm::mat4 Node::getInverseModelMatLocal() const { return glm::inverse(getModelMatLocal()); }
 
     /* WORLD */
-glm::vec3 Node::getPositionWorld() const { return getPositionFromMat(getModelMatWorld()); }
-glm::quat Node::getRotationWorld() const { return getRotationFromMat(getModelMatWorld()); }
-glm::vec3 Node::getScaleWorld() const { return getScaleFromMat(getModelMatWorld()); }
+glm::vec3 Node::getPositionWorld() const { return get_position_from_mat(getModelMatWorld()); }
+glm::quat Node::getRotationWorld() const { return get_rotation_from_mat(getModelMatWorld()); }
+glm::vec3 Node::getScaleWorld() const { return get_scale_from_mat(getModelMatWorld()); }
 
 glm::vec3 Node::getRotationAxisXWorld() const { return glm::normalize(glm::column(glm::toMat3(getRotationWorld()), 0)); }
 glm::vec3 Node::getRotationAxisYWorld() const { return glm::normalize(glm::column(glm::toMat3(getRotationWorld()), 1)); }
 glm::vec3 Node::getRotationAxisZWorld() const { return glm::normalize(glm::column(glm::toMat3(getRotationWorld()), 2)); }
 
-glm::mat4 Node::getTranslationMatWorld() const { return glm::translate(glm::mat4(1.0f), getPositionFromMat(getModelMatWorld())); }
-glm::mat4 Node::getRotationMatWorld() const { return glm::toMat4(getRotationFromMat(getModelMatWorld())); }
+glm::mat4 Node::getTranslationMatWorld() const { return glm::translate(glm::mat4(1.0f), get_position_from_mat(getModelMatWorld())); }
+glm::mat4 Node::getRotationMatWorld() const { return glm::toMat4(get_rotation_from_mat(getModelMatWorld())); }
 glm::mat4 Node::getInverseRotationMatWorld() const { return glm::inverse(getRotationMatWorld()); }
-glm::mat4 Node::getScaleMatWorld() const { return glm::scale(glm::mat4(1.0f), getScaleFromMat(getModelMatWorld())); }
+glm::mat4 Node::getScaleMatWorld() const { return glm::scale(glm::mat4(1.0f), get_scale_from_mat(getModelMatWorld())); }
 
 glm::mat4 Node::getModelMatWorld() const 
 {
@@ -205,7 +225,7 @@ void Node::setRotationQuat(glm::quat _rotation_quat)
 }
 void Node::setRotationQuat(const glm::mat4 &rotation_matrix)
 {
-    rotation_quat = getRotationFromMat(rotation_matrix);
+    rotation_quat = get_rotation_from_mat(rotation_matrix);
     invalidateModelMatWorld();
 }
 void Node::rotateRotationQuat(glm::vec3 added_rotation) 
@@ -354,7 +374,7 @@ void Node::setParent(node_weak_ptr _parent, bool recalculate_basis)
         glm::vec3 position;
         glm::quat rotation; 
         glm::vec3 scale;
-        decomposeModelMat(_parent.lock()->getInverseModelMatWorld() * getModelMatLocal(), position, rotation, scale);
+        decompose_model_mat(_parent.lock()->getInverseModelMatWorld() * getModelMatLocal(), position, rotation, scale);
         
         setPosVec(position);
         setRotationQuat(rotation);
@@ -369,7 +389,7 @@ void Node::removeParent()
     glm::vec3 position;
     glm::quat rotation; 
     glm::vec3 scale;
-    decomposeModelMat(getModelMatWorld(), position, rotation, scale);
+    decompose_model_mat(getModelMatWorld(), position, rotation, scale);
     
     setPosVec(position);
     setRotationQuat(rotation);

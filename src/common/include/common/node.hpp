@@ -28,10 +28,11 @@ class Node : public std::enable_shared_from_this<Node>
     std::vector<objectbase_ptr> objects;
 
         /* HELPER FUNCTIONS */
-    glm::vec3 getPositionFromMat(glm::mat4 mat) const;
-    glm::vec3 getScaleFromMat(glm::mat4 mat) const;
-    glm::quat getRotationFromMat(glm::mat4 mat) const;
-    void decomposeModelMat(const glm::mat4& mat, glm::vec3& position, glm::quat& rotation, glm::vec3& scale);
+    static glm::vec3 get_position_from_mat(glm::mat4 mat);
+    static glm::vec3 get_scale_from_mat(glm::mat4 mat);
+    static glm::quat get_rotation_from_mat(glm::mat4 mat);
+
+    static void decompose_model_mat(const glm::mat4& mat, glm::vec3& position, glm::quat& rotation, glm::vec3& scale);
 
     Node(const Node &other);
     Node(const Node &&other);
@@ -57,6 +58,10 @@ public:
     static node_ptr create(glm::vec3 _position_vec,
                                          glm::quat _rotation_quat,
                                          glm::vec3 _scale_vec = glm::vec3(1.0f));
+
+    static node_ptr create(const glm::mat4 &matrix);
+
+    static node_ptr create(const glm::mat4 &&matrix);
 
     /* Creates a copy of node. Only positional attributes get copied. Objects and hierarchy do not. */
     static node_ptr copy_frame(node_ptr other_node);

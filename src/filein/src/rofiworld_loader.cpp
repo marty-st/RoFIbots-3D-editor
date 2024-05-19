@@ -142,7 +142,7 @@ void export_spaceJoint(boost::json::array &spaceJoints_array, const rofiworld_pt
 void export_spaceJoint_point(boost::json::object &spaceJoint_object, const node_ptr node)
 {
     boost::json::array point_array;
-    const auto position = convertToRoFICoordinates(node->getPositionWorld(), node->getRotationAxisZWorld());
+    const auto position = convert_to_rofi_export_coordinates(node->getPositionWorld(), node->getRotationAxisZWorld());
 
     for (int i = 0; i < 3; ++i)
         point_array.emplace_back(position[i]);
@@ -166,7 +166,7 @@ void export_spaceJoint_joint(boost::json::object &spaceJoint_object, const node_
 
 void export_spaceJoint_joint_matrix(boost::json::object &joint_object, const node_ptr node)
 {
-    auto rotation_mat = convertToRoFICoordinates(node->getRotationMatWorld());
+    auto rotation_mat = convert_to_rofi_export_coordinates(node->getRotationMatWorld());
     float epsilon = 0.00001f;
     bool is_identity = true;
 
