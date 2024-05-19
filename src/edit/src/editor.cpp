@@ -2203,7 +2203,7 @@ void Editor::doAddModuleAction()
     controlAddModule();
     updateSelectedModule();
     addModule();
-    detectCollision(is_placing_module, rofiworld);
+    detectCollision(is_placing_module|| is_removing_module, rofiworld);
 }
 
 void Editor::doConnectModuleAction()
@@ -2224,7 +2224,7 @@ void Editor::doManipulateModuleAction()
     selection_previous_frame = scene->getSelection();
     selectModule();
     manipulateModule();
-    detectCollision(is_moving_module || is_rotating_module || is_removing_module,  rofiworld);
+    detectCollision(is_moving_module || is_rotating_module,  rofiworld);
 }
 
 void Editor::doRotateComponentAction()
@@ -2255,10 +2255,12 @@ void Editor::exitBuildModeII(const build_mode_II previous_build_mode)
 
 void Editor::exitAddModule()
 {
-    removeModuleFromScene(selected_module);
+    removeModuleFromScene(selected_add_module);
     is_placing_module = false;
+    selected_add_module = nullptr;
+    prev_selected_add_module = nullptr;
+    scene->manageSelection(nullptr);
     selected_module = nullptr;
-    prev_selected_module = nullptr;
 }
 
 void Editor::exitConnectModule()
@@ -2304,9 +2306,11 @@ void Editor::exitRotateComponent()
 void Editor::controlAddModule()
 {
     if (keyboard.just_pressed().contains("Escape"))
-        selected_module = nullptr;
+        selected_add_module = nullptr;
 
-    is_placing_module = object_moving && mouse.just_pressed().contains("MouseLeft");
+    is_placing_module = selected_add_module && mouse.just_pressed().contains("MouseLeft");
+
+    is_removing_module = selected_module && keyboard.just_pressed().contains("Delete");
 }
 
 void Editor::controlConnectModule()
@@ -2329,7 +2333,6 @@ void Editor::controlConnectModule()
 
 void Editor::controlManipulateModule()
 {
-    is_removing_module = keyboard.just_pressed().contains("Delete");
     is_moving_module = (mouse.down().contains("MouseLeft") && 
                         (keyboard.down().contains("LeftCtrl")) || keyboard.down().contains("LeftShift"))
                        || is_moving_module;
@@ -2337,25 +2340,33 @@ void Editor::controlManipulateModule()
 
 void Editor::updateSelectedModule()
 {
-    if (prev_selected_module != selected_module)
+    if (!selected_add_module)
+        selectModule();
+    else if (selected_module && selected_add_module)
     {
-        setModuleToScene(prev_selected_module, selected_module);
+        selected_module = nullptr;
+        scene->manageSelection(nullptr);
+    }
+    
+    if (prev_selected_add_module != selected_add_module)
+    {
+        setModuleToScene(prev_selected_add_module, selected_add_module);
         setModuleToMouse();
     }
         
-    prev_selected_module = selected_module;
+    prev_selected_add_module = selected_add_module;
 }
 
 void Editor::setModuleToMouse()
 {
-    if (!selected_module)
+    if (!selected_add_module)
         return;
 
     auto [ ray_position, ray_direction ] = get_pick_ray(scene, mouse, window);
 
-    glm::vec3 plane_intersect = get_horizontal_plane_intersect(selected_module->getNode(), ray_position, ray_direction);
+    glm::vec3 plane_intersect = get_horizontal_plane_intersect(selected_add_module->getNode(), ray_position, ray_direction);
     plane_intersect.y = prev_plane_intersect.y;
-    selected_module->getNode()->setPosVec(plane_intersect);
+    selected_add_module->getNode()->setPosVec(plane_intersect);
     prev_plane_intersect = plane_intersect;
 }
 
@@ -2491,17 +2502,19 @@ void Editor::updateRotationHint()
 
 void Editor::addModule()
 {
-    if (!selected_module)
+    if (!selected_module && !selected_add_module)
         return;
 
-    if (is_placing_module)
+    if (selected_add_module && is_placing_module)
     {
         object_moving = false;
-        placeModule(selected_module);
+        placeModule(selected_add_module);
         return;
     }
-
-    useObjectController(selected_module->getNode(), controls->getActiveObjCtrl(), scene->getActiveCameras()[0].lock());
+    else if (selected_add_module)
+        useObjectController(selected_add_module->getNode(), controls->getActiveObjCtrl(), scene->getActiveCameras()[0].lock());
+    else if (selected_module && is_removing_module)
+        removeModule(selected_module);
 }
 
 void Editor::placeModule(module_ptr module)
@@ -2542,9 +2555,7 @@ void Editor::manipulateModule()
     if (mouse.just_released().contains("MouseLeft"))
         rebuildRofiWorldNodeTree(selected_module, selected_module->getNode(), rofiworld);
 
-    if (is_removing_module)
-        removeModule(selected_module);
-    else if (is_rotating_module)
+    if (is_rotating_module)
         rotateModule(selected_module, module_rotation_angles);
     else if (is_moving_module)
     {

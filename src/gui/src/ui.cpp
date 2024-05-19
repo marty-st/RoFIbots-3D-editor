@@ -510,7 +510,7 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
     // stored in the object itself, etc.)
     const std::vector<std::pair<const std::string&, const std::string&>> names_types = get_module_selection_names_types(data);
 
-    if (!data.selected_module)
+    if (!data.selected_add_module)
         data.add_module_list_index = -1;
 
     float size_x = static_cast<float>(window.size().x);
@@ -531,13 +531,13 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
                 if (!is_selected)
                 {
                     data.add_module_list_index = n;
-                    data.selected_module = data.modules[n];
+                    data.selected_add_module = data.modules[n];
                 }
                 else
                 {
                     data.add_module_list_index = -1;
                     is_selected = false;
-                    data.selected_module = nullptr;
+                    data.selected_add_module = nullptr;
                 }
             }
 
