@@ -699,16 +699,16 @@ void Editor::controlBuild()
     convertComponentToConType();
 
     bool lmb_released = mouse.just_released().contains("MouseLeft");
-    bool shift_held = keyboard.down().contains("LeftShift");
+    bool delete_pressed = keyboard.just_pressed().contains("Delete");
 
-    if (!lmb_released)
-        return;
-
-    if (lmb_released && shift_held && selection_previous_frame && hover_nearest_node == selection_previous_frame)
+    if (delete_pressed)
     {
         removeComponent();
         return;
     }
+    
+    if (!lmb_released)
+        return;
 
     if (!checkBuildValid())
         return;
@@ -1958,6 +1958,9 @@ node_ptr Editor::createVoxelNode(connector_ptr connector)
 void Editor::removeComponent()
 {
     auto selection = scene->getSelection();
+    if (!selection)
+        return;
+
     if (isConnector(selection))
         removeConnector();
     else if (isVoxel(selection))

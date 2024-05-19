@@ -402,7 +402,6 @@ void mode_II_build_selection_ui(const osi::Window &window, edit::UIData &data)
 
 void build_toolbar_ui(const osi::Window &window, edit::UIData &data)
 {
-    // auto window_pos_x =window.size().x * 0.5f - build_toolbar_width * 0.5f;
     if (data.allowed_components.empty())
         return;
 
