@@ -16,6 +16,7 @@
 static const float mode_toolbar_width = 275.0f;
 static const float mode_toolbar_height = 40.0f;
 static const float build_toolbar_width = 400.0f;
+static const float build_toolbar_button_width = 90.0f;
 static const float build_toolbar_height = 40.0f;
 
 void show_ui(const osi::Window &window, edit::UIData &data, const double &current_second);
