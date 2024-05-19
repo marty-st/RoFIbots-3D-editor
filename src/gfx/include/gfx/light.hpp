@@ -12,6 +12,7 @@ protected:
     // glm::vec3 color;
     node_weak_ptr node;
     bool is_point;
+    bool use_rotation;
 
     glm::vec4 ambient_color;
     glm::vec4 diffuse_color;
@@ -25,8 +26,8 @@ public:
       node{_node}, is_point{_is_point} {}
     /*--------------------*/
 
-    Light(node_ptr _node, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, bool _is_point = true)
-    : node{_node}, is_point{_is_point}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color} {}
+    Light(node_ptr _node, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, bool _is_point = true, bool _use_rotation = false)
+    : node{_node}, is_point{_is_point}, use_rotation{_use_rotation}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color} {}
 
     Light(node_ptr _node, glm::vec4 _ambient_color, glm::vec4 _diffuse_color, glm::vec4 _specular_color, glm::vec3 _cone_direction)
     : node{_node}, ambient_color{_ambient_color}, diffuse_color{_diffuse_color}, specular_color{_specular_color}, cone_direction{glm::vec4(_cone_direction, 0.0f)} 
@@ -37,7 +38,8 @@ public:
     virtual glm::vec4 getPosition() const
     { 
         node_ptr f = node.lock();
-        return glm::vec4(f->getPositionWorld(), static_cast<float>(is_point));
+        return use_rotation ? glm::vec4(f->getRotationAxisZWorld(), static_cast<float>(is_point))
+                            : glm::vec4(f->getPositionWorld(), static_cast<float>(is_point));
     }
 
     const glm::vec4 &getAmbientColor() const { return ambient_color; }

@@ -32,7 +32,7 @@ void Scene::createScene()
 
     auto camera_light_node = Node::create(glm::vec3(1.0f, 1.0f, 1.0f));
     camera_light_node->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
-    addLight(camera_light_node, glm::vec4(0.0f), glm::vec4(0.5f), glm::vec4(0.0f), false);
+    addLight(camera_light_node, glm::vec4(0.0f), glm::vec4(0.5f), glm::vec4(0.0f), false, true);
 
     // Mesh light_cube_green(lit_cube_vertices, 
     //                 std::vector<float>{},
@@ -246,9 +246,9 @@ void Scene::addLight(node_ptr node, glm::vec3 color, bool is_point)
     node->addObject(std::make_shared<Light>(Light{color, node, is_point}));
 }
 
-void Scene::addLight(node_ptr node, glm::vec4 ambient_color, glm::vec4 diffuse_color, glm::vec4 specular_color, bool is_point)
+void Scene::addLight(node_ptr node, glm::vec4 ambient_color, glm::vec4 diffuse_color, glm::vec4 specular_color, bool is_point, bool use_rotation)
 {
-    node->addObject(std::make_shared<Light>(Light{node, ambient_color, diffuse_color, specular_color, is_point}));
+    node->addObject(std::make_shared<Light>(Light{node, ambient_color, diffuse_color, specular_color, is_point, use_rotation}));
 }
 
 void Scene::addLight(node_ptr node, glm::vec4 ambient_color, glm::vec4 diffuse_color, glm::vec4 specular_color, glm::vec3 cone_direction)
