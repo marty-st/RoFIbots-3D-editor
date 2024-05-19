@@ -687,6 +687,9 @@ void module_movement_ui(const osi::Window &window, edit::UIData &data)
         if (ImGui::InputFloat(input_labels[i], &position[i], data.module_translation_step, 1.0f, "%.3f"))
             continue;
 
+    if (ImGui::Button("Reset##ZeroModulePos"))
+        position = glm::vec3(0.0f);
+
     ImGui::End();
 
     data.module_position = convert_to_editor_coordinates(position - prev_position);
@@ -737,14 +740,13 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
     else
         module_rotation_manual(data, euler_angles);
 
+    data.is_resetting_module_rotation = ImGui::Button("Reset##ZeroModuleRotation");
+
     ImGui::End();
 
-    // DragFloat still changes value when step is set to 0
-    if (data.module_rotation_step == 0)
-            euler_angles = prev_euler_angles;
-
     data.module_rotation_angles = convert_to_editor_coordinates(euler_angles - prev_euler_angles);
-    data.is_rotating_module = data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f);
+    data.is_rotating_module = data.is_resetting_module_rotation 
+                              || (data.module_rotation_step != 0.0f && data.module_rotation_angles != glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
 void module_rotation_drag(edit::UIData &data, glm::vec3 &euler_angles)
@@ -834,12 +836,8 @@ void component_rotation_ui(const osi::Window &window, edit::UIData &data)
 
     ImGui::End();
 
-    // DragFloat still changes value when step is set to 0
-    if (data.component_rotation_step == 0)
-        current_rotation = prev_rotation;
-
     data.component_rotation_angle = component_info == "Body A" ? prev_rotation - current_rotation : current_rotation - prev_rotation;
-    data.is_rotating_component = data.component_rotation_angle != 0;
+    data.is_rotating_component = data.component_rotation_step != 0.0f && data.component_rotation_angle != 0;
 }
 
 void save_module_ui(const osi::Window &window, edit::UIData &data)

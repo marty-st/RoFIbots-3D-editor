@@ -91,6 +91,7 @@ public:
     bool &is_moving_module;
     glm::vec3 &module_position;
     bool &is_rotating_module;
+    bool &is_resetting_module_rotation;
     int &coordinate_space_selection;
     glm::vec3 &module_rotation_angles;
     bool &is_rotating_component;
@@ -109,8 +110,9 @@ public:
            bool &_is_connecting_modules, bool &_can_connect_modules,
            rofi::cardinal &_selected_cardinality, std::pair<connector_ptr, connector_ptr> &_selected_connectors, std::pair<module_ptr, module_ptr> &_selected_modules_connect, 
            bool &_connector_selected, bool &_voxel_selected, 
-           bool &_is_moving_module, glm::vec3 &_module_position, int &_coordinate_space_selection, bool &_is_rotating_module, glm::vec3 &_module_rotation_angles, 
-           bool &_is_rotating_component, float &_component_rotation_angle, bool &_is_creating_pad, std::size_t &_selected_pad_width, std::size_t &_selected_pad_height,
+           bool &_is_moving_module, glm::vec3 &_module_position, int &_coordinate_space_selection, bool &_is_rotating_module, bool &_is_resetting_module_rotation,
+           glm::vec3 &_module_rotation_angles, bool &_is_rotating_component, float &_component_rotation_angle, 
+           bool &_is_creating_pad, std::size_t &_selected_pad_width, std::size_t &_selected_pad_height,
            std::string &_error_msg, double &_error_start_second, bool &_primary_axis)
     :
     editor_phase{_editor_phase},
@@ -136,6 +138,7 @@ public:
     module_position{_module_position},
     coordinate_space_selection{_coordinate_space_selection},
     is_rotating_module{_is_rotating_module},
+    is_resetting_module_rotation{_is_resetting_module_rotation},
     is_rotating_component{_is_rotating_component},
     component_rotation_angle{_component_rotation_angle},
     module_rotation_angles{_module_rotation_angles},
@@ -171,6 +174,7 @@ class Editor
     bool is_disconnecting_modules = false;
     bool is_moving_module = false;
     bool is_rotating_module = false;
+    bool is_resetting_module_rotation = false;
     int coordinate_space_selection = 0;
     bool is_rotating_component = false;
 
@@ -195,7 +199,8 @@ class Editor
                        chosen_component, chosen_con_type, allowed_components, modules, selected_module, is_connecting_modules, can_connect_modules, 
                        selected_cardinality, selected_connectors, selected_modules_connect, 
                        connector_selected, voxel_selected, is_moving_module, module_position, coordinate_space_selection, 
-                       is_rotating_module, module_rotation_angles, is_rotating_component, component_rotation_angle, is_creating_pad, selected_pad_width, selected_pad_height,
+                       is_rotating_module, is_resetting_module_rotation, module_rotation_angles, is_rotating_component, component_rotation_angle, 
+                       is_creating_pad, selected_pad_width, selected_pad_height,
                        error_msg, error_start_second, primary_axis};
 
     node_ptr hover_nearest_node = nullptr;

@@ -2700,6 +2700,11 @@ void Editor::teleportModulesByConnectors(const connector_ptr source_connector, c
 
 void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles)
 {
+    if (is_resetting_module_rotation)
+    {
+        selected_module->getNode()->setRotationQuat(glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+        return;
+    }
     const auto rotation_axes = coordinate_space_selection == 0 
                          ? std::vector<glm::vec3>{ selected_module->getNode()->getRotationAxisXLocal(), 
                                                    selected_module->getNode()->getRotationAxisYLocal(), 
