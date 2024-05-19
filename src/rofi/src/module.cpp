@@ -22,39 +22,38 @@ void Module::setConnectorDocks() // TO DO: change if connector placement gets ch
 
 void Module::setConnectorDocksCube()
 {
+    using enum side;
+    std::string dock;
 
-    // if (component_ids.empty())
-    //     setComponentIDs();
+    for (const auto &connector : parts->getConnections())
+    {
+        const auto con_side = connector->getVoxelSide().first;
 
-    // auto body_node = parts->getVoxels().front()->getNode();
-    // body_node->rotateRotationQuat(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f)));
-
-    // using enum side;
-    // for (const auto &connector : parts->getConnections())
-    // {
-    //     const auto roficom_id = component_ids.at(connector);
-    //     auto con_node = connector->getNode();
-    //     glm::quat rotation;
-    //     switch(roficom_id)
-    //     {
-    //         case 0:
-    //             rotation = (glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_pos)));
-    //             break;
-    //         case 1:
-    //             rotation = (glm::angleAxis(glm::radians(90.0f), enum_to_vec(z_neg)));
-    //             break;
-    //         case 3:
-    //             rotation = (glm::angleAxis(glm::radians(180.0f), enum_to_vec(z_pos)));
-    //             break;
-    //         case 2:
-    //         case 4:
-    //         case 5:
-    //             rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
-    //             break;
-    //     }
-
-    //     con_node->rotateRotationQuat(rotation);
-    // }
+        switch(con_side)
+        {
+            case x_neg:
+                dock = "-X";
+                break;
+            case x_pos:
+                dock = "+X";
+                break;
+            case z_neg:
+                dock = "-Z";
+                break;
+            case z_pos:
+                dock = "+Z";
+                break;
+            case y_neg:
+                dock = "-Y";
+                break;
+            case y_pos:
+                dock = "+Y";
+                break;
+            default:
+                ASSUMPTION(false);
+        }
+        connector_docks.emplace(connector, dock);
+    }
 }
 
 void Module::setConnectorDocksUniversal()
@@ -68,8 +67,8 @@ void Module::setConnectorDocksUniversal()
         if (connector->getType(false) == connector_type::shared_rotation)
             continue;
 
-        auto con_side = connector->getVoxelSide().first;
-        auto voxel_pos = connector->getConnection().first.lock()->getNode()->getPositionLocal();
+        const auto con_side = connector->getVoxelSide().first;
+        const auto voxel_pos = connector->getConnection().first.lock()->getNode()->getPositionLocal();
         switch(con_side)
         {
             case x_neg:

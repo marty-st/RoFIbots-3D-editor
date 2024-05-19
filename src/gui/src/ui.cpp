@@ -577,7 +577,7 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
     {
         ImGui::Text("Source Connector: ");
         ImGui::SameLine();
-        std::string s_con = fst_module->getType() == "universal" 
+        std::string s_con = !fst_module->getConnectorDocks().empty()
                             ? fst_module->getConnectorDock(fst_connector)
                             : std::to_string(fst_module->getComponentID(fst_connector));
         ImGui::Text(s_con.c_str());                                    
@@ -589,7 +589,7 @@ void module_connection_ui(const osi::Window &window, edit::UIData &data)
     {
         ImGui::Text("Target Connector: ");
         ImGui::SameLine();
-        std::string t_con = snd_module->getType() == "universal" 
+        std::string t_con = !snd_module->getConnectorDocks().empty()
                             ? snd_module->getConnectorDock(snd_connector)
                             : std::to_string(snd_module->getComponentID(snd_connector));
         ImGui::Text(t_con.c_str());
