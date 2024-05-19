@@ -274,6 +274,8 @@ void Editor::enterPhaseOne()
         scene->manageCameraAxes(false);
         removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
         removeModuleFromScene(selected_module);
+        removeModuleFromScene(selected_add_module);
+        selected_add_module = nullptr;
         voxel_graph = nullptr;
     }
 
@@ -1268,6 +1270,14 @@ void Editor::addToModules(std::string name, std::string type)
     linkImportVoxelGraphToNodes(new_module->getParts());
     setModuleNodeHierarchy(new_module->getParts(), type);
     setRoFIMesh(new_module->getParts());
+
+    if (const auto it = std::find_if(modules.begin(), modules.end(), 
+                                     [&](const module_ptr module) { return module->getName() == name; } );
+        it != modules.end())
+    {
+        modules.erase(it);
+    }
+
     modules.emplace_back(new_module);
 }
 

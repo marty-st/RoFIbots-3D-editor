@@ -4,6 +4,7 @@
 #include <utils/math.hpp>
 
 #include <iostream>
+#include <string>
 
 void show_ui(const osi::Window &window, edit::UIData &data, const double &current_second)
 {
@@ -524,7 +525,7 @@ void module_selection_ui(const osi::Window &window, edit::UIData &data)
         {
             auto & [name, type] = names_types[n];
             bool is_selected = (data.add_module_list_index == n);
-            const auto label_string = name + " (" + type + ")";
+            const auto label_string = name + " (" + type + ")" + "##ModuleSelectionItem" + std::to_string(n);
             const char* label = label_string.c_str();
             if (ImGui::Selectable(label, is_selected))
             {
