@@ -133,9 +133,9 @@ void Editor::manageUISaveRofiWorld()
             ui.save_rofiworld_prompt = false;
             ui.save_rofiworld_error = false;
             ui.export_file_prompt = false;
-            pickSpaceJoints(rofiworld, true);
+            pickSpaceJoints(rofiworld, ui.export_rofiworld_use_selected_space_joint ? selected_module : nullptr);
             export_rofiworld(rofiworld, selected_space_joints, ui.name_buffer);
-            // addToModules(std::string(ui.name_buffer), std::string(module_type_buffer));
+            // addToRofiWorlds(...);
         }
     }
 
@@ -143,7 +143,7 @@ void Editor::manageUISaveRofiWorld()
     {
         exported = true;
         ui.export_file_prompt = false;
-        pickSpaceJoints(rofiworld, true);
+        pickSpaceJoints(rofiworld, ui.export_rofiworld_use_selected_space_joint ? selected_module : nullptr);
         export_rofiworld(rofiworld, selected_space_joints, ui.name_buffer);
     }
 
@@ -2922,33 +2922,37 @@ bool Editor::detectCollision(bool something_changed, rofiworld_ptr rofiworld)
 
 /* ROFIWORLD EXPORT */
 
-void Editor::pickSpaceJoints(rofiworld_ptr rofiworld, bool automatic)
+void Editor::pickSpaceJoints(rofiworld_ptr rofiworld, module_ptr initial_module)
 {
-    if (automatic)
+    std::set<module_ptr> found_modules;
+
+    if (initial_module)
+        pickSpaceJoint(rofiworld, initial_module, found_modules);
+
+    for (const auto [module, id] : rofiworld->getModulesMap())
     {
-        std::set<module_ptr> found_modules;
-        for (const auto [module, id] : rofiworld->getModulesMap())
-        {
-            if (found_modules.contains(module))
-                continue;
+        if (found_modules.contains(module))
+            continue;
 
-            std::set<module_ptr> reachable_modules;
-
-            connector_ptr connector = nullptr;
-
-            if (module->getType() == "universal")
-                connector = pickSpaceJointUniversal(module);
-            else
-                connector = pickSpaceJointGeneric(module);
-
-            reachable_modules = rofiworld->reachableModules(connector);
-            selected_space_joints.emplace_back(connector);
-
-
-            found_modules.insert(reachable_modules.begin(), reachable_modules.end()); 
-        }
+        pickSpaceJoint(rofiworld, module, found_modules);
     }
+}
 
+void Editor::pickSpaceJoint(rofiworld_ptr rofiworld, module_ptr module, std::set<module_ptr> &found_modules)
+{
+    std::set<module_ptr> reachable_modules;
+
+    connector_ptr connector = nullptr;
+
+    if (module->getType() == "universal")
+        connector = pickSpaceJointUniversal(module);
+    else
+        connector = pickSpaceJointGeneric(module);
+
+    reachable_modules = rofiworld->reachableModules(connector);
+    selected_space_joints.emplace_back(connector);
+
+    found_modules.insert(reachable_modules.begin(), reachable_modules.end()); 
 }
 
 connector_ptr Editor::pickSpaceJointUniversal(const module_ptr module)

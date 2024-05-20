@@ -765,7 +765,7 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
 
     float size_x = static_cast<float>(window.size().x);
     float size_y = static_cast<float>(window.size().y);
-    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Appearing, ImVec2(1.0f, 1.0f));
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
 
     ImGui::Begin("Module Rotation##ModuleRotationMenu", NULL, ImGuiWindowFlags_NoMove 
                                                               | ImGuiWindowFlags_NoResize 
@@ -990,7 +990,7 @@ void export_module_file_ui(const osi::Window &window, edit::UIData &data)
 void export_rofiworld_file_ui(const osi::Window &window, edit::UIData &data)
 {
     if (!ImGui::Begin("Export RofiWorld Configuration", &data.export_file_visible, 
-                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize))
+                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::End();
         return;
@@ -1004,7 +1004,7 @@ void export_rofiworld_file_ui(const osi::Window &window, edit::UIData &data)
                      | ImGuiInputTextFlags_AlwaysOverwrite);
 
 
-    // NECO SE SPACE JOINTS
+    ImGui::Checkbox("Selected Module as spaceJoint##spaceJointCheckBox", &data.export_rofiworld_use_selected_space_joint);
 
     if (ImGui::Button("Submit")) {
         data.export_file_prompt = true;
@@ -1030,7 +1030,7 @@ void rotation_settings(const osi::Window &window, edit::UIData &data)
 
     float size_x = static_cast<float>(window.size().x);
     float size_y = static_cast<float>(window.size().y);
-    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Appearing, ImVec2(1.0f, 1.0f));
+    ImGui::SetNextWindowPos(ImVec2(size_x, size_y - 40.0f), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
 
     ImGui::Begin("Rotation Limits", NULL, ImGuiWindowFlags_NoMove 
                                           | ImGuiWindowFlags_NoResize 

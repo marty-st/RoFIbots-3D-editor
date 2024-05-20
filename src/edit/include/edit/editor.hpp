@@ -55,6 +55,7 @@ public:
     bool save_rofiworld_prompt = false;
     bool save_rofiworld_visible = false;
     bool save_rofiworld_error = false;
+    bool export_rofiworld_use_selected_space_joint = false;
     char name_buffer[256] = {0};
     int module_id = 0;
     int add_module_list_index = -1;
@@ -578,7 +579,8 @@ private:
     bool detectCollision(bool something_changed, rofiworld_ptr rofiworld);
 
     /* ROFIWORLD EXPORT */
-    void pickSpaceJoints(rofiworld_ptr rofiworld, bool automatic);
+    void pickSpaceJoints(rofiworld_ptr rofiworld, module_ptr initial_module);
+    void pickSpaceJoint(rofiworld_ptr rofiworld, module_ptr module, std::set<module_ptr> &found_modules);
     connector_ptr pickSpaceJointUniversal(const module_ptr module);
     connector_ptr pickSpaceJointGeneric(const module_ptr module);
 };
