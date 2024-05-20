@@ -9,6 +9,16 @@
 namespace rofi
 {
 
+void RofiWorld::changeModuleID(module_ptr module, uint64_t new_id)
+{
+    ASSUMPTION(modules_map.contains(module));
+
+    const auto old_id = modules_map[module];
+    modules_map[module] = new_id;
+    ids_set.erase(old_id);
+    ids_set.emplace(new_id);
+}
+
 module_ptr RofiWorld::getModuleWithNode(const node_ptr node) const
 {
     auto curr_node = node;

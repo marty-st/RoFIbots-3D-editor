@@ -34,7 +34,11 @@ public:
 
     const std::vector<node_ptr> &getNodeTree() const { return node_tree; }
     voxel_graph_ptr getVoxelGraph() const { return voxel_graph; }
+
     const std::map<module_ptr, uint64_t> &getModulesMap() const { return modules_map; }
+    const uint64_t getModuleID(const module_ptr module) const { return modules_map.at(module); }
+    bool containsID(uint64_t id) const { return ids_set.contains(id); }
+    void changeModuleID(module_ptr module, uint64_t new_id);
     /* Returns module with given node that is either directly associated with the node or nearest parent node.
      * If no such module is found, returns nullptr. */
     module_ptr getModuleWithNode(const node_ptr node) const;

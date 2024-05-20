@@ -41,6 +41,7 @@ class UIData
 {
 public:
     double current_second = 0;
+    double ui_error_start_second = 0;
     bool help_controls = false;
     bool face_highlight = false;
     bool vocal_error = false;
@@ -80,6 +81,7 @@ public:
     std::vector<module_ptr> &modules;
     module_ptr &selected_add_module;
     module_ptr &selected_module;
+    rofiworld_ptr &rofiworld;
     bool &voxel_selected;
     bool &connector_selected;
     bool &primary_axis;
@@ -108,7 +110,7 @@ public:
     UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, build_mode_II &_editor_build_mode_II, 
            state &_control_state, bool &_ui_visible, rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, 
            std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_add_module, module_ptr &_selected_module, 
-           bool &_is_connecting_modules, bool &_can_connect_modules,
+           rofiworld_ptr &_rofiworld, bool &_is_connecting_modules, bool &_can_connect_modules,
            rofi::cardinal &_selected_cardinality, std::pair<connector_ptr, connector_ptr> &_selected_connectors, std::pair<module_ptr, module_ptr> &_selected_modules_connect, 
            bool &_connector_selected, bool &_voxel_selected, 
            bool &_is_moving_module, glm::vec3 &_module_position, int &_coordinate_space_selection, bool &_is_rotating_module, bool &_is_resetting_module_rotation,
@@ -129,6 +131,7 @@ public:
     modules{_modules},
     selected_add_module{_selected_add_module},
     selected_module{_selected_module},
+    rofiworld{_rofiworld},
     is_connecting_modules{_is_connecting_modules},
     can_connect_modules{_can_connect_modules},
     selected_cardinality{_selected_cardinality},
@@ -198,8 +201,8 @@ class Editor
     char module_type_buffer[256] = {0};
 
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
-                       chosen_component, chosen_con_type, allowed_components, modules, selected_add_module, selected_module, is_connecting_modules, can_connect_modules, 
-                       selected_cardinality, selected_connectors, selected_modules_connect, 
+                       chosen_component, chosen_con_type, allowed_components, modules, selected_add_module, selected_module, rofiworld, 
+                       is_connecting_modules, can_connect_modules, selected_cardinality, selected_connectors, selected_modules_connect, 
                        connector_selected, voxel_selected, is_moving_module, module_position, coordinate_space_selection, 
                        is_rotating_module, is_resetting_module_rotation, module_rotation_angles, is_rotating_component, component_rotation_angle, 
                        is_creating_pad, selected_pad_width, selected_pad_height,

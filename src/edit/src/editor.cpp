@@ -814,6 +814,7 @@ void Editor::controlSpectate()
         scene->toggleVisibility(scene->getHighlight(), ui_visible);
         scene->toggleVisibility(scene->getGrid(), ui_visible);
         scene->toggleVisibility(scene->getObjectAxes(), ui_visible);
+        scene->toggleVisibility(scene->getCameraAxes(), ui_visible);
     }
 }
 
@@ -2391,6 +2392,7 @@ void Editor::updateSelectedConnectors()
 
     if (!checkSelectedConnectorsValid())
     {
+        selected_module = nullptr;
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
         return;
@@ -2404,6 +2406,7 @@ void Editor::updateSelectedConnectors()
         selected_modules_connect = { nullptr, nullptr };
         first_connector_highlights = {glm::vec3(0.0f), nullptr};
         second_connector_highlights = {glm::vec3(0.0f), nullptr};
+        selected_module = nullptr;
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
     }
@@ -2420,6 +2423,7 @@ void Editor::updateSelectedConnectors()
         selected_connectors.second = nullptr;
         selected_modules_connect.second = nullptr;
         second_connector_highlights = {glm::vec3(0.0f), nullptr};
+        selected_module = nullptr;
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
     }
@@ -2472,6 +2476,7 @@ void Editor::updateSelectedComponent()
 
     if (!checkSelectedComponentValid())
     {
+        selected_module = nullptr;
         scene->manageSelection(nullptr);
         scene->manageHighlight(glm::vec3(0.0f), nullptr);
     }
@@ -2648,6 +2653,7 @@ void Editor::connectModule()
     selected_modules_connect = {nullptr, nullptr};
     first_connector_highlights = {glm::vec3(0.0f), nullptr};
     second_connector_highlights = {glm::vec3(0.0f), nullptr};
+    selected_module = nullptr;
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
     scene->manageSecondarySelection({});

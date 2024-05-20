@@ -246,6 +246,8 @@ void mode_I_build_ui(const osi::Window &window, edit::UIData &data)
 
 void mode_II_build_ui(const osi::Window &window, edit::UIData &data)
 {
+    module_id_ui(window, data);
+    module_change_id_ui(window, data);
     mode_II_build_selection_ui(window, data);
     module_selection_ui(window, data);
     module_connection_ui(window, data);
@@ -499,6 +501,57 @@ void create_pad_ui(const osi::Window &window, edit::UIData &data)
 
     data.selected_pad_width = width > 0 ? static_cast<std::size_t>(width) : 1;                        
     data.selected_pad_height = height > 0 ? static_cast<std::size_t>(height) : 1;                        
+}
+
+void module_id_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (!data.selected_module)
+        return;
+
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(0, size_y), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
+
+    ImGui::Begin("##ModuleID", NULL, ImGuiWindowFlags_NoDecoration 
+                                     | ImGuiWindowFlags_NoFocusOnAppearing 
+                                     | ImGuiWindowFlags_NoBackground 
+                                     | ImGuiWindowFlags_NoMove 
+                                     | ImGuiWindowFlags_AlwaysAutoResize);
+    ImGui::Text(std::string("Module ID: " + std::to_string(data.rofiworld->getModuleID(data.selected_module))).c_str());
+    ImGui::End();
+}
+
+void module_change_id_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (data.editor_build_mode_II != edit::build_mode_II::add_module || !data.selected_module)
+        return;
+
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(0, size_y - 40.0f), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
+
+    auto ui_id = data.rofiworld->getModuleID(data.selected_module);
+
+    ImGui::Begin("Change ID##ChangeModuleID", NULL, ImGuiWindowFlags_NoResize 
+                                                    | ImGuiWindowFlags_NoMove 
+                                                    | ImGuiWindowFlags_NoCollapse 
+                                                    | ImGuiWindowFlags_AlwaysAutoResize);
+
+    bool input_change = ImGui::InputScalar("##ChangeModuleIDInput", ImGuiDataType_U64, &ui_id, NULL, NULL, NULL, ImGuiInputTextFlags_EnterReturnsTrue);
+    if(input_change)
+    {
+        if (data.rofiworld->containsID(ui_id))
+            data.ui_error_start_second = data.current_second;
+        else
+            data.rofiworld->changeModuleID(data.selected_module, ui_id);
+    }
+
+    if (data.current_second - data.ui_error_start_second < 2)
+        ImGui::Text("ID already used.");
+    else
+        ImGui::NewLine();
+
+    ImGui::End();
 }
 
 void module_selection_ui(const osi::Window &window, edit::UIData &data)
