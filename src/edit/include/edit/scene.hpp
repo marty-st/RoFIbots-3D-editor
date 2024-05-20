@@ -64,6 +64,7 @@ public:
     node_ptr getHighlight() const { return side_highlights[0]; }
     node_ptr getObjectAxes() const { return object_axes; }
     node_ptr getCameraAxes() const { return camera_axes; }
+    node_ptr getCameraAxesDebug() const { return camera_axes_debug; }
     node_ptr getRotationAxis() const { return rotation_axis; }
 
     glm::vec3 getHighlightDirection() const { return highlight_directions[0]; } 

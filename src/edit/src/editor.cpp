@@ -815,6 +815,7 @@ void Editor::controlSpectate()
         scene->toggleVisibility(scene->getGrid(), ui_visible);
         scene->toggleVisibility(scene->getObjectAxes(), ui_visible);
         scene->toggleVisibility(scene->getCameraAxes(), ui_visible);
+        scene->toggleVisibility(scene->getCameraAxesDebug(), ui_visible);
     }
 }
 
