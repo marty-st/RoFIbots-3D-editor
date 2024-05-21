@@ -179,6 +179,7 @@ void Editor::manageUIImportRofiWorld()
 
             ui.import_file_error = false;
             ui.name_buffer[0] = '\0';
+            resetBuildModeIIVariables();
         }
         else
         {
@@ -208,6 +209,25 @@ bool Editor::checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_m
     }
     ASSUMPTION(false);
     return false;
+}
+
+void Editor::resetBuildModeIIVariables()
+{
+    selected_module = nullptr;
+    selected_add_module = nullptr;
+    prev_selected_add_module = nullptr;
+    prev_rebuild_node = nullptr;
+    can_rotate_component = true;
+    rotation_locked_module = nullptr;
+    collided_modules = {};
+    selected_connectors = {nullptr, nullptr};
+    first_connector_highlights = {glm::vec3(0.0f), nullptr};
+    second_connector_highlights = {glm::vec3(0.0f), nullptr};
+    selected_modules_connect = { nullptr, nullptr };
+    can_connect_modules = true;
+    selected_space_joints = {};
+
+    scene->manageSelection(nullptr);
 }
 
 void Editor::update()

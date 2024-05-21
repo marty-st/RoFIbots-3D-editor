@@ -359,6 +359,8 @@ public:
 
     bool checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_mode_I build_mode);
 
+    void resetBuildModeIIVariables();
+
     state &getControlState() { return control_state; }
 
     bool isObjectMoving() const { return object_moving; }
