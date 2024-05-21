@@ -244,6 +244,9 @@ void Editor::resetBuildModeIIVariables()
     selected_space_joints = {};
 
     scene->manageSelection(nullptr);
+    scene->manageHighlight(glm::vec3(0.0f), nullptr);
+    scene->manageSecondarySelection({});
+    scene->manageSecondaryHighlights({});
 }
 
 void Editor::update()
