@@ -55,14 +55,14 @@ bool import_modules(rofiworld_ptr rofiworld, const boost::json::array &modules_a
 void rotate_universal_joints(const boost::json::object &module_object, rofiworld_ptr rofiworld, module_ptr um_module);
 module_ptr import_pad(const uint64_t width, const uint64_t height);
 
-bool import_spaceJoints(rofiworld_ptr rofiworld, const boost::json::array &spaceJoints_array);
-bool import_spaceJoint(rofiworld_ptr rofiworld, const boost::json::object &spaceJoint_object);
+bool import_spaceJoints(rofiworld_ptr rofiworld, const boost::json::array &spaceJoints_array, std::set<module_ptr> &spaceJoint_modules);
+bool import_spaceJoint(rofiworld_ptr rofiworld, const boost::json::object &spaceJoint_object, std::set<module_ptr> &spaceJoint_modules);
 module_ptr import_spaceJoint_to(rofiworld_ptr rofiworld, const boost::json::object &to_object);
 void import_spaceJoint_point(const module_ptr module, const boost::json::array &point);
 void import_spaceJoint_joint(rofiworld_ptr rofiworld, const module_ptr module, const boost::json::object &joint);
 
-void import_moduleJoints(rofiworld_ptr rofiworld, const boost::json::array &moduleJoints_array);
-void import_moduleJoint(rofiworld_ptr rofiworld, const boost::json::object &moduleJoint_object);
+void import_moduleJoints(rofiworld_ptr rofiworld, const boost::json::array &moduleJoints_array, std::set<module_ptr> &spaceJoint_modules);
+module_ptr import_moduleJoint(rofiworld_ptr rofiworld, module_ptr module, const std::set<module_ptr> &searched_modules, const boost::json::object &moduleJoint_object);
 std::pair<module_ptr, connector_ptr> get_moduleJoint_module_connector(rofiworld_ptr rofiworld, const boost::json::object &where_object);
 rofi::cardinal get_moduleJoint_orientation(const boost::json::string &orientation_string);
 
