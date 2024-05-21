@@ -617,7 +617,7 @@ void export_module_type(boost::json::object &module_object, voxel_graph_ptr &vox
 /* IMPORT */
 /* ------------------------------------- */
 
-std::vector<module_ptr> import_saved_configurations()
+std::vector<module_ptr> import_saved_configurations_module()
 {
     const std::filesystem::path modules_directory = "./data/rofi/modules";
     std::vector<module_ptr> imported_configurations;
@@ -795,36 +795,6 @@ std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> get_rigid_joints(const bo
     }
 
     return from_to_std;
-}
-
-glm::mat4 get_transformation_matrix(const boost::json::value &matrix)
-{
-    if (matrix.is_string()) // if "identity"
-    {
-        return glm::mat4(1.0f);
-    }
-
-    glm::mat4 mat;
-    const auto matrix_array = matrix.as_array();
-    int row_index = 0;
-    for (const auto &row : matrix_array)
-    {
-        const auto row_array = row.as_array();
-        int col_index = 0;
-        for (const auto &elem : row_array)
-        {
-            if (elem.is_int64())
-                mat[col_index][row_index] = static_cast<float>(elem.as_int64());
-            else
-                mat[col_index][row_index] = static_cast<float>(elem.as_double());
-
-            ++col_index;
-        }
-
-        ++row_index;
-    }
-
-    return mat;
 }
 
 std::map<uint64_t, objectbase_ptr> import_rigid_joints(voxel_graph_ptr vg, 

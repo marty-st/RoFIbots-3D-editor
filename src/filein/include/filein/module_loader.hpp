@@ -52,7 +52,7 @@ void export_module_type(boost::json::object &module_object, voxel_graph_ptr &vox
 
 /* IMPORT */
 
-std::vector<module_ptr> import_saved_configurations();
+std::vector<module_ptr> import_saved_configurations_module();
 module_ptr import_module(const std::filesystem::path file_path);
 void get_module_data(const boost::json::object &json_object, boost::json::array &components_array, boost::json::value &id_value, 
                      boost::json::array &joints_array, boost::json::string &type_string);
@@ -65,8 +65,6 @@ std::set<uint64_t> get_component_ids(const boost::json::array &components_array,
 std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> get_rigid_joints(const boost::json::array &joints_array, 
                                                                         const std::set<uint64_t> &body_ids, 
                                                                         const std::set<uint64_t> &roficom_ids);
-
-glm::mat4 get_transformation_matrix(const boost::json::value &matrix_array);
 
 std::map<uint64_t, objectbase_ptr> import_rigid_joints(voxel_graph_ptr vg, 
                                                        const std::vector<std::tuple<uint64_t, uint64_t, glm::mat4>> &from_to_std, 

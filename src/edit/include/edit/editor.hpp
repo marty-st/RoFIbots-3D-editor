@@ -226,7 +226,7 @@ class Editor
     std::map<build_mode_I, voxel_graph_ptr> module_type_voxel_graphs;
 
     /* Modules available to be used in RofiWorld creation */
-    std::vector<module_ptr> modules = import_saved_configurations();
+    std::vector<module_ptr> modules = import_saved_configurations_module();
 
     rofiworld_ptr rofiworld = std::make_shared<rofi::RofiWorld>();
 
@@ -441,9 +441,6 @@ private:
     void addVoxelGraphToScene(voxel_graph_ptr vg);
     void removeVoxelGraphFromScene(voxel_graph_ptr vg);
     void resetModuleVoxelGraph(const build_mode_I type);
-    void setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type);
-    void setModuleNodeHierarchyCube(voxel_graph_ptr vg);
-    void setModuleNodeHierarchyUniversal(voxel_graph_ptr vg);
     void addToModules(std::string name, std::string type);
     void removeFromModules(voxel_graph_ptr vg);
     void removeFromModules(module_ptr module);
@@ -501,7 +498,6 @@ private:
     void setRoFIMesh(const voxel_graph_ptr vg, bool invalid_state = false);
     void setVoxelMesh(const voxel_ptr voxel, bool invalid_state = false);
     void setConnectorMesh(const connector_ptr connector, bool invalid_state = false);
-    void linkImportVoxelGraphToNodes(const voxel_graph_ptr vg);
 
     /* ROFI -- PHASE TWO */
 
@@ -548,8 +544,6 @@ private:
     void connectModule();
     void disconnectModule();
     bool checkConnectModuleValid(const connector_ptr fst_connector, const connector_ptr snd_connector);
-    void teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector);
-
 
     /* MANIPULATE MODULE */
     void manipulateModule();
@@ -564,8 +558,6 @@ private:
 
     /* ROTATE COMPONENT */
     void rotateComponent();
-    void rotateVoxel(voxel_ptr voxel, float angle);
-    void rotateConnector(connector_ptr connector, float angle);
     
     /* NODE TREE REBUILD */
     void setRofiWorldNodeTreeToScene(const std::vector<node_ptr> &prev_node_tree, const std::vector<node_ptr> &new_node_tree);

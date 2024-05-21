@@ -43,8 +43,25 @@ void export_moduleJoint_orientation(boost::json::object &moduleJoint_object, con
 
 
 /* IMPORT */
-// std::vector<rofiworld_ptr> import_saved_configurations();
+
+std::vector<rofiworld_ptr> import_saved_configurations_rofiworld();
 rofiworld_ptr import_rofiworld(const std::filesystem::path file_path);
-void get_rofiworld_data(const boost::json::array &modules_array, const boost::json::array &spaceJoints_array, const boost::json::array &moduleJoints_array);
+void get_rofiworld_data(const boost::json::object &json_object, 
+                        boost::json::array &modules_array, 
+                        boost::json::array &spaceJoints_array, 
+                        boost::json::array &moduleJoints_array);
+
+bool import_modules(rofiworld_ptr rofiworld, const boost::json::array &modules_array);
+
+bool import_spaceJoints(rofiworld_ptr rofiworld, const boost::json::array &spaceJoints_array);
+bool import_spaceJoint(rofiworld_ptr rofiworld, const boost::json::object &spaceJoint_object);
+module_ptr import_spaceJoint_to(rofiworld_ptr rofiworld, const boost::json::object &to_object);
+void import_spaceJoint_point(const module_ptr module, const boost::json::array &point);
+void import_spaceJoint_joint(rofiworld_ptr rofiworld, const module_ptr module, const boost::json::object &joint);
+
+void import_moduleJoints(rofiworld_ptr rofiworld, const boost::json::array &moduleJoints_array);
+void import_moduleJoint(rofiworld_ptr rofiworld, const boost::json::object &moduleJoint_object);
+std::pair<module_ptr, connector_ptr> get_moduleJoint_module_connector(rofiworld_ptr rofiworld, const boost::json::object &where_object);
+rofi::cardinal get_moduleJoint_orientation(const boost::json::string &orientation_string);
 
 #endif

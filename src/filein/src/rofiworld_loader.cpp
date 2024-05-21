@@ -2,6 +2,7 @@
 
 #include <algo/misc.hpp>
 #include <filein/json_loader.hpp>
+#include <filein/module_loader.hpp>
 
 void export_rofiworld(const rofiworld_ptr rofiworld, const std::vector<objectbase_ptr> &selected_spaceJoints, const char* file_name)
 {
@@ -281,36 +282,245 @@ void export_moduleJoint_orientation(boost::json::object &moduleJoint_object, con
     moduleJoint_object.emplace("orientation", orientation);
 }
 
-// std::vector<rofiworld_ptr> import_saved_configurations()
-// {
-//     const std::filesystem::path rofiworlds_directory = "./data/rofi/rofiworlds";
-//     std::vector<rofiworld_ptr> imported_configurations;
+std::vector<rofiworld_ptr> import_saved_configurations_rofiworld()
+{
+    const std::filesystem::path rofiworlds_directory = "./data/rofi/rofiworlds";
+    std::vector<rofiworld_ptr> imported_configurations;
 
-//     for (auto const& dir_entry : std::filesystem::directory_iterator{rofiworlds_directory})
-//     {
-//         if (dir_entry.path().filename().string() == "." || dir_entry.path().filename().string() == "..")
-//             continue;
+    for (auto const& dir_entry : std::filesystem::directory_iterator{rofiworlds_directory})
+    {
+        if (dir_entry.path().filename().string() == "." || dir_entry.path().filename().string() == "..")
+            continue;
 
-//         const auto rofiworld = import_rofiworld(dir_entry);
-//         if (rofiworld)
-//             imported_configurations.emplace_back(rofiworld);
-//     }
+        const auto rofiworld = import_rofiworld(dir_entry);
+        if (rofiworld)
+            imported_configurations.emplace_back(rofiworld);
+    }
 
-//     return imported_configurations;
-// }
+    return imported_configurations;
+}
 
 rofiworld_ptr import_rofiworld(const std::filesystem::path file_path)
 {
+    const auto json_object = read_file(file_path).as_object();    
+
     boost::json::array modules_array;
     boost::json::array spaceJoints_array;
     boost::json::array moduleJoints_array;
 
-    get_rofiworld_data(modules_array, spaceJoints_array, moduleJoints_array);
+    get_rofiworld_data(json_object, modules_array, spaceJoints_array, moduleJoints_array);
 
-    return nullptr;
+    rofiworld_ptr rofiworld = std::make_shared<rofi::RofiWorld>();
+
+    if (!import_modules(rofiworld, modules_array))
+    {
+        {
+        std::cerr << "Cannot import RofiWorld. Invalid module type." << file_path << std::endl;
+        return nullptr;
+    }
+    }
+
+    if (!import_spaceJoints(rofiworld, spaceJoints_array))
+    {
+        std::cerr << "Cannot import RofiWorld. Specified spaceJoint component is other than 0." << file_path << std::endl;
+        return nullptr;
+    }
+
+    import_moduleJoints(rofiworld, moduleJoints_array);
+
+    return rofiworld;
 }
 
-void get_rofiworld_data(const boost::json::array &modules_array, const boost::json::array &spaceJoints_array, const boost::json::array &moduleJoints_array)
+void get_rofiworld_data(const boost::json::object &json_object, 
+                        boost::json::array &modules_array, 
+                        boost::json::array &spaceJoints_array, 
+                        boost::json::array &moduleJoints_array)
 {
+    modules_array = json_object.at("modules").as_array();
+    spaceJoints_array = json_object.at("spaceJoints").as_array();
+    moduleJoints_array = json_object.at("moduleJoints").as_array();
+}
+
+bool import_modules(rofiworld_ptr rofiworld, const boost::json::array &modules_array)
+{
+    const std::string modules_directory = "./data/rofi/modules";
+    const auto universal = import_module(modules_directory + std::string("UM.json"));
+    const auto cube = import_module(modules_directory + std::string("cube_full.json"));
+
+    for (const auto &module_value : modules_array)
+    {
+        const auto module_object = module_value.as_object();
+        const auto module_type = module_object.at("type");
+        const auto module_type_string = module_type.if_string();
+        const auto module_id = module_object.at("id").as_uint64();
+
+        module_ptr module_copy = nullptr;
+
+        if (!module_type_string)
+            return false;
+
+        if (*module_type_string == "universal")
+        {
+            module_copy = rofi::Module::copy(universal);
+
+            const auto alpha = module_object.at("alpha").is_int64() ? module_object.at("alpha").as_int64() : module_object.at("alpha").as_double();
+            const auto shoe_a = module_copy->getConnectorByDock("A-Z");
+            rofiworld->rotateConnector(shoe_a, static_cast<float>(alpha));
+
+            const auto beta = module_object.at("beta").is_int64() ? module_object.at("beta").as_int64() : module_object.at("beta").as_double();
+            const auto shoe_b = module_copy->getConnectorByDock("B-Z");
+            rofiworld->rotateConnector(shoe_b, static_cast<float>(beta));
+
+            const auto gamma = module_object.at("gamma").is_int64() ? module_object.at("gamma").as_int64() : module_object.at("gamma").as_double();
+            const auto body_b = module_copy->getParts()->getVoxels().front()->getNode()->getPositionLocal() == glm::vec3(0.0f) 
+                                ? module_copy->getParts()->getVoxels().back()
+                                : module_copy->getParts()->getVoxels().front();
+            rofiworld->rotateVoxel(body_b, static_cast<float>(gamma));
+
+            rofiworld->addModule(rofi::Module::copy(universal));
+        }
+        else if (*module_type_string == "cube")
+        {
+            module_copy = rofi::Module::copy(cube);
+            rofiworld->addModule(module_copy);
+        }
+        else if (*module_type_string == "pad")
+        {
+            const auto width = module_object.at("width").as_int64();
+            const auto height = module_object.at("height").as_int64();
+
+            // TO DO
+            // module_copy = std::make_shared<rofi::Module>()
+            // rofiworld->addModule()
+        }
+        else
+            return false;
+
+        rofiworld->changeModuleID(module_copy, module_id);
+
+        rofi::VoxelGraph::linkImportVoxelGraphToNodes(module_copy->getParts());
+        rofi::Module::setModuleNodeHierarchy(module_copy->getParts(), std::string(*module_type_string));
+    }
+
+    return true;
+
+}
+
+bool import_spaceJoints(rofiworld_ptr rofiworld, const boost::json::array &spaceJoints_array)
+{
+    for (const auto &spaceJoint_value : spaceJoints_array)
+    {
+        if (!import_spaceJoint(rofiworld, spaceJoint_value.as_object()))
+            return false;
+    }
+
+    return true;
+}
+
+bool import_spaceJoint(rofiworld_ptr rofiworld, const boost::json::object &spaceJoint_object)
+{
+    const auto to = spaceJoint_object.at("to").as_object();
+    const auto module = import_spaceJoint_to(rofiworld, to);
+    if (!module)
+        return false;
+
+    const auto point = spaceJoint_object.at("point").as_array();
+    import_spaceJoint_point(module, point);
+    const auto joint = spaceJoint_object.at("joint").as_object();
+    import_spaceJoint_joint(rofiworld, module, joint);
+
+    return true;
+}
+
+module_ptr import_spaceJoint_to(rofiworld_ptr rofiworld, const boost::json::object &to_object)
+{
+    if (to_object.at("component").as_uint64() != 0)
+        return nullptr;
+
+    const auto id = to_object.at("id").as_uint64();
+    ASSUMPTION(rofiworld->containsID(id));
+    return rofiworld->getModuleByID(id);
+}
+
+void import_spaceJoint_point(const module_ptr module, const boost::json::array &point)
+{
+    auto position = glm::vec3(0.0f);
+    for (int i = 0; i < 3; ++i)
+    {
+        const auto &value = point[i];
+        if (value.is_int64())
+            position[i] = static_cast<float>(value.as_int64());
+        else
+            position[i] = static_cast<float>(value.as_double());
+    }
+
+    module->getNode()->setPosVec(position);
+}
+
+void import_spaceJoint_joint(rofiworld_ptr rofiworld, const module_ptr module, const boost::json::object &joint)
+{
+    const auto rofi_rotation_mat = get_transformation_matrix(joint.at("sourceToDestination"));
+
+    const auto editor_rotation_mat = convert_to_editor_import_coordinates(rofi_rotation_mat);
+
+    // TO DO rotate somehow
+}
+
+void import_moduleJoints(rofiworld_ptr rofiworld, const boost::json::array &moduleJoints_array)
+{
+    for (const auto &moduleJoint_value : moduleJoints_array)
+    {
+        import_moduleJoint(rofiworld, moduleJoint_value.as_object());
+    }
+}
+
+void import_moduleJoint(rofiworld_ptr rofiworld, const boost::json::object &moduleJoint_object)
+{
+    const auto from_object = moduleJoint_object.at("from").as_object();
+    const auto to_object = moduleJoint_object.at("to").as_object();
+    const auto orientation_string = moduleJoint_object.at("orientation").as_string();
+
+    const auto [from_module, from_connector] = get_moduleJoint_module_connector(rofiworld, from_object);
+    const auto [to_module, to_connector] = get_moduleJoint_module_connector(rofiworld, to_object);
+    const auto mutual_orientation = get_moduleJoint_orientation(orientation_string);
+
+    rofiworld->rebuildNodeTree(from_module, from_connector->getNode());
+    rofiworld->getVoxelGraph()->joinConnectors(from_connector, to_connector);
+    rofiworld->teleportModulesByConnectors(from_connector, to_connector, mutual_orientation);
+
+    // rebuildRofiWorldNodeTree(rofiworld->getModuleWithNode(source_node), source_node, rofiworld);
+
+    // voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
+
+    // rofiworld->teleportModulesByConnectors(selected_connectors.first, selected_connectors.second, selected_cardinality);
     
+}
+
+std::pair<module_ptr, connector_ptr> get_moduleJoint_module_connector(rofiworld_ptr rofiworld, const boost::json::object &where_object)
+{
+    const auto id = where_object.at("id").as_uint64();
+    const auto module = rofiworld->getModuleByID(id);
+
+    const auto dock = where_object.at("connector");
+    connector_ptr connector;
+    if (dock.is_string())
+        return {module, module->getConnectorByDock(std::string(dock.as_string()))};
+    else // number
+        return {module, std::dynamic_pointer_cast<rofi::Connector>(module->getComponentByID(dock.as_uint64()))};
+}
+
+rofi::cardinal get_moduleJoint_orientation(const boost::json::string &orientation_string)
+{
+    using enum rofi::cardinal;
+    if (orientation_string == "North")
+        return North;
+    if (orientation_string == "East")
+        return East;
+    if (orientation_string == "South")
+        return South;
+    if (orientation_string == "West")
+        return West;
+
+    ASSUMPTION(false);
+    return Invalid;
 }

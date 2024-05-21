@@ -1213,54 +1213,6 @@ void Editor::resetModuleVoxelGraph(const build_mode_I type)
     voxel_graph = module_type_voxel_graphs[type];
 }
 
-void Editor::setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type)
-{
-    if (type == "cube")
-        setModuleNodeHierarchyCube(vg);
-    else if (type == "universal")
-        setModuleNodeHierarchyUniversal(vg);
-}
-
-void Editor::setModuleNodeHierarchyCube(voxel_graph_ptr vg)
-{
-    ASSUMPTION(!vg->getVoxels().empty());
-    auto body_node = vg->getVoxels().front()->getNode();
-
-    for (auto connector : vg->getConnections())
-    {
-        auto con_node = connector->getNode();
-        if (!con_node->getParent().expired())
-            con_node->getParent().lock()->transferChild(con_node, body_node, true);
-    }
-
-    const auto rot = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f)) 
-                     * glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
-    body_node->rotateRotationQuat(rot);
-}
-
-void Editor::setModuleNodeHierarchyUniversal(voxel_graph_ptr vg)
-{
-    for (auto &voxel : vg->getVoxels())
-    {
-        if (!voxel->hasRotationConnector())
-            continue;
-
-        auto voxel_node = voxel->getNode();
-
-        auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(voxel->getRotationConnector().lock());
-        auto [fst, snd] = rot_con->getBoundConnectors();
-        auto rot_con_node = rot_con->getNode();
-        std::vector<node_ptr> connector_nodes = { rot_con_node, fst.lock()->getNode(), snd.lock()->getNode() };
-        std::vector<node_ptr> parent_nodes = { voxel_node, rot_con_node, rot_con_node };
-
-        for (int i = 0; i < 3; ++i)
-        {
-            if (!connector_nodes[i]->getParent().expired())
-                connector_nodes[i]->getParent().lock()->transferChild(connector_nodes[i], parent_nodes[i], true);
-        }
-    }
-}
-
 void Editor::addToModules(std::string name, std::string type)
 {
     scene->manageSelection(nullptr);
@@ -1269,8 +1221,8 @@ void Editor::addToModules(std::string name, std::string type)
     const std::string module_file = name + std::string(".json");
     const std::filesystem::path module_path = modules_directory + module_file;
     module_ptr new_module = import_module(module_path);
-    linkImportVoxelGraphToNodes(new_module->getParts());
-    setModuleNodeHierarchy(new_module->getParts(), type);
+    rofi::VoxelGraph::linkImportVoxelGraphToNodes(new_module->getParts());
+    rofi::Module::setModuleNodeHierarchy(new_module->getParts(), type);
     setRoFIMesh(new_module->getParts());
 
     if (const auto it = std::find_if(modules.begin(), modules.end(), 
@@ -2117,15 +2069,6 @@ void Editor::updateRoFIMesh(const voxel_graph_ptr vg)
     }
 }
 
-void Editor::linkImportVoxelGraphToNodes(const voxel_graph_ptr vg)
-{
-    for (const auto &voxel : vg->getVoxels())
-        voxel->getNode()->addObject(voxel);
-
-    for (const auto &connector : vg->getConnections())
-        connector->getNode()->addObject(connector);
-}
-
 void Editor::toggleRoFIInvalidStateMesh(bool invalid, const std::set<module_ptr> &modules)
 {
     for (auto &module : modules)
@@ -2637,7 +2580,7 @@ void Editor::connectModule()
 
         voxel_graph->joinConnectors(selected_connectors.first, selected_connectors.second);
 
-        teleportModulesByConnectors(selected_connectors.first, selected_connectors.second);
+        rofiworld->teleportModulesByConnectors(selected_connectors.first, selected_connectors.second, selected_cardinality);
 
         setConnectorMesh(selected_connectors.first);
         setConnectorMesh(selected_connectors.second);
@@ -2685,48 +2628,6 @@ bool Editor::checkConnectModuleValid(const connector_ptr fst_connector, const co
         return false;
 
     return true;
-}
-
-void Editor::teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector)
-{
-    const auto source_node = source_connector->getNode();
-    const auto destination_node = destination_connector->getNode();
-    const auto source_parent = source_node->getRootParent().lock();
-
-    //Rotation
-
-    // Rotate to equal plane
-    const auto &source_facing = source_node->getRotationAxisZWorld();
-    const auto &destination_facing = destination_node->getRotationAxisZWorld();
-    source_parent->rotateRotationQuat(glm::rotation(source_facing, -destination_facing));
-    // Rotate North to North
-    // auto source_north = source_connector->getNode()->getRotationAxisXWorld();
-    // auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
-    auto source_rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(source_connector);
-    bool source_is_head = source_rot_con && source_rot_con->isHead();
-    auto destination_rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(destination_connector);
-    bool destination_is_head = destination_rot_con && destination_rot_con->isHead();
-    const auto source_north = source_is_head 
-                               ? -source_connector->getNode()->getRotationAxisXWorld()
-                               : source_connector->getNode()->getRotationAxisXWorld();
-    const auto destination_north = destination_is_head 
-                                    ? -destination_connector->getNode()->getRotationAxisXWorld()
-                                    : destination_connector->getNode()->getRotationAxisXWorld();
-                                    
-    const auto oriented_angle = glm::orientedAngle(source_north, destination_north, destination_facing);
-
-    source_parent->rotateRotationQuat(glm::angleAxis(oriented_angle, destination_facing));
-
-    // Rotate to selected cardinality
-    auto orientation = glm::radians(rofi::cardinal_to_degree(selected_cardinality));
-
-    source_parent->rotateRotationQuat(glm::angleAxis(orientation, destination_facing));
-
-    // Translation
-
-    const auto &destination_world_pos = destination_node->getPositionWorld();
-    const auto &source_world_pos = source_node->getPositionWorld();
-    source_parent->translatePosVec(destination_world_pos - source_world_pos);
 }
 
 void Editor::rotateModule(module_ptr selected_module, glm::vec3 &rotation_angles)
@@ -2790,48 +2691,21 @@ void Editor::rotateComponent()
     }
 
     if (is_voxel)
-        rotateVoxel(voxel, component_rotation_angle);
+        rofiworld->rotateVoxel(voxel, component_rotation_angle);
     else
-        rotateConnector(getConnector(selection), component_rotation_angle);
+        rofiworld->rotateConnector(getConnector(selection), component_rotation_angle);
 }
-
-void Editor::rotateVoxel(voxel_ptr voxel, float angle)
-{
-    voxel->getNode()->rotateRotationQuat(glm::angleAxis(glm::radians(angle), glm::vec3(1.0f, 0.0f, 0.0f)));
-    // voxel->getNode()->rotateRotationQuat(glm::angleAxis(glm::radians(angle), -voxel->getNode()->getRotationAxisZLocal()));
-}
-
-void Editor::rotateConnector(connector_ptr connector, float angle)
-{
-    using namespace rofi;
-    auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
-    ASSUMPTION(rot_con);
-
-    float current_rotation = rot_con->getCurrentRotation();
-
-    angle = glm::clamp(angle, 
-                       rot_con->getNegRotationLimit() - current_rotation, 
-                       rot_con->getPosRotationLimit() - current_rotation);
-
-    rot_con->setCurrentRotation(current_rotation + angle);
-
-    auto connector_node = rot_con->getNode();
-    auto rotation_mat = glm::toMat4(glm::angleAxis(glm::radians(-angle), glm::vec3(1.0f, 0.0f, 0.0f)));
-    connector_node->translatePosVec(rotation_mat);
-    connector_node->rotateRotationQuat(glm::toQuat(rotation_mat));
-}
-
 
 void Editor::linkModulesNodes(const std::vector<module_ptr> &modules)
 {
     for (const auto &module : modules)
-        linkImportVoxelGraphToNodes(module->getParts());
+        rofi::VoxelGraph::linkImportVoxelGraphToNodes(module->getParts());
 }
 
 void Editor::setModulesNodesHierarchy(const std::vector<module_ptr> &modules)
 {
     for (const auto &module : modules)
-        setModuleNodeHierarchy(module->getParts(), module->getType());
+        rofi::Module::setModuleNodeHierarchy(module->getParts(), module->getType());
 }
 
 void Editor::setModulesMesh(const std::vector<module_ptr> &modules)

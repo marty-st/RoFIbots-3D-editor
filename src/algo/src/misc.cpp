@@ -134,7 +134,7 @@ glm::vec3 convert_to_rofi_export_coordinates(const glm::vec3 &position, const gl
     return glm::vec3(voxel_position.z, voxel_position.x, voxel_position.y);
 }
 
-glm::mat4 convert_to_rofi_export_coordinates(const glm::mat4 &matrix)
+glm::mat4 convert_to_rofi_export_coordinates(const glm::mat4 &editor_matrix)
 {
     // E -> E'
 
@@ -149,7 +149,7 @@ glm::mat4 convert_to_rofi_export_coordinates(const glm::mat4 &matrix)
                                                            0, 0, 0, 1 // col W
                                                            );
 
-    const auto corrected_component_matrix = matrix * A_neg_X_local_correction_matrix;
+    const auto corrected_component_matrix = editor_matrix * A_neg_X_local_correction_matrix;
         
     auto m = get_magic_matrix() * corrected_component_matrix;
 
@@ -160,4 +160,20 @@ glm::mat4 convert_to_rofi_export_coordinates(const glm::mat4 &matrix)
 glm::vec3 convert_to_editor_coordinates(const glm::vec3 &rofi_position)
 {
     return glm::vec3(rofi_position.y, rofi_position.z, rofi_position.x);
+}
+
+glm::mat4 convert_to_editor_import_coordinates(const glm::mat4 &rofi_matrix)
+{
+    const auto A_neg_X_local_correction_matrix = glm::mat4(0, 0, 1, 0, // col X
+                                                           0, -1, 0, 0, // col Y
+                                                           1, 0, 0, 0, // col Z
+                                                           0, 0, 0, 1 // col W
+                                                           );
+
+    // const auto corrected_component_matrix = rofi_matrix * A_neg_X_local_correction_matrix;
+        
+    auto m = glm::inverse(get_magic_matrix()) * rofi_matrix * glm::inverse(A_neg_X_local_correction_matrix);
+
+    m[3] = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    return m;
 }

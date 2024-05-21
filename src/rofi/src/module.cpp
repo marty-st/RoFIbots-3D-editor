@@ -230,4 +230,52 @@ module_ptr Module::copy(const module_ptr other_module)
     return module_ptr{ new Module(*other_module) };
 }
 
+void Module::setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type)
+{
+    if (type == "cube")
+        setModuleNodeHierarchyCube(vg);
+    else if (type == "universal")
+        setModuleNodeHierarchyUniversal(vg);
+}
+
+void Module::setModuleNodeHierarchyCube(voxel_graph_ptr vg)
+{
+    ASSUMPTION(!vg->getVoxels().empty());
+    auto body_node = vg->getVoxels().front()->getNode();
+
+    for (auto connector : vg->getConnections())
+    {
+        auto con_node = connector->getNode();
+        if (!con_node->getParent().expired())
+            con_node->getParent().lock()->transferChild(con_node, body_node, true);
+    }
+
+    const auto rot = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f)) 
+                     * glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f));
+    body_node->rotateRotationQuat(rot);
+}
+
+void Module::setModuleNodeHierarchyUniversal(voxel_graph_ptr vg)
+{
+    for (auto &voxel : vg->getVoxels())
+    {
+        if (!voxel->hasRotationConnector())
+            continue;
+
+        auto voxel_node = voxel->getNode();
+
+        auto rot_con = std::dynamic_pointer_cast<rofi::RotationConnector>(voxel->getRotationConnector().lock());
+        auto [fst, snd] = rot_con->getBoundConnectors();
+        auto rot_con_node = rot_con->getNode();
+        std::vector<node_ptr> connector_nodes = { rot_con_node, fst.lock()->getNode(), snd.lock()->getNode() };
+        std::vector<node_ptr> parent_nodes = { voxel_node, rot_con_node, rot_con_node };
+
+        for (int i = 0; i < 3; ++i)
+        {
+            if (!connector_nodes[i]->getParent().expired())
+                connector_nodes[i]->getParent().lock()->transferChild(connector_nodes[i], parent_nodes[i], true);
+        }
+    }
+}
+
 }

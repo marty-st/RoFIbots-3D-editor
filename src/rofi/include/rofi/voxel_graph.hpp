@@ -43,6 +43,7 @@ public:
     static void copy_nodes(const std::vector<std::pair<voxel_ptr, voxel_ptr>> &voxel_pairs, 
                            const std::vector<std::pair<connector_ptr, connector_ptr>> &connection_pairs, 
                            const std::vector<node_ptr> &new_nodes);
+    static void linkImportVoxelGraphToNodes(const voxel_graph_ptr vg);
 
     void extend(const voxel_graph_ptr other_voxel_graph);
     void erase(const voxel_graph_ptr other_voxel_graph);

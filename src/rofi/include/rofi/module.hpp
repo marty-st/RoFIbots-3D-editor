@@ -48,6 +48,9 @@ public:
     ~Module() = default;
 
     static module_ptr copy(const module_ptr other_module);
+    static void setModuleNodeHierarchy(voxel_graph_ptr vg, std::string type);
+    static void setModuleNodeHierarchyCube(voxel_graph_ptr vg);
+    static void setModuleNodeHierarchyUniversal(voxel_graph_ptr vg);
 
     node_ptr getNode() const { return node; }
     voxel_graph_ptr getParts() const { return parts; }
@@ -56,9 +59,16 @@ public:
     const std::string &getType() const { return type; }
 
     const std::map<objectbase_ptr, uint64_t> &getComponentIDs() const { return component_ids; }
-    const std::map<connector_ptr, std::string> &getConnectorDocks() const { return connector_docks; }
     const uint64_t &getComponentID(objectbase_ptr component) const { return component_ids.at(component); }
+    const objectbase_ptr &getComponentByID(uint64_t id) const { return std::find_if(component_ids.begin(), 
+                                                                                    component_ids.end(), 
+                                                                                    [&id] (const auto pair) { return pair.second == id; } )->first; }
+
+    const std::map<connector_ptr, std::string> &getConnectorDocks() const { return connector_docks; }
     const std::string &getConnectorDock(connector_ptr connector) const { return connector_docks.at(connector); }
+    const connector_ptr getConnectorByDock(const std::string &dock) const { return std::find_if(connector_docks.begin(), 
+                                                                                                connector_docks.end(), 
+                                                                                                [&dock] (const auto pair) { return pair.second == dock; } )->first; }
 };
 
 }

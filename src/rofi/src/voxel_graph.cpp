@@ -177,6 +177,15 @@ void VoxelGraph::copy_nodes(const std::vector<std::pair<voxel_ptr, voxel_ptr>> &
     }
 }
 
+void VoxelGraph::linkImportVoxelGraphToNodes(const voxel_graph_ptr vg)
+{
+    for (const auto &voxel : vg->getVoxels())
+        voxel->getNode()->addObject(voxel);
+
+    for (const auto &connector : vg->getConnections())
+        connector->getNode()->addObject(connector);
+}
+
 void VoxelGraph::extend(const voxel_graph_ptr other_voxel_graph)
 {
     voxels.reserve(voxels.size() + other_voxel_graph->getVoxels().size());

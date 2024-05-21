@@ -30,8 +30,9 @@ glm::vec3 convert_to_rofi_coordinates(const glm::vec3 &position);
 glm::mat4 convert_to_rofi_coordinates(const glm::mat4 &matrix);
 
 glm::vec3 convert_to_rofi_export_coordinates(const glm::vec3 &position, const glm::vec3 &to_voxel_center);
-glm::mat4 convert_to_rofi_export_coordinates(const glm::mat4 &matrix);
+glm::mat4 convert_to_rofi_export_coordinates(const glm::mat4 &editor_matrix);
 
 glm::vec3 convert_to_editor_coordinates(const glm::vec3 &rofi_position);
+glm::mat4 convert_to_editor_import_coordinates(const glm::mat4 &rofi_matrix);
 
 #endif

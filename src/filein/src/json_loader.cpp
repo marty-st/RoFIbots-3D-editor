@@ -32,6 +32,36 @@ const boost::json::value read_file(const std::filesystem::path &filename)
     return boost::json::parse(buffer /*, opt */);
 }
 
+glm::mat4 get_transformation_matrix(const boost::json::value &matrix)
+{
+    if (matrix.is_string()) // if "identity"
+    {
+        return glm::mat4(1.0f);
+    }
+
+    glm::mat4 mat;
+    const auto matrix_array = matrix.as_array();
+    int row_index = 0;
+    for (const auto &row : matrix_array)
+    {
+        const auto row_array = row.as_array();
+        int col_index = 0;
+        for (const auto &elem : row_array)
+        {
+            if (elem.is_int64())
+                mat[col_index][row_index] = static_cast<float>(elem.as_int64());
+            else
+                mat[col_index][row_index] = static_cast<float>(elem.as_double());
+
+            ++col_index;
+        }
+
+        ++row_index;
+    }
+
+    return mat;
+}
+
 // Code from:
 // https://www.boost.org/doc/libs/1_76_0/libs/json/doc/html/json/examples.html
 void pretty_print(std::ostream& os, boost::json::value const& jv, std::string* indent)

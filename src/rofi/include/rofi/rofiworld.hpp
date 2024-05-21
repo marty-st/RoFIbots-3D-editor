@@ -37,6 +37,7 @@ public:
 
     const std::map<module_ptr, uint64_t> &getModulesMap() const { return modules_map; }
     const uint64_t getModuleID(const module_ptr module) const { return modules_map.at(module); }
+    const module_ptr getModuleByID(const uint64_t id) const;
     bool containsID(uint64_t id) const { return ids_set.contains(id); }
     void changeModuleID(module_ptr module, uint64_t new_id);
     /* Returns module with given node that is either directly associated with the node or nearest parent node.
@@ -49,6 +50,10 @@ public:
 
     void addModule(module_ptr module);
     void removeModule(module_ptr module);
+
+    void rotateVoxel(voxel_ptr voxel, float angle);
+    void rotateConnector(connector_ptr connector, float angle);
+    void teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector, const cardinal mutual_orientation);
 
     bool reachable(module_ptr fst_module, module_ptr snd_module) const;
     std::set<module_ptr> reachableModules(objectbase_ptr component) const;

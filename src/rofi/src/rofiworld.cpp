@@ -9,6 +9,15 @@
 namespace rofi
 {
 
+const module_ptr RofiWorld::getModuleByID(const uint64_t id) const
+{
+    const auto it = std::find_if(modules_map.begin(), modules_map.end(), [&id] (const auto pair) { return pair.second == id; } );
+
+    ASSUMPTION(it != modules_map.end());
+
+    return it->first;
+}
+
 void RofiWorld::changeModuleID(module_ptr module, uint64_t new_id)
 {
     ASSUMPTION(modules_map.contains(module));
@@ -100,6 +109,74 @@ bool RofiWorld::reachable(module_ptr fst_module, module_ptr snd_module) const
     traverseConnectedModules(fst_module, nullptr, nullptr, found_modules, has_cycle);
 
     return found_modules.contains(snd_module);
+}
+
+void RofiWorld::rotateVoxel(voxel_ptr voxel, float angle)
+{
+    voxel->getNode()->rotateRotationQuat(glm::angleAxis(glm::radians(angle), glm::vec3(1.0f, 0.0f, 0.0f)));
+    // voxel->getNode()->rotateRotationQuat(glm::angleAxis(glm::radians(angle), -voxel->getNode()->getRotationAxisZLocal()));
+}
+
+void RofiWorld::rotateConnector(connector_ptr connector, float angle)
+{
+    using namespace rofi;
+    auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
+    ASSUMPTION(rot_con);
+
+    float current_rotation = rot_con->getCurrentRotation();
+
+    angle = glm::clamp(angle, 
+                       rot_con->getNegRotationLimit() - current_rotation, 
+                       rot_con->getPosRotationLimit() - current_rotation);
+
+    rot_con->setCurrentRotation(current_rotation + angle);
+
+    auto connector_node = rot_con->getNode();
+    auto rotation_mat = glm::toMat4(glm::angleAxis(glm::radians(-angle), glm::vec3(1.0f, 0.0f, 0.0f)));
+    connector_node->translatePosVec(rotation_mat);
+    connector_node->rotateRotationQuat(glm::toQuat(rotation_mat));
+}
+
+void RofiWorld::teleportModulesByConnectors(const connector_ptr source_connector, const connector_ptr destination_connector, const cardinal mutual_orientation)
+{
+    const auto source_node = source_connector->getNode();
+    const auto destination_node = destination_connector->getNode();
+    const auto source_parent = source_node->getRootParent().lock();
+
+    //Rotation
+
+    // Rotate to equal plane
+    const auto &source_facing = source_node->getRotationAxisZWorld();
+    const auto &destination_facing = destination_node->getRotationAxisZWorld();
+    source_parent->rotateRotationQuat(glm::rotation(source_facing, -destination_facing));
+    // Rotate North to North
+    // auto source_north = source_connector->getNode()->getRotationAxisXWorld();
+    // auto destination_north = destination_connector->getNode()->getRotationAxisXWorld();
+    auto source_rot_con = std::dynamic_pointer_cast<RotationConnector>(source_connector);
+    bool source_is_head = source_rot_con && source_rot_con->isHead();
+    auto destination_rot_con = std::dynamic_pointer_cast<RotationConnector>(destination_connector);
+    bool destination_is_head = destination_rot_con && destination_rot_con->isHead();
+    const auto source_north = source_is_head 
+                               ? -source_connector->getNode()->getRotationAxisXWorld()
+                               : source_connector->getNode()->getRotationAxisXWorld();
+    const auto destination_north = destination_is_head 
+                                    ? -destination_connector->getNode()->getRotationAxisXWorld()
+                                    : destination_connector->getNode()->getRotationAxisXWorld();
+                                    
+    const auto oriented_angle = glm::orientedAngle(source_north, destination_north, destination_facing);
+
+    source_parent->rotateRotationQuat(glm::angleAxis(oriented_angle, destination_facing));
+
+    // Rotate to selected cardinality
+    auto orientation = glm::radians(cardinal_to_degree(mutual_orientation));
+
+    source_parent->rotateRotationQuat(glm::angleAxis(orientation, destination_facing));
+
+    // Translation
+
+    const auto &destination_world_pos = destination_node->getPositionWorld();
+    const auto &source_world_pos = source_node->getPositionWorld();
+    source_parent->translatePosVec(destination_world_pos - source_world_pos);
 }
 
 std::set<module_ptr> RofiWorld::reachableModules(objectbase_ptr component) const
