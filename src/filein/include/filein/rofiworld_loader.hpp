@@ -52,6 +52,8 @@ void get_rofiworld_data(const boost::json::object &json_object,
                         boost::json::array &moduleJoints_array);
 
 bool import_modules(rofiworld_ptr rofiworld, const boost::json::array &modules_array);
+void rotate_universal_joints(const boost::json::object &module_object, rofiworld_ptr rofiworld, module_ptr um_module);
+module_ptr import_pad(const uint64_t width, const uint64_t height);
 
 bool import_spaceJoints(rofiworld_ptr rofiworld, const boost::json::array &spaceJoints_array);
 bool import_spaceJoint(rofiworld_ptr rofiworld, const boost::json::object &spaceJoint_object);

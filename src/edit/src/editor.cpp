@@ -51,6 +51,8 @@ void Editor::manageUI()
 
     manageUISaveModule();
     manageUISaveRofiWorld();
+
+    manageUIImportRofiWorld();
 }
 
 void Editor::manageUISaveModule()
@@ -154,6 +156,38 @@ void Editor::manageUISaveRofiWorld()
     {
         selected_space_joints.clear();
         ui.name_buffer[0] = '\0';
+    }
+}
+
+void Editor::manageUIImportRofiWorld()
+{
+    if (editor_phase != phase::two)
+        return;
+
+    if (ui.import_file_prompt)
+    {
+        const std::string rofiworlds_directory = "./data/rofi/rofiworlds/";
+        auto imported_rofiworld = import_rofiworld(std::filesystem::path(rofiworlds_directory + std::string(ui.name_buffer) + std::string(".json")));
+        if (imported_rofiworld)
+        {
+            for (const auto &module : imported_rofiworld->getModulesSet())
+                setRoFIMesh(module->getParts());
+
+            setRofiWorldNodeTreeToScene(rofiworld->getNodeTree(), imported_rofiworld->getNodeTree());
+            rofiworld = imported_rofiworld;
+            voxel_graph = imported_rofiworld->getVoxelGraph();
+
+            ui.import_file_error = false;
+            ui.name_buffer[0] = '\0';
+        }
+        else
+        {
+            setError("Error: Cannot Import Configuration");
+            ui.import_file_visible = true;
+            ui.import_file_error = true;
+        }
+
+        ui.import_file_prompt = false;
     }
 }
 

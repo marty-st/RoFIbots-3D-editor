@@ -32,10 +32,13 @@ class RofiWorld
 
 public:
 
+    bool empty() const { return voxel_graph->empty() && node_tree.empty(); }
+
     const std::vector<node_ptr> &getNodeTree() const { return node_tree; }
     voxel_graph_ptr getVoxelGraph() const { return voxel_graph; }
 
     const std::map<module_ptr, uint64_t> &getModulesMap() const { return modules_map; }
+    const std::set<module_ptr> &getModulesSet() const { return modules_set; }
     const uint64_t getModuleID(const module_ptr module) const { return modules_map.at(module); }
     const module_ptr getModuleByID(const uint64_t id) const;
     bool containsID(uint64_t id) const { return ids_set.contains(id); }

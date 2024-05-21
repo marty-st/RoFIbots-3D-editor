@@ -49,6 +49,9 @@ public:
     bool export_file_prompt = false;
     bool export_file_visible = false;
     bool export_file_error = false;
+    bool import_file_prompt = false;
+    bool import_file_visible = false;
+    bool import_file_error = false;
     bool save_module_prompt = false;
     bool save_module_visible = false;
     bool save_module_error = false;
@@ -229,6 +232,7 @@ class Editor
     std::vector<module_ptr> modules = import_saved_configurations_module();
 
     rofiworld_ptr rofiworld = std::make_shared<rofi::RofiWorld>();
+    std::map<std::string, rofiworld_ptr> rofiworld_selection;
 
     module_ptr selected_add_module;
     module_ptr prev_selected_add_module;
@@ -351,6 +355,7 @@ public:
     void manageUI();
     void manageUISaveModule();
     void manageUISaveRofiWorld();
+    void manageUIImportRofiWorld();
 
     bool checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_mode_I build_mode);
 
