@@ -21,6 +21,8 @@ set(ROFIBOTS_LIBRARIES_TO_LINK_WITH
     common
     controls
     edit
+    gfx
+    filein
     algo
     rofi
     )
