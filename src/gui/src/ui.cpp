@@ -922,7 +922,7 @@ void save_module_ui(const osi::Window &window, edit::UIData &data)
     ImGui::InputText("Module Name##ModuleNameInput", data.name_buffer, sizeof(data.name_buffer), 
                      ImGuiInputTextFlags_AutoSelectAll);
 
-    ImGui::InputInt("Module ID##SaveModuleIDInput", &data.module_id, 
+    ImGui::InputInt("Module ID##SaveModuleIDInput", &data.module_id, 1, 1, 
                     ImGuiInputTextFlags_AutoSelectAll
                     | ImGuiInputTextFlags_CharsDecimal);
 
@@ -972,7 +972,7 @@ void export_module_file_ui(const osi::Window &window, edit::UIData &data)
     ImGui::InputText("File Name##ModuleFileNameInput", data.name_buffer, sizeof(data.name_buffer), 
                      ImGuiInputTextFlags_AutoSelectAll);
 
-    ImGui::InputInt("Module ID##ExportModuleIDInput", &data.module_id, 
+    ImGui::InputInt("Module ID##ExportModuleIDInput", &data.module_id, 1, 1,
                      ImGuiInputTextFlags_AutoSelectAll
                      | ImGuiInputTextFlags_CharsDecimal);
 
