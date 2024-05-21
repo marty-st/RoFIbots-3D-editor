@@ -1,0 +1,275 @@
+{
+        "modules" : [
+            {
+                "alpha" : -90,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 6,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 5,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 0,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : -0,
+                "id" : 4,
+                "type" : "universal"
+            },
+            {
+                "alpha" : -90,
+                "beta" : 0,
+                "gamma" : -0,
+                "id" : 1,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 90,
+                "gamma" : -0,
+                "id" : 7,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : -90,
+                "gamma" : 0,
+                "id" : 3,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 2,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 90,
+                "beta" : 0,
+                "gamma" : -0,
+                "id" : 8,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : -0,
+                "id" : 9,
+                "type" : "universal"
+            }
+        ],
+        "spaceJoints" : [
+            {
+                "point" : [
+                    1.00015,
+                    2.00002,
+                    1.99997
+                ],
+                "joint" : {
+                    "type" : "rigid",
+                    "sourceToDestination" : [
+                        [
+                            -1,
+                            3.16759e-08,
+                            8.2612e-05,
+                            0
+                        ],
+                        [
+                            -3.25272e-08,
+                            -1,
+                            -1.0252e-05,
+                            0
+                        ],
+                        [
+                            8.2612e-05,
+                            -1.03116e-05,
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "positions" : [
+
+                    ]
+                },
+                "to" : {
+                    "component" : 0,
+                    "id" : 8
+                }
+            }
+        ],
+        "moduleJoints" : [
+            {
+                "from" : {
+                    "id" : 6,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 3,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 6,
+                    "connector" : "A-Z"
+                },
+                "to" : {
+                    "id" : 7,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 1,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 3,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 0,
+                    "connector" : "A-Z"
+                },
+                "to" : {
+                    "id" : 7,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 1,
+                    "connector" : "A-Z"
+                },
+                "to" : {
+                    "id" : 0,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 3,
+                    "connector" : "B-X"
+                },
+                "to" : {
+                    "id" : 5,
+                    "connector" : "B+X"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 4,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 5,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 1,
+                    "connector" : "B+X"
+                },
+                "to" : {
+                    "id" : 5,
+                    "connector" : "A-X"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 2,
+                    "connector" : "B+X"
+                },
+                "to" : {
+                    "id" : 3,
+                    "connector" : "B+X"
+                },
+                "orientation" : "West"
+            },
+            {
+                "from" : {
+                    "id" : 3,
+                    "connector" : "A-X"
+                },
+                "to" : {
+                    "id" : 2,
+                    "connector" : "A-X"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 8,
+                    "connector" : "A-Z"
+                },
+                "to" : {
+                    "id" : 2,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 6,
+                    "connector" : "B+X"
+                },
+                "to" : {
+                    "id" : 8,
+                    "connector" : "A+X"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 9,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 8,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 0,
+                    "connector" : "A-X"
+                },
+                "to" : {
+                    "id" : 9,
+                    "connector" : "B+X"
+                },
+                "orientation" : "West"
+            }
+        ]
+    }

@@ -34,6 +34,10 @@ public:
 
     bool empty() const { return voxel_graph->empty() && node_tree.empty(); }
 
+    const std::string &getName() const { return name; }
+    void setName(const std::string &_name) { name = _name; }
+    void setName(const std::string &&_name) { name = _name; }
+
     const std::vector<node_ptr> &getNodeTree() const { return node_tree; }
     voxel_graph_ptr getVoxelGraph() const { return voxel_graph; }
 

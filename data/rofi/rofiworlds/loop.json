@@ -1,0 +1,291 @@
+{
+        "modules" : [
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 5,
+                "type" : "universal"
+            },
+            {
+                "alpha" : -90,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 6,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 0,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 4,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 90,
+                "gamma" : 0,
+                "id" : 7,
+                "type" : "universal"
+            },
+            {
+                "alpha" : -90,
+                "beta" : 0,
+                "gamma" : -0,
+                "id" : 1,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 0,
+                "gamma" : 0,
+                "id" : 2,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : -90,
+                "gamma" : 0,
+                "id" : 3,
+                "type" : "universal"
+            }
+        ],
+        "spaceJoints" : [
+            {
+                "point" : [
+                    2.17557e-06,
+                    -1.96479,
+                    3.0346
+                ],
+                "joint" : {
+                    "type" : "rigid",
+                    "sourceToDestination" : [
+                        [
+                            1,
+                            2.11126e-07,
+                            3.6215e-07,
+                            0
+                        ],
+                        [
+                            3.5841e-07,
+                            0.0174526,
+                            -0.999848,
+                            0
+                        ],
+                        [
+                            -2.17414e-07,
+                            0.999848,
+                            0.0174526,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "positions" : [
+
+                    ]
+                },
+                "to" : {
+                    "component" : 0,
+                    "id" : 6
+                }
+            },
+            {
+                "point" : [
+                    0.64881,
+                    -5.34294,
+                    0
+                ],
+                "joint" : {
+                    "type" : "rigid",
+                    "sourceToDestination" : [
+                        [
+                            1,
+                            0,
+                            2.13163e-14,
+                            0
+                        ],
+                        [
+                            -2.13163e-14,
+                            0,
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            -1,
+                            0,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "positions" : [
+
+                    ]
+                },
+                "to" : {
+                    "component" : 0,
+                    "id" : 5
+                }
+            },
+            {
+                "point" : [
+                    1.79228,
+                    -4.38025,
+                    0
+                ],
+                "joint" : {
+                    "type" : "rigid",
+                    "sourceToDestination" : [
+                        [
+                            1,
+                            0,
+                            2.13163e-14,
+                            0
+                        ],
+                        [
+                            -2.13163e-14,
+                            0,
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            -1,
+                            0,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "positions" : [
+
+                    ]
+                },
+                "to" : {
+                    "component" : 0,
+                    "id" : 4
+                }
+            },
+            {
+                "point" : [
+                    3.44712,
+                    -1.74187,
+                    0
+                ],
+                "joint" : {
+                    "type" : "rigid",
+                    "sourceToDestination" : [
+                        [
+                            1,
+                            0,
+                            2.13163e-14,
+                            0
+                        ],
+                        [
+                            -2.13163e-14,
+                            0,
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            -1,
+                            0,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "positions" : [
+
+                    ]
+                },
+                "to" : {
+                    "component" : 0,
+                    "id" : 2
+                }
+            }
+        ],
+        "moduleJoints" : [
+            {
+                "from" : {
+                    "id" : 6,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 3,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 1,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 3,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 1,
+                    "connector" : "A-Z"
+                },
+                "to" : {
+                    "id" : 0,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 6,
+                    "connector" : "A-Z"
+                },
+                "to" : {
+                    "id" : 7,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 0,
+                    "connector" : "A-Z"
+                },
+                "to" : {
+                    "id" : 7,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "South"
+            }
+        ]
+    }

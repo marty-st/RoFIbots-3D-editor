@@ -30,6 +30,7 @@ void mode_I_menu_ui(const osi::Window &window, edit::UIData &data);
 void mode_II_menu_ui(const osi::Window &window, edit::UIData &data);
 void module_menu_ui(const osi::Window &window, edit::UIData &data);
 void rofiworld_menu_ui(const osi::Window &window, edit::UIData &data);
+void rofiworld_selection_menu_ui(const osi::Window &window, edit::UIData &data);
 void file_menu_ui(const osi::Window &window, edit::UIData &data);
 void help_menu_ui(const osi::Window &window, edit::UIData &data);
 
@@ -54,6 +55,7 @@ void module_rotation_drag(edit::UIData &data, glm::vec3 &euler_angles);
 void module_rotation_manual(edit::UIData &data, glm::vec3 &euler_angles);
 void component_rotation_ui(const osi::Window &window, edit::UIData &data);
 void save_module_ui(const osi::Window &window, edit::UIData &data);
+void save_rofiworld_ui(const osi::Window &window, edit::UIData &data);
 void export_file_ui(const osi::Window &window, edit::UIData &data);
 void export_module_file_ui(const osi::Window &window, edit::UIData &data);
 void export_rofiworld_file_ui(const osi::Window &window, edit::UIData &data);

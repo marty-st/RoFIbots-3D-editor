@@ -58,6 +58,8 @@ public:
     bool save_rofiworld_prompt = false;
     bool save_rofiworld_visible = false;
     bool save_rofiworld_error = false;
+    bool save_rofiworld_use_current_name = true;
+    bool select_rofiworld_prompt = false;
     bool export_rofiworld_use_selected_space_joint = false;
     char name_buffer[256] = {0};
     int module_id = 0;
@@ -69,6 +71,8 @@ public:
     
     connector_ptr connector;
     voxel_ptr voxel;
+
+    rofiworld_ptr selected_rofiworld;
 
     /* Ref. variables, need to be initialized in constructor */
     phase &editor_phase;
@@ -86,6 +90,7 @@ public:
     module_ptr &selected_add_module;
     module_ptr &selected_module;
     rofiworld_ptr &rofiworld;
+    std::vector<rofiworld_ptr> &rofiworld_selection;
     bool &voxel_selected;
     bool &connector_selected;
     bool &primary_axis;
@@ -114,7 +119,7 @@ public:
     UIData(phase &_editor_phase, mode_I &_editor_mode_I, mode_II &_editor_mode_II, build_mode_I &_editor_build_mode_I, build_mode_II &_editor_build_mode_II, 
            state &_control_state, bool &_ui_visible, rofi::component &_chosen_component, rofi::connector_type &_chosen_con_type, 
            std::vector<rofi::component> &_allowed_components, std::vector<module_ptr> &_modules, module_ptr &_selected_add_module, module_ptr &_selected_module, 
-           rofiworld_ptr &_rofiworld, bool &_is_connecting_modules, bool &_can_connect_modules,
+           rofiworld_ptr &_rofiworld, std::vector<rofiworld_ptr> &_rofiworld_selection, bool &_is_connecting_modules, bool &_can_connect_modules,
            rofi::cardinal &_selected_cardinality, std::pair<connector_ptr, connector_ptr> &_selected_connectors, std::pair<module_ptr, module_ptr> &_selected_modules_connect, 
            bool &_connector_selected, bool &_voxel_selected, 
            bool &_is_moving_module, glm::vec3 &_module_position, int &_coordinate_space_selection, bool &_is_rotating_module, bool &_is_resetting_module_rotation,
@@ -136,6 +141,7 @@ public:
     selected_add_module{_selected_add_module},
     selected_module{_selected_module},
     rofiworld{_rofiworld},
+    rofiworld_selection{_rofiworld_selection},
     is_connecting_modules{_is_connecting_modules},
     can_connect_modules{_can_connect_modules},
     selected_cardinality{_selected_cardinality},
@@ -205,7 +211,7 @@ class Editor
     char module_type_buffer[256] = {0};
 
     UIData ui = UIData{editor_phase, editor_mode_I, editor_mode_II, editor_build_mode_I, editor_build_mode_II, control_state, ui_visible, 
-                       chosen_component, chosen_con_type, allowed_components, modules, selected_add_module, selected_module, rofiworld, 
+                       chosen_component, chosen_con_type, allowed_components, modules, selected_add_module, selected_module, rofiworld, rofiworld_selection,
                        is_connecting_modules, can_connect_modules, selected_cardinality, selected_connectors, selected_modules_connect, 
                        connector_selected, voxel_selected, is_moving_module, module_position, coordinate_space_selection, 
                        is_rotating_module, is_resetting_module_rotation, module_rotation_angles, is_rotating_component, component_rotation_angle, 
@@ -232,7 +238,7 @@ class Editor
     std::vector<module_ptr> modules = import_saved_configurations_module();
 
     rofiworld_ptr rofiworld = std::make_shared<rofi::RofiWorld>();
-    std::map<std::string, rofiworld_ptr> rofiworld_selection;
+    std::vector<rofiworld_ptr> rofiworld_selection;
 
     module_ptr selected_add_module;
     module_ptr prev_selected_add_module;
@@ -356,6 +362,7 @@ public:
     void manageUISaveModule();
     void manageUISaveRofiWorld();
     void manageUIImportRofiWorld();
+    void manageUISelectRofiWorld();
 
     bool checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_mode_I build_mode);
 
@@ -582,6 +589,8 @@ private:
     void pickSpaceJoint(rofiworld_ptr rofiworld, module_ptr module, std::set<module_ptr> &found_modules);
     connector_ptr pickSpaceJointUniversal(const module_ptr module);
     connector_ptr pickSpaceJointGeneric(const module_ptr module);
+
+    void addToRofiWorlds(rofiworld_ptr rofiworld, const std::string name);
 };
 
 }

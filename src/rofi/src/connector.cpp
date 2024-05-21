@@ -404,7 +404,9 @@ cardinal degree_to_cardinal(float degree_angle)
     // NOTE: This epsilon value is this large, because the editor refused to connect
     //       connectors at an angle of 89.9989548 degrees, which I believe was a product
     //       of the floating-point arithmetic
-    float epsilon = 0.01f;
+    // NOTE 2: It also computed an angle of 0.0279764552 from a valid imported configuration
+
+    float epsilon = 0.05f;
     if (glm::epsilonEqual(degree_angle, 0.0f, epsilon))
         return North;
     if (glm::epsilonEqual(degree_angle, 90.0f, epsilon))

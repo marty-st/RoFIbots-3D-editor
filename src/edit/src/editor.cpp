@@ -53,6 +53,7 @@ void Editor::manageUI()
     manageUISaveRofiWorld();
 
     manageUIImportRofiWorld();
+    manageUISelectRofiWorld();
 }
 
 void Editor::manageUISaveModule()
@@ -122,22 +123,18 @@ void Editor::manageUISaveRofiWorld()
     bool exported = false;
     if (ui.save_rofiworld_prompt)
     {
-        // check valid
-        if (voxel_graph->empty() || detectCollision(true, rofiworld))
+        // Not sure if there should be an invalid state here
+        if (false)
         {
             ui.save_rofiworld_error = true;
             ui.save_rofiworld_visible = true;
-            ui.export_file_prompt = false;
         }
         else
         {
             saved = true;
             ui.save_rofiworld_prompt = false;
             ui.save_rofiworld_error = false;
-            ui.export_file_prompt = false;
-            pickSpaceJoints(rofiworld, ui.export_rofiworld_use_selected_space_joint ? selected_module : nullptr);
-            export_rofiworld(rofiworld, selected_space_joints, ui.name_buffer);
-            // addToRofiWorlds(...);
+            addToRofiWorlds(rofiworld, ui.save_rofiworld_use_current_name ? rofiworld->getName() : std::string(ui.name_buffer));
         }
     }
 
@@ -164,32 +161,50 @@ void Editor::manageUIImportRofiWorld()
     if (editor_phase != phase::two)
         return;
 
-    if (ui.import_file_prompt)
+    if (!ui.import_file_prompt)
+        return;
+
+    const std::string rofiworlds_directory = "./data/rofi/rofiworlds/";
+    auto imported_rofiworld = import_rofiworld(std::filesystem::path(rofiworlds_directory + std::string(ui.name_buffer) + std::string(".json")));
+    if (imported_rofiworld)
     {
-        const std::string rofiworlds_directory = "./data/rofi/rofiworlds/";
-        auto imported_rofiworld = import_rofiworld(std::filesystem::path(rofiworlds_directory + std::string(ui.name_buffer) + std::string(".json")));
-        if (imported_rofiworld)
-        {
-            for (const auto &module : imported_rofiworld->getModulesSet())
-                setRoFIMesh(module->getParts());
+        for (const auto &module : imported_rofiworld->getModulesSet())
+            setRoFIMesh(module->getParts());
 
-            setRofiWorldNodeTreeToScene(rofiworld->getNodeTree(), imported_rofiworld->getNodeTree());
-            rofiworld = imported_rofiworld;
-            voxel_graph = imported_rofiworld->getVoxelGraph();
+        resetBuildModeIIVariables();
+        setRofiWorldNodeTreeToScene(rofiworld->getNodeTree(), imported_rofiworld->getNodeTree());
+        rofiworld = imported_rofiworld;
+        voxel_graph = imported_rofiworld->getVoxelGraph();
 
-            ui.import_file_error = false;
-            ui.name_buffer[0] = '\0';
-            resetBuildModeIIVariables();
-        }
-        else
-        {
-            setError("Error: Cannot Import Configuration");
-            ui.import_file_visible = true;
-            ui.import_file_error = true;
-        }
-
-        ui.import_file_prompt = false;
+        ui.import_file_error = false;
+        ui.name_buffer[0] = '\0';
     }
+    else
+    {
+        setError("Error: Cannot Import Configuration");
+        ui.import_file_visible = true;
+        ui.import_file_error = true;
+    }
+
+    ui.import_file_prompt = false;
+}
+
+void Editor::manageUISelectRofiWorld()
+{
+    if (editor_phase != phase::two)
+        return;
+
+    if (!ui.select_rofiworld_prompt || ui.selected_rofiworld == rofiworld)
+        return;
+
+    resetBuildModeIIVariables();
+
+    setRofiWorldNodeTreeToScene(rofiworld->getNodeTree(), ui.selected_rofiworld->getNodeTree());
+    rofiworld = ui.selected_rofiworld;
+    voxel_graph = ui.selected_rofiworld->getVoxelGraph();
+
+
+    ui.select_rofiworld_prompt = false;
 }
 
 bool Editor::checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_mode_I build_mode)
@@ -214,6 +229,7 @@ bool Editor::checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_m
 void Editor::resetBuildModeIIVariables()
 {
     selected_module = nullptr;
+    removeModuleFromScene(selected_add_module);
     selected_add_module = nullptr;
     prev_selected_add_module = nullptr;
     prev_rebuild_node = nullptr;
@@ -1287,6 +1303,12 @@ void Editor::addToModules(std::string name, std::string type)
     }
 
     modules.emplace_back(new_module);
+}
+
+void Editor::addToRofiWorlds(rofiworld_ptr rofiworld, const std::string name)
+{
+    rofiworld->setName(name);
+    rofiworld_selection.emplace_back(rofiworld);
 }
 
 void Editor::removeFromModules(voxel_graph_ptr vg)

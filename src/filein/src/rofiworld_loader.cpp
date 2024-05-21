@@ -263,7 +263,9 @@ void export_moduleJoint_orientation(boost::json::object &moduleJoint_object, con
 
     std::string orientation;
 
-    switch(Connector::get_mutual_orientation(from_con, to_con))
+    const auto mutual_orientation = Connector::get_mutual_orientation(from_con, to_con);
+
+    switch(mutual_orientation)
     {
         case North: 
             orientation = "North";
@@ -309,7 +311,7 @@ rofiworld_ptr import_rofiworld(const std::filesystem::path file_path)
         std::cerr << "Cannot import RofiWorld. Invalid file path." << file_path << std::endl;
         return nullptr;
     }
-    
+
     const auto json_object = read_file(file_path).as_object();
 
     boost::json::array modules_array;
@@ -334,6 +336,8 @@ rofiworld_ptr import_rofiworld(const std::filesystem::path file_path)
     }
 
     import_moduleJoints(rofiworld, moduleJoints_array, spaceJoint_modules);
+
+    rofiworld->setName(std::move(file_path.stem().string()));
 
     return rofiworld;
 }

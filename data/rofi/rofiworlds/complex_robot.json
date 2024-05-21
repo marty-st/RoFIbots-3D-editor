@@ -1,0 +1,165 @@
+{
+        "modules" : [
+            {
+                "alpha" : -90,
+                "beta" : 0,
+                "gamma" : -83,
+                "id" : 2,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : -90,
+                "gamma" : -88,
+                "id" : 4,
+                "type" : "universal"
+            },
+            {
+                "alpha" : -45,
+                "beta" : -34,
+                "gamma" : 34,
+                "id" : 0,
+                "type" : "universal"
+            },
+            {
+                "alpha" : -90,
+                "beta" : -85,
+                "gamma" : 0,
+                "id" : 1,
+                "type" : "universal"
+            },
+            {
+                "alpha" : 0,
+                "beta" : 45,
+                "gamma" : -0,
+                "id" : 5,
+                "type" : "universal"
+            },
+            {
+                "width" : 3,
+                "height" : 3,
+                "id" : 6,
+                "type" : "pad"
+            },
+            {
+                "alpha" : 0,
+                "beta" : -79,
+                "gamma" : 0,
+                "id" : 3,
+                "type" : "universal"
+            }
+        ],
+        "spaceJoints" : [
+            {
+                "point" : [
+                    -1.50364,
+                    1.8788,
+                    -0.0393324
+                ],
+                "joint" : {
+                    "type" : "rigid",
+                    "sourceToDestination" : [
+                        [
+                            0.745908,
+                            -0.463592,
+                            0.47823,
+                            0
+                        ],
+                        [
+                            -0.172367,
+                            0.559193,
+                            0.810921,
+                            0
+                        ],
+                        [
+                            -0.643359,
+                            -0.687303,
+                            0.337199,
+                            0
+                        ],
+                        [
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    ],
+                    "positions" : [
+
+                    ]
+                },
+                "to" : {
+                    "component" : 0,
+                    "id" : 2
+                }
+            }
+        ],
+        "moduleJoints" : [
+            {
+                "from" : {
+                    "id" : 1,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 0,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "West"
+            },
+            {
+                "from" : {
+                    "id" : 2,
+                    "connector" : "B+X"
+                },
+                "to" : {
+                    "id" : 1,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 3,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 2,
+                    "connector" : "B-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 4,
+                    "connector" : "A-Z"
+                },
+                "to" : {
+                    "id" : 3,
+                    "connector" : "B-X"
+                },
+                "orientation" : "North"
+            },
+            {
+                "from" : {
+                    "id" : 5,
+                    "connector" : "B-Z"
+                },
+                "to" : {
+                    "id" : 0,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "South"
+            },
+            {
+                "from" : {
+                    "id" : 6,
+                    "connector" : 3
+                },
+                "to" : {
+                    "id" : 5,
+                    "connector" : "A-Z"
+                },
+                "orientation" : "West"
+            }
+        ]
+    }

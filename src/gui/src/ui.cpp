@@ -171,10 +171,36 @@ void module_menu_ui(const osi::Window &window, edit::UIData &data)
 
 void rofiworld_menu_ui(const osi::Window &window, edit::UIData &data)
 {
-    // TO DO
-    if (ImGui::MenuItem("Save RofiWorld")) 
+    bool enabled = data.editor_mode_II == edit::mode_II::build 
+                   && std::find(data.rofiworld_selection.begin(), data.rofiworld_selection.end(), data.rofiworld) == data.rofiworld_selection.end();
+                   
+    if (ImGui::MenuItem("Save RofiWorld", NULL, false, enabled)) 
     {
-        // data.save_rofiworld_visible = true;
+        data.save_rofiworld_visible = true;
+    }
+
+    rofiworld_selection_menu_ui(window, data);
+}
+
+void rofiworld_selection_menu_ui(const osi::Window &window, edit::UIData &data)
+{
+    
+
+    if (ImGui::BeginMenu("Select RofiWorld", data.editor_mode_II == edit::mode_II::build)) 
+    {
+        for (int i = 0; i < data.rofiworld_selection.size(); ++i)
+        {
+            const auto rw = data.rofiworld_selection[i];
+            const auto label_string = rw->getName() + std::string("##RofiWorldSelection") + std::to_string(i);
+            const char* label = label_string.c_str();
+            if (ImGui::MenuItem(label, NULL, data.rofiworld == rw)) 
+            {
+                data.select_rofiworld_prompt = true;
+                data.selected_rofiworld = rw;
+            }
+        }
+
+        ImGui::EndMenu();
     }
 }
 
@@ -264,6 +290,7 @@ void mode_II_build_ui(const osi::Window &window, edit::UIData &data)
     component_rotation_ui(window, data);
     export_file_ui(window, data);
     import_file_ui(window, data);
+    save_rofiworld_ui(window, data);
 }
 
 int build_mode_I_to_int(edit::build_mode_I mode)
@@ -913,6 +940,8 @@ void save_module_ui(const osi::Window &window, edit::UIData &data)
     if (!data.save_module_visible)
         return;
         
+    ImGui::SetNextWindowPos(ImVec2(0, mode_toolbar_height * 3), ImGuiCond_Appearing, ImVec2(0.0f, 0.0f));
+
     if (!ImGui::Begin("Save Module Configuration", &data.save_module_visible, ImGuiWindowFlags_NoCollapse))
     {
         ImGui::End();
@@ -938,6 +967,41 @@ void save_module_ui(const osi::Window &window, edit::UIData &data)
         data.save_module_prompt = true;
         data.export_file_prompt = true;
         data.save_module_visible = false;
+    }
+
+    ImGui::End();
+}
+
+void save_rofiworld_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (!data.save_rofiworld_visible)
+        return;
+
+    ImGui::SetNextWindowPos(ImVec2(0, mode_toolbar_height * 3), ImGuiCond_Appearing, ImVec2(0.0f, 0.0f));
+
+    if (!ImGui::Begin("Save RofiWorld Configuration", &data.save_rofiworld_visible, 
+                      ImGuiWindowFlags_NoCollapse 
+                      | ImGuiWindowFlags_NoResize 
+                      | ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        ImGui::End();
+        return;
+    }
+
+    const auto flags = data.save_rofiworld_use_current_name 
+                       ? ImGuiInputTextFlags_AutoSelectAll | ImGuiInputTextFlags_ReadOnly
+                       : ImGuiInputTextFlags_AutoSelectAll;
+
+    ImGui::Text("RofiWorld Name:");
+    ImGui::InputText("##ModuleNameInput", data.name_buffer, sizeof(data.name_buffer), flags);
+
+    const auto label_string = "Use Current Name: " + data.rofiworld->getName() + "##SaveRofiWorldUseCurrentName";
+    const auto label = label_string.c_str();
+    ImGui::Checkbox(label, &data.save_rofiworld_use_current_name);
+
+    if (ImGui::Button("Submit##SaveRofiWorldButton")) {
+        data.save_rofiworld_prompt = true;
+        data.save_rofiworld_visible = false;
     }
 
     ImGui::End();
