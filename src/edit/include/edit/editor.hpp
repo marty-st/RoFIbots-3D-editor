@@ -59,6 +59,8 @@ public:
     bool save_rofiworld_visible = false;
     bool save_rofiworld_error = false;
     bool save_rofiworld_use_current_name = true;
+    bool start_new_rofiworld_visible = false;
+    bool start_new_rofiworld_prompt = false;
     bool select_rofiworld_prompt = false;
     bool export_rofiworld_use_selected_space_joint = false;
     char name_buffer[256] = {0};
@@ -362,6 +364,7 @@ public:
     void manageUISaveModule();
     void manageUISaveRofiWorld();
     void manageUIImportRofiWorld();
+    void manageUIClearRofiWorld();
     void manageUISelectRofiWorld();
 
     bool checkModuleExport(const voxel_graph_ptr &voxel_graph, const build_mode_I build_mode);

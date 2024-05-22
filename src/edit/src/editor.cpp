@@ -53,6 +53,7 @@ void Editor::manageUI()
     manageUISaveRofiWorld();
 
     manageUIImportRofiWorld();
+    manageUIClearRofiWorld();
     manageUISelectRofiWorld();
 }
 
@@ -186,13 +187,30 @@ void Editor::manageUIImportRofiWorld()
     ui.import_file_prompt = false;
 }
 
+void Editor::manageUIClearRofiWorld()
+{
+    if (!ui.start_new_rofiworld_prompt)
+        return;
+
+    resetBuildModeIIVariables();
+    removeRofiWorldNodeTreeFromScene(rofiworld->getNodeTree());
+
+    rofiworld = std::make_shared<rofi::RofiWorld>();
+    voxel_graph = rofiworld->getVoxelGraph();
+
+    ui.start_new_rofiworld_prompt = false;
+}
+
 void Editor::manageUISelectRofiWorld()
 {
     if (editor_phase != phase::two)
         return;
 
     if (!ui.select_rofiworld_prompt || ui.selected_rofiworld == rofiworld)
+    {
+        ui.select_rofiworld_prompt = false;
         return;
+    }
 
     resetBuildModeIIVariables();
 

@@ -61,6 +61,7 @@ void export_module_file_ui(const osi::Window &window, edit::UIData &data);
 void export_rofiworld_file_ui(const osi::Window &window, edit::UIData &data);
 void import_file_ui(const osi::Window &window, edit::UIData &data);
 void import_rofiworld_file_ui(const osi::Window &window, edit::UIData &data);
+void start_new_rofiworld_ui(const osi::Window &window, edit::UIData &data);
 void rotation_settings(const osi::Window &window, edit::UIData &data);
 void experimental_warning(const osi::Window &window, edit::UIData &data);
 

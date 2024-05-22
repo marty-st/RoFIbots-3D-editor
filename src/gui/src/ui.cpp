@@ -163,7 +163,7 @@ void mode_II_menu_ui(const osi::Window &window, edit::UIData &data)
 
 void module_menu_ui(const osi::Window &window, edit::UIData &data)
 {
-    if (ImGui::MenuItem("Save Module")) 
+    if (ImGui::MenuItem("Save##SaveModuleMenuItem")) 
     {
         data.save_module_visible = true;
     }
@@ -174,9 +174,14 @@ void rofiworld_menu_ui(const osi::Window &window, edit::UIData &data)
     bool enabled = data.editor_mode_II == edit::mode_II::build 
                    && std::find(data.rofiworld_selection.begin(), data.rofiworld_selection.end(), data.rofiworld) == data.rofiworld_selection.end();
                    
-    if (ImGui::MenuItem("Save RofiWorld", NULL, false, enabled)) 
+    if (ImGui::MenuItem("Save##SaveRofiWorldMenuIteM", NULL, false, enabled)) 
     {
         data.save_rofiworld_visible = true;
+    }
+
+    if (ImGui::MenuItem("Clear##ClearRofiWorldMenuIteM", NULL, false, data.editor_mode_II == edit::mode_II::build)) 
+    {
+        data.start_new_rofiworld_visible = true;
     }
 
     rofiworld_selection_menu_ui(window, data);
@@ -186,7 +191,7 @@ void rofiworld_selection_menu_ui(const osi::Window &window, edit::UIData &data)
 {
     
 
-    if (ImGui::BeginMenu("Select RofiWorld", data.editor_mode_II == edit::mode_II::build)) 
+    if (ImGui::BeginMenu("Select##SelectRofiWorldMenu", data.editor_mode_II == edit::mode_II::build)) 
     {
         for (int i = 0; i < data.rofiworld_selection.size(); ++i)
         {
@@ -291,6 +296,7 @@ void mode_II_build_ui(const osi::Window &window, edit::UIData &data)
     export_file_ui(window, data);
     import_file_ui(window, data);
     save_rofiworld_ui(window, data);
+    start_new_rofiworld_ui(window, data);
 }
 
 int build_mode_I_to_int(edit::build_mode_I mode)
@@ -1136,6 +1142,36 @@ void import_rofiworld_file_ui(const osi::Window &window, edit::UIData &data)
     if (ImGui::Button("Submit##ImportRofiWorldButton")) {
         data.import_file_prompt = true;
         data.import_file_visible = false;
+    }
+
+    ImGui::End();
+}
+
+void start_new_rofiworld_ui(const osi::Window &window, edit::UIData &data)
+{
+    if (!data.start_new_rofiworld_visible)
+        return;
+
+    float size_x = static_cast<float>(window.size().x);
+    float size_y = static_cast<float>(window.size().y);
+    ImGui::SetNextWindowPos(ImVec2(size_x * 0.5f, size_y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+
+    ImGui::Begin("New RofiWorld##NewRofiWorldConfirm", &data.start_new_rofiworld_visible, 
+                 ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove);
+
+    ImGui::Text("Do you want to start a new RofiWorld?");
+    ImGui::Text("Any unsaved configuration will be lost.");
+
+    if (ImGui::Button("Confirm##NewRofiWorldConfirmButton"))
+    {
+        data.start_new_rofiworld_prompt = true;
+        data.start_new_rofiworld_visible = false;
+    }
+    ImGui::SameLine();
+
+    if (ImGui::Button("Cancel##NewRofiWorldConfirmButton"))
+    {
+        data.start_new_rofiworld_visible = false;
     }
 
     ImGui::End();
