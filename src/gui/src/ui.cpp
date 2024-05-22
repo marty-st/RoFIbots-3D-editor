@@ -879,7 +879,7 @@ void module_rotation_manual(edit::UIData &data, glm::vec3 &euler_angles)
 
 void component_rotation_ui(const osi::Window &window, edit::UIData &data)
 {
-    if (data.editor_build_mode_II != edit::build_mode_II::rotate_component || !(data.voxel_selected || data.connector_selected))
+    if (data.editor_build_mode_II != edit::build_mode_II::rotate_component || !data.selected_module || !(data.voxel_selected || data.connector_selected))
         return;
 
     float min_limit = -360.0f;

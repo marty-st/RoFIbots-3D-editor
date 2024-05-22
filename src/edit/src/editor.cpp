@@ -258,6 +258,9 @@ void Editor::resetBuildModeIIVariables()
     can_connect_modules = true;
     selected_space_joints = {};
 
+    connector_selected = false;
+    voxel_selected = false;
+
     scene->manageSelection(nullptr);
     scene->manageHighlight(glm::vec3(0.0f), nullptr);
     scene->manageSecondarySelection({});
