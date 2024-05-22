@@ -517,13 +517,15 @@ void Scene::manageSelection(node_ptr nearest_node)
 
     if (!nearest_node)
     {
-        manageObjectAxes(nullptr); // REMOVE AFTER SHOWCASE
+        // Uncomment for Debug
+        // manageObjectAxes(nullptr);
         selections[0] = nullptr;
         return;
     }
     selections[0] = nearest_node;
     addSelectionAABB(nearest_node);
-    manageObjectAxes(selections[0]); // REMOVE AFTER SHOWCASE
+    // Uncomment for Debug
+    // manageObjectAxes(selections[0]);
 }
 
 void Scene::manageHighlight(glm::vec3 hit_coord, node_ptr nearest_node)
@@ -632,8 +634,8 @@ void Scene::manageCameraAxes(bool enabled)
     }
     camera_axes_enabled = enabled;
 
-    // TO DO: remove
-    manageCameraAxesDebug(enabled);
+    // Uncomment for Debug
+    // manageCameraAxesDebug(enabled);
 }
 
 void Scene::manageCameraAxesDebug(bool enabled)
@@ -668,8 +670,8 @@ void Scene::updateCameraAxesPosition()
     const auto camera_rotation = active_cameras.front().lock()->getNode()->getRotationMatWorld();
     camera_axes->setRotationQuat(glm::inverse(camera_rotation));
 
-    // TO DO: remove
-    updateCameraAxesDebugPosition();
+    // Uncomment for Debug
+    // updateCameraAxesDebugPosition();
 }
 
 void Scene::updateCameraAxesDebugPosition()

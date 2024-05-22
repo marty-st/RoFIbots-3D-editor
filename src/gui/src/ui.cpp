@@ -179,7 +179,7 @@ void rofiworld_menu_ui(const osi::Window &window, edit::UIData &data)
         data.save_rofiworld_visible = true;
     }
 
-    if (ImGui::MenuItem("Clear##ClearRofiWorldMenuIteM", NULL, false, data.editor_mode_II == edit::mode_II::build)) 
+    if (ImGui::MenuItem("New##NewRofiWorldMenuIteM", NULL, false, data.editor_mode_II == edit::mode_II::build)) 
     {
         data.start_new_rofiworld_visible = true;
     }

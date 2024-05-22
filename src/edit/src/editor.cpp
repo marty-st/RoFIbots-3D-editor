@@ -406,10 +406,10 @@ void Editor::changeModeI()
     auto previous_mode = editor_mode_I;
 
     /* Contextual change */
-    if (keyboard.just_pressed().contains("B"))
-        editor_mode_I = editor_mode_I == build ? spectate : build;
-    if (keyboard.just_pressed().contains(";"))
-        editor_mode_I = editor_mode_I == debug ? spectate : debug;
+    // if (keyboard.just_pressed().contains("B"))
+    //     editor_mode_I = editor_mode_I == build ? spectate : build;
+    // if (keyboard.just_pressed().contains(";"))
+    //     editor_mode_I = editor_mode_I == debug ? spectate : debug;
 
     /* Independent change */
     if (keyboard.down().contains("LeftCtrl"))
