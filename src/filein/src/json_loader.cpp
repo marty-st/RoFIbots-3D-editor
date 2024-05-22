@@ -15,7 +15,7 @@ void save_configuration(const boost::json::value &value, const std::filesystem::
         pretty_print(out_file, value, &indent);
 
         if(out_file.fail()) 
-            std::cout << "Error writing into export file" << std::endl;
+            std::cerr << "Error writing into export file" << std::endl;
 
         std::cout << "File created successfully: " << file_path << std::endl;       
     }

@@ -72,7 +72,7 @@ texture_ptr load_texture_cube_map(const std::vector<std::filesystem::path> &path
         }
         else
         {
-            std::cout << "Cubemap tex failed to load at path: " << paths[i] << std::endl;
+            std::cerr << "Cubemap tex failed to load at path: " << paths[i] << std::endl;
             stbi_image_free(data);
         }
     }

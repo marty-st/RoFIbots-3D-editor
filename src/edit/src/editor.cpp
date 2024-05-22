@@ -146,9 +146,6 @@ void Editor::manageUISaveRofiWorld()
         export_rofiworld(rofiworld, selected_space_joints, ui.name_buffer);
     }
 
-    // if (saved)
-    //     resetModuleVoxelGraph(editor_build_mode_I);
-
     if (saved || exported)
     {
         selected_space_joints.clear();
@@ -560,9 +557,6 @@ void Editor::selectBuildModeI()
             ASSUMPTION(false);
             break;
     }
-
-    if (scene->getHighlight())
-        std::cout << "local highlight" << glm::to_string(scene->getHighlightDirection()) << std::endl;
 
     connector_selected = isConnector(scene->getSelection());
     voxel_selected = isVoxel(scene->getSelection());
@@ -2833,7 +2827,6 @@ bool Editor::rebuildRofiWorldNodeTree(voxel_ptr voxel, node_ptr root_component_n
 
     if (!rofiworld->rebuildNodeTree(voxel, root_component_node))
     {
-        std::cout << "Cycle detected" << std::endl;
         addRofiWorldNodeTreeToScene(rofiworld->getNodeTree());
         return false;
     }
