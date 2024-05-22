@@ -21,10 +21,6 @@ class Scene
 {
 private:
     std::vector<node_ptr> scene;
-    // node_ptr selection;
-    // node_ptr selection_AABB;
-    // node_ptr side_highlight;
-    // glm::vec3 highlight_direction;
     std::vector<node_ptr> selections = { nullptr };
     std::vector<node_ptr> selection_AABBs = { nullptr };
     std::vector<node_ptr> side_highlights = { nullptr };

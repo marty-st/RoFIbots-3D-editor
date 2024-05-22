@@ -41,8 +41,6 @@ void VoxelGraph::join(glm::vec3 local_direction, connector_ptr connector, voxel_
     if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector)
         ; rot_con && rot_con->isHead() && rot_con->getType(voxel) == connector_type::rotation)
     {
-        // join(rot_con->getBoundConnectors().first.lock(), rot_con->getRotationAxis(), voxel);
-        // join(rot_con->getBoundConnectors().second.lock(), -rot_con->getRotationAxis(), voxel);
         joinSingular(vec_to_enum(rot_con->getRotationAxis()), rot_con->getBoundConnectors().first.lock(), voxel);
         joinSingular(vec_to_enum(-rot_con->getRotationAxis()), rot_con->getBoundConnectors().second.lock(), voxel);
     }

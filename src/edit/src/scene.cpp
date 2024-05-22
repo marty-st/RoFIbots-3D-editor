@@ -34,26 +34,6 @@ void Scene::createScene()
     camera_light_node->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
     addLight(camera_light_node, glm::vec4(0.0f), glm::vec4(0.5f), glm::vec4(0.0f), false, true);
 
-    // Mesh light_cube_green(lit_cube_vertices, 
-    //                 std::vector<float>{},
-    //                 lit_cube_indices, 
-    //                 glm::vec3(0.0f, 1.0f, 0.0f), 
-    //                 "basic");
-    // addNode(glm::vec3(3.0f, 1.5f, 0.0f));
-    // scene.back()->setScale(glm::vec3(0.1f, 0.1f, 0.1f));
-    // addMesh(scene.back(), light_cube_green);
-    // addLight(scene.back(), glm::vec3(0.0f, 2.0f, 0.0f), true);
-
-    /* ADD SKYBOX */
-    // const std::vector<std::filesystem::path> skybox_paths = {
-    //     "./data/images/skybox/right.jpg",        
-    //     "./data/images/skybox/left.jpg",
-    //     "./data/images/skybox/top.jpg",
-    //     "./data/images/skybox/bottom.jpg",
-    //     "./data/images/skybox/front.jpg",
-    //     "./data/images/skybox/back.jpg"
-    //     };
-
     const std::vector<std::filesystem::path> skybox_paths = {
         "./data/images/kloofendal_cloudy/right.png",        
         "./data/images/kloofendal_cloudy/left.png",
@@ -62,15 +42,6 @@ void Scene::createScene()
         "./data/images/kloofendal_cloudy/front.png",
         "./data/images/kloofendal_cloudy/back.png"
         };
-
-    // const std::vector<std::filesystem::path> skybox_paths = {
-    //     "./data/images/tron_skybox/front.png",
-    //     "./data/images/tron_skybox/back.png",
-    //     "./data/images/tron_skybox/top.png",
-    //     "./data/images/tron_skybox/bottom.png",
-    //     "./data/images/tron_skybox/right.png",        
-    //     "./data/images/tron_skybox/left.png"
-    //     };
 
     addSkyboxNode("./data/models/cubemap_cube.obj", skybox_paths);
 

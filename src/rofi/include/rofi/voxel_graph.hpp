@@ -10,7 +10,6 @@
 
 namespace rofi
 {
-// enum class connector_type {fixed, open, rotation, shared_rotation};
 enum component { voxel, fixed_con, open_con, rotation_con, shared_rotation_con };
 
 class VoxelGraph;
@@ -73,7 +72,7 @@ public:
     // void join(connector_ptr connector, voxel_ptr fst_voxel, voxel_ptr snd_voxel);
 
     void disjoin(connector_ptr connector, voxel_ptr voxel);
-    // void disjoin(glm::vec3 direction, voxel_ptr voxel); //vec jako const ref
+    // void disjoin(glm::vec3 direction, voxel_ptr voxel);
     void disjoinConnectors(connector_ptr fst_connector, connector_ptr snd_connector);
     void disjoinAll(voxel_ptr voxel);
     void disjoinAll(connector_ptr connector);

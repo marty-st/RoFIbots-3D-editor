@@ -134,13 +134,11 @@ void Connector::connectVoxel(side s, voxel_weak_ptr voxel)
 
     (voxel_side.first == side::undefined ? voxel_side.first : voxel_side.second) = s;
 
-    // ASSUMPTION(voxel_side.first != voxel_side.second); // Wrong
     ASSUMPTION(connection.first.lock() != connection.second.lock());
 
     if (voxel_side.first != side::undefined && voxel_side.second != side::undefined)
     {
         ASSUMPTION(!connection.first.expired() && !connection.second.expired());
-        // ASSUMPTION(enum_to_vec(voxel_side.first) == -enum_to_vec(voxel_side.second)); // Wrong
     }  
 }
 void Connector::disconnectVoxel(voxel_weak_ptr voxel)
@@ -235,18 +233,6 @@ std::shared_ptr<OpenConnector> OpenConnector::copy(std::shared_ptr<OpenConnector
 }
 
 /* ROTATION CONNECTOR */
-
-// const connector_type RotationConnector::getType(voxel_weak_ptr from_voxel)
-// { 
-//     if (isEmpty())
-//         return connector_type::rotation;
-
-//     if (from_voxel.expired())
-//         return semantic_type;
-
-//     // This expects, that host Voxel of Rotation connector is always first in pair
-//     return from_voxel.lock() == connection.first.lock() ? connector_type::rotation : semantic_type;
-// }
 
 RotationConnector::RotationConnector(const RotationConnector &other) 
 : Connector(other)

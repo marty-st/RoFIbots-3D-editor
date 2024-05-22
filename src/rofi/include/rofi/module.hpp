@@ -23,7 +23,6 @@ class Module
     std::string name;
     std::string type;
 
-    // uint64_t module_id;
     std::map<objectbase_ptr, uint64_t> component_ids;
 
     std::map<connector_ptr, std::string> connector_docks;

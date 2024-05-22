@@ -795,8 +795,6 @@ void module_movement_ui(const osi::Window &window, edit::UIData &data)
 
     data.module_position = convert_to_editor_coordinates(position - prev_position);
     data.is_moving_module = data.module_position != glm::vec3(0.0f);
-
-    // data.selected_module->getNode()->setPosVec(position);
 }
 
 
@@ -816,7 +814,6 @@ void module_rotation_ui(const osi::Window &window, edit::UIData &data)
 
     ImGui::DragFloat("Step", &data.module_rotation_step, 0.25f, 0.0f, 90.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
 
-    // const auto module_rotation = glm::toQuat(convert_to_rofi_coordinates(data.selected_module->getNode()->getRotationMatWorld()));
     glm::vec3 euler_angles = convert_to_rofi_coordinates(glm::eulerAngles(data.selected_module->getNode()->getRotationWorld()));
     euler_angles = glm::degrees(euler_angles);
     glm::vec3 prev_euler_angles = euler_angles;

@@ -272,7 +272,7 @@ void export_joints_fixed_open(boost::json::array &joints, voxel_graph_ptr &voxel
         }
     }
 
-    /* Joints on Cube-Voxels */ // ???
+    /* Joints on Cube-Voxels */
     for (const auto &connector : voxel_graph->getConnections())
     {
         auto connector_true_type = connector->getType(true);

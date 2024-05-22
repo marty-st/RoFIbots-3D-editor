@@ -266,7 +266,6 @@ void Editor::resetBuildModeIIVariables()
 
 void Editor::update()
 {
-    // WARNING: Not tested when placed here, before the rest of the methods
     updateEnvironment();
 
     /* User Input */
@@ -404,12 +403,6 @@ void Editor::changeModeI()
 {
     using enum mode_I;
     auto previous_mode = editor_mode_I;
-
-    /* Contextual change */
-    // if (keyboard.just_pressed().contains("B"))
-    //     editor_mode_I = editor_mode_I == build ? spectate : build;
-    // if (keyboard.just_pressed().contains(";"))
-    //     editor_mode_I = editor_mode_I == debug ? spectate : debug;
 
     /* Independent change */
     if (keyboard.down().contains("LeftCtrl"))
@@ -636,11 +629,8 @@ void Editor::doBuildUniversalAction()
 
 void Editor::doBuildPadAction()
 {
-    // hoverOver();
     selectObject();
     updateAllowedComponents();
-    // updateBuildHint();
-    // controlBuild();
     createPad(selected_pad_width, selected_pad_height);
     selection_previous_frame = scene->getSelection();
 }
@@ -1471,13 +1461,6 @@ glm::vec3 Editor::getNewItemLocalDirection() const
     ASSUMPTION(selection);
     ASSUMPTION(isConnector(selection) || isVoxel(selection));
 
-    // if (isConnector(selection))
-    // {
-    //     auto connector = getConnector(selection);
-    //     if (!connector->isFull() && !connector->isEmpty())
-    //         return rofi::enum_to_vec(rofi::side::x_pos);
-    // }
-
     return scene->getHighlightDirection();
 
 }
@@ -2255,8 +2238,6 @@ void Editor::doAddModuleAction()
 void Editor::doConnectModuleAction()
 {
     controlConnectModule();
-    // hoverOver();
-    // selectObject();
     selectModule();
     updateSelectedConnectors();
     updateConnectionHint();
@@ -2275,7 +2256,6 @@ void Editor::doManipulateModuleAction()
 
 void Editor::doRotateComponentAction()
 {
-    // selectObject();
     selectModule();
     updateSelectedComponent();
     updateRotationHint();
@@ -2861,7 +2841,6 @@ bool Editor::detectCollision(bool something_changed, rofiworld_ptr rofiworld)
     if (!something_changed)
         return false;
     
-    // toggleRoFIInvalidStateMesh(false, collided_modules);
     std::set<module_ptr> curr_collided_modules;
 
     auto collision_detected = rofiworld->detectCollision(curr_collided_modules);

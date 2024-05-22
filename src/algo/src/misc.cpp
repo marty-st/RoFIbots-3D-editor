@@ -46,8 +46,6 @@ node_ptr find_node_with_rofi_object(const std::vector<node_ptr> &nodes, objectba
 glm::quat get_connector_face_rotation(glm::vec3 local_direction)
 {
     ASSUMPTION(glm::length(local_direction) == 1.0f);
-    // if (rofi::vec_to_enum(local_direction) == rofi::side::z_neg)
-    //     return glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 
     return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), local_direction);
 }
@@ -55,7 +53,7 @@ glm::quat get_connector_face_rotation(glm::vec3 local_direction)
 glm::quat get_shared_voxel_face_rotation(glm::vec3 local_direction)
 {
     ASSUMPTION(glm::length(local_direction) == 1.0f);
-    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), -local_direction); // * glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+    return glm::rotation(rofi::enum_to_vec(rofi::side::z_neg), -local_direction);
 }
 
 bool face_each_other(node_ptr fst_node, node_ptr snd_node, glm::vec3 axis)
@@ -136,8 +134,6 @@ glm::vec3 convert_to_rofi_export_coordinates(const glm::vec3 &position, const gl
 
 glm::mat4 convert_to_rofi_export_coordinates(const glm::mat4 &editor_matrix)
 {
-    // E -> E'
-
     // auto m = // glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, -1.0f))) 
     //          glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, -1.0f, 0.0f)))
     //        * glm::toMat4(glm::angleAxis(glm::radians(90.0f), glm::vec3(-1.0f, 0.0f, 0.0f)))
@@ -169,8 +165,6 @@ glm::mat4 convert_to_editor_import_coordinates(const glm::mat4 &rofi_matrix)
                                                            1, 0, 0, 0, // col Z
                                                            0, 0, 0, 1 // col W
                                                            );
-
-    // const auto corrected_component_matrix = rofi_matrix * A_neg_X_local_correction_matrix;
         
     auto m = glm::inverse(get_magic_matrix()) * rofi_matrix * glm::inverse(A_neg_X_local_correction_matrix);
 

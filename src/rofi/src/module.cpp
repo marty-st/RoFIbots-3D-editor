@@ -133,16 +133,7 @@ void Module::setComponentIDsUniversal()
             component_ids.emplace(voxel, 9);
     }
 
-    // Shoes // Shoes do not get placed into the map as the key - connector is already placed as roficom
-    // for (const auto &connector : parts->getConnections())
-    // {
-    //     if (auto rot_con = std::dynamic_pointer_cast<RotationConnector>(connector);
-    //         rot_con && rot_con->isHead())
-    //     {
-    //         component_ids.emplace(connector, connector->getConnection().first.lock() == a_voxel ? 6 : 7);
-    //     }
-    // }
-
+    // Shoes do not get placed into the map as the key - connector is already placed as roficom
 }
 
 void Module::setComponentIDsGeneric()

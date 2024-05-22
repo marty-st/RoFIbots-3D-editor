@@ -39,8 +39,8 @@ void export_modules(boost::json::array &modules_array, const std::map<module_ptr
             export_module_universal(modules_array, module, id);
         if (module_type == "pad")
             export_module_pad(modules_array, module, id);
-        if (module_type == "unknown")
-            export_module_unknown(modules_array, module, id); // TO DO
+        // if (module_type == "unknown")
+        //     export_module_unknown(modules_array, module, id); // TO DO
     }
 }
 

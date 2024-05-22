@@ -89,7 +89,6 @@ public:
 
 class OpenConnector : public Connector
 {
-    // bool occupied = false;
     OpenConnector(const OpenConnector &other);
     OpenConnector(const OpenConnector &&other);
 
