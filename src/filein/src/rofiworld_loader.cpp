@@ -354,7 +354,7 @@ void get_rofiworld_data(const boost::json::object &json_object,
 
 bool import_modules(rofiworld_ptr rofiworld, const boost::json::array &modules_array)
 {
-    const std::string modules_directory = "./data/rofi/modules/";
+    const std::string internal_modules_directory = "./data/rofi/internal/";
     // const auto universal = import_module(modules_directory + std::string("UM.json"));
     // const auto cube = import_module(modules_directory + std::string("cube_full.json"));
 
@@ -372,7 +372,7 @@ bool import_modules(rofiworld_ptr rofiworld, const boost::json::array &modules_a
 
         if (*module_type_string == "universal")
         {
-            module_copy = import_module(modules_directory + std::string("UM.json"));
+            module_copy = import_module(internal_modules_directory + std::string("UM.json"));
 
             rofi::VoxelGraph::linkImportVoxelGraphToNodes(module_copy->getParts());
             rofi::Module::setModuleNodeHierarchy(module_copy->getParts(), std::string(*module_type_string));
@@ -381,7 +381,7 @@ bool import_modules(rofiworld_ptr rofiworld, const boost::json::array &modules_a
         }
         else if (*module_type_string == "cube")
         {
-            module_copy = import_module(modules_directory + std::string("cube_full.json"));
+            module_copy = import_module(internal_modules_directory + std::string("cube_full.json"));
 
             rofi::VoxelGraph::linkImportVoxelGraphToNodes(module_copy->getParts());
             rofi::Module::setModuleNodeHierarchy(module_copy->getParts(), std::string(*module_type_string));

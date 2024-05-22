@@ -1376,6 +1376,7 @@ void phase_ii_controls_tab()
 
     ImGui::SeparatorText("Connect Module:");
     ImGui::BulletText("Press 'LMB' to select a RoFICoM.");
+    ImGui::BulletText("Press 'Escape' to cancel current RoFICoM selection.");
     ImGui::BulletText("Press 'M' to connect / disconnect two selected modules.");
     ImGui::Spacing();
 
