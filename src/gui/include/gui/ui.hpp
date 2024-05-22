@@ -76,5 +76,8 @@ std::string state_to_str(edit::state &control_state);
 void show_help(const osi::Window &window, bool &help_controls_displayed);
 void show_help_minimized(const osi::Window &window);
 void show_help_controls(const osi::Window &window, bool &help_controls_displayed);
+void general_controls_tab();
+void phase_i_controls_tab();
+void phase_ii_controls_tab();
 
 #endif

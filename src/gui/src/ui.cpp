@@ -1312,7 +1312,32 @@ void show_help_controls(const osi::Window &window, bool &help_controls_displayed
     ImGui::Text("In the event of encountering a bug, please contact me at 525032@mail.muni.cz");
     ImGui::Separator();
     ImGui::Spacing();
-    
+
+    if (ImGui::BeginTabBar("MyTabBar", ImGuiTabBarFlags_FittingPolicyScroll))
+    {
+        if (ImGui::BeginTabItem("General"))
+        {
+            general_controls_tab();
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Phase I"))
+        {
+            phase_i_controls_tab();
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Phase II"))
+        {
+            phase_ii_controls_tab();
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+    }
+
+    ImGui::End();
+}
+
+void general_controls_tab()
+{
     ImGui::SeparatorText("Editor Controls:");
     ImGui::BulletText("Hold 'Left Alt' and press '1' or '2' to select editor phase.");
     ImGui::BulletText("Hold 'Left Ctrl' and press '1' - '3' to select editor mode.");
@@ -1324,26 +1349,46 @@ void show_help_controls(const osi::Window &window, bool &help_controls_displayed
     ImGui::BulletText("Press 'W', 'A', 'S', 'D' to move horizontally.");
     ImGui::BulletText("Press 'R', 'F' to move vertically.");
     ImGui::BulletText("Press 'C' to center the camera to a selected object.");
-    ImGui::BulletText("Press 'V' to switch between perspective and orthographic view.");
+    ImGui::BulletText("Press 'V' to switch between perspective and orthographic view. (NOTE: This function is experimental)");
     ImGui::Spacing();
+}
 
+void phase_i_controls_tab()
+{
     ImGui::SeparatorText("Build Controls:");
-    ImGui::BulletText("Press '1' - '5' to select component.");
+    ImGui::BulletText("Hold 'Left Shift' and press '1' - '4' to select build mode.");
+    ImGui::BulletText("Press '1' - '5' to select component if available.");
     ImGui::BulletText("Press 'LMB' to select an object.");
-    ImGui::BulletText("Press 'LMB' to add component into the scene.");
-    ImGui::BulletText("Hold 'Left Shift' and press 'LMB' to remove component from the scene.");
+    ImGui::BulletText("Press 'LMB' to add selected component into the scene.");
+    ImGui::BulletText("Press 'Delete' to remove component from the scene.");
     ImGui::Spacing();
-    ImGui::NewLine();
-    ImGui::NewLine();
-    ImGui::NewLine();
-    ImGui::NewLine();
-    ImGui::NewLine();
-    ImGui::NewLine();
-    auto button_size = ImGui::CalcTextSize("OK");
-    ImGui::SetCursorPosX((ImGui::GetWindowSize().x - button_size.x) / 2.0f);
-    if (ImGui::Button("OK")) {
-        help_controls_displayed = false;
-    }
+}
 
-    ImGui::End();
+void phase_ii_controls_tab()
+{
+    ImGui::SeparatorText("Build Controls:");
+    ImGui::BulletText("Hold 'Left Shift' and press '1' - '4' to select build mode.");
+    ImGui::Spacing();
+
+    ImGui::SeparatorText("Add Module:");
+    ImGui::BulletText("Press 'LMB' to place down a module from Modules list selection.");
+    ImGui::BulletText("Press 'Escape' to cancel current Modules list selection.");
+    ImGui::BulletText("Press 'LMB' to select a module.");
+    ImGui::BulletText("Press 'Delete' to remove a module.");
+    ImGui::Spacing();
+
+    ImGui::SeparatorText("Connect Module:");
+    ImGui::BulletText("Press 'LMB' to select a RoFICoM.");
+    ImGui::BulletText("Press 'M' to connect / disconnect two selected modules.");
+    ImGui::Spacing();
+
+    ImGui::SeparatorText("Manipulate Module:");
+    ImGui::BulletText("Hold 'Left Ctrl' and 'LMB' to move selected module horizontally.");
+    ImGui::BulletText("Hold 'Left Shift' and 'LMB' to move selected module vertically.");
+    ImGui::Spacing();
+
+    ImGui::SeparatorText("Rotate Component:");
+    ImGui::BulletText("Press 'LMB' to select a rotation capable component.");
+
+    ImGui::Spacing();
 }
