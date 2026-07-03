@@ -3,6 +3,18 @@
 **RoFIbots** is a codebase and playground for scientific experiments and evaluations
 of planning strategies for robots composed of multiple autonomous units.
 
+This 3D editor is a standalone C++ & OpenGL application. 
+It provides an interface for building robot configurations in real time.
+
+Details:
+- Module / Robot translation, rotation, and connection
+- Robot configuration .json file import and export
+- Compatible with the platform specification
+
+# Screenshots
+![Robot modules collision](robot_collision.png)
+![Modules after being connected](module_connect.png)
+
 ## License
 
 **RoFIbots** is available under the **zlib** license. It is included as 
